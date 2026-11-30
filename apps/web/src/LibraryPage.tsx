@@ -5,7 +5,7 @@
 // - Katalog elemenata: which catalog units and own templates show in the Prostor library.
 // Changes are a draft until "Sačuvaj izmene", like Cenovnik.
 import type { OpeningKind } from 'engine';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import appliances from '../../../fixtures/aparati.json';
 import { thumbOf } from './Editor';
 import { FrontThumb } from './UnitIcon';
@@ -61,7 +61,13 @@ export function LibraryPage() {
   const [tab, setTab] = useState<Tab>('mat');
   const workshop = useWorkshop();
   const [ws, setWs] = useState<WsDraft>({ opening: workshop.opening, openingOff: workshop.openingOff, hiddenCatalog: workshop.hiddenCatalog, applianceFinish: workshop.applianceFinish });
-  const putWs = (p: Partial<WsDraft>) => { setWs(w => ({ ...w, ...p })); setSaved(false); };
+  // Looks and workshop settings arrive from the server after the page opens (remote.ts): untouched drafts follow them.
+  const touched = useRef(false);
+  useEffect(() => { if (!touched.current) setDraft(looks); }, [looks]);
+  useEffect(() => {
+    if (!touched.current) setWs({ opening: workshop.opening, openingOff: workshop.openingOff, hiddenCatalog: workshop.hiddenCatalog, applianceFinish: workshop.applianceFinish });
+  }, [workshop.opening, workshop.openingOff, workshop.hiddenCatalog, workshop.applianceFinish]);
+  const putWs = (p: Partial<WsDraft>) => { touched.current = true; setWs(w => ({ ...w, ...p })); setSaved(false); };
   const templates = useTemplates(s => s.list);
   const catalog = [
     ...templates.map((t): LibItem => ({ key: t.key, group: 'Moji šabloni', name: t.name, type: 'el', kind: t.element.kind, width: t.element.width, hinge: t.element.hinge, template: t.element })),
@@ -84,7 +90,7 @@ export function LibraryPage() {
   ];
   const cur = rows.find(r => r.key === sel) ?? rows[0];
   const look = lookOf(draft, cur.key);
-  const put = (p: Partial<MaterialLook>) => { setDraft(d => ({ ...d, [cur.key]: { ...lookOf(d, cur.key), ...p } })); setSaved(false); };
+  const put = (p: Partial<MaterialLook>) => { touched.current = true; setDraft(d => ({ ...d, [cur.key]: { ...lookOf(d, cur.key), ...p } })); setSaved(false); };
 
   // Preview URLs: bundled files, uploaded files (IndexedDB) and files chosen now.
   useEffect(() => {
@@ -104,7 +110,7 @@ export function LibraryPage() {
   const repeatText = look.repeat ? `${look.repeat.w} × ${look.repeat.h}` : '';
   async function commit() {
     for (const [k, f] of Object.entries(files)) await putTexture(k, f);
-    save(draft); setFiles({}); workshop.set(ws); setSaved(true);
+    save(draft); setFiles({}); workshop.set(ws); setSaved(true); touched.current = false;
   }
 
   return (

@@ -5,7 +5,7 @@
 import { DEFAULT_QUOTE, PRESETS, quote } from 'engine';
 import { pricedProject } from './prices';
 import { useEffectivePrices } from './catalogData';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -36,7 +36,10 @@ export function QuotePage() {
   // A made quote keeps its prices; the current Cenovnik applies again only after "Preračunaj".
   const settings = issued ? { ...issued.frozen, marginPct: issued.marginPct } : current;
   const { prices, vatPct } = settings;
-  const [margin, setMargin] = useState(String(issued?.marginPct ?? current.marginPct));
+  const [margin, setMarginRaw] = useState(String(issued?.marginPct ?? current.marginPct)), touched = useRef(false);
+  const setMargin = (v: string) => { touched.current = true; setMarginRaw(v); };
+  // Price settings and issued quotes arrive from the server after the page opens (remote.ts): an untouched field follows them.
+  useEffect(() => { if (!touched.current) setMarginRaw(String(issued?.marginPct ?? current.marginPct)); }, [issued?.marginPct, current.marginPct]);
   const [discount, setDiscount] = useState(String(issued?.discountPct ?? DEFAULT_QUOTE.discountPct));
   const [onlyTotalPick, setOnlyTotal] = useState(true);
   const full = useCan('quote.full');

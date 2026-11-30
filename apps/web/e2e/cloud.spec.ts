@@ -18,7 +18,7 @@ test('data made in browser 1 is there in a fresh browser 2; the account wins ove
   const template = { key: 'tpl-cloud', name: 'Moj šablon (cloud)', element: { kind: 'base', width: 600, height: 720, depth: 560, legs: 100, shelves: 1, doors: 1, hinge: 'L' } };
 
   // Browser 1: made before signing in on this computer → sent to the account.
-  await browserWith(browser, session, {
+  const one = await browserWith(browser, session, {
     'kroj-project': { state: { project }, version: 0 },
     'kroj-prices': { state: { marginPct: 33 }, version: 0 },
     'kroj-templates': { state: { list: [template] }, version: 0 },
@@ -32,18 +32,20 @@ test('data made in browser 1 is there in a fresh browser 2; the account wins ove
     .toEqual(expect.arrayContaining(['prices', 'templates', `underlay:${project.id}`]));
   await expect.poll(() => fetch(`${API}/me/store/prefs`, { headers: { Authorization: `Bearer ${session.accessToken}` } }).then(r => r.json()).then(r => r.data?.['kroj.help']), { timeout: 10_000 }).toBe('off');
 
-  // Browser 2: nothing local → everything comes from the account.
-  const two = await browserWith(browser, session, {});
-  await expect.poll(async () => (await stored(two, 'kroj-prices'))?.state?.marginPct, { timeout: 15_000 }).toBe(33);
-  // keys arrive one after another: wait for each
-  await expect.poll(async () => (await stored(two, 'kroj-templates'))?.state?.list?.map((t: { name: string }) => t.name) ?? []).toContain('Moj šablon (cloud)');
+  // The old browser copies of the settings (before step 3) are gone once they are on the account.
+  await expect.poll(() => stored(one, 'kroj-prices'), { timeout: 10_000 }).toBeNull();
+  await expect.poll(() => stored(one, 'kroj-templates')).toBeNull();
+
+  // Browser 2: nothing local → everything comes from the account (settings live in memory: checked on the screen).
+  const two = await browserWith(browser, session, {}, '/admin/katalog/pravila');
+  await expect(two.getByLabel('Marža (%)')).toHaveValue('33', { timeout: 15_000 });
   await expect.poll(async () => (await stored(two, 'kroj-underlay'))?.state?.byProject?.[project.id]).toMatchObject({ x: 10, y: 20, w: 5000 });
   await expect.poll(() => stored(two, 'kroj.help')).toBe('off');
   await expect.poll(() => stored(two, 'kroj.elementSplit')).toBe(41);
 
   // Browser 3: its own different price list → the account's wins, no question (remote.ts).
-  const three = await browserWith(browser, session, { 'kroj-prices': { state: { marginPct: 12 }, version: 0 } });
-  await expect.poll(async () => (await stored(three, 'kroj-prices'))?.state?.marginPct, { timeout: 15_000 }).toBe(33);
+  const three = await browserWith(browser, session, { 'kroj-prices': { state: { marginPct: 12 }, version: 0 } }, '/admin/katalog/pravila');
+  await expect(three.getByLabel('Marža (%)')).toHaveValue('33', { timeout: 15_000 });
   await expect(three.getByRole('alertdialog')).toHaveCount(0);
 
   // Two browsers change preferences at the same time: the later one gets 409, merges, and both changes stay.

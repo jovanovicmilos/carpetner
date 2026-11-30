@@ -4,7 +4,6 @@
 // Looks are on the server while signed in (remote.ts "looks"), uploaded textures as "texture:<look key>" (data URLs).
 import { create } from 'zustand';
 import { DECOR_IMG_MM, decorOf, worktopDecor } from './decors';
-import { persist } from 'zustand/middleware';
 import { api, apiFile, storeBase } from './session';
 import { useCatalog } from './catalogData';
 
@@ -40,10 +39,9 @@ export const BUNDLED: Record<string, MaterialLook> = {
 };
 const PLAIN: MaterialLook = { grain: 'none', finish: 'matte', license: 'none' };
 
-export const useLooks = create<{ looks: Record<string, MaterialLook>; save: (l: Record<string, MaterialLook>) => void }>()(persist(
+export const useLooks = create<{ looks: Record<string, MaterialLook>; save: (l: Record<string, MaterialLook>) => void }>()(
   set => ({ looks: {}, save: looks => set({ looks }) }),
-  { name: 'kroj-looks' },
-));
+);
 /** Look of a catalog decor named in a material id ("iv18-k003"): the maker's image when there is one. */
 function decorLook(key: string): MaterialLook | undefined {
   const d = key.startsWith('wt:') ? worktopDecor(key.slice(3)) : decorOf(key);

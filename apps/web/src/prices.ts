@@ -2,7 +2,6 @@
 // On the server while signed in (remote.ts, key "prices"); localStorage is the cache.
 import { DEFAULT_MATERIALS, DEFAULT_QUOTE, EXAMPLE_PRICES, type Material, type PriceList, type Project } from 'engine';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 
 export interface PriceSettings {
   prices: PriceList; marginPct: number; vatPct: number; wastePct: number; rounding: 'sheet' | 'half' | 'm2';
@@ -19,8 +18,7 @@ export const workshopMaterials = (s: Pick<PriceSettings, 'materials'>): Record<s
 export const pricedProject = (p: Project, s: PriceSettings): Project =>
   ({ ...p, rules: { ...p.rules, wasteFactor: s.wastePct / 100, sheetRounding: s.rounding } });
 
-export const usePrices = create<PriceSettings & { save: (s: PriceSettings) => void }>()(persist(
+export const usePrices = create<PriceSettings & { save: (s: PriceSettings) => void }>()(
   set => ({ prices: EXAMPLE_PRICES, marginPct: DEFAULT_QUOTE.marginPct, vatPct: DEFAULT_QUOTE.vatPct, wastePct: 15, rounding: 'sheet', save: s => set(s) }),
   // Stored price lists keep their values; price keys added later get the example price instead of undefined.
-  { name: 'kroj-prices', merge: (stored, cur) => ({ ...cur, ...(stored as PriceSettings), prices: { ...EXAMPLE_PRICES, ...(stored as PriceSettings | undefined)?.prices } }) },
-));
+);

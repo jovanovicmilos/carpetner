@@ -2,7 +2,6 @@
 // On the server while signed in (remote.ts, key "templates").
 import type { ConstructionRules, Element } from 'engine';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 
 /** An element without its position. `materials` / `rules` only when the user chose to save them. */
 export interface ElementTemplate {
@@ -14,7 +13,6 @@ export interface ElementTemplate {
 // The example template every reference screen shows (design/screens/Main.html).
 const EXAMPLE: ElementTemplate = { key: 'tpl-sink', name: 'Sudopera 800 (moja)', element: { kind: 'sink', width: 800, height: 720, depth: 560, legs: 100, shelves: 0, doors: 2, hinge: 'LR' } };
 
-export const useTemplates = create<{ list: ElementTemplate[]; add: (t: Omit<ElementTemplate, 'key'>) => void }>()(persist(
+export const useTemplates = create<{ list: ElementTemplate[]; add: (t: Omit<ElementTemplate, 'key'>) => void }>()(
   set => ({ list: [EXAMPLE], add: t => set(s => ({ list: [...s.list, { ...t, key: `tpl-${s.list.length + 1}-${t.name}` }] })) }),
-  { name: 'kroj-templates' },
-));
+);

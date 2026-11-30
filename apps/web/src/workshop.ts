@@ -2,7 +2,6 @@
 // On the server while signed in (remote.ts, key "workshop"); new projects from Brzi start still pick their preset in the form.
 import { PRESETS, type Dimensions, type OpeningKind } from 'engine';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 
 export type PresetId = 'en1116' | 'iso3055' | 'workshop' | 'none';
 export interface WorkshopSettings {
@@ -16,8 +15,7 @@ export interface WorkshopSettings {
 /** Opening kinds offered in a project: the workshop's own, plus the one already in use. */
 export const openingUsable = (off: OpeningKind[], k: OpeningKind, current?: OpeningKind) => k === current || !off.includes(k);
 
-export const useWorkshop = create<WorkshopSettings & { set: (p: Partial<WorkshopSettings>) => void }>()(persist(
+export const useWorkshop = create<WorkshopSettings & { set: (p: Partial<WorkshopSettings>) => void }>()(
   set => ({ preset: 'en1116', own: PRESETS.workshop, warnOutside: true, checkEmpty: true, help: 'all', hoverCard: true, legend: true, ownNotes: false,
     opening: 'bar', openingOff: [], hiddenCatalog: [], applianceFinish: 'inox', set: p => set(p) }),
-  { name: 'kroj-workshop' },
-));
+);

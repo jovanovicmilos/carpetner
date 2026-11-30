@@ -2,7 +2,6 @@
 // SPEC: prices are frozen in a quote; when the price list changes, Obračun offers "Preračunaj".
 // Keyed by project id; on the server while signed in (remote.ts, "quote:<project id>").
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import type { PriceSettings } from './prices';
 
 export interface IssuedQuote {
@@ -11,14 +10,13 @@ export interface IssuedQuote {
   total: number; createdAt: string;
 }
 
-export const useQuotes = create<{ byProject: Record<string, IssuedQuote>; issue: (id: string, q: IssuedQuote) => void; drop: (id: string) => void }>()(persist(
+export const useQuotes = create<{ byProject: Record<string, IssuedQuote>; issue: (id: string, q: IssuedQuote) => void; drop: (id: string) => void }>()(
   set => ({
     byProject: {},
     issue: (id, q) => set(s => ({ byProject: { ...s.byProject, [id]: q } })),
     drop: id => set(s => { const { [id]: _, ...rest } = s.byProject; return { byProject: rest }; }),
   }),
-  { name: 'kroj-quotes' },
-));
+);
 
 /** Price settings that change the money (margin is the quote's own, so it is not compared). */
 export const sameCenovnik = (a: Omit<PriceSettings, 'marginPct'>, b: PriceSettings) =>

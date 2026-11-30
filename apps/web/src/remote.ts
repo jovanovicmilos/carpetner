@@ -30,6 +30,8 @@ type AnyStore = UseBoundStore<StoreApi<any>>;
 interface Binding {
   /** Key, or key prefix of a map ("quote" → "quote:<project id>"). */
   prefix: string;
+  /** localStorage key the store used to persist under (before step 3): adopted once, removed after the first save. */
+  legacy?: string;
   scope: 'shop' | 'me';
   read: () => Data;
   write: (key: string, v: unknown) => void;
@@ -42,14 +44,14 @@ interface Binding {
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const plain = (s: Data) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== 'function'));
 /** A whole store as one key. */
-function whole(prefix: string, store: AnyStore, fix = (v: Data) => v): Binding {
+function whole(prefix: string, store: AnyStore, fix = (v: Data) => v, legacy?: string): Binding {
   const init = plain(store.getInitialState());
-  return { prefix, scope: 'shop', read: () => ({ [prefix]: plain(store.getState()) }),
+  return { prefix, scope: 'shop', legacy, read: () => ({ [prefix]: plain(store.getState()) }),
     write: (_, v) => store.setState(v === undefined ? store.getInitialState() : fix(v as Data)), isDefault: v => same(v, init), watch: f => store.subscribe(f) };
 }
 /** A store's map field, one key per entry ("quote:<project id>"). */
-function map(prefix: string, store: AnyStore, field: string): Binding {
-  return { prefix, scope: 'shop', watch: f => store.subscribe(f),
+function map(prefix: string, store: AnyStore, field: string, legacy?: string): Binding {
+  return { prefix, scope: 'shop', legacy, watch: f => store.subscribe(f),
     read: () => Object.fromEntries(Object.entries(store.getState()[field] as Data).map(([id, v]) => [`${prefix}:${id}`, v])),
     write: (k, v) => store.setState((s: Data) => {
       const m = { ...(s[field] as Data) }, id = k.slice(prefix.length + 1);
@@ -70,12 +72,12 @@ const prefs: Binding = { prefix: 'prefs', scope: 'me',
   watch: () => () => {} };
 
 const BINDINGS: Binding[] = [
-  whole('prices', usePrices, v => ({ ...v, prices: { ...EXAMPLE_PRICES, ...(v as unknown as PriceSettings).prices } })),
-  whole('suppliers', useSuppliers),
-  whole('templates', useTemplates),
-  whole('workshop', useWorkshop),
-  whole('looks', useLooks),
-  map('quote', useQuotes, 'byProject'),
+  whole('prices', usePrices, v => ({ ...v, prices: { ...EXAMPLE_PRICES, ...(v as unknown as PriceSettings).prices } }), 'kroj-prices'),
+  whole('suppliers', useSuppliers, undefined, 'kroj-suppliers'),
+  whole('templates', useTemplates, undefined, 'kroj-templates'),
+  whole('workshop', useWorkshop, undefined, 'kroj-workshop'),
+  whole('looks', useLooks, undefined, 'kroj-looks'),
+  map('quote', useQuotes, 'byProject', 'kroj-quotes'),
   map('offerImage', useOfferImage, 'byProject'),
   map('underlay', useUnderlays, 'byProject'),
   prefs,
@@ -122,6 +124,26 @@ async function doLoad() {
   useOwner.setState({ owner, keys });
   ready = true;
   await push();
+  if (useSaveState.getState().state === 'saved') dropLegacy(); // on the account now: the old browser copies go
+}
+
+/**
+ * Data of a browser from before step 3 (docs/BACKEND_MIGRATION.md step 9): the stores' old localStorage copies are taken
+ * into the stores once at start (signed out they are this tab's demo data); signed in, load() then lets the account win
+ * per key and sends the rest, and the copies are removed.
+ */
+function adoptLegacy() {
+  for (const b of BINDINGS) {
+    if (!b.legacy) continue;
+    let state: Data | undefined;
+    try { state = JSON.parse(localStorage.getItem(b.legacy) ?? 'null')?.state; } catch { /* broken copy: ignored */ }
+    if (!state) continue;
+    if (b.prefix === 'quote') for (const [id, v] of Object.entries((state.byProject ?? {}) as Data)) b.write(`${b.prefix}:${id}`, v);
+    else b.write(b.prefix, { ...(b.read()[b.prefix] as Data), ...state }); // a whole store: its defaults + what was kept
+  }
+}
+function dropLegacy() {
+  try { for (const b of BINDINGS) if (b.legacy) localStorage.removeItem(b.legacy); } catch { /* private mode */ }
 }
 
 /** Sends what differs from the server's value: new keys with base 0, changed with their version; removed keys are deleted. */
@@ -179,6 +201,7 @@ const soon = () => { if (!ready) return; useSaveState.setState({ state: 'saving'
 
 /** Starts the data layer (once, from main.tsx). */
 export function startRemote() {
+  adoptLegacy();
   if (useSession.getState().session) void loadWorkshops().then(load).catch(() => useSaveState.setState({ state: 'error' }));
   useSession.subscribe((s, p) => {
     if (s.session?.user._id === p.session?.user._id && s.workshops[0]?.id === p.workshops[0]?.id) return;

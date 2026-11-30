@@ -198,8 +198,10 @@ test('Pravila cene: margin, VAT, waste and rounding are saved to the price setti
   await page.getByRole('tab', { name: 'Po m²' }).click();
   await page.getByRole('button', { name: 'Sačuvaj' }).click();
   await expect(page.getByRole('status')).toContainText('Sačuvana pravila cene');
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kroj-prices')!).state);
-  expect(saved).toMatchObject({ marginPct: 30, vatPct: 20, wastePct: 12.5, rounding: 'm2' });
+  const auth = { headers: { Authorization: `Bearer ${session.accessToken}` } };
+  const org = (await fetch(`${API}/organizations`, auth).then(r => r.json()))[0].id;
+  await expect.poll(async () => (await fetch(`${API}/organizations/${org}/store/prices`, auth).then(r => r.json())).data, { timeout: 10_000 })
+    .toMatchObject({ marginPct: 30, vatPct: 20, wastePct: 12.5, rounding: 'm2' });
 });
 
 test('Obračun uses the catalogue: the default hinge keeps its price, the other roles come from the old price list', async ({ browser }) => {
