@@ -26,6 +26,9 @@ describe('supplier price list import', () => {
     expect(r.items).toEqual({ cuttingPerM: 8000, worktopPiece: 1570000, delivery: 0, hingeSet: 42000 });
     expect(r.unknown).toEqual(['Iverica 18 hrast H1145 kom']);
   });
+  it('lesonit is the same board as HDF', () => {
+    expect(importPrices([['Naziv', 'Cena'], ['Lesonit 3 mm beli', '2.350']], DEFAULT_MATERIALS).sheets).toEqual({ hdf3: 235000 });
+  });
   it('without a header the price is the last numeric column', () => {
     expect(importPrices([['Iverica 18 W980', 6500]], DEFAULT_MATERIALS).sheets).toEqual({ 'iv18-w980': 650000 });
   });

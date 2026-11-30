@@ -35,7 +35,7 @@ export function AppShellDemo() {
   );
 }
 
-const PRICES = [['Iverica 18 W980', 'ploča', '6.500 RSD'], ['Iverica 18 U708', 'ploča', '8.900 RSD'], ['HDF 3 bela', 'ploča', '2.400 RSD'], ['Radna ploča 38 hrast', 'ploča', '14.500 RSD'], ['Kant ABS 2 mm', 'm', '190 RSD'], ['Rad — donji element', 'kom', '3.500 RSD']];
+const PRICES = [['Iverica 18 W980', 'ploča', '6.500 RSD'], ['Iverica 18 U708', 'ploča', '8.900 RSD'], ['Lesonit 3 beli', 'ploča', '2.400 RSD'], ['Radna ploča 38 hrast', 'ploča', '14.500 RSD'], ['Kant ABS 2 mm', 'm', '190 RSD'], ['Rad — donji element', 'kom', '3.500 RSD']];
 
 export function AdminShellDemo() {
   return (

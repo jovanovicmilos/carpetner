@@ -70,7 +70,7 @@ export function importPrices(rows: (string | number | null | undefined)[][], mat
       const d = decor(mm);
       if (!thick(mm.thickness)) return false;
       if (d) return words.includes(` ${d} `) || t.includes(d);
-      return mm.kind === 'hdf' ? /\bhdf\b/.test(t) : false;
+      return mm.kind === 'hdf' ? /\b(hdf|lesonit)\b/.test(t) : false; // lesonit = HDF (the workshop's word)
     });
     if (m) { out.sheets[m.id] = price; continue; }
     out.unknown.push(label);

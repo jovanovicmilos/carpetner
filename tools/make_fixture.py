@@ -53,7 +53,7 @@ elements = [
 materials = {
     "iv18-w980": {"id": "iv18-w980", "name": "Iverica 18 bela W980", "thickness": 18, "kind": "chipboard", "sheet": {"l": 2800, "w": 2070}, "grain": False},
     "iv18-u708": {"id": "iv18-u708", "name": "Iverica 18 siva U708", "thickness": 18, "kind": "chipboard", "sheet": {"l": 2800, "w": 2070}, "grain": False},
-    "hdf3": {"id": "hdf3", "name": "HDF 3 bela", "thickness": 3, "kind": "hdf", "sheet": {"l": 2800, "w": 2070}, "grain": False},
+    "hdf3": {"id": "hdf3", "name": "Lesonit 3 beli", "thickness": 3, "kind": "hdf", "sheet": {"l": 2800, "w": 2070}, "grain": False},
     "iv16-w980": {"id": "iv16-w980", "name": "Iverica 16 bela W980", "thickness": 16, "kind": "chipboard", "sheet": {"l": 2800, "w": 2070}, "grain": False},
 }
 rules = dict(carcassThickness=18, backMode="nailed", backReduction=4, frontGap=3, bottomMode="between", joint="screw",

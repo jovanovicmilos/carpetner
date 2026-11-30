@@ -22,7 +22,7 @@ export interface Supplier {
 export type SectionKey = Exclude<ImportSection, 'dobavljaci' | 'cenovnik'>;
 /** [key, title, text, catalogue category] — the left menu's item sections. */
 export const SECTIONS: [SectionKey, string, string, string][] = [
-  ['ploce', 'Ploče', 'Iverica, MDF, HDF, fronte i radne ploče. Slika je sken dekora — ista ide u 3D.', 'board'],
+  ['ploce', 'Ploče', 'Iverica, MDF, lesonit, fronte i radne ploče. Slika je sken dekora — ista ide u 3D.', 'board'],
   ['kant', 'Kant', 'ABS / PVC kant po debljini i dekoru. Cena po metru.', 'edge'],
   ['okov', 'Okov', 'Šarke, vođice, nogice, ručke, mehanizmi. Podrazumevani artikal svake uloge ulazi u obračun.', 'hardware'],
   ['repro', 'Repro materijal', 'Šrafovi, tiplovi, silikon, lajsne — ono što se troši na montaži.', 'consumable'],

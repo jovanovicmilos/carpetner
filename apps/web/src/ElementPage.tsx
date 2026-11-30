@@ -233,7 +233,7 @@ export function ElementPage() {
               <RuleSelect label="Pod" value={r.bottomMode} onChange={v => setRules({ bottomMode: v })} options={[
                 ['between', 'Između stranica'], ['under', 'Ispod stranica']]} />
               <RuleSelect label="Poleđina" value={r.backMode} onChange={v => setRules({ backMode: v })} options={[
-                ['nailed', `HDF 3 nabijena (−${r.backReduction} mm)`], ['groove', 'HDF 3 u nut', true], ['inset18', 'Iverica 18 upuštena', true]]} />
+                ['nailed', `Lesonit 3 nabijen (−${r.backReduction} mm)`], ['groove', 'Lesonit 3 u nut', true], ['inset18', 'Iverica 18 upuštena', true]]} />
               <LenField label="Fuga fronti (mm)" value={r.frontGap} unit="mm" onCommit={v => setRules({ frontGap: Math.max(0, Math.min(10, v)) })} />
               <RuleSelect label="Kant korpusa" value={String(r.carcassEdge.thickness)} onChange={v => setRules({ carcassEdge: { ...r.carcassEdge, thickness: Number(v) } })} options={[
                 ['0.8', '0,8 · samo prednja ivica'], ['2', 'ABS 2 · prednja ivica']]} />
