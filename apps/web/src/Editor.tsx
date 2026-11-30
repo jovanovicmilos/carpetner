@@ -48,9 +48,10 @@ import { RoomImportDialog } from './RoomImportDialog';
 import { FitCheck, FitOverlay, FitPanel } from './FitLayer';
 import { fileSlug } from './orderPackage';
 
-/** Grow a view box to 4:3 around its centre (the plan box is 4:3, so pan/zoom math stays 1:1). */
-const fit43 = (v: ViewBox): ViewBox => {
-  const w = Math.max(v.w, (v.h * 4) / 3), h = (w * 3) / 4;
+/** Grow a view box to the plan box's shape (`asp` = height / width) around its centre, so pan / zoom math stays 1:1.
+ *  The plan fills all free space right of the library (design 0fdd3b7, user 2026-11-30), so its shape is measured. */
+const fitAsp = (v: ViewBox, asp: number): ViewBox => {
+  const w = Math.max(v.w, v.h / asp), h = w * asp;
   return { x: v.x - (w - v.w) / 2, y: v.y - (h - v.h) / 2, w, h };
 };
 // Tailwind classes of design/screens/Main.html (docs/UI_KOMPONENTE.md). z-index per DESIGN_SPEC §3: status 20 · panel 28 · hint 29 ·
@@ -120,11 +121,13 @@ function EditorScreen() {
   const [cursor, setCursor] = useState<Point | null>(null);
   const [hover, setHover] = useState<Selection | null>(null);
   const [planW, setPlanW] = useState(0);
-  // Plan width in screen pixels, for pixel-exact labels and strokes (px prop).
+  const [planH, setPlanH] = useState(0);
+  const asp = planW && planH ? planH / planW : 0.75;
+  // Plan size in screen pixels: width for pixel-exact labels and strokes (px prop), height / width = the view's shape.
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setPlanW(el.clientWidth));
+    const ro = new ResizeObserver(() => { setPlanW(el.clientWidth); setPlanH(el.clientHeight); });
     ro.observe(el);
     return () => ro.disconnect();
   }, [project === null]);
@@ -175,12 +178,15 @@ function EditorScreen() {
   const fitPlace = places.find(p => p.n === fitPick);
   useEffect(() => { if (sel) setFitPick(null); }, [sel]);
   const bad = useMemo(() => new Set(issues.flatMap(i => i.ids)), [issues]);
-  const fitted = project ? fit43(fitView(project)) : DEFAULT_VIEW;
+  const fitted = project ? fitAsp(fitView(project), asp) : DEFAULT_VIEW;
   // design/screens/Main.html starts at a fixed 4.8 m view; fit only when the room does not fit in it.
-  const initial = project && !roomFits(project) ? fitted : DEFAULT_VIEW;
-  const currentView = view ?? initial;
-  // Fit once, then keep the view still while the user draws or drags (no jumps between clicks).
-  useEffect(() => { if (project && !view) setView(roomFits(project) ? DEFAULT_VIEW : fit43(fitView(project))); }, [project, view]);
+  const startView = () => (project && !roomFits(project) ? fitted : fitAsp(DEFAULT_VIEW, asp));
+  // The view keeps x, y and width; its height always follows the plan box.
+  const currentView = (({ x, y, w }) => ({ x, y, w, h: w * asp }))(view ?? startView());
+  // Fit once, then keep the view still while the user draws or drags (no jumps between clicks); the first fit is redone
+  // when the box gets its real size (until the user moves the view).
+  const autoView = useRef<ViewBox | null>(null);
+  useEffect(() => { if (project && (!view || view === autoView.current)) { const v = startView(); autoView.current = v; setView(v); } }, [project, view === null, asp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Wheel zoom around the cursor (native listener: React's wheel listener is passive).
   useEffect(() => {
@@ -854,7 +860,7 @@ function EditorScreen() {
         )}
 
         <main className="flex min-h-0 min-w-0 flex-auto flex-col">
-          <div className="flex min-h-0 flex-1 p-2.5">
+          <div className="flex min-h-0 flex-1">
             <div className="relative flex min-w-0 flex-1 items-center justify-center outline-none @container-size" ref={stageRef} tabIndex={0} onKeyDown={onKey}
               aria-label="Plan prostora. Prečice: Delete briše izabrano, Ctrl+Z poništava, Ctrl+D duplira, F prebacuje na drugu stranu zida, strelice pomeraju, Esc otkazuje."
               onPointerDown={ev => {
@@ -866,7 +872,7 @@ function EditorScreen() {
                 if (!t.closest('input, textarea, select, button, a, [data-pop]')) ev.currentTarget.focus({ preventScroll: true });
               }}>
               {/* The action bar and menu may stick out of the plan (near its edges); only the drawing is clipped. */}
-              <div className="relative aspect-[4/3] w-[min(100cqw,calc(100cqh*4/3))] flex-none touch-none rounded-lg border border-solid border-border bg-[#FAF8F4] select-none" ref={boxRef}>
+              <div className="absolute inset-0 touch-none bg-[#FAF8F4] select-none" data-plan="1" ref={boxRef}>
                 <Plan ref={svgRef} project={project} view={currentView} unit={unit} showWallUnits={showUp} selection={sel} bad={bad}
                   ghost={ghost} draft={mode === 'wall' && draft && cursor ? { from: draft.from, to: nextPt(draft.from, cursor) } : null}
                   onCornerDown={mode === 'select' && !armed ? (c, ev) => { claimPointer(ev); setView(currentView); /* auto-fit would follow the moving corner */ drag.current = { kind: 'corner', at: c, moved: false }; svgRef.current?.setPointerCapture(ev.pointerId); } : undefined}
