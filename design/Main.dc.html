@@ -205,7 +205,7 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
   </sc-if>
 
   <main style="flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column">
-    <div style="flex: 1; min-height: 0; padding: 10px; display: flex">
+    <div style="flex: 1; min-height: 0; display: flex">
       <div data-kbd="1" tabindex="0" aria-label="Plan prostora. Prečice: Delete briše izabrano, Ctrl+Z poništava, Ctrl+D duplira, F prebacuje na drugu stranu zida, strelice pomeraju, Esc otkazuje." onKeyDown="{{planKey}}" onPointerDown="{{shellDown}}" style="flex: 1; min-width: 0; position: relative; container-type: size; display: flex; align-items: center; justify-content: center; outline: none">
       <div data-plan="1" onPointerDown="{{planDown}}" onWheel="{{planWheel}}" onClick="{{planClick}}" onDoubleClick="{{planDbl}}" onPointerMove="{{planMove}}" onPointerUp="{{planUp}}" onPointerLeave="{{planLeave}}" onDragOver="{{planDragOver}}" onDragLeave="{{planDragLeave}}" onDrop="{{planDrop}}" onContextMenu="{{planCtx}}" style="{{planStyle}}">
         <svg viewBox="{{gridVB}}" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"><defs><pattern id="kgrid" width="500" height="500" patternUnits="userSpaceOnUse"><path d="M500 0H0V500" fill="none" stroke="#E4DFD5" stroke-width="{{gridSW}}"></path></pattern></defs><rect x="-60000" y="-60000" width="120000" height="120000" fill="url(#kgrid)"></rect></svg>
@@ -441,7 +441,13 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":920}}'>
-var X0 = -700, Y0 = -700, WW = 4800, WH = 3600;
+var X0 = -700, Y0 = -700, WW = 4800, WH = 3600, ASP = 0.75; // ASP = plan height / width, measured: the grid fills all free space right of the library (user 2026-11-30)
+function measurePlan(self) {
+  var el = document.querySelector('[data-plan="1"]'); if (!el) return;
+  var r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+  var a = r.height / r.width;
+  if (Math.abs(a - ASP) > 0.004) { ASP = a; self.setState({ asp: a }); }
+}
 var LOWC = '#EADBC4', UPC = 'rgba(46,107,78,0.10)', TALLC = '#D6BE98';
 // Katalog gotovih elemenata: svaki je samo podrazumevana konfiguracija istog parametarskog elementa.
 // front = raspored fronti (vidi FRONTS), h = visina fronte za sličicu (mm)
@@ -651,6 +657,10 @@ function layersMeet(a, b) { if (a === 'tall' || b === 'tall') return true; retur
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var me = this, first = true;
+    var tick = function () { measurePlan(me); if (first && document.querySelector('[data-plan="1"]')) { first = false; me.fit(); } };
+    setTimeout(tick, 0); setTimeout(tick, 300);
+    try { window.addEventListener('resize', tick); } catch (x) {}
     var ex = example();
     this.hist = [];
     this.nid = 100;
@@ -667,10 +677,10 @@ class Component extends DCLogic {
       ctx: function (e) { e.preventDefault(); e.stopPropagation(); var st = self.state; if (st.mode !== 'select' || st.armed) { self.ctxCancel(); return; } self.openMenuAt(e.currentTarget.closest('[data-plan]'), e.clientX, e.clientY, kind, id); }
     };
   }
-  syncView() { var v = this.state.view; X0 = v.x; Y0 = v.y; WW = v.w; WH = v.w * 0.75; }
+  syncView() { var v = this.state.view; X0 = v.x; Y0 = v.y; WW = v.w; WH = v.w * ASP; }
   zoomBy(f, p) {
     var v = this.state.view, w = clamp(v.w * f, 1200, 40000), k = w / v.w;
-    var c = p || { x: v.x + v.w / 2, y: v.y + v.w * 0.375 };
+    var c = p || { x: v.x + v.w / 2, y: v.y + v.w * ASP / 2 };
     this.setState({ view: { x: c.x - (c.x - v.x) * k, y: c.y - (c.y - v.y) * k, w: w } });
   }
   fit() {
@@ -679,8 +689,8 @@ class Component extends DCLogic {
     s.obs.forEach(function (o) { if (o.x !== undefined) { xs.push(o.x, o.x + o.w); ys.push(o.y, o.y + o.d); } });
     if (!xs.length) { this.setState({ view: { x: -700, y: -700, w: 4800 } }); return; }
     var x0 = Math.min.apply(null, xs) - 700, x1 = Math.max.apply(null, xs) + 700, y0 = Math.min.apply(null, ys) - 700, y1 = Math.max.apply(null, ys) + 700;
-    var w = Math.max(x1 - x0, (y1 - y0) * 4 / 3, 1200);
-    this.setState({ view: { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * 0.375, w: w } });
+    var w = Math.max(x1 - x0, (y1 - y0) / ASP, 1200);
+    this.setState({ view: { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * ASP / 2, w: w } });
   }
   panStart(e) {
     var s = this.state;
@@ -1117,7 +1127,7 @@ class Component extends DCLogic {
       hasPreview: hasPreview, previewStyle: previewStyle, previewLabelStyle: previewLabelStyle, previewLabel: previewLabel,
       isEmpty: s.walls.length === 0 && s.mode !== 'wall',
       drafting: s.mode === 'wall' && !!s.draft,
-      planStyle: 'position: relative; width: min(100cqw, calc(100cqh * 4 / 3)); aspect-ratio: 4 / 3; flex: none; background-color: #FAF8F4; border: 1px solid #DDD8CE; border-radius: 8px; overflow: hidden; touch-action: none; user-select: none; cursor: ' + (s.mode === 'wall' || s.armed ? 'crosshair' : (this.pan ? 'grabbing' : 'grab')),
+      planStyle: 'position: absolute; inset: 0; background-color: #FAF8F4; overflow: hidden; touch-action: none; user-select: none; cursor: ' + (s.mode === 'wall' || s.armed ? 'crosshair' : (this.pan ? 'grabbing' : 'grab')),
       gridVB: X0 + ' ' + Y0 + ' ' + WW + ' ' + WH, gridSW: String(WW / 900),
       zoomText: Math.round(4800 / WW * 100) + '%',
       zoomIn: function () { self.zoomBy(1 / 1.25); }, zoomOut: function () { self.zoomBy(1.25); }, zoomFit: function () { self.fit(); },

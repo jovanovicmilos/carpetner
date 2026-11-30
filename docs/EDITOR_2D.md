@@ -3,7 +3,7 @@
 Ekran: `design/Main.dc.html`. Radi kao prototip: u njegovom `<script>` delu je kompletna logika (geometrija, lepljenje, kolizije, crtanje zidova), pa je koristi kao referencu za `apps/web` i `packages/engine`.
 
 ## Raspored ekrana
-**Aplikacija preko celog ekrana, strana se nikad ne skroluje** (`height: 100vh; overflow: hidden`). Plan je uvek vidljiv i staje u slobodan prostor u razmeri 4:3 (`container-type: size`, širina `min(100cqw, 100cqh·4/3)`). **Nema trake alata ispod zaglavlja, nema stalnog desnog panela ni statusne trake** — sve kontrole plutaju nad planom, pa plan dobija ceo prostor između biblioteke i desne ivice.
+**Aplikacija preko celog ekrana, strana se nikad ne skroluje** (`height: 100vh; overflow: hidden`). Plan (mreža) zauzima **ceo slobodan prostor desno od biblioteke** do desne ivice i do dna (bez okvira i bez razmaka; izmena 2026-11-30, ranije 4:3): razmera prikaza = izmerena visina / širina plana (`ASP`), pa je 1 mm isti vodoravno i uspravno; „Uklopi“ uklapa prostoriju u tu razmeru, a promena veličine prozora ne pomera prikaz. **Nema trake alata ispod zaglavlja, nema stalnog desnog panela ni statusne trake** — sve kontrole plutaju nad planom, pa plan dobija ceo prostor između biblioteke i desne ivice.
 
 Elementi ekrana (svi nad planom, `position: absolute` u kontejneru plana, 8 px od ivice, bele kartice sa senkom `0 4px 14px rgba(28,27,25,.10)`, radijus 10):
 
