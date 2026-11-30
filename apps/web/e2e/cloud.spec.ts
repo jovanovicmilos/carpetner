@@ -57,3 +57,27 @@ test('data made in browser 1 is there in a fresh browser 2; the account wins ove
   await two.evaluate(() => localStorage.setItem('kroj.help', 'on'));
   await expect.poll(() => fetch(`${API}/me/store/prefs`, { headers: { Authorization: `Bearer ${session.accessToken}` } }).then(r => r.json()).then(r => r.data?.['kroj.help']), { timeout: 10_000 }).toBe('on');
 });
+
+test('projects live on the account: an old browser copy is sent and removed, the open project comes back after a reload', async ({ browser }) => {
+  const session = await workshopOwner();
+  const project = { ...example(), name: 'Kuhinja na nalogu' };
+  const page = await browserWith(browser, session, { 'kroj-project': { state: { project }, version: 0 } }, '/projekti');
+  const auth = { headers: { Authorization: `Bearer ${session.accessToken}` } };
+  const org = (await fetch(`${API}/organizations`, auth).then(r => r.json()))[0].id;
+  await expect.poll(async () => (await fetch(`${API}/organizations/${org}/projects`, auth).then(r => r.json())).map((p: { name: string }) => p.name), { timeout: 15_000 }).toContain('Kuhinja na nalogu');
+  await expect.poll(() => stored(page, 'kroj-project'), { timeout: 10_000 }).toBeNull();
+  expect(await stored(page, 'kroj-projects')).toBeNull();
+  await page.goto('/ponuda'); // a reload: nothing of the project in the browser, it comes from the account
+  await expect(page.getByText('Kuhinja na nalogu').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/ponuda$/);
+});
+
+test('signed out, a project is this tab only: a reload starts again', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(p => localStorage.setItem('kroj-project', JSON.stringify({ state: { project: p }, version: 0 })), { ...example(), name: 'Proba bez naloga' });
+  await page.goto('/projekat');
+  await expect(page.getByText('Proba bez naloga').first()).toBeVisible();
+  await page.evaluate(() => localStorage.removeItem('kroj-project')); // the copy a test (or an old browser) left: the app never writes it
+  await page.goto('/ponuda');
+  await expect(page).toHaveURL(/\/brzi-start$/);
+});

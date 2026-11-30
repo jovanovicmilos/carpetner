@@ -1,8 +1,9 @@
-// Current project + undo/redo history. Persisted in the browser.
-// localStorage is this browser's copy; signed in, projects are on the server (sync.ts).
+// Current project + undo/redo history, in memory (docs/BACKEND_MIGRATION.md step 4): signed in, projects are on the
+// server (sync.ts) and the open one comes back after a reload through the preference `kroj.open`; signed out it is this
+// tab's demo. A project kept by a browser from before step 4 (`kroj-project`) is taken in once (removed by sync.ts after
+// it reached the account).
 import { fromDataModel, keepConfirmations, type DataModelProject, type Project, type ProjectMarks } from 'engine';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 
 const HISTORY = 60; // docs/EDITOR_2D.md
 
@@ -37,7 +38,7 @@ const fitDrawers = (p: Project): Project => !p.elements.some(e => e.kind === 'dr
     }) };
 const plainBand = (p: Project): Project => fitDrawers(band(p));
 
-export const useProject = create<ProjectState>()(persist((set, get) => ({
+export const useProject = create<ProjectState>()((set, get) => ({
   project: null,
   past: [],
   future: [],
@@ -56,13 +57,12 @@ export const useProject = create<ProjectState>()(persist((set, get) => ({
     const { past, project, future } = get();
     if (future.length && project) set({ project: future[0], past: [...past, project], future: future.slice(1) });
   },
-}), {
-  name: 'kroj-project',
-  partialize: s => ({ project: s.project }),
-  // A project in the docs/DATA_MODEL.md format (flat walls, e.g. the fixture) is converted on load.
-  merge: (saved, current) => {
-    const p = (saved as { project?: Project | DataModelProject | null })?.project;
-    const project = p && !('room' in p) ? fromDataModel(p) : (p as Project | null) ?? null;
-    return { ...current, project: project && plainBand(project) };
-  },
 }));
+
+/** A project in the docs/DATA_MODEL.md format (flat walls, e.g. the fixture) is converted. */
+export const loadedProject = (p: Project | DataModelProject): Project => plainBand('room' in p ? p : fromDataModel(p));
+export const LEGACY_PROJECT = 'kroj-project';
+try {
+  const p = (JSON.parse(localStorage.getItem(LEGACY_PROJECT) ?? 'null') as { state?: { project?: Project | DataModelProject | null } } | null)?.state?.project;
+  if (p) useProject.setState({ project: loadedProject(p) });
+} catch { /* private mode or a broken copy */ }

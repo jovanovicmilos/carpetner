@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 /** The example kitchen (fixtures/kuhinja-petrovic.json, data-model form), fresh for every test. */
 export const example = () => JSON.parse(readFileSync(new URL('../../../fixtures/kuhinja-petrovic.json', import.meta.url), 'utf8')).project;
 
-/** Opens the app with this project stored (the store reads localStorage on load) and goes to `path`. */
+/** Opens the app with this project (the store takes an old `kroj-project` copy in at start) and goes to `path`. */
 export async function open(page: Page, path: string, project = example(), extra: Record<string, string> = {}) {
   await page.goto('/');
   await page.evaluate(([p, x]) => {
@@ -14,6 +14,11 @@ export async function open(page: Page, path: string, project = example(), extra:
     for (const [k, v] of Object.entries(x as Record<string, string>)) localStorage.setItem(k, v);
   }, [project, extra] as const);
   await page.goto(path);
+}
+
+/** Goes to `path` inside the app (no reload): signed out, the open project lives only in the tab (docs/BACKEND_MIGRATION.md step 4). */
+export async function go(page: Page, path: string) {
+  await page.evaluate(p => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
 }
 
 /**

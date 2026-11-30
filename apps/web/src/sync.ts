@@ -7,9 +7,10 @@
 // answers 409 and this side merges (engine merge3: base = last server data seen here, mine, theirs) and sends again.
 // shortcut: the merge base lives in memory — after a reload with unsent edits, this side's version wins those fields.
 import { merge3, type Project } from 'engine';
+import { create } from 'zustand';
 import { api, ApiError, loadWorkshops, useSession } from './session';
-import { useProjects, type StoredProject } from './projects';
-import { useProject } from './store';
+import { LEGACY_PROJECTS, useProjects, type StoredProject } from './projects';
+import { LEGACY_PROJECT, loadedProject, useProject } from './store';
 
 interface ListItem { id: string; clientId?: string; name: string; customer: string; updatedAt: string; resume?: StoredProject['resume'] }
 
@@ -62,8 +63,22 @@ async function push() {
       bases.set(r.id, e.project);
       useProjects.setState(s => s.list[id] ? { list: { ...s.list, [id]: { ...s.list[id], serverId: r.id, serverUpdatedAt: r.updatedAt, pushedAt: sent } } } : s);
     }
+    // Everything of this browser is on the account: the old browser copies (before step 4) go.
+    if (pulled && !Object.values(useProjects.getState().list).some(dirty)) try { localStorage.removeItem(LEGACY_PROJECT); localStorage.removeItem(LEGACY_PROJECTS); } catch { /* private mode */ }
   } catch { /* offline or signed out: tried again on the next change */ }
   finally { running = false; if (again) { again = false; void push(); } }
+}
+let pulled = false;
+/** Signed in: false until the account's projects are here (the app waits instead of sending project routes to Brzi start). */
+export const useProjectsReady = create<{ ready: boolean }>()(() => ({ ready: !useSession.getState().session }));
+/** The open project's id, a preference (on the account through remote.ts): after a reload the same project opens again. */
+const OPEN = 'kroj.open';
+function reopen() {
+  if (useProject.getState().project) return;
+  let id: string | null = null;
+  try { id = localStorage.getItem(OPEN); } catch { /* private mode */ }
+  const e = id ? useProjects.getState().list[id] : undefined;
+  if (e) useProject.getState().setProject(loadedProject(e.project));
 }
 
 export async function pull() {
@@ -80,6 +95,8 @@ export async function pull() {
     if (local && local[1].serverUpdatedAt === it.updatedAt) continue;
     await refresh(it.id); // edited here since: merged with this side's edits
   }
+  pulled = true;
+  reopen();
   void push(); // projects made here before signing in go to the workshop (or the customer's account)
 }
 
@@ -105,6 +122,9 @@ export async function deleteProject(id: string, confirm: { password?: string; na
 
 /** Starts syncing (once, from main.tsx). */
 export function startSync() {
+  const remember = (id?: string) => { if (id) try { localStorage.setItem(OPEN, id); } catch { /* private mode */ } };
+  remember(useProject.getState().project?.id); // a project taken in from an old browser copy at start
+  useProject.subscribe((s, p) => { if (s.project && s.project.id !== p.project?.id) remember(s.project.id); });
   useProjects.subscribe(() => {
     if (!target() || skipDelete) return;
     clearTimeout(timer);
@@ -113,8 +133,10 @@ export function startSync() {
   // Signed out or another account signed in: synced projects leave this browser (they stay on the server).
   useSession.subscribe((s, prev) => {
     if (prev.session && s.session?.user._id !== prev.session.user._id) dropLocal(id => !!useProjects.getState().list[id].serverId);
+    if (!s.session) useProjectsReady.setState({ ready: true });
   });
-  if (useSession.getState().session) void loadWorkshops().then(pull).catch(() => {});
+  const done = () => useProjectsReady.setState({ ready: true }); // also offline: the app opens with what it has
+  if (useSession.getState().session) void loadWorkshops().then(pull).then(done, done);
   // Live: the open project follows edits made elsewhere (the other side of a shared session, another device).
   window.setInterval(() => {
     const open = useProject.getState().project, e = open && useProjects.getState().list[open.id];

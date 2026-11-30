@@ -1,4 +1,4 @@
-import { lazy, StrictMode, Suspense } from 'react';
+import { lazy, StrictMode, Suspense, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
@@ -36,7 +36,7 @@ import { Pregled } from './Pregled';
 import { GalleryPage, KitchenPage, WorkshopsPage } from './Site';
 import { HomePage } from './SiteHome';
 import { saveResume } from './projects';
-import { startSync } from './sync';
+import { startSync, useProjectsReady } from './sync';
 import { startRemote } from './remote';
 
 startSync();
@@ -53,11 +53,18 @@ function ResumeTracker() {
   return null;
 }
 
+/** Signed in, the account's projects arrive first (docs/BACKEND_MIGRATION.md step 4): no screen redirects before they are here. */
+function ProjectsGate({ children }: { children: ReactNode }) {
+  const ready = useProjectsReady(s => s.ready);
+  return ready ? children : <p role="status" className="m-0 grid h-dvh place-items-center text-muted-foreground">Učitavam projekte…</p>;
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <TooltipProvider>
     <BrowserRouter>
       <ResumeTracker />
+      <ProjectsGate>
       <Routes>
         <Route path="/projekti" element={<ProjectsPage />} />
         <Route path="/brzi-start" element={<QuickStart />} />
@@ -107,6 +114,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/ai-predlog" element={<AiProposalPage />} />
         {SiteAssets && <Route path="/dev/site-assets" element={<Suspense><SiteAssets /></Suspense>} />}
       </Routes>
+      </ProjectsGate>
     </BrowserRouter>
     </TooltipProvider>
   </StrictMode>,

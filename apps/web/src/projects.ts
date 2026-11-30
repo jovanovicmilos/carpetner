@@ -3,11 +3,10 @@
 // Resume = the last project screen per project (route + label), saved on every screen change, plus what each screen
 // remembers (`ui`: selection, zoom / pan, tab — useResumed).
 // Signed in, sync.ts copies the list to the workshop's projects on the server (serverId / pushedAt below); signed out it is
-// this browser's storage only (localStorage `kroj-projects`).
+// this tab's memory only (docs/BACKEND_MIGRATION.md step 4; an old `kroj-projects` copy is taken in once, see below).
 import type { Project } from 'engine';
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { useProject } from './store';
 
 export interface Resume { path: string; label: string; at: string; ui?: Record<string, unknown> }
@@ -17,10 +16,14 @@ export interface StoredProject {
   serverId?: string; serverUpdatedAt?: string; pushedAt?: string;
 }
 
-export const useProjects = create<{ list: Record<string, StoredProject>; remove: (id: string) => void }>()(persist(
+export const useProjects = create<{ list: Record<string, StoredProject>; remove: (id: string) => void }>()(
   set => ({ list: {}, remove: id => set(s => { const { [id]: _, ...list } = s.list; return { list }; }) }),
-  { name: 'kroj-projects' },
-));
+);
+export const LEGACY_PROJECTS = 'kroj-projects';
+try {
+  const list = (JSON.parse(localStorage.getItem(LEGACY_PROJECTS) ?? 'null') as { state?: { list?: Record<string, StoredProject> } } | null)?.state?.list;
+  if (list) useProjects.setState({ list });
+} catch { /* private mode or a broken copy */ }
 
 /** A new id for a project made now (Brzi start, empty room, AI). */
 export const newProjectId = () => `p-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;

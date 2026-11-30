@@ -1,6 +1,6 @@
 // Konfigurator: undo / redo, parts from leftover boards, resizable side panels, 3D tab centred.
 import { expect, test } from '@playwright/test';
-import { drawnBox, open, orbit } from './util';
+import { drawnBox, go, open, orbit } from './util';
 
 test('undo / redo with the buttons and Ctrl+Z / Ctrl+Shift+Z', async ({ page }) => {
   await open(page, '/prilagodjeni?element=D4');
@@ -30,10 +30,10 @@ test('a cut-list line: change the count, delete it, bring it back; shown on the 
   await page.locator('[data-slot="popover-content"][data-state="open"]').getByRole('button', { name: 'Obriši deo', exact: true }).click();
   await expect(page.getByText('obrisan', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Sačuvaj izmene' }).click();
-  await page.goto('/element/D4');
+  await go(page, '/element/D4');
   await expect(page.getByText('bilo 2')).toBeVisible();
   await expect(page.getByText('obrisan', { exact: true })).toBeVisible();
-  await page.goto('/prilagodjeni?element=D4');
+  await go(page, '/prilagodjeni?element=D4');
   await edit();
   await page.locator('[data-slot="popover-content"][data-state="open"]').getByRole('button', { name: 'Vrati kako je bilo' }).click();
   await expect(page.getByText('bilo 2')).toHaveCount(0);

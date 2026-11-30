@@ -111,7 +111,13 @@ interface CatalogState { org: string | null; items: CatalogItem[]; suppliers: Su
 export const useCatalog = create<CatalogState>()(() => ({ org: null, items: [], suppliers: [], loaded: false, error: null, migrated: false }));
 
 /** Loads the signed-in workshop's catalogue (archived too: the Arhivirano filter is local) and suppliers. */
-export async function loadCatalog() {
+let loadingCatalog: Promise<void> | null = null;
+/** Loads the catalogue; calls made while one load runs share it (the one-time moves must not run twice). */
+export function loadCatalog() {
+  loadingCatalog ??= doLoadCatalog().finally(() => { loadingCatalog = null; });
+  return loadingCatalog;
+}
+async function doLoadCatalog() {
   const org = useSession.getState().workshops[0]?.id ?? null;
   if (!org) return void useCatalog.setState({ org: null, items: [], suppliers: [], loaded: true, error: null });
   try {
