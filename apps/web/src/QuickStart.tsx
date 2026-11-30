@@ -3,6 +3,7 @@
 import {
   autoLayout, DEFAULT_ELEMENT_MATERIALS, DEFAULT_MATERIALS, DEFAULT_QUOTE, DEFAULT_RULES, heightToCeiling, islandOf, PRESETS,
   quickStartRoom, quote, type Element, type Project, type QuickStartInput, type Shape, type Unit,
+  customerKindOf,
 } from 'engine';
 import { Suspense, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -56,6 +57,7 @@ export function QuickStart() {
   const [want, setWant] = useState<Want>({ dw: true, fridge: true, up: true, ceil: false, ovenTall: false, isl: false });
   const [mat, setMat] = useState<(typeof MATS)[number]['id']>('last');
   const [info, setInfo] = useState({ name: '', customer: '', city: '' });
+  const [kind, setKind] = useState<'person' | 'company' | null>(null);
   const [unit, setUnit] = useState<Unit>('mm');
   const [open, setOpen] = useState<Partial<Record<Sec, boolean>>>({ shape: true, walls: true });
   const [view, setView] = useState<'plan' | '3d'>('plan');
@@ -74,7 +76,7 @@ export function QuickStart() {
   };
   const layout = autoLayout(input, PRESETS[preset], DEFAULT_ELEMENT_MATERIALS);
   const base: Project = {
-    id: 'quick-start', name: 'Brzi start', unit, presetId: preset, customer: [info.customer, info.city].filter(Boolean).join(', ') || undefined,
+    id: 'quick-start', name: 'Brzi start', unit, presetId: preset, customer: info.customer.trim() || undefined, ...(kind && { customerKind: kind }),
     room: { ...quickStartRoom(input), height: m.h }, elements: layout.elements, rules: DEFAULT_RULES, materials: DEFAULT_MATERIALS,
     opening: { kind: useWorkshop.getState().opening },
   };
@@ -94,7 +96,7 @@ export function QuickStart() {
   ];
 
   const create = (path: string) => {
-    const name = info.name.trim() || `Kuhinja ${shape === 'I' ? 'ravna' : shape === 'L' ? 'ugaona (L)' : 'U'}`;
+    const name = [info.name.trim() || `Kuhinja ${shape === 'I' ? 'ravna' : shape === 'L' ? 'ugaona (L)' : 'U'}`, info.city.trim()].filter(Boolean).join(', '); // "Kuhinja, Novi Sad" under the customer
     setProject({ ...project, id: newProjectId(), name });
     navigate(path);
   };
@@ -151,6 +153,8 @@ export function QuickStart() {
             <Input type="text" value={info[k]} placeholder={ph} onChange={ev => setInfo({ ...info, [k]: ev.target.value })} className="font-normal" />
           </label>
         ))}
+        {info.customer.trim() && <SegmentedControl label="Kupac je" className="col-span-full" itemClass="flex-1" value={kind ?? customerKindOf({ customer: info.customer })}
+          onChange={setKind} options={[['person', 'Fizičko lice'], ['company', 'Firma']]} />}
       </div>
     )],
     ['shape', 'Oblik', shapeName + (want.isl ? ' + ostrvo' : ''), (

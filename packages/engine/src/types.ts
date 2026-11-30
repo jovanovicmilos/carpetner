@@ -4,6 +4,8 @@ export type Unit = 'mm' | 'cm';
 
 export interface Project {
   id: string; name: string; customer?: string; organizationId?: string;
+  /** Person or company the kitchen is made for (Projekti shows the customer as the title); missing = guessed from the name. */
+  customerKind?: 'person' | 'company';
   unit: Unit;
   presetId: 'en1116' | 'iso3055' | 'workshop' | 'none';
   room: Room;

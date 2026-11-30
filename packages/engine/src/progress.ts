@@ -80,3 +80,7 @@ export function keepConfirmations(prev: Project, next: Project): Project {
   const { cutListChecked: _a, cutListSent: _b, priced: _p, offerSent: _o, ...marks } = next.marks ?? {};
   return { ...next, elements, ...(next.marks ? { marks } : {}) };
 }
+
+/** Person or company: the stored choice, else a company when the name carries d.o.o. / doo / a.d. / s.r. / str. */
+export const customerKindOf = (p: Pick<Project, 'customer' | 'customerKind'>): 'person' | 'company' =>
+  p.customerKind ?? (/(^|[\s,])(d\.?\s?o\.?\s?o\.?|a\.\s?d\.?|s\.\s?r\.?|str\.)(?=$|[\s,])/i.test(p.customer ?? '') ? 'company' : 'person');

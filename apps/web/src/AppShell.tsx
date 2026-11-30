@@ -2,7 +2,7 @@
 // signed in (Projekti · the open project; plan chip, Upiti envelope icon, "Radionica" gear-icon menu (user 2026-11-24) where "Pomoć" was, avatar); row 2 = project bar,
 // whenever a project is open, on every workshop screen (user 2026-11-21: also on Cenovnik, Materijali…; a step takes you back). Workshop pages (Cenovnik, Materijali…) sit in AdminLayout under row 1.
 // The old "Pomoć" button is gone: "Pomoć na ekranu" is a switch in the Radionica menu and in the admin side menu.
-import { projectProgress, type StepProgress, type Unit } from 'engine';
+import { customerKindOf, projectProgress, type StepProgress, type Unit } from 'engine';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useMatch, useNavigate } from 'react-router';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
@@ -18,7 +18,7 @@ import { usePartner } from './partner';
 import { ProjectChat } from './SessionPanel';
 import { api, signOut, useSession } from './session';
 import { markProject, useProject } from './store';
-import { STEP_DONE, STEP_TODO } from './ui';
+import { SegmentedControl, STEP_DONE, STEP_TODO } from './ui';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Check, ChevronRight } from 'lucide-react';
@@ -170,8 +170,10 @@ export function ProjectBar({ step }: { step?: number }) {
               <Input value={project.name} placeholder="npr. Kuhinja Petrović" onChange={e => change(p => ({ ...p, name: e.target.value }), false)} />
             </label>
             <label className="flex flex-col gap-1 text-[13px] font-medium">Kupac
-              <Input value={project.customer ?? ''} placeholder="Ime i prezime kupca" onChange={e => change(p => ({ ...p, customer: e.target.value }), false)} />
+              <Input value={project.customer ?? ''} placeholder="Ime i prezime ili naziv firme" onChange={e => change(p => ({ ...p, customer: e.target.value }), false)} />
             </label>
+            <SegmentedControl label="Kupac je" className="w-full" itemClass="flex-1" value={customerKindOf(project)}
+              onChange={k => change(p => ({ ...p, customerKind: k }), false)} options={[['person', 'Fizičko lice'], ['company', 'Firma']]} />
           </PopoverContent>
         </Popover>
         <span className="text-[12px] whitespace-nowrap text-muted-foreground"><strong className="font-semibold text-accent-ink">{progress.percent} % urađeno</strong> · sledeće: {progress.next}</span>

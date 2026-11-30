@@ -1,6 +1,6 @@
 // Projekti (design/Projekti.dc.html, docs/TOK_PROJEKTA.md): the start screen after login; logo in every header.
 // "Nastavi gde si stao" = the last edited project, opened on the screen it was left on; cards with progress, filters, search, order.
-import { projectProgress, roomWalls, wallGeoms, type Project, type ProjectProgress } from 'engine';
+import { projectProgress, roomWalls, wallGeoms, type Project, type ProjectProgress, customerKindOf } from 'engine';
 import { Fragment, useState } from 'react';
 import { ArrowRight, Plus, SearchIcon, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -28,12 +28,34 @@ type Sort = 'edited' | 'pct' | 'name';
 const SHAPE = ['', 'prava', 'ugaona', 'U oblik'];
 const rsd = (p: number) => `${Math.round(p / 100).toLocaleString('sr-Latn')} RSD`;
 
-/** "Kupac: Petrović · ugaona, 3200 × 2400": the walls that carry units, by inner length. */
+/** "Kuhinja · ugaona, 3200 × 2400" under the customer: the project's name, then the walls that carry units by inner length. */
 function meta(p: Project) {
   const g = wallGeoms(p.room), used = roomWalls(p.room).filter(w => p.elements.some(e => e.wallId === w.id)).map(w => g[w.id].inner);
   if (used.length === 2) used.sort((a, b) => b - a); // L: the longer wall first, as the design ("3200 × 2400")
   const shape = used.length ? `${SHAPE[used.length] ?? `${used.length} zida`}, ${used.join(' × ')}` : 'prazan prostor';
-  return p.customer ? `Kupac: ${p.customer} · ${shape}` : shape;
+  return p.customer?.trim() ? `${p.name} · ${shape}` : shape;
+}
+
+/** Card / banner title (design 6f04c52, user: "ne koja je kuhinja, već koji je čovek ili firma kojoj se radi"): the customer with a
+ *  person / company icon; no customer yet = the project name, muted, with "Dodaj kupca". */
+function Title({ p, className, onAdd, dark }: { p: Project; className: string; onAdd?: () => void; dark?: boolean }) {
+  const who = p.customer?.trim();
+  if (!who) return (
+    <div className="flex min-w-0 items-baseline gap-2">
+      <span className={cn(className, 'truncate', dark ? 'text-on-dark-muted' : 'text-muted-foreground')}>{p.name || 'Bez naziva'}</span>
+      {onAdd && <Button variant="link" size="none" className={cn('text-[13px] font-medium', dark && 'text-accent-on-dark')} onClick={onAdd}>Dodaj kupca</Button>}
+    </div>
+  );
+  const firm = customerKindOf(p) === 'company';
+  return (
+    <span className={cn(className, 'flex min-w-0 items-center gap-2')}>
+      <svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label={firm ? 'Firma' : 'Fizičko lice'} className={cn('flex-none', dark ? 'text-on-dark-muted' : 'text-muted-foreground')}>
+        {firm ? <path d="M4 21V5l8-2v18M12 9h8v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          : <><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>}
+      </svg>
+      <span className="truncate">{who}</span>
+    </span>
+  );
 }
 const isDone = (p: Project, pr: ProjectProgress) => pr.percent >= 100 || !!p.marks?.offerAccepted;
 const onOffer = (pr: ProjectProgress) => pr.steps[5].status !== 'todo';
@@ -122,8 +144,9 @@ export function ProjectsPage() {
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const pass = (f: Filter, x: (typeof all)[number]) => f === 'all' || (f === 'run' && !isDone(x.project, x.pr)) || (f === 'offer' && onOffer(x.pr) && !isDone(x.project, x.pr)) || (f === 'done' && isDone(x.project, x.pr));
   const needle = q.trim().toLowerCase();
-  const shown = all.filter(x => pass(filter, x) && (!needle || `${x.project.name} ${x.project.customer ?? ''}`.toLowerCase().includes(needle)))
-    .sort((a, b) => (sort === 'pct' ? b.pr.percent - a.pr.percent : sort === 'name' ? a.project.name.localeCompare(b.project.name, 'sr') : 0));
+  const who = (p: Project) => p.customer?.trim() || p.name;
+  const shown = all.filter(x => pass(filter, x) && (!needle || `${x.project.customer ?? ''} ${x.project.name}`.toLowerCase().includes(needle)))
+    .sort((a, b) => (sort === 'pct' ? b.pr.percent - a.pr.percent : sort === 'name' ? who(a.project).localeCompare(who(b.project), 'sr') : 0));
   const last = all[0];
   const open = (s: StoredProject) => {
     if (current?.id !== s.project.id) setProject(s.project);
@@ -150,7 +173,7 @@ export function ProjectsPage() {
           <section aria-label="Poslednji projekat" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-7 gap-y-[18px] rounded-[14px] bg-dark px-6 py-[22px] text-background">
             <div className="flex min-w-0 flex-col gap-2.5">
               <div className="flex items-center text-[12px] font-semibold tracking-[0.08em] text-accent-on-dark uppercase">Nastavi gde si stao<Tip k="projects.resume" align="right" /></div>
-              <h2 className="m-0 truncate text-[24px]">{last.project.name}</h2>
+              <h2 className="m-0 min-w-0"><Title p={last.project} className="text-[24px]" dark onAdd={() => open(last)} /></h2>
               <div className="text-[14px] text-on-dark-muted">{meta(last.project)} · menjano {editedText(last.updatedAt)}</div>
               <div className="mt-1 flex flex-wrap items-center gap-1"><Dots pr={last.pr} big dark /></div>
             </div>
@@ -181,7 +204,7 @@ export function ProjectsPage() {
           <label className="flex items-center gap-2 text-sm font-medium">Redosled
             <Select value={sort} onValueChange={v => setSort(v as Sort)}>
               <SelectTrigger aria-label="Redosled" className="bg-white font-normal"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="edited">Poslednje menjano</SelectItem><SelectItem value="pct">Najviše urađeno</SelectItem><SelectItem value="name">Po nazivu</SelectItem></SelectContent>
+              <SelectContent><SelectItem value="edited">Poslednje menjano</SelectItem><SelectItem value="pct">Najviše urađeno</SelectItem><SelectItem value="name">Po kupcu</SelectItem></SelectContent>
             </Select>
           </label>
         </div>
@@ -194,7 +217,7 @@ export function ProjectsPage() {
               <article key={x.project.id} aria-label={x.project.name} className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-sm">
                 <div className="flex items-start gap-2.5">
                   <div className="min-w-0 flex-1">
-                    <h3 className="m-0 truncate text-[17px]">{x.project.name}</h3>
+                    <h3 className="m-0 min-w-0"><Title p={x.project} className="text-[18px]" onAdd={() => open(x)} /></h3>
                     <div className="mt-0.5 text-[13px] text-muted-foreground">{meta(x.project)}</div>
                   </div>
                   <Badge variant={done ? 'ok' : 'neutral'} className={cn(!done && 'bg-accent-soft text-accent-ink')}>{badge}</Badge>

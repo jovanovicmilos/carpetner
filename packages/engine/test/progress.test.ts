@@ -1,6 +1,6 @@
 // docs/TOK_PROJEKTA.md: step status from the data + marks, percent = Σ weight × part.
 import { describe, expect, it } from 'vitest';
-import { keepConfirmations, projectProgress, type Project } from '../src';
+import { customerKindOf, keepConfirmations, projectProgress, type Project } from '../src';
 import { project as fixture } from './fixtureProject';
 
 const WAITING = ['D5', 'G3', 'G4', 'V1'];
@@ -46,5 +46,13 @@ describe('project progress', () => {
     expect(keepConfirmations(sent, confirm)).toBe(confirm);
     const rules = keepConfirmations(sent, { ...sent, rules: { ...sent.rules, frontGap: 4 } });
     expect(rules.elements.some(e => e.confirmedAt)).toBe(false);
+  });
+});
+
+describe('customerKindOf', () => {
+  it('a company by d.o.o. / doo / a.d. / s.r. / str., else a person; the stored choice wins', () => {
+    for (const c of ['Nikolić gradnja d.o.o.', 'Enterijer Ilić doo', 'Hrast a.d.', 'Stolarija s.r.', 'Ivan str.']) expect(customerKindOf({ customer: c }), c).toBe('company');
+    for (const c of ['Marko Petrović', 'Dodović', undefined]) expect(customerKindOf({ customer: c }), String(c)).toBe('person');
+    expect(customerKindOf({ customer: 'Marko Petrović', customerKind: 'company' })).toBe('company');
   });
 });
