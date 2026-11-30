@@ -150,7 +150,7 @@ export function LibraryPage() {
                 </tbody>
               </table>
             </div>
-            <Link to="/admin/cenovnik" className="inline-flex items-center mt-[12px] text-[14px] min-h-[44px] py-0 px-[14px] rounded-[6px] border border-dashed border-[#8A8378] bg-white text-[#1C1B19] no-underline">+ Dodaj materijal iz cenovnika</Link>
+            <Link to="/admin/katalog/ploce" className="inline-flex items-center mt-[12px] text-[14px] min-h-[44px] py-0 px-[14px] rounded-[6px] border border-dashed border-[#8A8378] bg-white text-[#1C1B19] no-underline">+ Dodaj materijal u katalog</Link>
           </section>
 
           <aside aria-label="Izabrani materijal" className="flex-[1_1_320px] bg-white border border-[#DDD8CE] rounded-[10px] p-[18px] flex flex-col gap-[12px]">

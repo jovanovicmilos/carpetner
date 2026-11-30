@@ -1,10 +1,10 @@
 // Katalog i cene in the browser (docs/ADMIN_KATALOG.md): the workshop's catalogue and suppliers, loaded from the server
 // (apps/api/src/catalog.ts) and kept in memory only — the server is the source of truth (docs/BACKEND_MIGRATION.md).
 // Sections, groups and labels follow design/src/katalog/data.js; stored values follow the API / import templates.
-import { buildPriceList, PRICE_ROLES, type ImportSection } from 'engine';
+import { buildPriceList, catalogFromPriceList, EXAMPLE_PRICES, PRICE_ROLES, type ImportSection } from 'engine';
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
-import { usePrices, type PriceSettings } from './prices';
+import { usePrices, workshopMaterials, type PriceSettings } from './prices';
 import { PIC, type PicPath } from './catalogPic';
 import { api, ApiError, useSession } from './session';
 
@@ -106,8 +106,9 @@ export function drawing(i: CatalogItem, items: CatalogItem[]): PicPath[] {
   return PIC(kind[s] ?? (i.category === 'appliance' ? 'oven' : i.category === 'consumable' ? 'tube' : 'hinge'), '#E8E9EB');
 }
 
-interface CatalogState { org: string | null; items: CatalogItem[]; suppliers: Supplier[]; loaded: boolean; error: string | null }
-export const useCatalog = create<CatalogState>()(() => ({ org: null, items: [], suppliers: [], loaded: false, error: null }));
+/** `migrated`: the workshop's old price list is in the catalogue (step 5) — from then on the catalogue alone prices quotes. */
+interface CatalogState { org: string | null; items: CatalogItem[]; suppliers: Supplier[]; loaded: boolean; error: string | null; migrated: boolean }
+export const useCatalog = create<CatalogState>()(() => ({ org: null, items: [], suppliers: [], loaded: false, error: null, migrated: false }));
 
 /** Loads the signed-in workshop's catalogue (archived too: the Arhivirano filter is local) and suppliers. */
 export async function loadCatalog() {
@@ -116,8 +117,39 @@ export async function loadCatalog() {
   try {
     const [items, suppliers] = await Promise.all([
       api<CatalogItem[]>('GET', `/organizations/${org}/catalog?archived=1`), api<Supplier[]>('GET', `/organizations/${org}/suppliers?archived=1`)]);
-    useCatalog.setState({ org, items, suppliers, loaded: true, error: null });
+    const migrated = await migrateOnce(org, items);
+    const fresh = migrated === 'now' ? await api<CatalogItem[]>('GET', `/organizations/${org}/catalog?archived=1`) : items;
+    useCatalog.setState({ org, items: fresh, suppliers, loaded: true, error: null, migrated: !!migrated });
   } catch (e) { useCatalog.setState({ org, loaded: true, error: e instanceof ApiError ? e.code : 'offline' }); }
+}
+
+const SECTION_OF: Record<string, ImportSection> = { board: 'ploce', edge: 'kant', hardware: 'okov', consumable: 'repro', service: 'usluge', appliance: 'aparati' };
+/**
+ * Step 5 of docs/ADMIN_KATALOG.md, once per workshop (flag: store key `catalogMigrated`): the old price list (the server's
+ * copy of "prices", else this browser's) becomes catalogue items, one default per role that has no default yet, through the
+ * import route (it matches by code / name, so a second run changes nothing). Returns 'now' when it ran, true when done before.
+ * shortcut: MaterialLooks (3D textures) stay in Materijali za 3D; they move into board items' pictures later.
+ */
+async function migrateOnce(org: string, items: CatalogItem[]): Promise<'now' | boolean> {
+  const flag = `/organizations/${org}/store/catalogMigrated`;
+  const done = await api('GET', flag).then(() => true, e => !(e instanceof ApiError && e.status === 404));
+  if (done) return true;
+  const server = await api<{ data: PriceSettings }>('GET', `/organizations/${org}/store/prices`).then(r => r.data, () => null);
+  const settings = { ...usePrices.getState(), ...server, prices: { ...EXAMPLE_PRICES, ...(server ?? usePrices.getState()).prices } };
+  const mats = workshopMaterials(settings);
+  const have = new Set(items.filter(i => i.isDefault && i.role && !i.archived).map(i => i.role));
+  const add = catalogFromPriceList(settings.prices, Object.fromEntries(Object.entries(mats).map(([id, m]) => [id, m.name]))).filter(i => !have.has(i.role)).map(i => {
+    const m = i.category === 'board' && i.code ? mats[i.code] : undefined;
+    const t = /^edgingPerM\[(.+)\]$/.exec(i.role ?? '')?.[1];
+    return { ...i, ...(m && { sub: m.kind === 'hdf' ? 'ledja' : m.kind === 'worktop' ? 'radna-ploca' : m.kind === 'mdf' ? 'mdf' : 'iverica' }),
+      attrs: m ? { debljina_mm: m.thickness, ...(m.sheet && { duzina_mm: m.sheet.l, sirina_mm: m.sheet.w }), sara: m.grain } : t ? { debljina_mm: Number(t) } : {} };
+  });
+  for (const [cat, section] of Object.entries(SECTION_OF)) {
+    const rows = add.filter(i => i.category === cat).map((data, n) => ({ line: n + 2, data }));
+    if (rows.length) await api('POST', `/organizations/${org}/import`, { section, rows, apply: true });
+  }
+  await api('PUT', flag, { data: { at: new Date().toISOString(), items: add.length } });
+  return 'now';
 }
 
 const put = (i: CatalogItem) => useCatalog.setState(s => ({ items: s.items.some(x => x.id === i.id) ? s.items.map(x => (x.id === i.id ? i : x)) : [...s.items, i] }));
@@ -142,11 +174,12 @@ export async function deleteItem(id: string) {
 
 /**
  * Prices for Obračun / Poređenje / Element / Brzi start: the catalogue's role defaults over the old price list (prices.ts).
- * A role without a priced default keeps its old price until the old list is moved into the catalogue (ADMIN_KATALOG §9 step 5);
- * then the catalogue alone counts and a missing role is 0 with the warning.
+ * Before the workshop's old list is moved in (migrateOnce), a role without a priced default keeps its old price; after it the
+ * catalogue alone counts and a missing role is 0 (the catalogue warns).
  */
-export function withCatalog(s: PriceSettings, items: CatalogItem[]): PriceSettings {
+export function withCatalog(s: PriceSettings, items: CatalogItem[], migrated = false): PriceSettings {
   const { prices: c, missing } = buildPriceList(items);
+  if (migrated) return { ...s, prices: c };
   const own = (Object.keys(PRICE_ROLES) as (keyof typeof PRICE_ROLES)[]).filter(r => !missing.includes(r));
   if (!own.length && !Object.keys(c.sheets).length && !Object.keys(c.edgingPerM).length) return s;
   return { ...s, prices: { ...s.prices, ...Object.fromEntries(own.map(r => [r, c[r]])), sheets: { ...s.prices.sheets, ...c.sheets }, edgingPerM: { ...s.prices.edgingPerM, ...c.edgingPerM } } };
@@ -154,7 +187,7 @@ export function withCatalog(s: PriceSettings, items: CatalogItem[]): PriceSettin
 
 /** The price settings with the workshop's catalogue applied (loads the catalogue once when signed in to a workshop). */
 export function useEffectivePrices(): PriceSettings {
-  const settings = usePrices(), items = useCatalog(s => s.items), cat = useCatalog(s => s.org), ws = useSession(s => s.workshops[0]?.id);
+  const settings = usePrices(), items = useCatalog(s => s.items), cat = useCatalog(s => s.org), migrated = useCatalog(s => s.migrated), ws = useSession(s => s.workshops[0]?.id);
   useEffect(() => { if (ws && cat !== ws) void loadCatalog(); }, [ws, cat]);
-  return useMemo(() => withCatalog(settings, ws && cat === ws ? items : []), [settings, items, ws, cat]);
+  return useMemo(() => (ws && cat === ws ? withCatalog(settings, items, migrated) : settings), [settings, items, ws, cat, migrated]);
 }

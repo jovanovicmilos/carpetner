@@ -3,14 +3,23 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
-import { autoMap, parseCsv, rowsToRecords, type ImportSection } from 'engine';
+import { autoMap, EXAMPLE_PRICES, parseCsv, rowsToRecords, type ImportSection } from 'engine';
 import { API, apiUp, browserWith, workshopOwner } from './api';
 import { example } from './util';
 
 test.beforeAll(async () => { test.skip(!(await apiUp()), 'local API not running'); });
 
-async function seeded() {
+/** A fresh workshop owner whose old price list counts as moved already (step 5), so the catalogue holds only what a test puts in. */
+async function owner() {
   const session = await workshopOwner();
+  const auth = { Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' };
+  const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id as string;
+  await fetch(`${API}/organizations/${org}/store/catalogMigrated`, { method: 'PUT', headers: auth, body: JSON.stringify({ data: { at: 'test' } }) });
+  return session;
+}
+
+async function seeded() {
+  const session = await owner();
   const auth = { Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' };
   const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id as string;
   for (const s of ['dobavljaci', 'ploce', 'kant', 'okov', 'repro', 'aparati', 'usluge'] as ImportSection[]) {
@@ -112,7 +121,7 @@ test('item sheet: add with a picture, edit price, make it the default, delete an
 });
 
 test('import: template shown, file read, columns mapped, check per row, apply, undo the whole import', async ({ browser }) => {
-  const session = await workshopOwner();
+  const session = await owner();
   const page = await browserWith(browser, session, {}, '/admin/katalog/okov');
   await expect(page.getByText('Ovde još nema artikala.')).toBeVisible();
   await page.getByRole('button', { name: 'Uvezi' }).first().click();
@@ -178,7 +187,7 @@ test('Dobavljači: cards, sheet with their prices, edit, add, delete, import the
 });
 
 test('Pravila cene: margin, VAT, waste and rounding are saved to the price settings that Obračun uses', async ({ browser }) => {
-  const session = await workshopOwner();
+  const session = await owner();
   const page = await browserWith(browser, session, {}, '/admin/katalog/pravila');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Pravila cene');
   await page.getByLabel('Marža (%)').fill('30');
@@ -193,8 +202,8 @@ test('Pravila cene: margin, VAT, waste and rounding are saved to the price setti
   expect(saved).toMatchObject({ marginPct: 30, vatPct: 20, wastePct: 12.5, rounding: 'm2' });
 });
 
-test('Obračun uses the catalogue: the price of the default hinge, the old price list for roles without a default', async ({ browser }) => {
-  const session = await workshopOwner();
+test('Obračun uses the catalogue: the default hinge keeps its price, the other roles come from the old price list', async ({ browser }) => {
+  const session = await workshopOwner(); // the move fills the other roles from the old price list (the hinge already has a default)
   const auth = { Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' };
   const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id;
   await fetch(`${API}/organizations/${org}/catalog`, { method: 'POST', headers: auth,
@@ -203,6 +212,31 @@ test('Obračun uses the catalogue: the price of the default hinge, the old price
   const hinge = page.getByRole('row', { name: /Šarka sa usporivačem \+ pločica/ });
   await expect(hinge).toContainText('999');
   await expect(page.getByRole('row', { name: /Klizači za fioke/ })).toContainText('3.900'); // no default drawer kit → the old price
+});
+
+test('step 5: the old price list moves into the catalogue once; then the catalogue alone prices the quote', async ({ browser }) => {
+  const session = await workshopOwner();
+  const auth = { Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' };
+  const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id as string;
+  const old = { ...JSON.parse(JSON.stringify(EXAMPLE_PRICES)), hingeSet: 51500 };
+  await fetch(`${API}/organizations/${org}/store/prices`, { method: 'PUT', headers: auth, body: JSON.stringify({ data: { prices: old, marginPct: 25, vatPct: 20, wastePct: 15, rounding: 'sheet' } }) });
+  const page = await browserWith(browser, session, { 'kroj-project': { state: { project: example() }, version: 0 } }, '/admin/katalog/okov');
+  const hinge = page.getByRole('button', { name: 'Šarka sa usporivačem + pločica' });
+  await expect(hinge).toContainText('515,00');
+  await expect(hinge).toContainText('Podrazumevano');
+  await expect(page.getByText(/Nema podrazumevanog artikla/)).toBeHidden();
+  const list = async () => (await fetch(`${API}/organizations/${org}/catalog`, { headers: auth }).then(r => r.json())) as { role?: string; price: number; id: string }[];
+  const n = (await list()).length;
+  expect(n).toBeGreaterThan(20);
+  await page.reload();
+  await expect(hinge).toBeVisible();
+  expect((await list()).length).toBe(n); // once
+  // From now on the catalogue alone counts: the hinge's catalogue price, and a role whose item is archived is 0.
+  const drawer = (await list()).find(i => i.role === 'drawerKit')!;
+  await fetch(`${API}/catalog/${drawer.id}`, { method: 'PUT', headers: auth, body: JSON.stringify({ archived: true }) });
+  await page.goto('/ponuda');
+  await expect(page.getByRole('row', { name: /Šarka sa usporivačem \+ pločica/ })).toContainText('515');
+  await expect(page.getByRole('row', { name: /Klizači za fioke/ })).toHaveCount(0); // 0 RSD lines are left out of the quote
 });
 
 test('signed out: the catalogue says it lives on the workshop account', async ({ page }) => {
