@@ -1,7 +1,7 @@
 // Katalog i cene in the browser (docs/ADMIN_KATALOG.md): the workshop's catalogue and suppliers, loaded from the server
 // (apps/api/src/catalog.ts) and kept in memory only — the server is the source of truth (docs/BACKEND_MIGRATION.md).
 // Sections, groups and labels follow design/src/katalog/data.js; stored values follow the API / import templates.
-import { buildPriceList, catalogFromPriceList, EXAMPLE_PRICES, PRICE_ROLES, type ImportSection } from 'engine';
+import { buildPriceList, catalogFromPriceList, EXAMPLE_PRICES, PRICE_ROLES, type ImportSection, type Supplier as CompareSupplier } from 'engine';
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { usePrices, workshopMaterials, type PriceSettings } from './prices';
@@ -118,7 +118,8 @@ export async function loadCatalog() {
     const [items, suppliers] = await Promise.all([
       api<CatalogItem[]>('GET', `/organizations/${org}/catalog?archived=1`), api<Supplier[]>('GET', `/organizations/${org}/suppliers?archived=1`)]);
     const migrated = await migrateOnce(org, items);
-    const fresh = migrated === 'now' ? await api<CatalogItem[]>('GET', `/organizations/${org}/catalog?archived=1`) : items;
+    let fresh = migrated === 'now' ? await api<CatalogItem[]>('GET', `/organizations/${org}/catalog?archived=1`) : items;
+    if (await moveLooksOnce(org, fresh)) fresh = await api<CatalogItem[]>('GET', `/organizations/${org}/catalog?archived=1`);
     useCatalog.setState({ org, items: fresh, suppliers, loaded: true, error: null, migrated: !!migrated });
   } catch (e) { useCatalog.setState({ org, loaded: true, error: e instanceof ApiError ? e.code : 'offline' }); }
 }
@@ -186,8 +187,66 @@ export function withCatalog(s: PriceSettings, items: CatalogItem[], migrated = f
 }
 
 /** The price settings with the workshop's catalogue applied (loads the catalogue once when signed in to a workshop). */
-export function useEffectivePrices(): PriceSettings {
-  const settings = usePrices(), items = useCatalog(s => s.items), cat = useCatalog(s => s.org), migrated = useCatalog(s => s.migrated), ws = useSession(s => s.workshops[0]?.id);
+/** The signed-in workshop's catalogue items, loaded once (empty when signed out / no workshop). */
+export function useWorkshopCatalog(): CatalogItem[] {
+  const items = useCatalog(s => s.items), cat = useCatalog(s => s.org), ws = useSession(s => s.workshops[0]?.id);
   useEffect(() => { if (ws && cat !== ws) void loadCatalog(); }, [ws, cat]);
+  return ws && cat === ws ? items : NONE;
+}
+const NONE: CatalogItem[] = [];
+
+export function useEffectivePrices(): PriceSettings {
+  const settings = usePrices(), items = useWorkshopCatalog(), cat = useCatalog(s => s.org), migrated = useCatalog(s => s.migrated), ws = useSession(s => s.workshops[0]?.id);
   return useMemo(() => (ws && cat === ws ? withCatalog(settings, items, migrated) : settings), [settings, items, ws, cat, migrated]);
+}
+
+/**
+ * Step 5b, once per workshop (flag `catalogLooksMigrated`): the old 3D looks of board materials (Materijali za 3D) move onto
+ * the catalogue item of the same material — an uploaded texture becomes its picture, size / finish / licence its `look`.
+ * Bundled / maker decor images stay where they are (3D still finds them by the material id). Returns true when it wrote.
+ */
+async function moveLooksOnce(org: string, items: CatalogItem[]): Promise<boolean> {
+  const flag = `/organizations/${org}/store/catalogLooksMigrated`;
+  if (await api('GET', flag).then(() => true, e => !(e instanceof ApiError && e.status === 404))) return false;
+  const { useLooks, getTexture, FINISH_NAME } = await import('./materialLooks');
+  const { prepare } = await import('./imagePrep');
+  let wrote = false;
+  for (const [key, look] of Object.entries(useLooks.getState().looks)) {
+    if (key.includes(':')) continue; // worktop decors and floors are not catalogue items
+    const it = items.find(i => i.category === 'board' && (i.role === `sheets[${key}]` || i.code?.toLowerCase() === key.toLowerCase()));
+    if (!it || it.images.length || it.look) continue;
+    const own = look.file && !look.file.startsWith('/');
+    const blob = own ? await getTexture(key).catch(() => undefined) : undefined;
+    const images = blob ? [(await api<{ id: string }>('POST', `/organizations/${org}/files`, await prepare(new File([blob], look.file!, { type: blob.type || 'image/jpeg' })))).id] : [];
+    await api('PUT', `/catalog/${it.id}`, { ...(images.length && { images }), look: { ...(look.repeat && { repeat: look.repeat }), finish: FINISH_NAME[look.finish], license: look.license, ...(look.source && { source: look.source }) } });
+    wrote = true;
+  }
+  await api('PUT', flag, { data: { at: new Date().toISOString() } });
+  return wrote;
+}
+
+/**
+ * Poređenje from the catalogue (step 5b): each supplier with the prices it has on catalogue items — boards by material id
+ * (role `sheets[<id>]`, else code = id, any case), the worktop piece, cutting and edging by role; delivery from the supplier.
+ * A supplier without any price there waits for an answer (prices null), like an inquiry.
+ */
+export function compareSuppliers(items: CatalogItem[], suppliers: Supplier[]): CompareSupplier[] {
+  const live = items.filter(i => !i.archived);
+  return suppliers.filter(s => !s.archived).map(s => {
+    const mine = live.flatMap(i => i.supplierPrices.filter(p => p.supplierId === s.id).map(p => ({ i, p })));
+    const byRole = (r: string) => mine.find(x => x.i.role === r && x.i.isDefault)?.p.price ?? mine.find(x => x.i.role === r)?.p.price;
+    const sheets: Record<string, number> = {}, edgingPerM: Record<string, number> = {};
+    for (const { i, p } of mine) {
+      const m = /^(sheets|edgingPerM)\[(.+)\]$/.exec(i.role ?? '');
+      if (m?.[1] === 'sheets') sheets[m[2]] = p.price;
+      else if (m?.[1] === 'edgingPerM') edgingPerM[m[2]] = p.price;
+      else if (i.category === 'board' && i.code && i.role !== 'worktopPiece') sheets[i.code.toLowerCase()] ??= p.price;
+    }
+    const worktop = byRole('worktopPiece'), cutting = byRole('cuttingPerM'), dates = mine.map(x => x.p.validFrom ?? '').filter(Boolean).sort();
+    return {
+      id: s.id, name: s.name, leadDays: s.leadDays ?? null, ...(s.email && { email: s.email }),
+      updated: dates.length ? dates[dates.length - 1].split('-').reverse().join('. ') : '—',
+      prices: mine.length ? { sheets, edgingPerM, ...(worktop !== undefined && { worktopPiece: worktop }), ...(cutting !== undefined && { cuttingPerM: cutting }), ...(s.delivery !== undefined && { delivery: s.delivery }) } : null,
+    };
+  });
 }

@@ -26,6 +26,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useWorkshopCatalog } from './catalogData';
 import { cn } from '@/lib/utils';
 import { BRAND } from './brand';
 
@@ -49,6 +51,7 @@ const SEL = 'min-h-10 w-full border-border px-2 text-[14px]';
 
 export function LibraryPage() {
   const project = useProject(s => s.project);
+  const catalogItems = useWorkshopCatalog();
   const { looks, save } = useLooks();
   const [draft, setDraft] = useState(looks);
   const [files, setFiles] = useState<Record<string, File>>({});
@@ -69,8 +72,11 @@ export function LibraryPage() {
   // Boards of the project and the 3D palette, then worktops and floors.
   const mats = { ...Object.fromEntries(FRONTS.map(f => [f[2].id, f[2]])), ...project?.materials };
   const role = (id: string) => (project?.elements.some(e => e.materials.front === id) ? 'fronta' : project?.elements.some(e => e.materials.carcass === id) ? 'korpus' : 'fronta');
+  // Boards that are in the workshop catalogue get their look there (Katalog i cene → Ploče, docs/ADMIN_KATALOG.md step 5b).
+  const inCatalog = (id: string) => catalogItems.some(i => i.category === 'board' && !i.archived && (i.role === `sheets[${id}]` || i.code?.toLowerCase() === id.toLowerCase()));
+  const boards = Object.values(mats).filter(m => m.kind === 'chipboard' || m.kind === 'mdf'), moved = boards.filter(m => inCatalog(m.id)).length;
   const rows: Row[] = [
-    ...Object.values(mats).filter(m => m.kind === 'chipboard' || m.kind === 'mdf').map(m => ({
+    ...boards.filter(m => !inCatalog(m.id)).map(m => ({
       key: m.id, name: m.name, code: m.name.split(/\s+/).find(w => /^[A-Z]{1,3}\d{3,5}/.test(w)) ?? m.id, kind: `Ploča ${m.thickness} · ${role(m.id)}`, color: materialColor(m),
     })),
     ...WTOPS.map(([n, bg, label]) => ({ key: `wt:${n}`, name: `Radna ploča ${n.toLowerCase()}`, code: label, kind: 'Radna ploča', color: bg })),
@@ -126,6 +132,9 @@ export function LibraryPage() {
         {tab === 'app' && <ApplianceTab ws={ws} put={putWs} />}
         {tab === 'cat' && <CatalogTab ws={ws} put={putWs} items={catalog} opening={ws.opening} />}
 
+        {tab === 'mat' && moved > 0 && (
+          <Alert role="note"><AlertDescription>Ploče iz kataloga ({moved}): njihov izgled (slika, veličina, površina) uređuješ u <Link to="/admin/katalog/ploce">Katalog i cene → Ploče</Link>. Ovde su radne ploče, podovi i dekori kojih nema u katalogu.</AlertDescription></Alert>
+        )}
         {tab === 'mat' && (
         <div className="flex flex-wrap gap-[20px] items-start">
           <section aria-label="Materijali" className="flex-[999_1_560px] min-w-[0] bg-white border border-[#DDD8CE] rounded-[10px] p-[8px_16px_16px]">

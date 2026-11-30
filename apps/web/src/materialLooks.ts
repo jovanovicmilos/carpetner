@@ -5,7 +5,8 @@
 import { create } from 'zustand';
 import { DECOR_IMG_MM, decorOf, worktopDecor } from './decors';
 import { persist } from 'zustand/middleware';
-import { api, storeBase } from './session';
+import { api, apiFile, storeBase } from './session';
+import { useCatalog } from './catalogData';
 
 export type Finish = 'matte' | 'satin' | 'gloss';
 export type License = 'none' | 'maker' | 'cc0' | 'own' | 'bought' | 'check';
@@ -48,7 +49,19 @@ function decorLook(key: string): MaterialLook | undefined {
   const d = key.startsWith('wt:') ? worktopDecor(key.slice(3)) : decorOf(key);
   return d?.img ? { file: d.img, repeat: DECOR_IMG_MM, grain: 'length', finish: 'satin', license: 'maker', source: `${d.maker} ${d.code} ${d.surface} — slika proizvođača (© ${d.maker})` } : undefined;
 }
-export const lookOf = (looks: Record<string, MaterialLook>, key: string): MaterialLook => looks[key] ?? BUNDLED[key] ?? decorLook(key) ?? PLAIN;
+/**
+ * A board's look from the workshop catalogue (Katalog i cene → Ploče, docs/ADMIN_KATALOG.md step 5b): the item that prices
+ * this material (role `sheets[<id>]`, else code = id) with its first picture and look. It wins over the old looks.
+ */
+export function catalogLook(key: string): MaterialLook | undefined {
+  const it = useCatalog.getState().items.find(i => i.category === 'board' && !i.archived && (i.role === `sheets[${key}]` || i.code?.toLowerCase() === key.toLowerCase()) && (i.images.length || i.look));
+  if (!it) return undefined;
+  const l = (it.look ?? {}) as { repeat?: { w: number; h: number }; finish?: string; license?: License; source?: string };
+  const f = String(l.finish ?? '').toLowerCase();
+  return { ...(it.images[0] && { file: `catalog:${it.images[0]}` }), ...(l.repeat && { repeat: l.repeat }), grain: it.attrs.sara ? 'length' : 'none',
+    finish: /sjaj|gloss/.test(f) ? 'gloss' : /polu|satin/.test(f) ? 'satin' : 'matte', license: l.license ?? (it.images[0] ? 'own' : 'none'), ...(l.source && { source: l.source }) };
+}
+export const lookOf = (looks: Record<string, MaterialLook>, key: string): MaterialLook => catalogLook(key) ?? looks[key] ?? BUNDLED[key] ?? decorLook(key) ?? PLAIN;
 
 // ---------- uploaded texture files (IndexedDB "kroj", store "textures", key = look key)
 const db = () => new Promise<IDBDatabase>((ok, no) => {
@@ -84,5 +97,6 @@ export async function getTexture(key: string) {
 export async function textureUrl(key: string, look: MaterialLook): Promise<string | null> {
   if (!look.file || look.license === 'check') return null;
   if (look.file.startsWith('/textures/') || look.file.startsWith('/decors/')) return look.file;
+  if (look.file.startsWith('catalog:')) return apiFile(`/files/${look.file.slice(8)}`).then(b => URL.createObjectURL(b), () => null);
   try { const b = await getTexture(key); return b ? URL.createObjectURL(b) : null; } catch { return null; }
 }

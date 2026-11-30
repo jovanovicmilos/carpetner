@@ -2,7 +2,7 @@
 // Firms come from suppliers.ts (the design's examples + firms added with their price list). Inquiries and split orders
 // send the cut-list package (orderPackage.ts) through the share sheet, or download + e-mail on a computer.
 import { compareSuppliers, cuttingMeters, edgeTotals, generateParts, importPrices, PRESETS, sheetEstimate, worktops, type Project, type Supplier } from 'engine';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -18,7 +18,7 @@ import { Locked } from './locks';
 import { AdminLayout } from './AppShell';
 import { Tip } from './help';
 import { pricedProject } from './prices';
-import { useEffectivePrices } from './catalogData';
+import { compareSuppliers as catalogCompare, useCatalog, useEffectivePrices, useWorkshopCatalog } from './catalogData';
 import { useProject } from './store';
 import { fileSlug, orderFiles, type PackageParts } from './orderPackage';
 import { readSheetRows } from './sheetFile';
@@ -42,7 +42,11 @@ export function Compare() {
   const stored = useProject(s => s.project);
   const settings = useEffectivePrices();
   const [off, setOff] = useState<Record<string, boolean>>({});
-  const { list: suppliers, save, remove } = useSuppliers();
+  const { list: oldList, save, remove } = useSuppliers();
+  // A workshop whose price list is in the catalogue compares the suppliers of Katalog i cene (step 5b); else the old list.
+  const catItems = useWorkshopCatalog(), catSuppliers = useCatalog(s => s.suppliers), migrated = useCatalog(s => s.migrated);
+  const fromCatalog = migrated && catSuppliers.some(s => !s.archived);
+  const suppliers = useMemo(() => (fromCatalog ? catalogCompare(catItems, catSuppliers) : oldList), [fromCatalog, catItems, catSuppliers, oldList]);
   const [adding, setAdding] = useState(false);
   const [splitOpen, setSplitOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -122,10 +126,11 @@ export function Compare() {
           {suppliers.map(s => (
             <span key={s.id} className="inline-flex items-center gap-1">
               <Label className="cursor-pointer font-normal"><Checkbox checked={!off[s.id]} onCheckedChange={() => setOff({ ...off, [s.id]: !off[s.id] })} />{s.name}</Label>
-              <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-xs" className="text-muted-foreground" aria-label={`Ukloni ${s.name}`} onClick={() => remove(s.id)}><X /></Button></TooltipTrigger><TooltipContent>Ukloni iz poređenja</TooltipContent></Tooltip>
+              {!fromCatalog && <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-xs" className="text-muted-foreground" aria-label={`Ukloni ${s.name}`} onClick={() => remove(s.id)}><X /></Button></TooltipTrigger><TooltipContent>Ukloni iz poređenja</TooltipContent></Tooltip>}
             </span>
           ))}
-          {!adding && <Button variant="outline" className="ml-auto border-dashed" onClick={() => setAdding(true)}><Plus />Dodaj firmu i cenovnik</Button>}
+          {fromCatalog ? <Button asChild variant="outline" className="ml-auto border-dashed"><Link to="/admin/katalog/dobavljaci"><Plus />Dobavljači i njihove cene</Link></Button>
+            : !adding && <Button variant="outline" className="ml-auto border-dashed" onClick={() => setAdding(true)}><Plus />Dodaj firmu i cenovnik</Button>}
         </fieldset>
         {adding && <AddFirm project={project} taken={suppliers.map(s => s.id)} onCancel={() => setAdding(false)}
           onSave={(s, unknown) => { save(s); setAdding(false); setMsg(unknown.length ? `${s.name} je dodata. Nije prepoznato u cenovniku (${unknown.length}): ${unknown.slice(0, 6).join('; ')}${unknown.length > 6 ? '…' : ''}` : `${s.name} je dodata.`); }} />}

@@ -239,6 +239,34 @@ test('step 5: the old price list moves into the catalogue once; then the catalog
   await expect(page.getByRole('row', { name: /Klizači za fioke/ })).toHaveCount(0); // 0 RSD lines are left out of the quote
 });
 
+test('step 5b: old 3D looks of boards move onto their catalogue items once; Biblioteka points there', async ({ browser }) => {
+  const session = await workshopOwner();
+  const auth = { Authorization: `Bearer ${session.accessToken}` };
+  const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id as string;
+  const looks = { 'iv18-u708': { repeat: { w: 1400, h: 2800 }, grain: 'none', finish: 'gloss', license: 'own' }, 'wt:Hrast': { grain: 'length', finish: 'satin', license: 'cc0' } };
+  const page = await browserWith(browser, session, { 'kroj-looks': { state: { looks }, version: 0 }, 'kroj-project': { state: { project: example() }, version: 0 } }, '/admin/katalog/ploce');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Ploče');
+  const item = async () => ((await fetch(`${API}/organizations/${org}/catalog?category=board`, { headers: auth }).then(r => r.json())) as { code?: string; look?: Record<string, unknown> }[]).find(i => i.code === 'iv18-u708');
+  await expect.poll(async () => (await item())?.look).toEqual({ repeat: { w: 1400, h: 2800 }, finish: 'Sjaj', license: 'own' });
+  await page.goto('/admin/biblioteka');
+  await expect(page.getByRole('note')).toContainText('Ploče iz kataloga');
+  await expect(page.getByRole('link', { name: 'Katalog i cene → Ploče' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: /Iverica 18 siva U708/ })).toHaveCount(0); // its look is in the catalogue now
+  await expect(page.getByRole('cell', { name: /Radna ploča hrast/ })).toBeVisible();
+});
+
+test('step 5b: Poređenje compares the suppliers of the catalogue with their prices', async ({ browser }) => {
+  const { session } = await seeded();
+  const page = await browserWith(browser, session, { 'kroj-project': { state: { project: example() }, version: 0 } }, '/poredjenje');
+  const firms = page.getByRole('group', { name: /Firme u poređenju/ });
+  await expect(firms.getByText('Pilana Jovanović')).toBeVisible();
+  await expect(firms.getByText('Drvo Promet')).toBeVisible();
+  await expect(firms.getByText('Ploča Plus')).toHaveCount(0); // the old example firms are gone
+  await expect(page.getByRole('link', { name: 'Dobavljači i njihove cene' })).toHaveAttribute('href', '/admin/katalog/dobavljaci');
+  // Pilana Jovanović has W980 (6.890,00 from its price list) but not U708 → named in the warning.
+  await expect(page.getByRole('alert').filter({ hasText: 'Pilana Jovanović: nema cene za' })).toContainText('U708');
+});
+
 test('signed out: the catalogue says it lives on the workshop account', async ({ page }) => {
   await page.goto('/admin/katalog/ploce');
   await expect(page.getByText('Katalog i cene se čuvaju na nalogu radionice.')).toBeVisible();

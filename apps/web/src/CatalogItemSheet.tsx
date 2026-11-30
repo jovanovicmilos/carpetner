@@ -18,6 +18,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { groupsOf, groupTitle, mainSupplier, roleT, rsd, toPara, unitT, UNITS, useCatalog, type CatalogItem, type SectionKey, type SupplierPrice } from './catalogData';
 import { Tip } from './help';
+import { prepare } from './imagePrep';
+export { prepare };
 import { api, ApiError } from './session';
 
 export type Draft = Omit<CatalogItem, 'id' | 'updatedAt' | 'isDefault' | 'archived'> & { id?: string; isDefault: boolean; archived: boolean; updatedAt?: string };
@@ -50,22 +52,6 @@ export const emptyDraft = (sec: SectionKey, category: string): Draft => ({
   category, sub: groupsOf(sec)[0]?.[0], name: '', code: '', maker: '', unit: sec === 'kant' ? 'm' : sec === 'ploce' ? 'ploca' : 'kom',
   attrs: {}, images: [], supplierPrices: [], isDefault: false, archived: false,
 });
-
-/** A picture made ready in the browser (docs/ADMIN_KATALOG.md §7): long side ≤ 2000 px, plus a 400 px WebP thumbnail. */
-export async function prepare(file: File): Promise<{ data: string; thumb: string }> {
-  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Slika mora biti PNG, JPG ili WebP.');
-  if (file.size > 5 * 1024 * 1024) throw new Error('Slika je veća od 5 MB.');
-  const bmp = await createImageBitmap(file).catch(() => { throw new Error('Slika nije pročitana — fajl je oštećen ili nije slika.'); });
-  const scaled = async (max: number, type: string) => {
-    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-    return new Promise<Blob>((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('Slika nije pročitana.'))), type, 0.88));
-  };
-  const b64 = async (b: Blob) => { const s = new Uint8Array(await b.arrayBuffer()); let t = ''; for (let i = 0; i < s.length; i += 0x8000) t += String.fromCharCode(...s.subarray(i, i + 0x8000)); return btoa(t); };
-  const big = Math.max(bmp.width, bmp.height) > 2000 ? await scaled(2000, file.type === 'image/png' ? 'image/png' : 'image/jpeg') : file;
-  return { data: await b64(big), thumb: await b64(await scaled(400, 'image/webp')) };
-}
 
 function Fld({ label, children, err, className }: { label: ReactNode; children: ReactNode; err?: string; className?: string }) {
   // The label wraps its control, so the control gets the label's text as its name.

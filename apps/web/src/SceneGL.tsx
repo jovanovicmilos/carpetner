@@ -16,6 +16,7 @@ import { applianceObject, disposeObject } from './appliances3d';
 import { fmt, installationCard, INSTALLATION_MARK, KIND_NAME, ownName } from './labels';
 import type { Palette } from './look';
 import { lookOf, ROUGHNESS, textureUrl, useLooks } from './materialLooks';
+import { useWorkshopCatalog } from './catalogData';
 import { useWorkshop } from './workshop';
 
 export type Cam = 'front' | 'top' | 'iso';
@@ -460,13 +461,13 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
   }, [parts, sel]);
   useEffect(() => () => { if (mats) Object.values(mats).forEach(m => { m.map?.dispose(); m.dispose(); }); }, [mats]);
   // Looks: finish → roughness, texture file → map with its real size; grain follows the part length (UV u = longer edge).
-  const looks = useLooks(s => s.looks);
+  const looks = useLooks(s => s.looks), catalog = useWorkshopCatalog(); // board looks can come from the catalogue (materialLooks.catalogLook)
   useEffect(() => {
     if (!mats) return;
     let live = true;
     applyLooks(mats, project, looks, () => live);
     return () => { live = false; };
-  }, [mats, looks, project]);
+  }, [mats, looks, catalog, project]);
 
   // Wall nodes: room-side normal and centre, for the doll-house view.
   const geoms = useMemo(() => wallGeoms(project.room), [project.room]);
