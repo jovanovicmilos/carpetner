@@ -1,39 +1,10 @@
 // Everything of a signed-in user is on the server (cloud.tsx): data made in browser 1 is there in a fresh browser 2;
 // a browser with its own different data asks once. Needs the local API (apps/api on :3100 via the Vite proxy) and MongoDB;
 // skipped when the API is not running. Accounts are made fresh (the e-mail link token is signed with apps/api/.env SECRET).
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { createHmac, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { API, browserWith, workshopOwner } from './api';
 import { example } from './util';
 
-const API = 'http://localhost:3100/api/v1';
-const secret = () => readFileSync(new URL('../../api/.env', import.meta.url), 'utf8').match(/^SECRET=(.*)$/m)?.[1]?.trim() ?? '';
-const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
-function jwt(id: string, purpose: string) {
-  const now = Math.floor(Date.now() / 1000), body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ _id: id, purpose, iat: now, exp: now + 600, jti: randomUUID() })}`;
-  return `${body}.${createHmac('sha256', secret()).update(body).digest('base64url')}`;
-}
-const post = async (path: string, body: unknown) => (await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
-
-/** A new workshop owner, signed in (the session as the app stores it). */
-async function workshopOwner() {
-  const mail = `cloud-${Date.now()}-${Math.round(Math.random() * 1e6)}@kroj.test`;
-  const { user } = await post('/auth/register', { email: mail, password: 'lozinka123', workshop: 'Cloud test' });
-  return post('/auth/verify', { token: jwt(user._id, 'verify') });
-}
-
-/** A fresh browser with this session and the given local data, at `path`. */
-async function browserWith(browser: Browser, session: unknown, local: Record<string, unknown>, path = '/projekti') {
-  const page = await (await browser.newContext()).newPage();
-  await page.goto('/');
-  await page.evaluate(([s, l]) => {
-    localStorage.clear();
-    localStorage.setItem('kroj-session', JSON.stringify({ state: { session: s, workshops: [] }, version: 0 }));
-    for (const [k, v] of Object.entries(l as Record<string, unknown>)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-  }, [session, local] as const);
-  await page.goto(path);
-  return page;
-}
 const stored = (page: Page, key: string) => page.evaluate(k => { const v = localStorage.getItem(k); try { return JSON.parse(v!); } catch { return v; } }, key);
 
 test.beforeAll(async () => {

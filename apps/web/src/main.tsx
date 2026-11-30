@@ -14,6 +14,7 @@ import { SaradnjaLive } from './SaradnjaLive';
 import { Upiti } from './Upiti';
 import { QuotePage } from './QuotePage';
 import { Compare } from './Compare';
+import { CatalogPage } from './CatalogPage';
 import { PriceListPage } from './PriceListPage';
 import { StandardsPage } from './StandardsPage';
 import { KorisniciPage } from './KorisniciPage';
@@ -72,6 +73,8 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/ponuda" element={<QuotePage />} />
         <Route path="/poredjenje" element={<Compare />} />
         <Route path="/admin/cenovnik" element={<PriceListPage />} />
+        <Route path="/admin/katalog" element={<Navigate to="/admin/katalog/okov" replace />} />
+        <Route path="/admin/katalog/:section" element={<CatalogPage />} />
         <Route path="/admin/biblioteka" element={<LibraryPage />} />
         <Route path="/admin/standardi" element={<StandardsPage />} />
         <Route path="/admin/ai" element={<AiSettingsPage />} />
