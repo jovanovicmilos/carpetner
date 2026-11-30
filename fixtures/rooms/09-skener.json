@@ -300,7 +300,7 @@
     "strips": [
      {
       "from": 0,
-      "to": 2430,
+      "to": 2440,
       "maxGap": 10.9,
       "solution": "lajsna"
      },
@@ -338,7 +338,7 @@
     "strips": [
      {
       "from": 0,
-      "to": 2430,
+      "to": 2440,
       "maxGap": 10.9,
       "solution": "maska"
      },
@@ -400,7 +400,7 @@
     "wall": "A",
     "band": "base",
     "from": 0,
-    "to": 2430,
+    "to": 2440,
     "maxGap": 10.9,
     "solution": "lajsna"
    },
@@ -427,7 +427,7 @@
     "wall": "A",
     "band": "wall",
     "from": 0,
-    "to": 2430,
+    "to": 2440,
     "maxGap": 10.9,
     "solution": "maska"
    },

@@ -2,7 +2,8 @@
 """Test rooms with uneven walls for DXF import (docs/NERAVNI_ZIDOVI.md).
 
 Writes fixtures/rooms/<id>.dxf (R12 ASCII, mm), <id>.json (true geometry + expected analysis) and <id>.png (preview).
-The JSON `expected` block is what the engine's wall analysis must return (same rules as docs/NERAVNI_ZIDOVI.md §3).
+The JSON `expected` block is what the engine's wall analysis must return (same rules as docs/NERAVNI_ZIDOVI.md §3),
+computed from the walls as the project stores them (profile samples every 100 mm, linear between them), not from the true curve.
 Change a rule = change it here and in the doc, then: python3 tools/make_rooms.py fixtures/rooms
 
 Coordinates: DXF / JSON in mm, X right, Y up (the app flips Y on import, like parseDxf). The inner room contour runs
@@ -54,6 +55,20 @@ class Wall:
     def dev(self, t, h=0):
         return self.prof(t) + self.plumb * h / H
 
+    def samples(self):
+        """The profile as the project stores it (Wall.profile): every 100 mm, 0.1 mm."""
+        return [(t, r1(self.prof(t))) for t in range(0, int(self.L) + 1, 100)]
+
+    def mdev(self, t, h=0):
+        """Deviation the engine sees: the stored samples, linear between them, held past the last one; + plumb."""
+        s = self.samples()
+        if t <= s[0][0]: d = s[0][1]
+        elif t >= s[-1][0]: d = s[-1][1]
+        else:
+            i = int(t // 100); (t0, d0), (t1, d1) = s[i], s[i + 1]
+            d = d0 + (d1 - d0) * (t - t0) / (t1 - t0)
+        return d + self.plumb * h / H
+
 
 def interior_angle(prev, nxt):
     """Interior angle at the corner where wall `prev` ends and `nxt` starts (CCW polygon)."""
@@ -93,7 +108,7 @@ def analyse(room):
         w = walls[run["wall"]]; lo, hi = BANDS[run["band"]]
         ts = list(range(run["from"], run["to"] + 1, 10))
         if ts[-1] != run["to"]: ts.append(run["to"])
-        return ts, [max(w.dev(t, h) for h in (lo, hi)) for t in ts], [min(w.dev(t, h) for h in (lo, hi)) for t in ts]
+        return ts, [max(w.mdev(t, h) for h in (lo, hi)) for t in ts], [min(w.mdev(t, h) for h in (lo, hi)) for t in ts]
 
     # Units standing on the floor along one wall (base + tall) keep one front line, so they share one back line;
     # wall units have their own line.

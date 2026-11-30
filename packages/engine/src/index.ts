@@ -25,3 +25,4 @@ export { keepConfirmations, projectProgress, type ProjectProgress, type StepKey,
 export { partsDxf } from './cnc';
 export { addDays, allows, can, DEFAULT_PRODUCTS, entitlements, limit, PLUS_DAYS, plusPass, TRIAL_DAYS, workshopSignup, type Entitlements, type Feature, type Grant, type Limit, type Product } from './billing';
 export { merge3 } from './diff';
+export { DEFAULT_FIT, fitRuns, wallFit, type Band, type FitCorner, type FitFloor, type FitRun, type FitSettings, type FitStrip, type FitWarning, type WallFit } from './wallFit';

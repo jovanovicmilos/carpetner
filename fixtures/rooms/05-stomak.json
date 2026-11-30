@@ -274,12 +274,12 @@
     "strips": [
      {
       "from": 0,
-      "to": 1120,
+      "to": 1130,
       "maxGap": 12.0,
       "solution": "lajsna"
      },
      {
-      "from": 2480,
+      "from": 2470,
       "to": 3600,
       "maxGap": 12.0,
       "solution": "lajsna"
@@ -296,12 +296,12 @@
     "strips": [
      {
       "from": 0,
-      "to": 1120,
+      "to": 1130,
       "maxGap": 12.0,
       "solution": "maska"
      },
      {
-      "from": 2480,
+      "from": 2470,
       "to": 3600,
       "maxGap": 12.0,
       "solution": "maska"
@@ -334,7 +334,7 @@
     "wall": "A",
     "band": "base",
     "from": 0,
-    "to": 1120,
+    "to": 1130,
     "maxGap": 12.0,
     "solution": "lajsna"
    },
@@ -342,7 +342,7 @@
     "code": "zid-neravan",
     "wall": "A",
     "band": "base",
-    "from": 2480,
+    "from": 2470,
     "to": 3600,
     "maxGap": 12.0,
     "solution": "lajsna"
@@ -352,7 +352,7 @@
     "wall": "A",
     "band": "wall",
     "from": 0,
-    "to": 1120,
+    "to": 1130,
     "maxGap": 12.0,
     "solution": "maska"
    },
@@ -360,7 +360,7 @@
     "code": "zid-neravan",
     "wall": "A",
     "band": "wall",
-    "from": 2480,
+    "from": 2470,
     "to": 3600,
     "maxGap": 12.0,
     "solution": "maska"

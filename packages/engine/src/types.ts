@@ -23,7 +23,10 @@ export interface Project {
   marks?: ProjectMarks;
   /** The customer guide's answers (apps/web CustomerStart), so "Prostor" reopens it filled in; opaque to the engine. */
   guide?: Record<string, unknown>;
+  /** Fitter's choice per uneven-wall warning (wallFit `key` → solution); missing = the suggestion. */
+  fit?: Record<string, FitSolution>;
 }
+export type FitSolution = 'silikon' | 'lajsna' | 'maska' | 'skrojiti' | 'proveri' | 'nista';
 export interface ProjectMarks {
   noInstallations?: boolean;      // Prostor: "nema instalacija"
   drawingsSeen?: ('front' | 'top')[]; drawingsReviewed?: boolean;   // Nacrti: views opened + "Pregledano"
@@ -31,7 +34,11 @@ export interface ProjectMarks {
   priced?: boolean; offerSent?: boolean; offerAccepted?: boolean;    // Ponuda
 }
 
-export interface Room { height: Mm; walls: Wall[]; openings: Opening[]; installations: Installation[]; obstacles?: Obstacle[] }
+export interface Room {
+  height: Mm; walls: Wall[]; openings: Opening[]; installations: Installation[]; obstacles?: Obstacle[];
+  /** Floor level along a wall: height at the wall's start and end, > 0 = higher (docs/NERAVNI_ZIDOVI.md). */
+  floor?: { wallId: string; start: Mm; end: Mm }[];
+}
 /**
  * Fixed block units must avoid. Either on a wall (`wallId` + `offset`, sticks out `depth` from the face)
  * or free in the room (`x`, `y` = top-left corner in plan coordinates). Rectangle in plan.
@@ -53,7 +60,14 @@ export interface Point { x: number; y: number }
  * `heightStart` / `heightEnd`: wall height at the inner start / end, for a sloped ceiling (attic); missing = room height.
  * `island`: not a wall but the base line of a kitchen island (thickness 0): units stand on it, nothing is drawn or built for it.
  */
-export interface Wall { id: string; length: Mm; thickness: Mm; angleToPrev: number; a?: Point; b?: Point; heightStart?: Mm; heightEnd?: Mm; island?: boolean }
+export interface Wall {
+  id: string; length: Mm; thickness: Mm; angleToPrev: number; a?: Point; b?: Point; heightStart?: Mm; heightEnd?: Mm; island?: boolean;
+  /** Measured face (docs/NERAVNI_ZIDOVI.md): deviation from the straight wall at `at` along the inner face, > 0 = into the
+   *  room (0.1 mm allowed: measured values); missing = straight. */
+  profile?: { at: Mm; dev: number }[];
+  /** Top of the wall vs its bottom at room height, > 0 = leans into the room. */
+  plumb?: Mm;
+}
 export interface Opening { id: string; wallId: string; kind: 'window' | 'door'; offset: Mm; width: Mm; height: Mm; sill: Mm; side?: 1 | -1; swing?: 'into-room' | 'out'; hinge?: 'L' | 'R' }
 export interface Installation {
   id: string; wallId: string;
