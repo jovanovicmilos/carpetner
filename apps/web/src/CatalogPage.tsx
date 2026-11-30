@@ -27,6 +27,7 @@ import {
 } from './catalogData';
 import type { PicPath } from './catalogPic';
 import { CatalogImportDialog } from './CatalogImportDialog';
+import { PriceRules } from './CatalogRules';
 import { emptySupplier, SupplierList, SupplierSheet, type SupplierDraft } from './CatalogSuppliers';
 import { CatalogItemSheet, emptyDraft, prepare, type Draft } from './CatalogItemSheet';
 import { apiFile, ApiError, useSession } from './session';
@@ -78,8 +79,8 @@ function PriceCell({ item }: { item: CatalogItem }) {
 
 export function CatalogPage() {
   const { section = 'okov' } = useParams();
-  const isSup = section === 'dobavljaci';
-  const meta = isSup ? (['okov', 'Dobavljači', 'Pilane i prodavci: kontakt, rok, dostava i njihove cene.', ''] as const) : sectionOf(section);
+  const isSup = section === 'dobavljaci', isRules = section === 'pravila';
+  const meta = isRules ? (['okov', 'Pravila cene', 'Marža, PDV, otpad i zaokruživanje ploča.', ''] as const) : isSup ? (['okov', 'Dobavljači', 'Pilane i prodavci: kontakt, rok, dostava i njihove cene.', ''] as const) : sectionOf(section);
   const { items: all, suppliers, loaded, error, org } = useCatalog();
   const session = useSession(s => s.session), workshops = useSession(s => s.workshops);
   const [q, setQ] = useState(''), [group, setGroup] = useState('all'), [flt, setFlt] = useState<Flt>('all'), [supF, setSupF] = useState('all');
@@ -170,7 +171,7 @@ export function CatalogPage() {
           <h1 className="m-0 flex items-center gap-2.5 text-[28px]">{meta[1]} <span className="font-mono text-[15px] font-medium text-[#8A8378]">{count || ''}</span></h1>
           <p className="mt-1 mb-0 text-[14.5px] text-muted-foreground">{meta[2]}</p>
         </div>
-        <Button variant="outline" disabled={!org} onClick={() => setImp(true)}><Upload />Uvezi</Button>
+        {!isRules && <><Button variant="outline" disabled={!org} onClick={() => setImp(true)}><Upload />Uvezi</Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="outline" disabled={!count}><Download />Izvezi</Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -178,10 +179,10 @@ export function CatalogPage() {
             <DropdownMenuItem onSelect={() => void exportAs('xlsx')}>Excel (.xlsx)</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button disabled={!org} onClick={() => (isSup ? setSupSheet(emptySupplier()) : setSheet(emptyDraft(sec, category)))}><Plus />Dodaj</Button>
+        <Button disabled={!org} onClick={() => (isSup ? setSupSheet(emptySupplier()) : setSheet(emptyDraft(sec, category)))}><Plus />Dodaj</Button></>}
       </div>
 
-      {!session || (loaded && !org) ? (
+      {isRules ? <PriceRules onSaved={text => setToast({ text })} /> : !session || (loaded && !org) ? (
         <Alert><AlertDescription>Katalog i cene se čuvaju na nalogu radionice. {session ? 'Napravi radionicu u Profilu radionice.' : 'Prijavi se da ih vidiš i menjaš.'}</AlertDescription></Alert>
       ) : error ? (
         <Alert variant="destructive"><AlertDescription>Katalog nije učitan — proveri vezu. <Button variant="link" className="h-auto p-0" onClick={() => void loadCatalog()}>Pokušaj ponovo</Button></AlertDescription></Alert>

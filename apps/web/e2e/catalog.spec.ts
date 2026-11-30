@@ -176,6 +176,22 @@ test('Dobavljači: cards, sheet with their prices, edit, add, delete, import the
   await expect(page.getByRole('dialog', { name: 'Uvoz u katalog' }).getByText('Kolone fajla „cenovnik-dobavljaca.csv“ — redom, * je obavezno')).toBeVisible();
 });
 
+test('Pravila cene: margin, VAT, waste and rounding are saved to the price settings that Obračun uses', async ({ browser }) => {
+  const session = await workshopOwner();
+  const page = await browserWith(browser, session, {}, '/admin/katalog/pravila');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pravila cene');
+  await page.getByLabel('Marža (%)').fill('30');
+  await page.getByLabel('Otpad ploča (%)').fill('abc');
+  await page.getByRole('button', { name: 'Sačuvaj' }).click();
+  await expect(page.getByRole('alert')).toContainText('Upiši procente od 0 do 100.');
+  await page.getByLabel('Otpad ploča (%)').fill('12,5');
+  await page.getByRole('tab', { name: 'Po m²' }).click();
+  await page.getByRole('button', { name: 'Sačuvaj' }).click();
+  await expect(page.getByRole('status')).toContainText('Sačuvana pravila cene');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kroj-prices')!).state);
+  expect(saved).toMatchObject({ marginPct: 30, vatPct: 20, wastePct: 12.5, rounding: 'm2' });
+});
+
 test('signed out: the catalogue says it lives on the workshop account', async ({ page }) => {
   await page.goto('/admin/katalog/ploce');
   await expect(page.getByText('Katalog i cene se čuvaju na nalogu radionice.')).toBeVisible();

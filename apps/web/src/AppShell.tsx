@@ -27,8 +27,8 @@ import { SECTIONS, useCatalog } from './catalogData';
 
 /** Radionica menu and admin side menu: [group, [label, route, note]]. */
 const GROUPS: [string, [string, string, string?][]][] = [
-  // Katalog i cene (docs/ADMIN_KATALOG.md): Pravila cene still opens the old Cenovnik (its Marža i PDV) until 4e.
-  ['Katalog i cene', [...SECTIONS.map(([k, t]): [string, string] => [t, `/admin/katalog/${k}`]), ['Dobavljači', '/admin/katalog/dobavljaci'], ['Pravila cene', '/admin/cenovnik'], ['Materijali za 3D', '/admin/biblioteka']]],
+  // Katalog i cene (docs/ADMIN_KATALOG.md).
+  ['Katalog i cene', [...SECTIONS.map(([k, t]): [string, string] => [t, `/admin/katalog/${k}`]), ['Dobavljači', '/admin/katalog/dobavljaci'], ['Pravila cene', '/admin/katalog/pravila'], ['Materijali za 3D', '/admin/biblioteka']]],
   ['Podešavanja', [['Podrazumevane mere', '/admin/standardi'], ['Profil radionice', '/podesavanja/profil'], ['Korisnici i uloge', '/podesavanja/korisnici'], ['Paket i dodaci', '/pretplata'], ['AI asistent', '/admin/ai']]],
 ];
 const ICON = 'box-border inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-solid no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-on-dark';
