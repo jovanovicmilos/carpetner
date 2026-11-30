@@ -1,24 +1,42 @@
 // Imported apartment plan shown under the 2D editor (docs/NACRTI_I_IZVOZ.md "Uvoz"): an image placed in plan mm.
-// Kept outside the project (it is a drawing aid, not model data), persisted separately as `kroj-underlay`.
+// Kept outside the project model (a drawing aid, not model data): one per project, in `kroj-underlay`, on the server
+// through cloud.tsx ("underlay:<project id>").
 // Image or PDF (page 1): placed 5 m wide, calibrated by one measure. DXF: drawn 1:1 from its units, lines kept for snapping.
-// shortcut: one underlay for the browser — tie it to the project with the backend.
 import { parseDxf, type Seg } from 'engine';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { BRAND } from './brand';
+import { useProject } from './store';
 
 /** `segs`: DXF lines as fractions of the image (x / w, y / h), so they follow calibration and moving. */
 export interface Underlay { src: string; x: number; y: number; w: number; h: number; opacity: number; segs?: Seg[] }
 
-export const useUnderlay = create<{ underlay: Underlay | null; set: (u: Underlay | null) => void }>()(persist(
-  set => ({ underlay: null, set: underlay => set({ underlay }) }),
-  // A full localStorage (large image) must not break the app: the underlay then lives only until reload.
-  { name: 'kroj-underlay', storage: createJSONStorage(() => ({
+export const useUnderlays = create<{ byProject: Record<string, Underlay> }>()(persist(
+  () => ({ byProject: {} }),
+  // A full localStorage (large image) must not break the app: the underlay then lives only until reload (and on the server).
+  { name: 'kroj-underlay', version: 1,
+    // Before 2026-11-30 there was one underlay per browser: it goes to the project open then.
+    migrate: (old, v) => {
+      const u = (old as { underlay?: Underlay | null }).underlay, id = useProject.getState().project?.id;
+      return { byProject: v === 0 && u && id ? { [id]: u } : {} };
+    },
+    storage: createJSONStorage(() => ({
     getItem: k => { try { return localStorage.getItem(k); } catch { return null; } },
     setItem: (k, v) => { try { localStorage.setItem(k, v); } catch { /* quota */ } },
     removeItem: k => { try { localStorage.removeItem(k); } catch { /* ignore */ } },
   })) },
 ));
+
+/** The open project's underlay. */
+export function useUnderlay() {
+  const id = useProject(s => s.project?.id ?? '');
+  const underlay = useUnderlays(s => s.byProject[id] ?? null);
+  const set = (u: Underlay | null) => useUnderlays.setState(s => {
+    const { [id]: _, ...rest } = s.byProject;
+    return { byProject: u ? { ...rest, [id]: u } : rest };
+  });
+  return { underlay, set };
+}
 
 /** Reads an image, PDF or DXF file. Throws a Serbian message for the user when the file cannot be used. */
 export async function loadUnderlay(file: File): Promise<Underlay> {

@@ -1,5 +1,5 @@
 // Current project + undo/redo history. Persisted in the browser.
-// shortcut: localStorage only (one project, one device); move to Supabase in the accounts step (MVP 8).
+// localStorage is this browser's copy; signed in, projects are on the server (sync.ts).
 import { fromDataModel, keepConfirmations, type DataModelProject, type Project, type ProjectMarks } from 'engine';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';

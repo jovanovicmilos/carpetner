@@ -1,7 +1,7 @@
 // Workshops (organizations), their plan (grants → engine entitlements) and their projects; customers' own projects (/me).
 // Isolation rule: every project query goes through `memberOf` / `projectFor`, which check the signed-in user's membership;
 // a project of another workshop answers 404 exactly like a missing one.
-import { entitlements, limit, workshopSignup } from 'engine';
+import { DEFAULT_PRODUCTS, entitlements, limit, workshopSignup } from 'engine';
 import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import mongoose from 'mongoose';
@@ -9,7 +9,7 @@ import { auth } from './auth';
 import { HttpError, email, str } from './http';
 import { logEdits, edits } from './live';
 import { inviteMail } from './mail';
-import { GrantModel, InviteModel, Membership, Organization, ProjectModel, RequestModel, User, type UserDoc } from './models';
+import { GrantModel, InviteModel, Membership, Organization, ProjectModel, RequestModel, StoreModel, User, type UserDoc } from './models';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const oid = (v: unknown) => {
@@ -256,5 +256,45 @@ export function workshopRouter() {
     await p.deleteOne();
     res.status(204).send();
   });
+
+  // Plan: "Aktiviraj" / add-ons write the workshop's grants (owner only).
+  // shortcut: trusts the owner (no payment) until a billing provider issues grants; then this route goes.
+  r.put('/organizations/:org/grants', async (req, res) => {
+    const m = await ownerOf(req.user!, req.params.org);
+    const list = req.body?.grants;
+    const date = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    if (!Array.isArray(list) || list.length > 50 || !list.every(g => DEFAULT_PRODUCTS.some(p => p.id === g?.product) && date(g.from) && (g.to === undefined || date(g.to))))
+      throw new HttpError(400, 'invalid_grants');
+    await GrantModel.deleteMany({ organizationId: m.organizationId });
+    await GrantModel.insertMany(list.map((g: Record<string, unknown>) => ({ organizationId: m.organizationId, product: g.product, from: g.from,
+      ...(g.to !== undefined && { to: g.to }), ...(typeof g.quantity === 'number' && { quantity: g.quantity }), ...(g.trial === true && { trial: true }) })));
+    res.send(await plan(m.organizationId));
+  });
+
+  // Store (models.ts StoreModel): the workshop's keys for its members, the user's own keys under /me.
+  const owner = async (req: { user?: UserDoc; params: Record<string, unknown> }) =>
+    req.params.org ? { organizationId: (await memberOf(req.user!, req.params.org)).organizationId } : { userId: req.user!._id };
+  const key = (v: unknown) => {
+    if (typeof v !== 'string' || !/^[a-zA-Z][\w:.\-]{0,200}$/.test(v)) throw new HttpError(400, 'invalid_key');
+    return v;
+  };
+  for (const base of ['/organizations/:org/store', '/me/store']) {
+    r.get(base, async (req, res) => void res.send((await StoreModel.find(await owner(req), 'key updatedAt').lean()).map(d => ({ key: d.key, updatedAt: d.updatedAt }))));
+    r.get(`${base}/:key`, async (req, res) => {
+      const d = await StoreModel.findOne({ ...await owner(req), key: key(req.params.key) }).lean();
+      if (!d) throw new HttpError(404, 'not_found');
+      res.send({ key: d.key, data: d.data, updatedAt: d.updatedAt });
+    });
+    r.put(`${base}/:key`, async (req, res) => {
+      if (req.body?.data === undefined) throw new HttpError(400, 'missing_data');
+      const o = await owner(req), k = key(req.params.key);
+      const d = await StoreModel.findOneAndUpdate({ ...o, key: k }, { $set: { data: req.body.data } }, { upsert: true, returnDocument: 'after' }).lean();
+      res.send({ key: k, updatedAt: d!.updatedAt });
+    });
+    r.delete(`${base}/:key`, async (req, res) => {
+      await StoreModel.deleteOne({ ...await owner(req), key: key(req.params.key) });
+      res.status(204).send();
+    });
+  }
   return r;
 }

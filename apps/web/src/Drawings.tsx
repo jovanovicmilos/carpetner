@@ -71,7 +71,7 @@ const SIDE_NAME = { L: 'levo', R: 'desno', LR: 'levo + desno', down: 'dole', non
 export function Drawings() {
   const project = useProject(s => s.project);
   const navigate = useNavigate();
-  const setUnderlay = useUnderlay(s => s.set);
+  const setUnderlay = useUnderlay().set;
   const fileRef = useRef<HTMLInputElement>(null);
   const [params] = useSearchParams();
   const [view, setView] = useResumed<View>('drawings.tab', 'front');

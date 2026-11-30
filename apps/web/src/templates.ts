@@ -1,5 +1,5 @@
 // Workshop element templates ("Sačuvaj kao šablon" on the Element screen → library group "Moji šabloni").
-// shortcut: stored in this browser only; move to the element_templates table (docs/DATA_MODEL.md) with accounts (MVP 8).
+// On the server while signed in (cloud.tsx, key "templates").
 import type { ConstructionRules, Element } from 'engine';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';

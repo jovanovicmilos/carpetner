@@ -1,10 +1,11 @@
 // Material looks for the realistic 3D (docs/3D.md "Materijali", DATA_MODEL `MaterialLook`, Admin → Biblioteka → Materijali).
 // A look belongs to a board material (by id), a worktop decor ("wt:<name>") or a floor ("floor:<name>").
 // Bundled CC0 textures live in public/textures; textures the workshop uploads are kept in IndexedDB (too big for localStorage).
-// shortcut: per browser until accounts (MVP 8: material_looks table + Supabase Storage).
+// Looks are on the server while signed in (cloud.tsx "looks"), uploaded textures as "texture:<look key>" (data URLs).
 import { create } from 'zustand';
 import { DECOR_IMG_MM, decorOf, worktopDecor } from './decors';
 import { persist } from 'zustand/middleware';
+import { api, storeBase } from './session';
 
 export type Finish = 'matte' | 'satin' | 'gloss';
 export type License = 'none' | 'maker' | 'cc0' | 'own' | 'bought' | 'check';
@@ -59,8 +60,25 @@ const tx = async <T,>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBReq
   const d = await db();
   return new Promise<T>((ok, no) => { const q = f(d.transaction('textures', mode).objectStore('textures')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
 };
-export const putTexture = (key: string, file: Blob) => tx('readwrite', s => s.put(file, key));
-export const getTexture = (key: string) => tx<Blob | undefined>('readonly', s => s.get(key) as IDBRequest<Blob | undefined>);
+const idbGet = (key: string) => tx<Blob | undefined>('readonly', s => s.get(key) as IDBRequest<Blob | undefined>);
+const asDataUrl = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+
+/** Saves an uploaded texture here and, signed in, on the server ("texture:<look key>"; a file over ~6 MB stays only here). */
+export async function putTexture(key: string, file: Blob) {
+  await tx('readwrite', s => s.put(file, key));
+  const base = storeBase();
+  if (base) await api('PUT', `${base}/${encodeURIComponent(`texture:${key}`)}`, { data: await asDataUrl(file) }).catch(() => {});
+}
+/** The texture from this browser, else from the server (then kept here). */
+export async function getTexture(key: string) {
+  const b = await idbGet(key).catch(() => undefined), base = storeBase();
+  if (b || !base) return b;
+  const r = await api<{ data: string }>('GET', `${base}/${encodeURIComponent(`texture:${key}`)}`).catch(() => null);
+  if (!r) return undefined;
+  const blob = await (await fetch(r.data)).blob();
+  await tx('readwrite', s => s.put(blob, key)).catch(() => {});
+  return blob;
+}
 
 /** URL to load a look's texture: bundled path, or an object URL of the uploaded file; null = colour only (also while "check"). */
 export async function textureUrl(key: string, look: MaterialLook): Promise<string | null> {

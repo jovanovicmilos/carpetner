@@ -499,3 +499,51 @@ describe('Saradnja (messages)', () => {
     expect((await call('POST', `/requests/${req.id}/proposals`, { data: sent, items: [{ id: 'D1', title: 'x' }] }, shop.accessToken)).status).toBe(404); // proposals are gone (shared session)
   });
 });
+
+describe('store (workshop and user data beside the projects)', () => {
+  it('members share the workshop keys; another workshop reads and writes none of them; /me is per user', async () => {
+    const a = await signUp('vlasnik.store@radionica.rs');
+    const d = await signUp('majstor.store@radionica.rs');
+    const b = await signUp('strani.store@radionica.rs');
+    const org = (await call('POST', '/organizations', { name: 'Store A' }, a.accessToken)).body.id as string;
+    await call('POST', '/organizations', { name: 'Store B' }, b.accessToken);
+    await call('POST', `/organizations/${org}/invites`, { email: 'majstor.store@radionica.rs' }, a.accessToken);
+    const path = `/organizations/${org}/store`;
+
+    const prices = { prices: { 'sheet.iv18': 450000 }, marginPct: 25 };
+    const put = await call('PUT', `${path}/prices`, { data: prices }, a.accessToken);
+    expect(put.body).toMatchObject({ key: 'prices' });
+    expect((await call('GET', `${path}/prices`, undefined, d.accessToken)).body.data).toEqual(prices); // a designer of the workshop sees it
+    expect((await call('PUT', `${path}/quote:p1`, { data: { total: 100 } }, d.accessToken)).status).toBe(200);
+    expect((await call('GET', path, undefined, a.accessToken)).body.map((x: { key: string }) => x.key).sort()).toEqual(['prices', 'quote:p1']);
+
+    for (const [m, p, body] of [['GET', path], ['GET', `${path}/prices`], ['PUT', `${path}/prices`, { data: {} }], ['DELETE', `${path}/prices`]] as const)
+      expect((await call(m, p, body, b.accessToken)).body, `${m} ${p}`).toEqual({ error: 'not_found' });
+    expect((await call('GET', `${path}/prices`, undefined, a.accessToken)).body.data).toEqual(prices); // B's delete did nothing
+    expect((await call('PUT', `${path}/bad key`, { data: 1 }, a.accessToken)).body).toEqual({ error: 'invalid_key' });
+    expect((await call('GET', path)).status).toBe(401);
+
+    // /me: each user's own.
+    await call('PUT', '/me/store/prefs', { data: { 'kroj.help': 'off' } }, a.accessToken);
+    expect((await call('GET', '/me/store/prefs', undefined, a.accessToken)).body.data).toEqual({ 'kroj.help': 'off' });
+    expect((await call('GET', '/me/store/prefs', undefined, d.accessToken)).status).toBe(404);
+    expect((await call('DELETE', `${path}/quote:p1`, undefined, a.accessToken)).status).toBe(204);
+    expect((await call('GET', path, undefined, a.accessToken)).body.map((x: { key: string }) => x.key)).toEqual(['prices']);
+  });
+
+  it('grants: the owner switches the plan, a designer or another workshop cannot, unknown products are refused', async () => {
+    const a = await signUp('vlasnik.plan@radionica.rs');
+    const d = await signUp('majstor.plan@radionica.rs');
+    const b = await signUp('strani.plan@radionica.rs');
+    const org = (await call('POST', '/organizations', { name: 'Plan A' }, a.accessToken)).body.id as string;
+    await call('POST', `/organizations/${org}/invites`, { email: 'majstor.plan@radionica.rs' }, a.accessToken);
+    const grants = [{ product: 'start', from: '2026-11-30' }, { product: 'addon.cnc', from: '2026-11-30' }];
+    expect((await call('PUT', `/organizations/${org}/grants`, { grants }, d.accessToken)).body).toEqual({ error: 'owner_only' });
+    expect((await call('PUT', `/organizations/${org}/grants`, { grants }, b.accessToken)).body).toEqual({ error: 'not_found' });
+    expect((await call('PUT', `/organizations/${org}/grants`, { grants: [{ product: 'free.all', from: '2026-11-30' }] }, a.accessToken)).body).toEqual({ error: 'invalid_grants' });
+    const r = await call('PUT', `/organizations/${org}/grants`, { grants }, a.accessToken);
+    expect(r.body.grants).toEqual(grants);
+    expect(r.body.features).toContain('export.cnc');
+    expect(r.body.features).not.toContain('cutlist'); // Pro trial dropped with the switch to Start
+  });
+});

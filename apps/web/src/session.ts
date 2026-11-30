@@ -102,6 +102,12 @@ export async function apiFile(path: string): Promise<Blob> {
   return res.blob();
 }
 
+/** Where the signed-in user's workshop data lives on the server (cloud.tsx): the workshop's, or a customer's own; null = signed out. */
+export const storeBase = () => {
+  const { session, workshops } = useSession.getState();
+  return !session ? null : workshops[0] ? `/organizations/${workshops[0].id}/store` : '/me/store';
+};
+
 export async function signIn(s: Session) {
   useSession.setState({ session: s });
   return loadWorkshops();
@@ -110,8 +116,7 @@ export async function signIn(s: Session) {
 export async function loadWorkshops() {
   const workshops = await api<Workshop[]>('GET', '/organizations');
   useSession.setState({ workshops });
-  // shortcut: the plan's grants are copied to the local plan store, so the local "Aktiviraj" switch still works for trying
-  // the locks; the API is the source once a payment provider issues grants.
+  // The plan's grants feed the local plan store (the locks); an owner's "Aktiviraj" goes back to the server (cloud.tsx).
   if (workshops[0]) usePlan.setState({ grants: workshops[0].grants });
   return workshops;
 }

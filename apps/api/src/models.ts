@@ -156,3 +156,16 @@ export const FileModel = mongoose.model('File', new Schema({
   size: { type: Number, required: true },
   data: { type: Buffer, required: true },
 }, { timestamps: true }));
+
+/** Workshop / user data that is not a project (user 2026-11-30: "sve treba da se prebaci na bazu"): one document per key —
+ * "prices", "suppliers", "templates", "workshop", "looks", "prefs", "quote:<project>", "offerImage:<project>",
+ * "underlay:<project>", "texture:<look>". `data` is the app's own JSON, stored as is. Exactly one owner: a workshop or a user.
+ * shortcut: images ride as data URLs inside `data` (≤ 8 MB request); move them to object storage with the photos at deployment. */
+export const StoreModel = mongoose.model('Store', new Schema({
+  organizationId: { type: Schema.Types.ObjectId, ref: 'Organization' },
+  userId: { type: Schema.Types.ObjectId, ref: 'User' },
+  key: { type: String, required: true },
+  data: { type: Schema.Types.Mixed },
+}, { timestamps: true, minimize: false })
+  .index({ organizationId: 1, key: 1 }, { unique: true, partialFilterExpression: { organizationId: { $exists: true } } })
+  .index({ userId: 1, key: 1 }, { unique: true, partialFilterExpression: { userId: { $exists: true } } }));

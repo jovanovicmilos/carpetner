@@ -1,5 +1,5 @@
 // Help system (docs/UI_PRAVILA.md): one on/off switch for all screens, "i" marks with explanations from i18n/sr.json.
-// shortcut: the choice lives in localStorage ('kroj.help'); move to the user profile with accounts (MVP 8).
+// The choice lives in localStorage ('kroj.help'), on the server per user while signed in (cloud.tsx "prefs").
 import { useId, useSyncExternalStore, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';

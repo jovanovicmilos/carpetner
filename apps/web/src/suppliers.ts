@@ -1,5 +1,5 @@
 // Saw shops / suppliers in Poređenje ("+ Dodaj firmu i cenovnik"), starting with the design's example firms.
-// shortcut: stored in this browser only; moves to suppliers / supplier price lists (MVP 8).
+// On the server while signed in (cloud.tsx, key "suppliers").
 import { EXAMPLE_SUPPLIERS, type ImportedPrices, type Supplier, type SupplierPrices } from 'engine';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
