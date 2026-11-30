@@ -124,6 +124,7 @@ export async function deleteProject(id: string, confirm: { password?: string; na
 
 /** Starts syncing (once, from main.tsx). */
 export function startSync() {
+  useProjectsReady.setState({ ready: !useSession.getState().session }); // the session is known now (restored at start)
   const remember = (id?: string) => { if (id) setPref(OPEN, id); };
   remember(useProject.getState().project?.id); // a project taken in from an old browser copy at start
   useProject.subscribe((s, p) => { if (s.project && s.project.id !== p.project?.id) remember(s.project.id); });

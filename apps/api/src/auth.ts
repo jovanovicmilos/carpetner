@@ -3,7 +3,7 @@
 // link without a password (design Pregled: "Šaljemo link za prijavu, bez lozinke").
 // Every token carries a `purpose`, so an e-mail token is never accepted as a session and the other way round.
 import crypto from 'node:crypto';
-import { Router, type RequestHandler } from 'express';
+import { Router, type RequestHandler, type Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { HttpError, email, password, str } from './http';
 import { linkMail, resetMail, verifyMail } from './mail';
@@ -37,6 +37,21 @@ async function userOf(token: string) {
   const user = id && /^[a-f0-9]{24}$/.test(id) ? await User.findById(id) as UserDoc | null : null;
   if (!user?.isActive) throw new HttpError(401, 'invalid_token');
   return user;
+}
+
+// The refresh token lives in an httpOnly cookie (docs/BACKEND_MIGRATION.md step 7): scripts on the page never see it, only
+// /auth/token and /auth/logout get it (path), and SameSite=Strict keeps other sites from using it. The access token is in
+// the response body and kept in the tab's memory.
+const REFRESH = 'kroj_refresh', REFRESH_PATH = '/api/v1/auth';
+const secure = () => (process.env.FRONTEND_BASE_URL ?? '').startsWith('https:');
+const setRefresh = (res: Response, token: string) =>
+  res.cookie(REFRESH, token, { httpOnly: true, sameSite: 'strict', secure: secure(), maxAge: 60 * 24 * 3600_000, path: REFRESH_PATH });
+
+/** Signs the user in: the refresh cookie is set, the body has the user and the access token. */
+async function issue(res: Response, user: UserDoc) {
+  const { accessToken, refreshToken } = await session(user);
+  setRefresh(res, refreshToken);
+  res.send({ user, accessToken });
 }
 
 async function session(user: UserDoc) {
@@ -82,7 +97,7 @@ export function authRouter({ rateLimit = true } = {}) {
     if (user.verified) throw new HttpError(409, 'already_verified'); // the link signs in only once
     user.verified = true;
     if (user.pendingWorkshop) { await createWorkshop(user, user.pendingWorkshop); user.pendingWorkshop = undefined; }
-    res.send(await session(user)); // the link proved the address: sign in at once
+    await issue(res, user); // the link proved the address: sign in at once
   });
 
   // Always 204: does not reveal whether the address has an account.
@@ -97,26 +112,29 @@ export function authRouter({ rateLimit = true } = {}) {
     const ok = user?.isActive && await user.checkPassword(String(req.body?.password ?? ''));
     if (!user || !ok) throw new HttpError(401, 'wrong_login');
     if (!user.verified) throw new HttpError(403, 'not_verified');
-    res.send(await session(user));
+    await issue(res, user);
   });
 
-  // Refresh rotation: the used refresh token is dropped, a new pair is issued.
+  // Refresh rotation (the cookie): the used refresh token is dropped, a new pair is issued. A refused token does not clear
+  // the cookie: another tab may have rotated it a moment ago and the browser already holds the new one.
   r.post('/auth/token', async (req, res) => {
-    const token = String(req.body?.refreshToken ?? '');
+    const token = cookie(req.headers.cookie, REFRESH) ?? '';
     const user = await User.findOne({ _id: verify(token, 'refresh'), refreshTokens: token }) as UserDoc | null;
     if (!user || !user.isActive) throw new HttpError(401, 'invalid_token');
     user.refreshTokens = user.refreshTokens.filter(t => t !== token);
-    const { accessToken, refreshToken } = await session(user);
-    res.send({ accessToken, refreshToken });
+    await issue(res, user);
   });
 
   r.get('/auth/me', auth, (req, res) => void res.send({ user: req.user }));
 
-  r.post('/auth/logout', auth, async (req, res) => {
-    const u = req.user!;
-    u.accessTokens = u.accessTokens.filter(t => t !== req.accessToken);
-    u.refreshTokens = u.refreshTokens.filter(t => t !== req.body?.refreshToken);
-    await u.save();
+  // Ends this browser's session: its refresh cookie and the access token sent with the call (an expired one is fine).
+  r.post('/auth/logout', async (req, res) => {
+    const refresh = cookie(req.headers.cookie, REFRESH), access = req.headers.authorization?.replace(/^Bearer /, '');
+    for (const [token, field] of [[refresh, 'refreshTokens'], [access, 'accessTokens']] as const) {
+      const id = token && (jwt.decode(token) as { _id?: string } | null)?._id;
+      if (id && /^[a-f0-9]{24}$/.test(id)) await User.updateOne({ _id: id }, { $pull: { [field]: token } }); // only that exact token
+    }
+    res.clearCookie(REFRESH, { path: REFRESH_PATH });
     res.status(204).send();
   });
 
@@ -164,7 +182,7 @@ export function authRouter({ rateLimit = true } = {}) {
     const user = await userOf(token);
     verify(token, 'link', linkSecret(user));
     user.verified = true; // the link came to the mailbox
-    res.send(await session(user));
+    await issue(res, user);
   });
 
   r.use(googleRouter());
@@ -226,7 +244,7 @@ function googleRouter() {
   r.post('/auth/google/exchange', async (req, res) => {
     const user = await User.findById(verify(req.body?.code, 'oauth')) as UserDoc | null;
     if (!user || !user.isActive) throw new HttpError(401, 'invalid_token');
-    res.send(await session(user));
+    await issue(res, user);
   });
   return r;
 }

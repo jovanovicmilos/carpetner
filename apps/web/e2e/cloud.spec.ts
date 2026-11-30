@@ -89,3 +89,19 @@ test('signed out, a project is this tab only: a reload starts again', async ({ p
   await page.goto('/ponuda');
   await expect(page).toHaveURL(/\/brzi-start$/);
 });
+
+test('the session is a cookie the page cannot read: it survives a reload, nothing of it in storage; Odjava ends it', async ({ browser }) => {
+  const session = await workshopOwner();
+  const page = await browserWith(browser, session, {}, '/projekti');
+  const menu = page.getByRole('button', { name: 'Radionica' });
+  await expect(menu).toBeVisible({ timeout: 15_000 });
+  const visible = () => page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie);
+  expect(await visible()).not.toMatch(/eyJ/); // no token (JWT) where scripts could read it
+  await page.reload();
+  await expect(menu).toBeVisible({ timeout: 15_000 });
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Odjava' }).click();
+  await expect(page).toHaveURL(/\/prijava$/);
+  await expect.poll(async () => (await page.context().cookies()).some(c => c.name === 'kroj_refresh')).toBe(false);
+  expect(await page.evaluate(() => fetch('/api/v1/auth/token', { method: 'POST' }).then(r => r.status))).toBe(401);
+});

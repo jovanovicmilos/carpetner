@@ -19,15 +19,21 @@ export async function workshopOwner() {
   return post('/auth/verify', { token: jwt(user._id, 'verify') });
 }
 
-/** A fresh browser with this session and the given local data, at `path`. */
-export async function browserWith(browser: Browser, session: unknown, local: Record<string, unknown>, path = '/projekti') {
-  const page = await (await browser.newContext()).newPage();
+/**
+ * A fresh browser signed in as this session's user (its own sign-in: the refresh cookie rotates, so browsers never share
+ * one) with the given local data (old browser copies), at `path`.
+ */
+export async function browserWith(browser: Browser, session: { user: { email: string } }, local: Record<string, unknown>, path = '/projekti') {
+  const res = await fetch(`${API}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: session.user.email, password: 'lozinka123' }) });
+  const refresh = res.headers.get('set-cookie')?.match(/kroj_refresh=([^;]*)/)?.[1] ?? '';
+  const context = await browser.newContext();
+  const page = await context.newPage();
   await page.goto('/');
-  await page.evaluate(([s, l]) => {
+  await page.evaluate(l => {
     localStorage.clear();
-    localStorage.setItem('kroj-session', JSON.stringify({ state: { session: s, workshops: [] }, version: 0 }));
-    for (const [k, v] of Object.entries(l as Record<string, unknown>)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-  }, [session, local] as const);
+    for (const [k, v] of Object.entries(l)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+  }, local);
+  await context.addCookies([{ name: 'kroj_refresh', value: refresh, domain: new URL(page.url()).hostname, path: '/api/v1/auth', httpOnly: true, sameSite: 'Strict' }]);
   await page.goto(path);
   return page;
 }

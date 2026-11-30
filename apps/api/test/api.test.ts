@@ -24,11 +24,12 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(async () => { server?.close(); await mongoose.disconnect(); await mongo?.stop(); });
 
-async function call(method: string, path: string, body?: unknown, token?: string) {
-  const res = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+/** `refresh` = the refresh cookie to send; the result's `refresh` / `setCookie` = what the API set. */
+async function call(method: string, path: string, body?: unknown, token?: string, refresh?: string) {
+  const res = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }), ...(refresh && { Cookie: `kroj_refresh=${refresh}` }) },
     body: body === undefined ? undefined : JSON.stringify(body) });
-  const text = await res.text();
-  return { status: res.status, body: text ? JSON.parse(text) : null };
+  const text = await res.text(), setCookie = res.headers.get('set-cookie') ?? '';
+  return { status: res.status, body: text ? JSON.parse(text) : null, setCookie, refresh: setCookie.match(/kroj_refresh=([^;]*)/)?.[1] ?? '' };
 }
 const tokenFrom = (mail: string, param: string) => new URL(outbox.findLast(m => m.to === mail)!.text.match(/https?:\/\/\S+/)![0]).searchParams.get(param)!;
 
@@ -37,7 +38,7 @@ async function signUp(mail: string) {
   expect((await call('POST', '/auth/register', { name: 'Test', email: mail, password: 'lozinka123' })).status).toBe(201);
   const v = await call('POST', '/auth/verify', { token: tokenFrom(mail, 'potvrda') });
   expect(v.status).toBe(200);
-  return v.body as { accessToken: string; refreshToken: string; user: { email: string; hasPassword: boolean } };
+  return { ...v.body, refreshToken: v.refresh } as { accessToken: string; refreshToken: string; user: { email: string; hasPassword: boolean } };
 }
 
 describe('accounts', () => {
@@ -64,12 +65,25 @@ describe('accounts', () => {
 
   it('refresh rotates, logout ends the session, tokens of one purpose are not accepted for another', async () => {
     const s = await signUp('bojan@radionica.rs');
-    const t = await call('POST', '/auth/token', { refreshToken: s.refreshToken });
+    // The refresh token is only a cookie: httpOnly, SameSite=Strict, sent to /auth only; never in a body.
+    expect(s.refreshToken).toBeTruthy();
+    expect(JSON.stringify(s).match(/refreshToken/g)?.length).toBe(1); // only the one added above
+    expect((await call('POST', '/auth/token', {})).status).toBe(401); // no cookie
+    const t = await call('POST', '/auth/token', {}, undefined, s.refreshToken);
     expect(t.status).toBe(200);
-    expect((await call('POST', '/auth/token', { refreshToken: s.refreshToken })).status).toBe(401); // used once
+    expect(t.body).toMatchObject({ accessToken: expect.any(String), user: { email: 'bojan@radionica.rs' } });
+    expect(t.body).not.toHaveProperty('refreshToken');
+    expect(t.setCookie).toMatch(/HttpOnly/); expect(t.setCookie).toMatch(/SameSite=Strict/); expect(t.setCookie).toMatch(/Path=\/api\/v1\/auth/);
+    expect(t.refresh).not.toBe(s.refreshToken);
+    const old = await call('POST', '/auth/token', {}, undefined, s.refreshToken);
+    expect(old.status).toBe(401); // used once
+    expect(old.setCookie).toBe(''); // the cookie stays: another tab may hold the rotated one
     expect((await call('GET', '/auth/me', undefined, s.refreshToken)).status).toBe(401); // refresh is not an access token
-    expect((await call('POST', '/auth/logout', {}, t.body.accessToken)).status).toBe(204);
+    const out = await call('POST', '/auth/logout', {}, t.body.accessToken, t.refresh);
+    expect(out.status).toBe(204);
+    expect(out.setCookie).toMatch(/kroj_refresh=;/); // cleared
     expect((await call('GET', '/auth/me', undefined, t.body.accessToken)).status).toBe(401);
+    expect((await call('POST', '/auth/token', {}, undefined, t.refresh)).status).toBe(401); // the refresh token went too
   });
 
   it('password reset by e-mail: works once, signs out every device', async () => {

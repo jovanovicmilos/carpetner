@@ -140,6 +140,7 @@ test('ProjectHeader steps stay in place', async ({ page }) => {
   const xs: Record<string, number[]> = {};
   for (const route of ['/projekat', '/zid/A', '/nacrti', '/3d', '/element/D2', '/prilagodjeni', '/krojna-lista', '/poredjenje', '/ponuda']) {
     await page.goto(route);
+    await page.locator('nav[aria-label="Koraci projekta"] .k-step').first().waitFor(); // the app draws after the session check
     await page.addStyleTag({ content: fontsCss });
     await page.evaluate(() => document.fonts.ready);
     xs[route] = await page.locator('nav[aria-label="Koraci projekta"] .k-step').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().x)));

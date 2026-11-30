@@ -1,19 +1,16 @@
-// Signed-in user and workshop (apps/api). Signed out, the app keeps working in this browser only, as before.
-// Tokens: access (24 h) + refresh (60 d, rotated); a 401 refreshes once and repeats the call.
-// shortcut: tokens in localStorage (like arbyte-web); an httpOnly cookie would keep them away from injected scripts.
+// Signed-in user and workshop (apps/api). Signed out, the app works as an in-memory demo.
+// Tokens (docs/BACKEND_MIGRATION.md step 7): the access token (24 h) is in this tab's memory only; the refresh token (60 d,
+// rotated) is an httpOnly cookie the page cannot read. App start = one refresh (`restoreSession`); a 401 refreshes once and
+// repeats the call.
 import type { Feature, Grant, Limit } from 'engine';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { usePlan } from './locks';
 
 export interface Workshop { id: string; name: string; role: 'owner' | 'designer'; grants: Grant[]; features: Feature[]; limits: Partial<Record<Limit, number | null>> }
 interface User { _id: string; email: string; name: string; hasPassword: boolean; kind?: 'workshop_member' | 'customer' }
-interface Session { accessToken: string; refreshToken: string; user: User }
+interface Session { accessToken: string; user: User }
 
-export const useSession = create<{ session: Session | null; workshops: Workshop[] }>()(persist(
-  (): { session: Session | null; workshops: Workshop[] } => ({ session: null, workshops: [] }),
-  { name: 'kroj-session' },
-));
+export const useSession = create<{ session: Session | null; workshops: Workshop[] }>()(() => ({ session: null, workshops: [] }));
 
 /** Error codes of the API in the words of the UI. */
 const TEXT: Record<string, string> = {
@@ -73,7 +70,21 @@ async function raw(method: string, path: string, body?: unknown, token?: string)
 }
 
 let refreshing: Promise<void> | null = null;
-export const AFTER_LOGIN = 'kroj-after-login';
+/** A new access token from the refresh cookie. Refused once: another tab may have just rotated the cookie, so it is tried
+ *  again a moment later (the browser then sends the new one). */
+async function refresh() {
+  let s: Session;
+  try { s = await raw('POST', '/auth/token'); }
+  catch (e) {
+    if (!(e instanceof ApiError) || e.status !== 401) throw e;
+    await new Promise(r => setTimeout(r, 400));
+    s = await raw('POST', '/auth/token');
+  }
+  useSession.setState({ session: s });
+}
+
+/** App start: signed in again from the refresh cookie (or stays signed out). Offline: signed out for now. */
+export const restoreSession = () => refresh().catch(() => {});
 
 export async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
   const s = useSession.getState().session;
@@ -81,9 +92,8 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   catch (e) {
     if (!(e instanceof ApiError) || e.status !== 401 || !s) throw e;
     // One refresh for all calls that failed together (the refresh token is single-use).
-    refreshing ??= raw('POST', '/auth/token', { refreshToken: s.refreshToken })
-      .then(t => { useSession.setState(st => ({ session: st.session && { ...st.session, ...t } })); })
-      .catch(() => { signOut(false); throw new ApiError(401, 'invalid_token'); })
+    refreshing ??= refresh()
+      .catch(e => { if (e instanceof ApiError && e.status === 401) signOut(false); throw new ApiError(401, 'invalid_token'); })
       .finally(() => { refreshing = null; });
     await refreshing;
     return raw(method, path, body, useSession.getState().session?.accessToken);
@@ -122,7 +132,7 @@ export async function loadWorkshops() {
 /** Ends the session (also on the server when asked); this browser's copies of workshop projects are dropped by sync.ts. */
 export function signOut(server = true) {
   const s = useSession.getState().session;
-  if (server && s) void raw('POST', '/auth/logout', { refreshToken: s.refreshToken }, s.accessToken).catch(() => {});
+  if (server && s) void raw('POST', '/auth/logout', {}, s.accessToken).catch(() => {});
   useSession.setState({ session: null, workshops: [] });
 }
 

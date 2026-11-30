@@ -38,9 +38,14 @@ import { HomePage } from './SiteHome';
 import { saveResume } from './projects';
 import { startSync, useProjectsReady } from './sync';
 import { startRemote } from './remote';
+import { restoreSession } from './session';
 
-startSync();
-startRemote();
+// Signed in again from the refresh cookie first (session.ts), then the data layers start and the app draws.
+void restoreSession().then(() => {
+  startSync();
+  startRemote();
+  render();
+});
 // Dev only: site pictures from the real app (design/BRIEF_SITE_ASSETS.md); left out of the build.
 const SiteAssets = import.meta.env.DEV ? lazy(() => import('./SiteAssets')) : null;
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -59,7 +64,7 @@ function ProjectsGate({ children }: { children: ReactNode }) {
   return ready ? children : <p role="status" className="m-0 grid h-dvh place-items-center text-muted-foreground">Učitavam projekte…</p>;
 }
 
-createRoot(document.getElementById('root')!).render(
+const render = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <TooltipProvider>
     <BrowserRouter>
