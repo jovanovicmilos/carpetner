@@ -4,7 +4,9 @@ Status: **steps 1–5 done (2026-11-30)**, steps 6–11 open — see "Implementa
 is the only place user data lives. The browser keeps only what it needs while the tab is open (memory) and the
 sign-in itself. Reloading, another computer or a cleared browser show exactly the same state.
 
-## Where data lives today
+## Where data lived before the migration
+
+(Kept for the record; what is still in the browser now is listed under "Implementation".)
 
 | Data | Browser key | Server today |
 |---|---|---|

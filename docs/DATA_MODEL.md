@@ -160,6 +160,7 @@ customerKindOf(project): 'person' | 'company'
 ```
 
 ## Baza — stvarno stanje (MongoDB, `apps/api/src/models.ts`, odluka 2026-11-20)
+- `users.accessTokens` / `users.refreshTokens` (last 10 each): the refresh token reaches the browser only as the httpOnly cookie `kroj_refresh` (SameSite=Strict, Path=/api/v1/auth, docs/BACKEND_MIGRATION.md step 7); the access token is in the response body and kept in the tab's memory.
 - `users`, `organizations`, `memberships`, `invites`, `projects` (data = ceo `Project`), `requests`, `offers`, `messages`, `grants`, `files`.
 - `stores` (2026-11-30): jedan JSON dokument po ključu, vlasnik radionica (`organizationId`) ili korisnik (`userId`) — `prices`, `suppliers`, `templates`, `workshop`, `looks`, `quote:<projekat>`, `offerImage:<projekat>`, `underlay:<projekat>`, `texture:<izgled>`, `prefs` (korisnik). Rute `/organizations/:org/store[/:key]` (provera članstva) i `/me/store[/:key]`; web `cloud.tsx`. Slike kao data URL u dokumentu (do ~6 MB) dok ne dođe objektno skladište.
 - `stores.version` (2026-11-30, docs/BACKEND_MIGRATION.md step 1): bumped on every write; `PUT … { data, base }` → 409 `{ error: 'conflict', current }` when the version moved. Pictures in a store value are `file:<id>` (step 5: `offerImage:*`, `underlay:*`.src, `texture:*`), the bytes in `files`. One-time flags: `catalogMigrated`, `catalogLooksMigrated`. The open project is the preference `kroj.open` (in `prefs`). `prefs` (step 6) = `{ key: string }` of help, 3D view, splitter sizes, chat dock, Pošalji drafts; the browser keeps it in memory only.
