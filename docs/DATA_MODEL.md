@@ -174,3 +174,7 @@ customerKindOf(project): 'person' | 'company'
 - `material_looks` (material_id, data jsonb = `MaterialLook`), `appliance_models` (platforma, `ApplianceModel`), `project_images` (project_id, kind 'offer', path, settings)
 - `quotes` (id, project_id, frozen_prices jsonb, totals jsonb, pdf_path, created_at)
 - `price_lists`, `price_items`, `suppliers`, `materials`, `hardware_catalog`, `workshop_presets`, `subscriptions` — kao ranije
+
+## Katalog i cene (server, 2026-11-30)
+
+Collections `CatalogItem`, `Supplier`, `PriceChange`, workshop `File`s — fields and routes in `docs/ADMIN_KATALOG.md` §8 and `apps/api/src/catalog.ts`. Engine: `catalogImport.ts` (CSV ↔ API rows), `catalog.ts` (`buildPriceList` turns the catalogue's role defaults into the `PriceList` that `quote` takes; `catalogFromPriceList` migrates an old price list).
