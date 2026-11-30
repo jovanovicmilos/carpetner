@@ -1,5 +1,5 @@
 // "Slika za ponudu" (docs/3D.md): the picture made on /3d goes on the first page of the PDF quote.
-// One PNG data URL per project; on the server while signed in (cloud.tsx, "offerImage:<project id>"); localStorage is the cache (may be refused when full).
+// One PNG data URL per project; on the server while signed in (remote.ts, "offerImage:<project id>"); localStorage is the cache (may be refused when full).
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 

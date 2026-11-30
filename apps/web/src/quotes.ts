@@ -1,6 +1,6 @@
 // Issued quotes (docs/DATA_MODEL.md `quotes`: frozen_prices, totals, created_at), one — the latest — per project.
 // SPEC: prices are frozen in a quote; when the price list changes, Obračun offers "Preračunaj".
-// Keyed by project id; on the server while signed in (cloud.tsx, "quote:<project id>").
+// Keyed by project id; on the server while signed in (remote.ts, "quote:<project id>").
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { PriceSettings } from './prices';

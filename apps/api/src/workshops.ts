@@ -286,8 +286,8 @@ export function workshopRouter() {
       res.send({ key: d.key, data: d.data, updatedAt: d.updatedAt, version: d.version ?? 0 });
     });
     // `base` (docs/BACKEND_MIGRATION.md step 1): the version this write started from (0 = the key did not exist). Someone
-    // wrote since → 409 with the current value, the client merges and sends again. Without `base` the write always wins
-    // (shortcut: kept for clients from before step 2 — cloud.tsx; remove when the data layer sends base everywhere).
+    // wrote since → 409 with the current value, the client merges and sends again (remote.ts). Without `base` the write
+    // always wins: texture uploads and one-time flags (materialLooks.ts, catalogData.ts) — values with one writer.
     r.put(`${base}/:key`, async (req, res) => {
       if (req.body?.data === undefined) throw new HttpError(400, 'missing_data');
       const o = await owner(req), k = key(req.params.key), b = req.body.base;

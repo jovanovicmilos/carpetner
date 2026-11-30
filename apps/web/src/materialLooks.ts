@@ -1,7 +1,7 @@
 // Material looks for the realistic 3D (docs/3D.md "Materijali", DATA_MODEL `MaterialLook`, Admin → Biblioteka → Materijali).
 // A look belongs to a board material (by id), a worktop decor ("wt:<name>") or a floor ("floor:<name>").
 // Bundled CC0 textures live in public/textures; textures the workshop uploads are kept in IndexedDB (too big for localStorage).
-// Looks are on the server while signed in (cloud.tsx "looks"), uploaded textures as "texture:<look key>" (data URLs).
+// Looks are on the server while signed in (remote.ts "looks"), uploaded textures as "texture:<look key>" (data URLs).
 import { create } from 'zustand';
 import { DECOR_IMG_MM, decorOf, worktopDecor } from './decors';
 import { persist } from 'zustand/middleware';

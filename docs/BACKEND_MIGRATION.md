@@ -1,6 +1,6 @@
 # Backend migration — everything on the server, nothing in the browser
 
-Status: **in progress** — step 1 done 2026-11-30 (versioned store); next step 2. The catalogue (docs/ADMIN_KATALOG.md) went straight to server collections. Goal: the database (MongoDB, `apps/api`)
+Status: **in progress** — steps 1 (versioned store) and 2 (remote.ts data layer) done 2026-11-30; next step 3. The catalogue (docs/ADMIN_KATALOG.md) went straight to server collections. Goal: the database (MongoDB, `apps/api`)
 is the only place user data lives. The browser keeps only what it needs while the tab is open (memory) and the
 sign-in itself. Reloading, another computer or a cleared browser show exactly the same state.
 

@@ -1,6 +1,6 @@
 // Katalog i cene → Pravila cene (design Katalog board, section "pravila"; docs/ADMIN_KATALOG.md §2): margin, VAT, sheet
 // waste and how sheets are rounded in the quote. Stored with the workshop's price settings (prices.ts, on the server via
-// cloud.tsx) — the same values Obračun and the old Cenovnik use. shortcut: moves to its own PriceRules record with the
+// remote.ts) — the same values Obračun and the old Cenovnik use. shortcut: moves to its own PriceRules record with the
 // backend migration (docs/BACKEND_MIGRATION.md).
 import { useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';

@@ -1,5 +1,5 @@
 // Workshop element templates ("Sačuvaj kao šablon" on the Element screen → library group "Moji šabloni").
-// On the server while signed in (cloud.tsx, key "templates").
+// On the server while signed in (remote.ts, key "templates").
 import type { ConstructionRules, Element } from 'engine';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';

@@ -1,6 +1,6 @@
 // Imported apartment plan shown under the 2D editor (docs/NACRTI_I_IZVOZ.md "Uvoz"): an image placed in plan mm.
 // Kept outside the project model (a drawing aid, not model data): one per project, in `kroj-underlay`, on the server
-// through cloud.tsx ("underlay:<project id>").
+// through remote.ts ("underlay:<project id>").
 // Image or PDF (page 1): placed 5 m wide, calibrated by one measure. DXF: drawn 1:1 from its units, lines kept for snapping.
 import { parseDxf, type Seg } from 'engine';
 import { create } from 'zustand';

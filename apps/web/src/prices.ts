@@ -1,5 +1,5 @@
 // Workshop price list and quote defaults (Admin → Cenovnik), used by Obračun.
-// On the server while signed in (cloud.tsx, key "prices"); localStorage is the cache.
+// On the server while signed in (remote.ts, key "prices"); localStorage is the cache.
 import { DEFAULT_MATERIALS, DEFAULT_QUOTE, EXAMPLE_PRICES, type Material, type PriceList, type Project } from 'engine';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';

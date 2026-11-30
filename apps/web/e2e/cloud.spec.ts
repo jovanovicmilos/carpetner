@@ -1,5 +1,5 @@
-// Everything of a signed-in user is on the server (cloud.tsx): data made in browser 1 is there in a fresh browser 2;
-// a browser with its own different data asks once. Needs the local API (apps/api on :3100 via the Vite proxy) and MongoDB;
+// Everything of a signed-in user is on the server (remote.ts): data made in browser 1 is there in a fresh browser 2;
+// a browser with its own different data takes the account's; parallel changes of one key merge. Needs the local API (apps/api on :3100 via the Vite proxy) and MongoDB;
 // skipped when the API is not running. Accounts are made fresh (the e-mail link token is signed with apps/api/.env SECRET).
 import { expect, test, type Page } from '@playwright/test';
 import { API, browserWith, workshopOwner } from './api';
@@ -11,7 +11,7 @@ test.beforeAll(async () => {
   test.skip(!(await fetch(`${API}/health`).then(r => r.ok, () => false)), 'local API not running');
 });
 
-test('data made in browser 1 is there in a fresh browser 2; different data asks once', async ({ browser }) => {
+test('data made in browser 1 is there in a fresh browser 2; the account wins over other local data; parallel changes merge', async ({ browser }) => {
   const session = await workshopOwner();
   const project = example();
   const underlay = { src: 'data:image/png;base64,iVBORw0KGgo=', x: 10, y: 20, w: 5000, h: 3000, opacity: 0.5 };
@@ -41,11 +41,15 @@ test('data made in browser 1 is there in a fresh browser 2; different data asks 
   await expect.poll(() => stored(two, 'kroj.help')).toBe('off');
   await expect.poll(() => stored(two, 'kroj.elementSplit')).toBe(41);
 
-  // Browser 3: its own different price list → asked; "Zadrži sa naloga" takes the account's.
+  // Browser 3: its own different price list → the account's wins, no question (remote.ts).
   const three = await browserWith(browser, session, { 'kroj-prices': { state: { marginPct: 12 }, version: 0 } });
-  await expect(three.getByRole('alertdialog')).toContainText('cenovnik');
-  await three.getByRole('button', { name: 'Zadrži sa naloga' }).click();
-  await expect.poll(async () => (await stored(three, 'kroj-prices'))?.state?.marginPct).toBe(33);
+  await expect.poll(async () => (await stored(three, 'kroj-prices'))?.state?.marginPct, { timeout: 15_000 }).toBe(33);
+  await expect(three.getByRole('alertdialog')).toHaveCount(0);
+
+  // Two browsers change preferences at the same time: the later one gets 409, merges, and both changes stay.
+  await two.evaluate(() => localStorage.setItem('kroj.dva', '2'));
+  await three.evaluate(() => localStorage.setItem('kroj.tri', '3'));
+  await expect.poll(() => fetch(`${API}/me/store/prefs`, { headers: { Authorization: `Bearer ${session.accessToken}` } }).then(r => r.json()).then(r => [r.data?.['kroj.dva'], r.data?.['kroj.tri']]), { timeout: 15_000 }).toEqual(['2', '3']);
 
   // A later change in browser 2 goes to the account too.
   await two.evaluate(() => localStorage.setItem('kroj.help', 'on'));

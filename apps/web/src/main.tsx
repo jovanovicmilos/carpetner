@@ -37,10 +37,10 @@ import { GalleryPage, KitchenPage, WorkshopsPage } from './Site';
 import { HomePage } from './SiteHome';
 import { saveResume } from './projects';
 import { startSync } from './sync';
-import { CloudQuestion, startCloud } from './cloud';
+import { startRemote } from './remote';
 
 startSync();
-startCloud();
+startRemote();
 // Dev only: site pictures from the real app (design/BRIEF_SITE_ASSETS.md); left out of the build.
 const SiteAssets = import.meta.env.DEV ? lazy(() => import('./SiteAssets')) : null;
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -58,7 +58,6 @@ createRoot(document.getElementById('root')!).render(
     <TooltipProvider>
     <BrowserRouter>
       <ResumeTracker />
-      <CloudQuestion />
       <Routes>
         <Route path="/projekti" element={<ProjectsPage />} />
         <Route path="/brzi-start" element={<QuickStart />} />

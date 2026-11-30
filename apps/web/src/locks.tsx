@@ -1,7 +1,7 @@
 // Workshop plan and the locked-feature pattern (design/screens/Pretplata.html, bottom: "Zaključana opcija").
 // Code asks `useCan(feature)` (engine billing.ts), never plan names. Never a dead button: a locked control says what is locked,
 // in which plan, and the cheapest way to unlock it; data stays visible (blurred) where possible.
-// Grants come from the workshop (session.ts); an owner's "Aktiviraj" writes them on the server without payment (cloud.tsx).
+// Grants come from the workshop (session.ts); an owner's "Aktiviraj" writes them on the server without payment (remote.ts).
 // shortcut: no payment until a billing provider is chosen.
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';

@@ -1,5 +1,5 @@
 // Workshop settings (Admin → Podrazumevane mere): default dimension source, own dimensions, standard checks, help defaults.
-// On the server while signed in (cloud.tsx, key "workshop"); new projects from Brzi start still pick their preset in the form.
+// On the server while signed in (remote.ts, key "workshop"); new projects from Brzi start still pick their preset in the form.
 import { PRESETS, type Dimensions, type OpeningKind } from 'engine';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';

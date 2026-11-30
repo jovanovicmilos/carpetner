@@ -1,5 +1,5 @@
 // Help system (docs/UI_PRAVILA.md): one on/off switch for all screens, "i" marks with explanations from i18n/sr.json.
-// The choice lives in localStorage ('kroj.help'), on the server per user while signed in (cloud.tsx "prefs").
+// The choice lives in localStorage ('kroj.help'), on the server per user while signed in (remote.ts "prefs").
 import { useId, useSyncExternalStore, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
