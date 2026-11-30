@@ -8,16 +8,13 @@ import crypto from 'node:crypto';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { auth } from './auth';
-import { HttpError } from './http';
+import { HttpError, imageType } from './http';
 import { messageMail } from './mail';
 import { FileModel, Membership, MessageModel, OfferModel, Organization, ProjectModel, RequestModel, User, type UserDoc } from './models';
 
 const MAX_SHOPS = 3;
 const MAX_PHOTOS = 5, MAX_PHOTO = 1_000_000;
 /** Image type from the first bytes (the client's word is not trusted); null = not a JPEG / PNG / WebP. */
-const imageType = (b: Buffer) => b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg'
-  : b.subarray(0, 4).toString('hex') === '89504e47' ? 'image/png'
-  : b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP' ? 'image/webp' : null;
 const UNDO_MS = 10 * 60_000;
 const today = () => new Date().toISOString().slice(0, 10);
 const SERVICES = ['m', 'mo', 'd', 'e'];

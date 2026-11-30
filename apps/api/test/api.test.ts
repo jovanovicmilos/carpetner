@@ -669,3 +669,42 @@ describe('catalogue import (docs/ADMIN_KATALOG.md §6)', () => {
     expect((await call('GET', `/catalog/${h.id}/prices`, undefined, a.accessToken)).body.map((c: { new: number; source: string }) => `${c.source}:${c.new}`)).toEqual(['uvoz:72000', 'uvoz:69000']);
   });
 });
+
+describe('catalogue pictures (docs/ADMIN_KATALOG.md §7)', () => {
+  const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(40, 1)]).toString('base64');
+  const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP'), Buffer.alloc(20, 2)]).toString('base64');
+  it('members upload and read (original and thumbnail); another workshop cannot; items and logos take only own files', async () => {
+    const a = await signUp('vlasnik.slike@radionica.rs');
+    const b = await signUp('strani.slike@radionica.rs');
+    const org = (await call('POST', '/organizations', { name: 'Slike A' }, a.accessToken)).body.id as string;
+    const orgB = (await call('POST', '/organizations', { name: 'Slike B' }, b.accessToken)).body.id as string;
+
+    const up = await call('POST', `/organizations/${org}/files`, { data: png, thumb: webp }, a.accessToken);
+    expect(up.status).toBe(201);
+    expect(up.body).toMatchObject({ type: 'image/png', size: 48 });
+    for (const bad of [{ data: Buffer.from('<svg/>').toString('base64') }, { data: png, thumb: 'nije' }, {}])
+      expect((await call('POST', `/organizations/${org}/files`, bad, a.accessToken)).body).toEqual({ error: 'bad_image' });
+    expect((await call('POST', `/organizations/${org}/files`, { data: png }, b.accessToken)).body).toEqual({ error: 'not_found' });
+
+    const get = async (q: string, t: string) => { const r = await fetch(`${base}/files/${up.body.id}${q}`, { headers: { Authorization: `Bearer ${t}` } }); return { status: r.status, type: r.headers.get('content-type'), body: Buffer.from(await r.arrayBuffer()).toString('base64') }; };
+    expect(await get('', a.accessToken)).toEqual({ status: 200, type: 'image/png', body: png });
+    expect(await get('?thumb=1', a.accessToken)).toMatchObject({ type: 'image/webp', body: webp });
+    expect((await get('', b.accessToken)).status).toBe(404);
+
+    const other = (await call('POST', `/organizations/${orgB}/files`, { data: png }, b.accessToken)).body.id as string;
+    const item = { category: 'hardware', name: 'Šarka', unit: 'kom', price: 100 };
+    expect((await call('POST', `/organizations/${org}/catalog`, { ...item, images: [other] }, a.accessToken)).body).toEqual({ error: 'invalid_images' });
+    const it1 = await call('POST', `/organizations/${org}/catalog`, { ...item, images: [up.body.id, up.body.id] }, a.accessToken);
+    expect(it1.body.images).toEqual([up.body.id]);
+    expect((await call('PUT', `/catalog/${it1.body.id}`, { images: [other] }, a.accessToken)).body).toEqual({ error: 'invalid_images' });
+    expect((await call('POST', `/organizations/${org}/suppliers`, { name: 'S', logo: other }, a.accessToken)).body).toEqual({ error: 'invalid_images' });
+    expect((await call('POST', `/organizations/${org}/suppliers`, { name: 'S', logo: up.body.id }, a.accessToken)).body.logo).toBe(up.body.id);
+
+    // Import: ids from the ZIP upload are kept, a foreign id is a row error, a bare logo file name is dropped.
+    const r = await call('POST', `/organizations/${org}/import`, { section: 'okov', apply: true, rows: [
+      { line: 2, data: { ...item, name: 'Šarka S1', code: 'S1', sub: 'sarka', images: [up.body.id] } }, { line: 3, data: { ...item, name: 'Šarka S2', code: 'S2', sub: 'sarka', images: [other] } }] }, a.accessToken);
+    expect(r.body.rows.map((x: { status: string; error?: string }) => x.error ?? x.status)).toEqual(['new', 'invalid_images']);
+    const d = await call('POST', `/organizations/${org}/import`, { section: 'dobavljaci', apply: true, rows: [{ line: 2, data: { name: 'Logo D', logo: 'logo.png' } }] }, a.accessToken);
+    expect(d.body.counts.new).toBe(1);
+  });
+});

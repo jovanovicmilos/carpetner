@@ -7,8 +7,8 @@ import { SECTIONS, type ImportSection } from 'engine';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { auth } from './auth';
-import { HttpError, str } from './http';
-import { CATEGORIES, CatalogItemModel, PriceChangeModel, SupplierModel, UNITS, type UserDoc } from './models';
+import { HttpError, imageType, str } from './http';
+import { CATEGORIES, CatalogItemModel, FileModel, PriceChangeModel, SupplierModel, UNITS, type UserDoc } from './models';
 import { memberOf, oid, ownerOf } from './workshops';
 
 type Body = Record<string, unknown> | undefined;
@@ -60,8 +60,19 @@ function itemFields(b: Body, create: boolean) {
       throw new HttpError(400, 'invalid_supplierPrices');
     out.supplierPrices = l.map(s => ({ supplierId: s.supplierId, code: s.code, price: s.price, validFrom: s.validFrom }));
   }
+  if (has(b, 'images')) {
+    const l = b!.images;
+    if (!Array.isArray(l) || l.length > 10 || !l.every(x => typeof x === 'string' && mongoose.isValidObjectId(x))) throw new HttpError(400, 'invalid_images');
+    out.images = [...new Set(l)];
+  }
   for (const k of ['isDefault', 'archived']) if (has(b, k)) out[k] = bool(b, k);
   return out;
+}
+
+/** Pictures named by an item (images) or a supplier (logo) must be this workshop's own files. */
+async function ownFiles(org: mongoose.Types.ObjectId, f: Record<string, unknown>) {
+  const ids = [...(Array.isArray(f.images) ? f.images : []), ...(f.logo ? [f.logo] : [])] as string[];
+  if (ids.length && await FileModel.countDocuments({ _id: { $in: ids }, organizationId: org }) !== ids.length) throw new HttpError(400, 'invalid_images');
 }
 
 function supplierFields(b: Body, create: boolean) {
@@ -75,6 +86,10 @@ function supplierFields(b: Body, create: boolean) {
     const c = b!.categories;
     if (!Array.isArray(c) || !c.every(x => CATEGORIES.includes(x))) throw new HttpError(400, 'invalid_categories');
     out.categories = [...new Set(c)];
+  }
+  if (has(b, 'logo')) {
+    if (b!.logo !== null && (typeof b!.logo !== 'string' || !mongoose.isValidObjectId(b!.logo))) throw new HttpError(400, 'invalid_images');
+    out.logo = b!.logo ?? undefined;
   }
   if (has(b, 'archived')) out.archived = bool(b, 'archived');
   return out;
@@ -116,7 +131,9 @@ export function catalogRouter() {
 
     r.post(`/organizations/:org/${name}`, async (req, res) => {
       const m = await memberOf(req.user!, req.params.org);
-      const d: Doc = (await M.create({ ...fields(req.body, true), organizationId: m.organizationId })).toObject();
+      const f = fields(req.body, true);
+      await ownFiles(m.organizationId, f);
+      const d: Doc = (await M.create({ ...f, organizationId: m.organizationId })).toObject();
       await oneDefault(d);
       if (name === 'catalog' && d.price !== undefined) await PriceChangeModel.create({ organizationId: m.organizationId, itemId: d._id, new: d.price, by: req.user!._id, source: 'rucno' });
       res.status(201).send(itemOut(d));
@@ -126,6 +143,7 @@ export function catalogRouter() {
 
     r.put(`/${name}/:id`, async (req, res) => {
       const old = await find(req.user!, req.params.id), set = fields(req.body, false), b = base(req.body);
+      await ownFiles(old.organizationId, set);
       const unset = Object.fromEntries(Object.entries(set).filter(([, v]) => v === undefined).map(([k]) => [k, 1]));
       for (const k of Object.keys(unset)) delete set[k];
       const d = await M.findOneAndUpdate({ _id: old._id, ...(b && { updatedAt: b }) }, { $set: set, ...(Object.keys(unset).length && { $unset: unset }) }, { returnDocument: 'after' }).lean();
@@ -147,6 +165,31 @@ export function catalogRouter() {
     });
   }
 
+  // Pictures (§7): the browser sends the original (≤ 2000 px long side) and a 400 px WebP thumbnail, base64 in JSON.
+  // shortcut: pixel sizes are the browser's job (no image decoder here); only type and bytes are checked. Files of a deleted
+  // item stay (a duplicated item may share them); sweep unreferenced workshop files when storage moves to object storage.
+  r.use(['/organizations/:org/files', '/files'], auth);
+  const MAX_IMAGE = 5 * 1024 * 1024, MAX_THUMB = 300 * 1024;
+  const bytes = (v: unknown, max: number) => {
+    const b = typeof v === 'string' && v.length <= Math.ceil(max / 3) * 4 + 4 ? Buffer.from(v, 'base64') : Buffer.alloc(0);
+    if (!b.length || b.length > max || !imageType(b)) throw new HttpError(400, 'bad_image');
+    return b;
+  };
+  r.post('/organizations/:org/files', async (req, res) => {
+    const m = await memberOf(req.user!, req.params.org);
+    const data = bytes(req.body?.data, MAX_IMAGE), thumb = req.body?.thumb === undefined ? undefined : bytes(req.body.thumb, MAX_THUMB);
+    const f = await FileModel.create({ ownerUserId: req.user!._id, organizationId: m.organizationId, type: imageType(data)!, size: data.length, data, thumb });
+    res.status(201).send({ id: f.id as string, type: f.type, size: f.size });
+  });
+  r.get('/files/:id', async (req, res) => {
+    const f = await FileModel.findById(oid(req.params.id));
+    if (!f?.organizationId) throw new HttpError(404, 'not_found'); // request photos have their own route (requests.ts)
+    await memberOf(req.user!, String(f.organizationId));
+    const small = req.query.thumb === '1' && f.thumb?.length;
+    res.type(small ? imageType(f.thumb!)! : f.type).setHeader('Cache-Control', 'private, max-age=31536000, immutable'); // a file never changes
+    res.send(small ? f.thumb : f.data);
+  });
+
   r.get('/catalog/:id/prices', async (req, res) => {
     const d = await CatalogItemModel.findById(oid(req.params.id)).lean();
     if (!d) throw new HttpError(404, 'not_found');
@@ -159,7 +202,7 @@ export function catalogRouter() {
   // else name; supplier prices by the supplier's code, else our code. An unknown supplier name is created on apply.
   // shortcut: no single undo of a whole import yet (Poništi in the toast); add an import id on the written docs when the UI needs it.
   r.post('/organizations/:org/import', async (req, res) => {
-    const CI = CatalogItemModel as unknown as mongoose.Model<Doc>, SU = SupplierModel as unknown as mongoose.Model<Doc>, PC = PriceChangeModel as unknown as mongoose.Model<Doc>;
+    const CI = CatalogItemModel as unknown as mongoose.Model<Doc>, SU = SupplierModel as unknown as mongoose.Model<Doc>, PC = PriceChangeModel as unknown as mongoose.Model<Doc>, FI = FileModel;
     const org = (await memberOf(req.user!, req.params.org)).organizationId;
     const section = req.body?.section as ImportSection, rows = req.body?.rows;
     if (typeof section !== 'string' || !Object.hasOwn(SECTIONS, section)) throw new HttpError(400, 'invalid_section');
@@ -193,6 +236,7 @@ export function catalogRouter() {
         const { supplier, ...data } = (plain(row.data) ? row.data : {}) as Record<string, unknown>;
         const f = checked(() => itemFields({ ...data, category: sec.category }, true));
         if (typeof f === 'string') { add(line, 'error', { error: f }); continue; }
+        if (f.images && await FI.countDocuments({ _id: { $in: f.images }, organizationId: org }) !== (f.images as string[]).length) { add(line, 'error', { error: 'invalid_images' }); continue; }
         const nameKey = `${lower(f.name)}|${lower(f.maker)}`;
         if (!once(f.code ? `c:${lower(f.code)}` : `n:${nameKey}`)) { add(line, 'error', { error: 'duplicate_row' }); continue; }
         const old = (f.code ? byCode.get(lower(f.code)) : undefined) ?? byName.get(nameKey);
@@ -229,9 +273,12 @@ export function catalogRouter() {
       for (const row of rows) {
         const line = Number(row.line) || 0;
         if (typeof row.error === 'string') { add(line, 'error', { error: row.error }); continue; }
-        const { logo: _logo, ...data } = (plain(row.data) ? row.data : {}) as Record<string, unknown>; // logo: with the pictures step
+        // logo: a file id once the browser uploaded it from the ZIP; a bare file name (no ZIP) is dropped.
+        const { logo, ...data } = (plain(row.data) ? row.data : {}) as Record<string, unknown>;
+        if (typeof logo === 'string' && mongoose.isValidObjectId(logo)) data.logo = logo;
         const f = checked(() => supplierFields(data, true));
         if (typeof f === 'string') { add(line, 'error', { error: f }); continue; }
+        if (f.logo && !await FI.exists({ _id: f.logo, organizationId: org })) { add(line, 'error', { error: 'invalid_images' }); continue; }
         if (!once(lower(f.name))) { add(line, 'error', { error: 'duplicate_row' }); continue; }
         const old: Doc | undefined = (f.pib && list.find(s => s.pib === f.pib)) || sups.get(lower(f.name));
         if (!old) { add(line, 'new'); if (apply) await SU.create({ ...f, organizationId: org }); continue; }

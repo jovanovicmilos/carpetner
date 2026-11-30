@@ -152,9 +152,13 @@ export const GrantModel = mongoose.model('Grant', new Schema({
  * storage (R2 / S3) at deployment if photos grow, together with the offer PDF. */
 export const FileModel = mongoose.model('File', new Schema({
   ownerUserId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  /** Set for the workshop's own pictures (catalogue, supplier logos): its members read them. */
+  organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', index: true },
   type: { type: String, required: true },
   size: { type: Number, required: true },
   data: { type: Buffer, required: true },
+  /** 400 px WebP made by the browser (catalogue cards). */
+  thumb: { type: Buffer },
 }, { timestamps: true }));
 
 /** Workshop / user data that is not a project (user 2026-11-30: "sve treba da se prebaci na bazu"): one document per key —

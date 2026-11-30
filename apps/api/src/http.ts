@@ -34,3 +34,8 @@ export const onError: ErrorRequestHandler = (e, _req, res, _next) => {
   console.error(e);
   res.status(500).send({ error: 'server' });
 };
+
+/** PNG / JPEG / WebP by their first bytes (the declared type is not trusted); null = not a picture we take. */
+export const imageType = (b: Buffer) => b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg'
+  : b.subarray(0, 4).toString('hex') === '89504e47' ? 'image/png'
+  : b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP' ? 'image/webp' : null;
