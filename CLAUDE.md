@@ -26,6 +26,7 @@ Pročitaj pre rada:
 - `docs/NACRTI_I_IZVOZ.md` — tehnički nacrti (spreda, odozgo, radne ploče), izvoz DXF/PDF/GLB/OBJ, uvoz podloge; primeri u `fixtures/export/`
 - `docs/EDITOR_2D.md` — 2D editor: crtanje zidova, prepreke, drag & drop elemenata
 - `docs/BACKEND_MIGRATION.md` — plan: all user data on the server (MongoDB), nothing in the browser; steps + open questions
+- `docs/ADMIN_KATALOG.md` — admin Katalog i cene (Cenovnik, Materijali, Dobavljači): one list / sheet / import pattern, CRUD, pictures, engine roles, CSV templates in `fixtures/import/`
 - `docs/NERAVNI_ZIDOVI.md` — neravni zidovi i uvoz prostora iz DXF-a / skenera: pravila, mesta za montažu, montažni list; test prostorije `fixtures/rooms/` (`tools/make_rooms.py`)
 - `docs/BRZI_START.md` — Brzi start: auto-raspored kuhinje i prečice
 - `docs/AI.md` — AI asistent: MCP konektor za Claude, AI u aplikaciji, predefinisani zadaci, predlozi na proveru
