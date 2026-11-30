@@ -52,7 +52,7 @@ export const emptyDraft = (sec: SectionKey, category: string): Draft => ({
 });
 
 /** A picture made ready in the browser (docs/ADMIN_KATALOG.md §7): long side ≤ 2000 px, plus a 400 px WebP thumbnail. */
-async function prepare(file: File): Promise<{ data: string; thumb: string }> {
+export async function prepare(file: File): Promise<{ data: string; thumb: string }> {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Slika mora biti PNG, JPG ili WebP.');
   if (file.size > 5 * 1024 * 1024) throw new Error('Slika je veća od 5 MB.');
   const bmp = await createImageBitmap(file).catch(() => { throw new Error('Slika nije pročitana — fajl je oštećen ili nije slika.'); });

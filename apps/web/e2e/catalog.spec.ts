@@ -110,6 +110,36 @@ test('item sheet: add with a picture, edit price, make it the default, delete an
   await expect.poll(async () => (await items()).find(i => i.name === 'Šarka test 95°')).toMatchObject({ role: 'hingeSet', isDefault: true, price: 51240 });
 });
 
+test('import: template shown, file read, columns mapped, check per row, apply, undo the whole import', async ({ browser }) => {
+  const session = await workshopOwner();
+  const page = await browserWith(browser, session, {}, '/admin/katalog/okov');
+  await expect(page.getByText('Ovde još nema artikala.')).toBeVisible();
+  await page.getByRole('button', { name: 'Uvezi' }).first().click();
+  const dlg = page.getByRole('dialog', { name: 'Uvoz u katalog' });
+  await expect(dlg.getByText('Kolone fajla „okov.csv“ — redom, * je obavezno')).toBeVisible();
+  await expect(dlg.getByRole('cell', { name: 'ugao=110|tip=na-rub|usporivac=da' }).first()).toBeVisible(); // format table + Excel example
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-1.png` });
+  await dlg.getByRole('button', { name: 'Dalje' }).click();
+  const csv = readFileSync(new URL('../../../fixtures/import/okov.csv', import.meta.url), 'utf8') + 'NG-200;Nogica 200 mm;Hettich;nogica;leg;;kom;dvesta;Okov Centar;\n';
+  await dlg.locator('input[type=file]').first().setInputFiles({ name: 'okov-decembar.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await expect(dlg.getByText('5 redova · UTF-8')).toBeVisible();
+  await dlg.getByRole('button', { name: 'Dalje' }).click();
+  await expect(dlg.getByText('automatski')).toHaveCount(10);
+  await dlg.getByRole('button', { name: 'Dalje' }).click();
+  await expect(dlg.getByText('Greška — preskače se').locator('..')).toContainText('1');
+  await expect(dlg.getByRole('row', { name: /NG-200/ })).toContainText('cena nije broj');
+  await expect(dlg.getByRole('row', { name: /71B3550/ })).toContainText('novi dobavljač: Okov Centar');
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-4.png` });
+  await dlg.getByRole('button', { name: 'Uvezi 4 ispravnih' }).click();
+  await expect(page.getByRole('status')).toContainText('Uvezeno 4 novih, izmenjeno 0, preskočeno 1 (greške).');
+  await expect(page.getByRole('button', { name: 'Ručka šipka 128 crna mat' })).toBeVisible();
+  await page.getByRole('status').getByRole('button', { name: 'Poništi' }).click();
+  await expect(page.getByText('Ovde još nema artikala.')).toBeVisible();
+  const auth = { headers: { Authorization: `Bearer ${session.accessToken}` } };
+  const org = (await fetch(`${API}/organizations`, auth).then(r => r.json()))[0].id;
+  await expect.poll(async () => (await fetch(`${API}/organizations/${org}/suppliers?archived=1`, auth).then(r => r.json())).length).toBe(0);
+});
+
 test('signed out: the catalogue says it lives on the workshop account', async ({ page }) => {
   await page.goto('/admin/katalog/ploce');
   await expect(page.getByText('Katalog i cene se čuvaju na nalogu radionice.')).toBeVisible();

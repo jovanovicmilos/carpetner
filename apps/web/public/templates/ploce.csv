@@ -1,0 +1,5 @@
+sifra;naziv;proizvodjac;vrsta;debljina_mm;duzina_mm;sirina_mm;dekor_sifra;povrsina;sara;boja_hex;jedinica;cena_rsd;dobavljac;slika
+IV18-W980;Iverica 18 bela W980;EGGER;iverica;18;2800;2070;W980;ST2;ne;#F5F5F1;ploca;6950,00;Pilana Jovanović;w980.jpg
+IV18-H1145;Iverica 18 hrast Bardolino H1145;EGGER;iverica;18;2800;2070;H1145;ST10;da;#B98E5F;ploca;8400,00;Pilana Jovanović;https://example.com/h1145.jpg
+HDF3-B;HDF 3 bela;Kronospan;ledja;3;2800;2070;;;ne;#F4F4F0;ploca;1650,00;Drvo Promet;
+RP38-K003;Radna ploča 38 K003 Carbon Marine Wood;Kronospan;radna-ploca;38;4100;600;K003;PW;da;#4A4038;ploca;14200,00;Drvo Promet;k003.jpg

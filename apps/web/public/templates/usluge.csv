@@ -1,0 +1,4 @@
+sifra;naziv;uloga;jedinica;cena_rsd
+SEC;Sečenje ploča;cuttingPerM;m;55,00
+IZR;Izrada po elementu;perElement;element;2500,00
+MON;Montaža kod kupca;installDay;dan;12000,00

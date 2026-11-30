@@ -26,7 +26,8 @@ import {
   useCatalog, type CatalogItem, type SectionKey,
 } from './catalogData';
 import type { PicPath } from './catalogPic';
-import { CatalogItemSheet, emptyDraft, type Draft } from './CatalogItemSheet';
+import { CatalogImportDialog } from './CatalogImportDialog';
+import { CatalogItemSheet, emptyDraft, prepare, type Draft } from './CatalogItemSheet';
 import { apiFile, ApiError, useSession } from './session';
 import { download } from './ui';
 
@@ -82,7 +83,7 @@ export function CatalogPage() {
   const [q, setQ] = useState(''), [group, setGroup] = useState('all'), [flt, setFlt] = useState<Flt>('all'), [supF, setSupF] = useState('all');
   const [sort, setSort] = useState<Sort>('naziv'), [view, setView] = useState<'paleta' | 'tabela'>('paleta'), [chk, setChk] = useState<Set<string>>(new Set());
   const [pct, setPct] = useState(''), [askDel, setAskDel] = useState(false), [notice, setNotice] = useState('');
-  const [sheet, setSheet] = useState<Draft | null>(null), [toast, setToast] = useState<{ text: string; undo?: () => Promise<unknown> } | null>(null);
+  const [imp, setImp] = useState(false), [sheet, setSheet] = useState<Draft | null>(null), [toast, setToast] = useState<{ text: string; undo?: () => Promise<unknown> } | null>(null);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { void loadCatalog(); }, [session?.user._id, workshops[0]?.id]);
   useEffect(() => { setQ(''); setGroup('all'); setFlt('all'); setSupF('all'); setChk(new Set()); setNotice(''); setSheet(null); }, [section]);
@@ -164,7 +165,7 @@ export function CatalogPage() {
           <h1 className="m-0 flex items-center gap-2.5 text-[28px]">{meta[1]} <span className="font-mono text-[15px] font-medium text-[#8A8378]">{active.length || ''}</span></h1>
           <p className="mt-1 mb-0 text-[14.5px] text-muted-foreground">{meta[2]}</p>
         </div>
-        <Button variant="outline" disabled title="Uvoz stiže u sledećem koraku"><Upload />Uvezi</Button>
+        <Button variant="outline" disabled={!org} onClick={() => setImp(true)}><Upload />Uvezi</Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="outline" disabled={!active.length}><Download />Izvezi</Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -214,6 +215,7 @@ export function CatalogPage() {
             <ImageIcon className="size-7" aria-hidden="true" />
             <strong className="text-[16px] text-foreground">{q ? `Nema rezultata za „${q}“.` : 'Ovde još nema artikala.'}</strong>
             <span className="text-[14px]">Dodaj prvi artikal ili uvezi cenovnik.</span>
+            <div className="flex gap-2"><Button onClick={() => setSheet(emptyDraft(sec, category))}><Plus />Dodaj</Button><Button variant="outline" onClick={() => setImp(true)}><Upload />Uvezi</Button></div>
           </div>
         ) : view === 'paleta' ? groups.map(g => (
           <section key={g.g} className="flex flex-col gap-2.5">
@@ -283,6 +285,7 @@ export function CatalogPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <CatalogImportDialog open={imp} start={sec} onClose={() => setImp(false)} onDone={(text, undo) => setToast({ text, undo })} prepare={prepare} />
       <CatalogItemSheet sec={sec} secTitle={meta[1]} draft={sheet} onClose={() => setSheet(null)} onSaved={(text, undo) => setToast({ text, undo })}
         picture={(images, d, cls) => <Picture item={{ ...d, id: d.id ?? '', updatedAt: '', images }} items={all} className={cls} />} />
       {toast && (
