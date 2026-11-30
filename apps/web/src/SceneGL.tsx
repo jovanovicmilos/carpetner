@@ -3,15 +3,18 @@
 // Realistic (`real`, branch realistic-3d): detailed boards, handles, sink / hob (sceneBoxes detail), PBR materials with
 // procedural wood, environment light, soft shadows, ambient occlusion. In both views walls facing the camera are hidden (doll house).
 // Textures: the material's look (Admin → Biblioteka → Materijali, materialLooks.ts) when it has a file, else a generated wood /
-// flat colour. shortcut: colour maps only (no normal / roughness maps); no appliance models yet.
-import { ContactShadows, Edges, Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
+// flat colour. Light (2026-11-30): studio HDRI + sun, Neutral tone mapping (keeps decor colours true), soft shadows, edges
+// rounded 1.5 mm, wood relief from its picture (bump), worktop clear coat, LED bloom at night.
+// shortcut: no separate normal / roughness maps (the colour picture doubles as the bump).
+import { ContactShadows, Edges, Environment, Html, OrbitControls, SoftShadows } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { EffectComposer, N8AO } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, N8AO } from '@react-three/postprocessing';
 import { applianceSpots, ceilingOver, interiorSide, MAT_COLORS, sceneBoxes, verticalRange, sideOf, wallGeoms, wallPoint, worktops, type Box3, type Mat3, type Project, type Worktop } from 'engine';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { applianceObject, disposeObject } from './appliances3d';
 import { fmt, installationCard, INSTALLATION_MARK, KIND_NAME, ownName } from './labels';
 import type { Palette } from './look';
@@ -57,6 +60,37 @@ function geometry(b: Box3, sills: number[] = []) {
 }
 const WALL_CUT = new THREE.Color('#5A5650').toArray() as [number, number, number]; // linear already (colour management)
 
+/**
+ * Realistic view: a board as a box with its edges rounded by 1.5 mm, so they catch the light like a real edge band (sharp
+ * boxes look like plastic). Only right-angled boxes; the room shell, glass and very thin parts keep `geometry`. UVs as
+ * there: meters, u along the longer edge of each face (grain).
+ */
+const BEVEL = 0.0015;
+function rounded(b: Box3): THREE.BufferGeometry | null {
+  if (b.mat === 'zid' || b.mat === 'pod' || b.mat === 'staklo' || b.mat === 'prepreka') return null;
+  const v = b.corners.map(([x, y, z]) => new THREE.Vector3(x / 1000, z / 1000, y / 1000));
+  const o = v[0], e = [v[4].clone().sub(o), v[2].clone().sub(o), v[1].clone().sub(o)]; // corner index = along·4 + out·2 + up
+  for (let i = 0; i < 8; i++) {
+    const p = o.clone().addScaledVector(e[0], (i >> 2) & 1).addScaledVector(e[1], (i >> 1) & 1).addScaledVector(e[2], i & 1);
+    if (p.distanceTo(v[i]) > 0.0005) return null; // not a parallelepiped
+  }
+  const L = e.map(x => x.length()), u = e.map(x => x.clone().normalize());
+  if (Math.min(...L) < 0.004 || Math.abs(u[0].dot(u[1])) > 0.01 || Math.abs(u[0].dot(u[2])) > 0.01 || Math.abs(u[1].dot(u[2])) > 0.01) return null;
+  const g = new RoundedBoxGeometry(L[0], L[1], L[2], 2, Math.min(BEVEL, Math.min(...L) / 2 - 0.0005));
+  const pos = g.getAttribute('position'), nor = g.getAttribute('normal'), uv = g.getAttribute('uv');
+  for (let i = 0; i < pos.count; i++) {
+    const p = [pos.getX(i), pos.getY(i), pos.getZ(i)], n = [nor.getX(i), nor.getY(i), nor.getZ(i)].map(Math.abs);
+    const axis = n.indexOf(Math.max(...n)), [k1, k2] = [0, 1, 2].filter(k => k !== axis);
+    const s1 = p[k1] + L[k1] / 2, s2 = p[k2] + L[k2] / 2;
+    if (L[k2] > L[k1]) uv.setXY(i, s2, s1); else uv.setXY(i, s1, s2);
+  }
+  // The plan → three axis swap can mirror a box: keep the basis right-handed (the box is symmetric about its centre).
+  if (u[0].clone().cross(u[1]).dot(u[2]) < 0) u[2].negate();
+  const centre = o.clone().addScaledVector(e[0], 0.5).addScaledVector(e[1], 0.5).addScaledVector(e[2], 0.5);
+  g.applyMatrix4(new THREE.Matrix4().makeBasis(u[0], u[1], u[2]).setPosition(centre));
+  return g;
+}
+
 /** Procedural wood (stripes with noise) or floor planks; `size` = meters one texture covers. */
 function woodTexture(base: string, dark: string, planks = false) {
   const c = Object.assign(document.createElement('canvas'), { width: 512, height: 512 }), x = c.getContext('2d')!;
@@ -81,23 +115,28 @@ const WOOD: Record<string, [string, string]> = { 'url(#k-oak)': ['#C99E6E', '#9C
 // Built-in appliance bodies (oven, microwave) in the workshop's finish (Admin → Biblioteka → Aparati).
 const APPLIANCE = { inox: ['#C9CED3', 0.3, 0.9], black: ['#141416', 0.12, 0.4], white: ['#F2F2F0', 0.2, 0] } as const;
 
+/** Relief of wood grain from its picture (bump map): the grain catches the light a little. */
+const BUMP = 0.6;
+
 function realMaterials(pal: Palette): Record<Mat3, THREE.MeshStandardMaterial> {
   const m = (color: string, roughness: number, metalness = 0, tex?: string, repeat = 1) => {
     const w = tex && WOOD[tex];
     const map = w ? woodTexture(w[0], w[1], tex === 'url(#k-floor)') : undefined;
     map?.repeat.set(repeat, repeat);
-    return new THREE.MeshStandardMaterial({ color: map ? '#FFFFFF' : color, map, roughness, metalness });
+    return new THREE.MeshStandardMaterial({ color: map ? '#FFFFFF' : color, map, roughness, metalness, bumpMap: map, bumpScale: BUMP });
   };
   const app = APPLIANCE[useWorkshop.getState().applianceFinish];
   // Catalog wood decor without an image: generated grain in the decor's colour.
   const grained = (c: string) => {
     const dark = '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.7).toString(16).padStart(2, '0')).join('');
     const map = woodTexture(c, dark); map.repeat.set(1.4, 1.4);
-    return new THREE.MeshStandardMaterial({ color: '#FFFFFF', map, roughness: 0.55 });
+    return new THREE.MeshStandardMaterial({ color: '#FFFFFF', map, roughness: 0.55, bumpMap: map, bumpScale: BUMP });
   };
+  // Worktops: a thin clear coat (laminate / quartz) gives the soft sheen of the light along the top.
+  const sheen = (m: THREE.MeshStandardMaterial) => new THREE.MeshPhysicalMaterial({ color: m.color, map: m.map, bumpMap: m.bumpMap, bumpScale: m.bumpScale, roughness: m.roughness, clearcoat: 0.35, clearcoatRoughness: 0.3 });
   const flat = (c: string, fb: string) => (c.startsWith('url') ? fb : c);
   return {
-    korpus: m(pal.carcass, 0.75), fronta: pal.frontWood ? grained(pal.frontWood) : m(flat(pal.front, '#C99E6E'), 0.55, 0, pal.front, 1.4), radna: pal.worktopWood ? grained(pal.worktopWood) : m(flat(pal.worktop, '#BF9466'), 0.45, 0, pal.worktop, 1),
+    korpus: m(pal.carcass, 0.75), fronta: pal.frontWood ? grained(pal.frontWood) : m(flat(pal.front, '#C99E6E'), 0.55, 0, pal.front, 1.4), radna: sheen(pal.worktopWood ? grained(pal.worktopWood) : m(flat(pal.worktop, '#BF9466'), 0.45, 0, pal.worktop, 1)),
     zid: Object.assign(m(pal.wallA, 0.95), { vertexColors: true }), pod: m(flat(pal.floor, '#C8C6C1'), 0.55, 0, pal.floor, 0.4), sokla: m(pal.plinth, 0.7),
     aparat: m(pal.sink, 0.3, 0.85), rerna: m(app[0], app[1], app[2]), rucka: m(pal.handle, 0.35, 0.8), vodilica: m('#D3D7DB', 0.4, 0.35), prepreka: m('#D6D1C7', 0.9), // obstacles: plastered / concrete; slides: zinc-plated steel (low metalness: without reflections a metal looks black)
     staklo: Object.assign(new THREE.MeshStandardMaterial({ color: '#CFE0F2', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.35, emissive: '#DDEBFA', emissiveIntensity: pal.night ? 0 : 0.6 })),
@@ -120,7 +159,7 @@ function applyLooks(mats: Record<Mat3, THREE.MeshStandardMaterial>, project: Pro
       const turn = look.grain === 'length' && img.height > img.width;
       t.repeat.set(1000 / (turn ? r.h : r.w), 1000 / (turn ? r.w : r.h));
       t.rotation = turn ? Math.PI / 2 : 0;
-      m.map?.dispose(); m.map = t; m.color.set('#FFFFFF'); m.needsUpdate = true;
+      m.map?.dispose(); m.map = t; m.bumpMap = t; m.bumpScale = BUMP; m.color.set('#FFFFFF'); m.needsUpdate = true;
     }).catch(() => { /* colour stays */ });
   }));
 }
@@ -131,28 +170,29 @@ const camOffset = (cam: Cam, r: number) => (cam === 'top' ? [0, r * 1.3, 0.001] 
 /**
  * Still picture of the realistic view (iso camera, daylight, shadows, walls facing the camera hidden), drawn off screen —
  * for the PDF quote when no "Slika za ponudu" was taken. PNG data URL.
- * shortcut: room environment instead of the on-screen Lightformers and no ambient occlusion; close to the view, not identical.
+ * Same light as the view (studio HDRI, sun, Neutral tone mapping). shortcut: no ambient occlusion or soft shadows; close to the view, not identical.
  */
 export async function renderStill(project: Project, pal: Palette, width = 1600, height = 1000): Promise<string> {
-  const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
+  const { HDRLoader } = await import('three/examples/jsm/loaders/HDRLoader.js');
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(width, height, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(), pmrem = new THREE.PMREMGenerator(renderer);
   scene.background = new THREE.Color('#FFFFFF');
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const hdr = await new HDRLoader().loadAsync(HDRI);
+  scene.environment = pmrem.fromEquirectangular(hdr).texture; hdr.dispose();
   scene.environmentIntensity = 0.35;
-  scene.add(new THREE.AmbientLight('#FFFFFF', 0.35));
-  const sun = new THREE.DirectionalLight('#FFF6EA', 2.2);
-  sun.position.set(3, 6, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  scene.add(new THREE.AmbientLight('#FFFFFF', 0.05));
+  const sun = new THREE.DirectionalLight('#FFF6EA', 2.4);
+  sun.position.set(-2.5, 7, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
   scene.add(sun);
 
   const mats = realMaterials(pal);
   await applyLooks(mats, project, useLooks.getState().looks);
   const parts = sceneBoxes(project, 38, 600, true).map(b => {
-    const mesh = new THREE.Mesh(geometry(b, project.room.openings.map(o => o.sill)), mats[b.mat]);
+    const mesh = new THREE.Mesh(rounded(b) ?? geometry(b, project.room.openings.map(o => o.sill)), mats[b.mat]);
     mesh.castShadow = b.mat !== 'zid' && b.mat !== 'pod' && b.mat !== 'staklo'; mesh.receiveShadow = b.mat !== 'staklo';
     scene.add(mesh);
     return { b, mesh };
@@ -355,6 +395,7 @@ function DollHouse({ walls }: { walls: { mesh: React.RefObject<THREE.Mesh | null
 }
 
 RectAreaLightUniformsLib.init();
+const HDRI = '/hdri/studio_small_09_1k.hdr';
 
 /**
  * Quality of the realistic view: touch devices (iPad, phones) get no shadows, no ambient occlusion and a lower pixel ratio,
@@ -373,7 +414,7 @@ function Leds({ project }: { project: Project }) {
       const len = (e.width - 40) / 1000, y = (e.elevation ?? 1450) / 1000 - 0.006, rotY = -Math.atan2(g.uy, g.ux);
       return (
         <group key={e.id} position={[c.x / 1000, y, c.y / 1000]} rotation-y={rotY}>
-          <mesh><boxGeometry args={[len, 0.008, 0.012]} /><meshStandardMaterial color="#FFF1DA" emissive="#FFD9A0" emissiveIntensity={1.5} /></mesh>
+          <mesh><boxGeometry args={[len, 0.008, 0.012]} /><meshStandardMaterial color="#FFF1DA" emissive="#FFD9A0" emissiveIntensity={4} toneMapped={false} /></mesh>
           <rectAreaLight width={len} height={0.06} intensity={40} color="#FFD49A" rotation-x={-Math.PI / 2} position={[0, -0.005, 0]} />
         </group>
       );
@@ -411,7 +452,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
     const boxes = sceneBoxes(project, 38, 600, !!real, true).filter(b => !(noPlinth && b.plinth)), ex = explodeBoxes(boxes, full);
     const off = boxes.map((b, i) => { const [dx, dy, dz] = ex[i].corners[0].map((v, k) => v - b.corners[0][k]); return new THREE.Vector3(dx / 1000, dz / 1000, dy / 1000); });
     const moves = motions(boxes, off);
-    return { moves, parts: boxes.map((b, i) => ({ b, g: geometry(b, project.room.openings.map(o => o.sill)), el: project.elements.find(e => e.label === b.node), off: off[i] })) };
+    return { moves, parts: boxes.map((b, i) => ({ b, g: (real && rounded(b)) || geometry(b, project.room.openings.map(o => o.sill)), el: project.elements.find(e => e.label === b.node), off: off[i] })) };
   }, [project, real, full, noPlinth]);
   const moving = useRef<(THREE.Object3D | null)[]>([]);
   const mats = useMemo(() => (real ? realMaterials(real) : null), [real]);
@@ -484,20 +525,19 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
   }), [geoms, parts]);
 
   return (
-    <Canvas className="absolute inset-0 touch-none" shadows={!!real && !LOW} gl={{ preserveDrawingBuffer: true, antialias: true, alpha: still?.bg === null }} dpr={LOW ? [1, 1.5] : [1, 2]}
+    <Canvas className="absolute inset-0 touch-none" shadows={!!real && !LOW} gl={{ preserveDrawingBuffer: true, antialias: true, alpha: still?.bg === null, toneMapping: THREE.NeutralToneMapping }} dpr={LOW ? [1, 1.5] : [1, 2]}
       camera={{ fov: real || still ? 35 : 40, near: 0.05, far: 200 }} onPointerMissed={() => { onSel(null); onPart?.(null); setWallSel(null); setTopSel(null); }}>
       {still?.bg !== null && <color attach="background" args={[still?.bg ?? (night ? '#2B2A30' : '#E9E6DF')]} />}
       {real ? <>
-        <ambientLight intensity={night ? 0.15 : 0.35} />
-        <directionalLight position={[3, 6, 5]} intensity={night ? 0.6 : 2.2} color={night ? '#FFD6A8' : '#FFF6EA'} castShadow
+        <ambientLight intensity={night ? 0.1 : 0.05} />
+        <directionalLight position={[-2.5, 7, 4]} intensity={night ? 0.5 : 2.4} color={night ? '#FFD6A8' : '#FFF6EA'} castShadow
           shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.02}
           shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} />
         {night && <pointLight position={[bounds.getCenter(new THREE.Vector3()).x, 1.35, bounds.getCenter(new THREE.Vector3()).z]} intensity={1.2} color="#FFC98A" distance={6} />}
-        <Environment resolution={256} environmentIntensity={night ? 0.25 : 0.9}>
-          <Lightformer intensity={2} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} />
-          <Lightformer intensity={1.2} position={[6, 2, 4]} rotation-y={-Math.PI / 3} scale={[6, 3, 1]} color="#FFF3E0" />
-          <Lightformer intensity={0.6} position={[-6, 2, 4]} rotation-y={Math.PI / 3} scale={[6, 3, 1]} color="#E6EEFF" />
-        </Environment>
+        {/* A photographed studio (Poly Haven, CC0) lights and reflects in everything: soft light from all sides, like the
+            visualisation renders joiners show; the sun above adds the shadows. */}
+        <Environment files={HDRI} environmentIntensity={night ? 0.15 : 0.35} />
+        {!LOW && <SoftShadows size={22} samples={12} focus={0.4} />}
         {night && <Leds project={project} />}
         {!LOW && <ContactShadows position={[bounds.getCenter(new THREE.Vector3()).x, 0.001, bounds.getCenter(new THREE.Vector3()).z]} scale={10} opacity={0.35} blur={2.5} far={1.2} />}
       </> : <>
@@ -584,7 +624,11 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
           </div>
         </Html>
       )}
-      {real && !LOW && <EffectComposer multisampling={4}><N8AO aoRadius={0.35} intensity={2.2} distanceFalloff={0.6} quality="medium" /></EffectComposer>}
+      {real && !LOW && <EffectComposer multisampling={4}>
+        <N8AO aoRadius={0.35} intensity={2.2} distanceFalloff={0.6} quality="medium" />
+        {/* Veče: the LED strips glow (only what is brighter than white blooms). */}
+        <Bloom luminanceThreshold={1} mipmapBlur intensity={night ? 0.8 : 0} />
+      </EffectComposer>}
       {!still && <OrbitControls makeDefault />}
       <Rig cam={cam} camKey={camKey} box={bounds} target={focus?.a} far={still?.far ?? far ?? (explodable ? 1.3 : 1)} />
       {still?.onCamera && <CamReport bounds={bounds} on={still.onCamera} />}
