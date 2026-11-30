@@ -279,17 +279,29 @@ export function workshopRouter() {
     return v;
   };
   for (const base of ['/organizations/:org/store', '/me/store']) {
-    r.get(base, async (req, res) => void res.send((await StoreModel.find(await owner(req), 'key updatedAt').lean()).map(d => ({ key: d.key, updatedAt: d.updatedAt }))));
+    r.get(base, async (req, res) => void res.send((await StoreModel.find(await owner(req), 'key updatedAt version').lean()).map(d => ({ key: d.key, updatedAt: d.updatedAt, version: d.version ?? 0 }))));
     r.get(`${base}/:key`, async (req, res) => {
       const d = await StoreModel.findOne({ ...await owner(req), key: key(req.params.key) }).lean();
       if (!d) throw new HttpError(404, 'not_found');
-      res.send({ key: d.key, data: d.data, updatedAt: d.updatedAt });
+      res.send({ key: d.key, data: d.data, updatedAt: d.updatedAt, version: d.version ?? 0 });
     });
+    // `base` (docs/BACKEND_MIGRATION.md step 1): the version this write started from (0 = the key did not exist). Someone
+    // wrote since → 409 with the current value, the client merges and sends again. Without `base` the write always wins
+    // (shortcut: kept for clients from before step 2 — cloud.tsx; remove when the data layer sends base everywhere).
     r.put(`${base}/:key`, async (req, res) => {
       if (req.body?.data === undefined) throw new HttpError(400, 'missing_data');
-      const o = await owner(req), k = key(req.params.key);
-      const d = await StoreModel.findOneAndUpdate({ ...o, key: k }, { $set: { data: req.body.data } }, { upsert: true, returnDocument: 'after' }).lean();
-      res.send({ key: k, updatedAt: d!.updatedAt });
+      const o = await owner(req), k = key(req.params.key), b = req.body.base;
+      if (b !== undefined && (!Number.isInteger(b) || b < 0)) throw new HttpError(400, 'invalid_base');
+      let d;
+      try {
+        d = await StoreModel.findOneAndUpdate({ ...o, key: k, ...(b !== undefined && { version: b === 0 ? { $in: [0, null] } : b }) },
+          { $set: { data: req.body.data }, $inc: { version: 1 } }, { upsert: true, returnDocument: 'after' }).lean();
+      } catch (e) { if ((e as { code?: number }).code !== 11000) throw e; } // the key exists at another version: upsert hit the unique index
+      if (!d) {
+        const cur = await StoreModel.findOne({ ...o, key: k }).lean();
+        return void res.status(409).send({ error: 'conflict', current: cur && { key: cur.key, data: cur.data, updatedAt: cur.updatedAt, version: cur.version ?? 0 } });
+      }
+      res.send({ key: k, updatedAt: d.updatedAt, version: d.version });
     });
     r.delete(`${base}/:key`, async (req, res) => {
       await StoreModel.deleteOne({ ...await owner(req), key: key(req.params.key) });

@@ -170,6 +170,8 @@ export const StoreModel = mongoose.model('Store', new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User' },
   key: { type: String, required: true },
   data: { type: Schema.Types.Mixed },
+  /** Bumped on every write; a write that names the version it started from (`base`) fails with 409 when someone wrote since. */
+  version: { type: Number, default: 0 },
 }, { timestamps: true, minimize: false })
   .index({ organizationId: 1, key: 1 }, { unique: true, partialFilterExpression: { organizationId: { $exists: true } } })
   .index({ userId: 1, key: 1 }, { unique: true, partialFilterExpression: { userId: { $exists: true } } }));

@@ -533,6 +533,28 @@ describe('store (workshop and user data beside the projects)', () => {
     expect((await call('GET', path, undefined, a.accessToken)).body.map((x: { key: string }) => x.key)).toEqual(['prices']);
   });
 
+  it('versions: a write from a stale base gets 409 with the current value; without base the write wins (old clients)', async () => {
+    const a = await signUp('vlasnik.verzija@radionica.rs');
+    const d = await signUp('majstor.verzija@radionica.rs');
+    const org = (await call('POST', '/organizations', { name: 'Verzija A' }, a.accessToken)).body.id as string;
+    await call('POST', `/organizations/${org}/invites`, { email: 'majstor.verzija@radionica.rs' }, a.accessToken);
+    const path = `/organizations/${org}/store/templates`;
+
+    const first = await call('PUT', path, { data: ['A'], base: 0 }, a.accessToken);
+    expect(first.body).toMatchObject({ key: 'templates', version: 1 });
+    expect((await call('PUT', path, { data: ['B'], base: 0 }, d.accessToken)).body).toMatchObject({ error: 'conflict', current: { data: ['A'], version: 1 } }); // both started from nothing
+    expect((await call('PUT', path, { data: ['A', 'B'], base: 1 }, d.accessToken)).body.version).toBe(2); // merged, sent again
+    const stale = await call('PUT', path, { data: ['A', 'C'], base: 1 }, a.accessToken);
+    expect(stale.status).toBe(409);
+    expect(stale.body.current).toMatchObject({ data: ['A', 'B'], version: 2 });
+    expect((await call('GET', path, undefined, a.accessToken)).body).toMatchObject({ data: ['A', 'B'], version: 2 });
+    expect((await call('GET', `/organizations/${org}/store`, undefined, a.accessToken)).body).toEqual([expect.objectContaining({ key: 'templates', version: 2 })]);
+    expect((await call('PUT', path, { data: ['X'] }, a.accessToken)).body.version).toBe(3); // no base: wins
+    expect((await call('PUT', path, { data: ['X'], base: -1 }, a.accessToken)).body).toEqual({ error: 'invalid_base' });
+    expect((await call('PUT', '/me/store/prefs', { data: {}, base: 0 }, a.accessToken)).body.version).toBe(1);
+    expect((await call('PUT', '/me/store/prefs', { data: {}, base: 0 }, a.accessToken)).status).toBe(409);
+  });
+
   it('grants: the owner switches the plan, a designer or another workshop cannot, unknown products are refused', async () => {
     const a = await signUp('vlasnik.plan@radionica.rs');
     const d = await signUp('majstor.plan@radionica.rs');
