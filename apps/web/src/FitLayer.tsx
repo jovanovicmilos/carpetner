@@ -70,13 +70,13 @@ function Chart({ project, fit, pl }: { project: Project; fit: WallFit; pl: FitPl
   const inRun = prof.filter(q => fit.runs.some(r => r.wall === pl.wall && q.at >= r.from && q.at <= r.to));
   const gap = inRun.length ? `M${X(inRun[0].at)} ${Y(back)}${inRun.map(q => `L${X(q.at).toFixed(1)} ${Y(q.dev).toFixed(1)}`).join('')}L${X(inRun[inRun.length - 1].at)} ${Y(back)}Z` : '';
   return (
-    <svg viewBox="0 0 268 120" role="img" aria-label={`Profil zida ${w.id}: leđa elemenata ${f1(back)} mm od prave linije`} className="h-auto w-full rounded-md border border-[#EAE6DE] bg-[#FAF8F4]">
+    <svg viewBox="0 0 268 120" role="img" aria-label={`Profil zida ${w.id}: poleđina elemenata ${f1(back)} mm od prave linije`} className="h-auto w-full rounded-md border border-[#EAE6DE] bg-[#FAF8F4]">
       <rect x={X(pl.from!)} y="0" width={X(pl.to!) - X(pl.from!)} height="104" fill="#FFF1E8" />
       <line x1="4" x2="264" y1={Y(0)} y2={Y(0)} stroke="#BDB6AA" strokeWidth="1" />
       <path d={gap} fill="#E07A45" opacity="0.45" />
       <line x1="4" x2="264" y1={Y(back)} y2={Y(back)} stroke="#6B4A33" strokeWidth="1.4" strokeDasharray="4 3" />
       <path d={line} fill="none" stroke="#1C1B19" strokeWidth="1.8" />
-      <text x="262" y={Y(back)} dy="-4" fontSize="9.5" fill="#6B4A33" textAnchor="end" fontFamily="IBM Plex Sans, sans-serif">leđa elemenata +{f1(back)}</text>
+      <text x="262" y={Y(back)} dy="-4" fontSize="9.5" fill="#6B4A33" textAnchor="end" fontFamily="IBM Plex Sans, sans-serif">poleđina elemenata +{f1(back)}</text>
       <text x="6" y={Y(0)} dy="11" fontSize="9.5" fill="#8A8378" fontFamily="IBM Plex Sans, sans-serif">prava linija zida</text>
       <text x="6" y="116" fontSize="9" fill="#8A8378" fontFamily="IBM Plex Mono, monospace">0</text>
       <text x="262" y="116" fontSize="9" fill="#8A8378" textAnchor="end" fontFamily="IBM Plex Mono, monospace">{w.length}</text>
@@ -101,7 +101,7 @@ export function FitPanel({ project, fit, pl, onChoose, onClose }: {
       </div>
       {pl.kind === 'zid' && <>
         <div className="flex flex-col gap-1.5"><span className="flex items-center text-[13px] font-medium">Ravnost zida {pl.wall}<Tip k="fit.chart" /></span><Chart project={project} fit={fit} pl={pl} /></div>
-        <p className="m-0 text-[13px] leading-[1.45] text-ink-2">Elementi stoje na najisturenijem mestu zida (leđa {f1(back)} mm od prave linije). Gde je zid dalje, ostaje zazor — Kroj predlaže rešenje po veličini zazora, ti biraš.</p>
+        <p className="m-0 text-[13px] leading-[1.45] text-ink-2">Elementi stoje na najisturenijem mestu zida (poleđina {f1(back)} mm od prave linije). Gde je zid dalje, ostaje zazor — Kroj predlaže rešenje po veličini zazora, ti biraš.</p>
         {pl.items.map(i => (
           <label key={i.key} className="flex flex-col gap-2 text-[14px] font-medium">
             <span>{BAND[i.band]} · zazor do {f1(i.gap)} mm</span>

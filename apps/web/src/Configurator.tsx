@@ -301,8 +301,8 @@ export function Configurator({ customer = false }: { customer?: boolean }) {
                 </div>
               ))}
             </div>
-            {!customer && <label className={FIELD}>Leđa (pravilo projekta)
-              <Choice label="Leđa" value={rules.backMode} className="w-full font-normal" onChange={v => change(p => ({ ...p, rules: { ...p.rules, backMode: v } }))}
+            {!customer && <label className={FIELD}>Poleđina (pravilo projekta)
+              <Choice label="Poleđina" value={rules.backMode} className="w-full font-normal" onChange={v => change(p => ({ ...p, rules: { ...p.rules, backMode: v } }))}
                 options={[['groove', 'HDF u žlebu (8 mm od ivice)'], ['nailed', 'HDF na preklop (ekserčići)'], ['inset18', 'Iverica 18 upuštena']] as const} />
             </label>}
           </section>

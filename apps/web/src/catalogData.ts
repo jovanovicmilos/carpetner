@@ -33,7 +33,7 @@ export const sectionOf = (key: string) => SECTIONS.find(s => s[0] === key);
 
 /** Groups (chips and palette headers) per section, and which stored `sub` goes to which group. */
 const GROUPS: Record<SectionKey, [string, string][]> = {
-  ploce: [['iverica', 'Iverica'], ['fronta', 'Fronte'], ['radna-ploca', 'Radne ploče'], ['ledja', 'Leđa (HDF)']],
+  ploce: [['iverica', 'Iverica'], ['fronta', 'Fronte'], ['radna-ploca', 'Radne ploče'], ['poledjina', 'Poleđina (Lesonit)']],
   kant: [['08', 'Kant 0,8 mm'], ['2', 'Kant 2 mm']],
   okov: [['sarka', 'Šarke'], ['vodjica', 'Vođice'], ['nogica', 'Nogice'], ['rucka', 'Ručke'], ['mehanizam', 'Mehanizmi'], ['vesaljka', 'Vešaljke i nosači']],
   repro: [['spoj', 'Spojni'], ['montaza', 'Montaža']],
@@ -41,7 +41,7 @@ const GROUPS: Record<SectionKey, [string, string][]> = {
   usluge: [['pilana', 'Pilana'], ['rad', 'Rad']],
 };
 const GROUP_OF: Record<string, string> = {
-  radna: 'radna-ploca', hdf: 'ledja', 'nosac-police': 'vesaljka', sraf: 'spoj', spojni: 'spoj', tipl: 'spoj', konfirmat: 'spoj', silikon: 'montaza',
+  radna: 'radna-ploca', hdf: 'poledjina', ledja: 'poledjina', 'nosac-police': 'vesaljka', sraf: 'spoj', spojni: 'spoj', tipl: 'spoj', konfirmat: 'spoj', silikon: 'montaza',
   lajsna: 'montaza', podloga: 'montaza', ploca: 'rerna', frizider: 'hladjenje', zamrzivac: 'hladjenje', secenje: 'pilana', kantovanje: 'pilana',
   izrada: 'rad', montaza: 'rad', prevoz: 'rad',
 };
@@ -148,7 +148,7 @@ async function migrateOnce(org: string, items: CatalogItem[]): Promise<'now' | b
   const add = catalogFromPriceList(settings.prices, Object.fromEntries(Object.entries(mats).map(([id, m]) => [id, m.name]))).filter(i => !have.has(i.role)).map(i => {
     const m = i.category === 'board' && i.code ? mats[i.code] : undefined;
     const t = /^edgingPerM\[(.+)\]$/.exec(i.role ?? '')?.[1];
-    return { ...i, ...(m && { sub: m.kind === 'hdf' ? 'ledja' : m.kind === 'worktop' ? 'radna-ploca' : m.kind === 'mdf' ? 'mdf' : 'iverica' }),
+    return { ...i, ...(m && { sub: m.kind === 'hdf' ? 'poledjina' : m.kind === 'worktop' ? 'radna-ploca' : m.kind === 'mdf' ? 'mdf' : 'iverica' }),
       attrs: m ? { debljina_mm: m.thickness, ...(m.sheet && { duzina_mm: m.sheet.l, sirina_mm: m.sheet.w }), sara: m.grain } : t ? { debljina_mm: Number(t) } : {} };
   });
   for (const [cat, section] of Object.entries(SECTION_OF)) {

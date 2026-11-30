@@ -94,7 +94,7 @@ export async function montazniListPdf(project: Project, date: Date): Promise<Uin
     const back = Math.max(0, ...fit.runs.filter(r => r.wall === w.id).map(r => r.offset)), prof = w.profile!;
     pdf.y -= 10; need(130);
     head(`Ravnost zida ${w.id}`);
-    line(`leđa elemenata ${f1(back)} mm od prave linije zida`, x0, 9, reg, MUTED); pdf.y -= 6;
+    line(`poleđina elemenata ${f1(back)} mm od prave linije zida`, x0, 9, reg, MUTED); pdf.y -= 6;
     const cw = x1 - x0, ch = 70, cy = pdf.y - ch;
     const lo = Math.min(0, ...prof.map(q => q.dev)) - 1, hi = Math.max(back, ...prof.map(q => q.dev)) + 1.5;
     const X = (t: number) => x0 + (cw * t) / w.length, Y = (d: number) => cy + (ch * (d - lo)) / (hi - lo);
@@ -103,7 +103,7 @@ export async function montazniListPdf(project: Project, date: Date): Promise<Uin
     pdf.page.drawLine({ start: { x: x0, y: Y(back) }, end: { x: x1, y: Y(back) }, thickness: 0.8, color: rgb(0.42, 0.29, 0.2), dashArray: [4, 3] });
     prof.slice(1).forEach((q, i) => pdf.page.drawLine({ start: { x: X(prof[i].at), y: Y(prof[i].dev) }, end: { x: X(q.at), y: Y(q.dev) }, thickness: 1.4, color: INK }));
     pdf.y = cy - 12;
-    line(`0 … ${w.length} mm · crno: zid · isprekidano: leđa elemenata · senčeno: zazor`, x0, 8, reg, MUTED);
+    line(`0 … ${w.length} mm · crno: zid · isprekidano: poleđina elemenata · senčeno: zazor`, x0, 8, reg, MUTED);
     pdf.y -= 16;
   }
   return pdf.save();

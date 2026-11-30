@@ -120,7 +120,7 @@ only set the supplier price + date; unknown rows are offered as new items.
 
 Templates (columns in this order; `*` required):
 
-- `ploce.csv`: sifra*, naziv*, proizvodjac, vrsta* (iverica / mdf / hdf / fronta / radna-ploca / ledja), debljina_mm*, duzina_mm*, sirina_mm*, dekor_sifra, povrsina, sara (da/ne), boja_hex, jedinica*, cena_rsd*, dobavljac, slika
+- `ploce.csv`: sifra*, naziv*, proizvodjac, vrsta* (iverica / mdf / hdf / fronta / radna-ploca / poledjina; old files: ledja), debljina_mm*, duzina_mm*, sirina_mm*, dekor_sifra, povrsina, sara (da/ne), boja_hex, jedinica*, cena_rsd*, dobavljac, slika
 - `kant.csv`: sifra*, naziv*, proizvodjac, debljina_mm*, sirina_mm*, materijal, dekor_sifra, jedinica* (m), cena_rsd*, dobavljac, slika
 - `okov.csv`: sifra*, naziv*, proizvodjac, podkategorija* (sarka / vodjica / nogica / rucka / mehanizam / vesaljka / nosac-police / sokla / profil), uloga (role key, §5), svojstva (`kljuc=vrednost` parovi odvojeni `|`, npr. `duzina_mm=500|nosivost_kg=30|soft_close=da`), jedinica*, cena_rsd*, dobavljac, slika
 - `repro.csv`: sifra*, naziv*, proizvodjac, podkategorija*, pakovanje_kom, jedinica*, cena_rsd*, dobavljac, slika

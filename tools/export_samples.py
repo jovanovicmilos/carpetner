@@ -152,7 +152,7 @@ e.text("TEKST", 200, 460, "slepo", 60)
 for s, x, y in [("V", 1500, 500), ("O", 1650, 450), ("S", 2100, 300), ("S", 2700, 1100)]:
     e.circle("INSTALACIJE", x, y, 40); e.text("INSTALACIJE", x, y, s, 50); e.text("INSTALACIJE", x + 60, y - 90, f"h{y}", 45, center=False)
 e.rect("INSTALACIJE", 1390, 350, 1690, 600)
-e.text("INSTALACIJE", 1540, 650, "Pažnja: izrez leđa 300x250", 50)
+e.text("INSTALACIJE", 1540, 650, "Pažnja: izrez poleđine 300x250", 50)
 e.dim_chain_h("KOTE", [0, 1000, 1800, 2400, 3000, 3200], -200)
 e.dim_chain_h("KOTE", [0, 3200], -400)
 e.dim_chain_v("KOTE", [0, 100, 820, 858, 1450, 2170, 2600], 3400)
