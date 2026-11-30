@@ -72,5 +72,8 @@
   "scene.real": "Tehnički: brz radni prikaz u bojama plana. Realni: materijali, svetlo, generički aparati i ručke po izboru. Isti model — menja se samo izgled.",
   "scene.look": "Materijali i ručke dolaze iz cenovnika i podešavanja projekta. Promena fronti i ručki ovde menja i krojnu listu, okov i cenu u ponudi — ovo nije samo slika. Radna ploča, zid, pod i aparati su samo izgled.",
   "library.title": "Sve što određuje izgled kuhinje u realnom 3D prikazu. Svaki materijal je vezan za artikal iz cenovnika, pa jedna izmena važi za cenu, krojnu listu, okov i 3D.",
-  "library.repeat": "Kolika je površina jedne slike teksture u stvarnosti (širina × visina slike u mm). Bez ovoga šara u 3D ispadne prevelika ili premala."
+  "library.repeat": "Kolika je površina jedne slike teksture u stvarnosti (širina × visina slike u mm). Bez ovoga šara u 3D ispadne prevelika ili premala.",
+  "uvoz.kontrolna": "Izmeri jedan zid metrom ili laserom i upiši meru. Ako se razlikuje od crteža, ceo crtež se skalira (crtež u cm ili pogrešne jedinice).",
+  "uvoz.slojevi": "{ime} pogađa ulogu po imenu sloja (ZID, WALL, SCAN → zidovi; PROZOR, VRATA → otvori; kote, tekst, nameštaj → ne uvozi). Promeni ako je pogrešno — skica se odmah menja.",
+  "uvoz.merenja": "2D crtež nema visinu: nagib zida (visak) i pad poda izmeri libelom ili laserom. Nije obavezno — upozorenja za njih se pojavljuju tek kad ih upišeš."
 }

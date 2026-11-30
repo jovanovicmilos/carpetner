@@ -44,6 +44,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { Label } from '@/components/ui/label';
 import { Minus, Plus, Search } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
+import { RoomImportDialog } from './RoomImportDialog';
 
 /** Grow a view box to 4:3 around its centre (the plan box is 4:3, so pan/zoom math stays 1:1). */
 const fit43 = (v: ViewBox): ViewBox => {
@@ -284,8 +285,15 @@ function EditorScreen() {
   const newEmpty = () => { change(() => emptyProject()); setSel(null); setView({ x: -1000, y: -1000, w: 8000, h: 6000 }); setMode('wall'); setPop(null); };
   // both replace the whole room and units: asked first (user 2026-11-26: "modal upozorenja … sve trenutno će biti izbrisano")
   const [confirmReplace, setConfirmReplace] = useState<null | 'new' | 'example'>(null);
+  // Uvezi prostor (RoomImportDialog): units on walls that do not match would go, so that asks first.
+  const [importOpen, setImportOpen] = useState(false);
+  const [pendingImport, setPendingImport] = useState<null | { room: Room; elements: Element[] }>(null);
+  const applyImport = (r: { room: Room; elements: Element[] }) => {
+    change(p => ({ ...p, room: r.room, elements: r.elements })); setSel(null); setView(null); setMode('select'); setPop(null);
+    setReplaced('import'); setImportOpen(false); setPendingImport(null);
+  };
   // after replacing: a visible Poništi for 15 s (user 2026-11-26: "gde je dugme poništi"; the toolbar one is only an icon)
-  const [replaced, setReplaced] = useState<null | 'new' | 'example'>(null);
+  const [replaced, setReplaced] = useState<null | 'new' | 'example' | 'import'>(null);
   useEffect(() => { if (!replaced) return; const t = setTimeout(() => setReplaced(null), 15000); return () => clearTimeout(t); }, [replaced]);
   const loadExample = () => { change(() => exampleProject()); setSel(null); setView(null); setMode('select'); setPop(null); };
   const select = (s: Selection | null) => { setSel(s); if (s) setInspOpen(true); };
@@ -1000,6 +1008,7 @@ function EditorScreen() {
                     {customer && <DropdownMenuItem asChild><Link to="/kupac/posalji"><Ico d="M2 8l12-5-5 12-2-5z" /><span className="min-w-0 flex-1">Pošalji stolaru</span></Link></DropdownMenuItem>}
                     <DropdownMenuItem asChild><Link to={customer ? '/kupac/vodic' : '/brzi-start'}><Ico d="M9 1.5L3.5 9h4L6.5 14.5 12.5 7h-4z" /><span className="min-w-0 flex-1">{customer ? 'Složi ponovo iz vodiča' : 'Brzi start'}</span></Link></DropdownMenuItem>
                     {!customer && <DropdownMenuItem onSelect={() => setConfirmReplace('example')}><Ico d="M3.5 2h6l3 3v9h-9zM9.5 2v3h3" /><span className="min-w-0 flex-1">Učitaj primer</span></DropdownMenuItem>}
+                    {!customer && <DropdownMenuItem onSelect={() => setImportOpen(true)}><Ico d="M8 10V2M5 5l3-3 3 3M2.5 13.5h11" /><span className="min-w-0 flex-1">Uvezi prostor (DXF, skener)</span></DropdownMenuItem>}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onSelect={() => setConfirmReplace('new')}><Ico d={I.plus} /><span className="min-w-0 flex-1">Novi prazan prostor</span></DropdownMenuItem>
                   </DropdownMenuContent>
@@ -1020,10 +1029,26 @@ function EditorScreen() {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
+                {importOpen && <RoomImportDialog open onOpenChange={setImportOpen} project={project}
+                  onLoad={r => (project.elements.length > r.elements.length ? setPendingImport(r) : applyImport(r))} />}
+                <AlertDialog open={!!pendingImport} onOpenChange={o => { if (!o) setPendingImport(null); }}>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Zameniti prostor uvezenim?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Zidovi, otvori i prepreke dolaze iz crteža. {pendingImport && project.elements.length - pendingImport.elements.length} elemenata stoji na zidovima koji se ne poklapaju po dužini i biće uklonjeni. Možeš da vratiš sa Poništi (Ctrl+Z).
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Otkaži</AlertDialogCancel>
+                      <AlertDialogAction variant="destructive" onClick={() => pendingImport && applyImport(pendingImport)}>Da, učitaj u prostor</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
               {replaced && (
                 <div role="status" className="absolute bottom-[68px] left-1/2 z-[30] flex -translate-x-1/2 items-center gap-3 rounded-lg border bg-card px-4 py-2 text-sm shadow-md">
-                  <span>{replaced === 'example' ? 'Učitan je primer.' : 'Prostor je ispražnjen.'}</span>
+                  <span>{replaced === 'example' ? 'Učitan je primer.' : replaced === 'import' ? 'Prostor je uvezen iz crteža.' : 'Prostor je ispražnjen.'}</span>
                   <Button size="sm" variant="outline" onClick={() => { undo(); setReplaced(null); }}><Ico d={I.undo} />Poništi</Button>
                   <Button size="icon-xs" variant="ghost" aria-label="Zatvori" className="text-muted-foreground" onClick={() => setReplaced(null)}>×</Button>
                 </div>
