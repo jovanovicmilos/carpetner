@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kroj — Katalog i cene · uvoz, korak 4 (provera)</title>
+</head>
+<body>
+<div id="dc-root"></div>
+<script type="text/x-dc-template" id="dc-template">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F1EC}
+.k-body{flex-direction:row}
+@media (max-width: 900px){
+.k-body{flex-direction:column}
+.k-lib{flex:0 0 auto !important;max-height:150px;border-right:0 !important;border-bottom:1px solid #DDD8CE}
+.k-props{left:8px !important;width:auto !important;top:auto !important;bottom:60px;max-height:48% !important}
+}
+a{color:#2E6B4E}a:hover{color:#1D4632}
+/* ---- shadcn/ui (new-york, v4) u Kroj temi — iste mere kao ui.shadcn.com, boje iz kroj-theme.css ---- */
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;height:36px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:500 14px/1 'IBM Plex Sans',sans-serif;cursor:pointer;text-decoration:none;box-sizing:border-box;transition:background-color .15s,color .15s,box-shadow .15s;flex:none}
+.ui-btn:has(>svg){padding:0 12px}
+.ui-btn svg{flex:none;width:16px;height:16px}
+.ui-btn:focus-visible,.ui-input:focus-visible,.ui-select:focus-visible,.ui-tab:focus-visible,.ui-tog:focus-visible,.ui-tile:focus-visible{outline:none;border-color:#2E6B4E;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.ui-btn:disabled{opacity:.5;pointer-events:none}
+.ui-default{background:#2E6B4E;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-default:hover{background:rgba(46,107,78,0.90);color:#FFFFFF}
+.ui-outline{background:#FFFFFF;color:#1C1B19;border-color:#DDD8CE;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-outline:hover{background:#F3F1EC;color:#1C1B19}
+.ui-secondary{background:#F3F1EC;color:#1C1B19;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-secondary:hover{background:#EAE6DE}
+.ui-ghost{background:transparent;color:#1C1B19}
+.ui-ghost:hover{background:#F3F1EC}
+.ui-dark{background:#1F2B24;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-dark:hover{background:#2A3A31;color:#FFFFFF}
+.ui-sm{height:32px;padding:0 12px;gap:6px;font-size:13px}
+.ui-sm:has(>svg){padding:0 10px}
+.ui-lg{height:40px;padding:0 24px}
+.ui-icon{width:36px;padding:0 !important}
+.ui-icon.ui-sm{width:32px}
+.ui-w{width:100%}
+.ui-label{flex:none;display:flex;flex-direction:column;gap:8px;font:500 14px/1 'IBM Plex Sans',sans-serif;color:#1C1B19}
+.ui-label>span:first-child{display:flex;align-items:center;min-height:18px}
+.ui-input{flex:none;width:100%;min-width:0;height:36px;padding:4px 12px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.ui-input::placeholder{color:#8A8378}
+.ui-input.ui-num{font-family:'IBM Plex Mono',monospace;font-size:15px}
+.ui-input[aria-invalid="true"]{border-color:#C0262D;box-shadow:0 0 0 3px rgba(192,38,45,0.18)}
+.ui-search{flex:none;position:relative;display:flex;align-items:center}
+.ui-search>svg{position:absolute;left:10px;pointer-events:none}
+.ui-search>.ui-input{padding-left:34px}
+.ui-select{flex:none;appearance:none;-webkit-appearance:none;width:100%;height:36px;padding:0 34px 0 12px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231C1B19' stroke-opacity='0.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);cursor:pointer;box-sizing:border-box}
+.ui-trigger{display:flex;align-items:center;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-trigger[aria-expanded="true"]{border-color:#2E6B4E;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.ui-listbox{position:fixed;z-index:200;max-height:280px;overflow-y:auto;padding:4px;background:#FFFFFF;border:1px solid #DDD8CE;border-radius:6px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.10),0 2px 4px -2px rgba(0,0,0,0.10);box-sizing:border-box;display:flex;flex-direction:column}
+.ui-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:6px 8px;border:0;border-radius:4px;background:transparent;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;text-align:left;cursor:pointer;flex:none}
+.ui-option:hover,.ui-option:focus-visible{background:#F3F1EC;outline:none}
+.ui-option svg{flex:none;width:16px;height:16px}
+.ui-tabs{flex:none;display:flex;align-items:center;height:36px;padding:3px;border-radius:8px;background:#F3F1EC;color:#5F5A52;box-sizing:border-box}
+.ui-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:100%;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#5F5A52;font:500 14px/1 'IBM Plex Sans',sans-serif;white-space:nowrap;cursor:pointer;box-sizing:border-box}
+.ui-tab:hover{color:#1C1B19}
+.ui-tab[aria-selected="true"],.ui-tab[aria-checked="true"],.ui-tab[aria-pressed="true"]{background:#FFFFFF;color:#1C1B19;box-shadow:0 1px 3px rgba(0,0,0,0.10),0 1px 2px -1px rgba(0,0,0,0.10)}
+.ui-tabs.ui-sm{height:32px}.ui-tabs.ui-sm .ui-tab{min-width:0;padding:0 4px;font-size:12.5px}
+.ui-tog{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:32px;padding:0 10px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF;color:#1C1B19;font:500 13px/1 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.ui-tog:hover{background:#F3F1EC}
+.ui-tog[aria-pressed="true"]{background:#E2EFE6;border-color:#8CC5A2;color:#1D4632}
+.ui-tog.ui-mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.ui-tg{display:flex;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-tg>.ui-tog{flex:1;border-radius:0;box-shadow:none;margin-left:-1px}
+.ui-tg>.ui-tog:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.ui-tg>.ui-tog:last-child{border-radius:0 6px 6px 0}
+.ui-tg>.ui-tog[aria-pressed="true"]{position:relative;z-index:1}
+.ui-card{background:#FFFFFF;border:1px solid #DDD8CE;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px -1px rgba(0,0,0,0.08);box-sizing:border-box}
+.ui-pop{background:#FFFFFF;border:1px solid #DDD8CE;border-radius:8px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.10),0 2px 4px -2px rgba(0,0,0,0.10);box-sizing:border-box}
+.ui-sep{width:auto;height:1px;background:#DDD8CE;margin:4px -4px}
+.ui-vsep{width:1px;height:20px;background:#DDD8CE;margin:0 4px;flex:none}
+.ui-mlabel{padding:6px 8px;font:500 13px 'IBM Plex Sans',sans-serif;color:#1C1B19}
+.ui-kbd{display:inline-flex;align-items:center;height:20px;padding:0 5px;border-radius:4px;background:#F3F1EC;color:#5F5A52;font:500 11.5px 'IBM Plex Sans',sans-serif;margin-left:auto}
+.ui-tile{flex:none;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:96px;padding:8px 4px 7px;border:1px solid #DDD8CE;border-radius:8px;background:#FFFFFF;color:#1C1B19;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.ui-tile:hover{border-color:#BDB5A6;background:#FAF8F4}
+.ui-tile .k-ic svg{transition:transform .15s ease}
+.ui-tile:hover .k-ic svg{transform:translateY(-2px)}
+.ui-tile:active{cursor:grabbing}
+.ui-tile[aria-pressed="true"] .k-ic svg{transform:translateY(-2px)}
+.ui-tile[aria-pressed="true"]{border-color:#2E6B4E;background:#F2F8F4;box-shadow:0 0 0 3px rgba(46,107,78,0.25)}
+.ui-alert{display:block;width:100%;text-align:left;font:400 13px/1.45 'IBM Plex Sans',sans-serif;border:1px solid;border-radius:8px;padding:8px 12px;box-sizing:border-box}
+.ui-alert.ui-warn{background:#FBE3D3;border-color:#F0B08C;color:#7C2D0A}
+.ui-alert.ui-okay{background:#E4F1E6;border-color:#B9D8BF;color:#1F5A2A}
+
+.k-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;margin-left:6px;padding:0;border-radius:50%;border:1px solid #8A8378;background:#FFFFFF;color:#5F5A52;font:600 11px 'IBM Plex Sans',sans-serif;cursor:help;vertical-align:middle;flex:none;text-transform:none;letter-spacing:0}
+.k-tip:hover,.k-tip:focus-visible{background:#1F2B24;color:#FFFFFF;border-color:#1C1B19;outline:none}
+.k-tip .k-pop{display:none;position:absolute;z-index:60;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:240px;background:#1F2B24;color:#F3F1EC;font:400 12.5px/1.45 'IBM Plex Sans',sans-serif;text-align:left;padding:6px 12px;border-radius:6px;white-space:normal;pointer-events:none}
+.k-tip:hover .k-pop,.k-tip:focus .k-pop{display:block}
+.k-tip.k-up .k-pop{top:auto;bottom:calc(100% + 8px)}
+.k-tip.k-l .k-pop{left:auto;right:-6px;transform:none}
+.k-tip.k-r .k-pop{left:-6px;transform:none}
+.k-helpoff .k-tip{display:none}
+.k-ib{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:36px;height:36px;padding:0;border:0;border-radius:6px;background:transparent;color:#1C1B19;cursor:pointer;font:500 12px 'IBM Plex Mono',monospace;text-decoration:none;box-sizing:border-box;flex:none}
+.k-ib:hover{background:#F3F1EC}
+.k-ib:disabled{color:#BDB6AA;cursor:default;background:transparent}
+.k-ib:focus-visible,.k-mi:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.k-ib[aria-pressed="true"]{background:#E2EFE6;color:#1D4632}
+.k-ib[data-tip]:hover::after,.k-ib[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);background:#1C1B19;color:#FAF8F4;font:400 12px/1.3 'IBM Plex Sans',sans-serif;padding:6px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:90}
+.k-dk{color:#F3F1EC}
+.k-dk:hover{background:#3D3A35}
+.k-dk[data-tip]:hover::after,.k-dk[data-tip]:focus-visible::after{background:#FFFFFF;color:#1C1B19;border:1px solid #DDD8CE}
+.k-mi{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:6px 8px;border:0;border-radius:4px;background:transparent;color:#1C1B19;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.k-mi svg{color:#5F5A52}
+.k-mi:hover{background:#F3F1EC}
+.k-mi:disabled{color:#BDB6AA;cursor:default;background:transparent}
+
+.k-step{position:relative;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:16px;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap;color:#F3F1EC}
+.k-step:hover{background:#2A3A31;color:#FFFFFF}
+.k-step[aria-current="step"],.k-step[aria-current="step"]:hover{background:#F3F1EC;color:#1C1B19}
+.k-step:focus-visible{outline:2px solid #8CC5A2;outline-offset:2px}
+.k-steppop{display:none;position:absolute;z-index:80;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:230px;background:#FFFFFF;color:#1C1B19;border:1px solid #DDD8CE;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.22);padding:10px 12px;font:400 12.5px/1.45 'IBM Plex Sans',sans-serif;white-space:normal;text-align:left;pointer-events:none}
+.k-step:hover .k-steppop,.k-step:focus-visible .k-steppop{display:block}
+.k-stepline{width:14px;height:2px;flex:none;border-radius:1px}
+@media (max-width: 900px){
+.k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
+.k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
+}.k-top{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;font-size:14px;font-weight:500;color:#F3F1EC;text-decoration:none;white-space:nowrap}
+.k-top:hover{background:#2A3A31;color:#FFFFFF}
+.k-top[aria-current="page"],.k-top[aria-current="page"]:hover{background:#F3F1EC;color:#1C1B19}
+.k-step{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:14px;font-size:13px;font-weight:500;color:#1C1B19;text-decoration:none;white-space:nowrap}
+.k-step:hover{background:#E2EFE6;color:#1C1B19}
+.k-step[aria-current="step"],.k-step[aria-current="step"]:hover{background:#1F2B24;color:#FFFFFF}
+.k-mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:14px;color:#1C1B19;text-decoration:none}
+.k-mi:hover{background:#F2F8F4;color:#1C1B19}
+.k-top:focus-visible,.k-step:focus-visible,.k-mi:focus-visible,.k-btn:focus-visible{outline:2px solid #8CC5A2;outline-offset:2px}
+.k-mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:14px;color:#1C1B19;text-decoration:none;border:0;background:transparent;width:100%;text-align:left;font-family:inherit;cursor:pointer}
+.c-card{position:relative;display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #DDD8CE;border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;transition:box-shadow .15s,border-color .15s}
+.c-card:hover{border-color:#BDB5A6;box-shadow:0 4px 12px rgba(28,27,25,.08)}
+.c-card:focus-visible{outline:none;border-color:#2E6B4E;box-shadow:0 0 0 3px rgba(46,107,78,.30)}
+.c-chk{position:absolute;left:8px;top:8px;width:22px;height:22px;border-radius:5px;border:1.5px solid #BDB5A6;background:#FFFFFF;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .1s;cursor:pointer;padding:0}
+.c-card:hover .c-chk,.c-chk[aria-checked="true"]{opacity:1}
+.c-chk[aria-checked="true"]{background:#2E6B4E;border-color:#2E6B4E;color:#FFFFFF}
+.c-badge{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.c-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.c-tbl th{font-weight:500;color:#5F5A52;text-align:left;padding:8px 10px;border-bottom:1px solid #DDD8CE;background:#FAF8F4;white-space:nowrap}
+.c-tbl td{padding:6px 10px;border-bottom:1px solid #EFEBE4;vertical-align:middle}
+.c-tbl tr:hover td{background:#FAF8F4}
+.c-x{font-size:12.5px;font-family:'IBM Plex Mono',monospace}
+.c-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #DDD8CE;border-radius:999px;background:#FFFFFF;font:500 13px 'IBM Plex Sans',sans-serif;color:#3D3A35;cursor:pointer;flex:none}
+.c-pill:hover{background:#F3F1EC}
+.c-pill[aria-pressed="true"]{background:#1F2B24;border-color:#1F2B24;color:#FFFFFF}
+.c-pill span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;opacity:.75}
+.c-sec{display:flex;flex-direction:column;gap:12px;padding:16px 20px;border-bottom:1px solid #EAE6DE}
+.c-sec h3{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#5F5A52}
+.c-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+</helmet>
+<div class="{{helpClass}}" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; min-height: 1000px; display: flex; flex-direction: column; position: relative; overflow: hidden" onClick="{{closePop}}">
+<header style="display: flex; align-items: center; gap: 14px; height: 52px; box-sizing: border-box; padding: 0 16px; background: #1F2B24; color: #F3F1EC">
+  <a href="Projekti.html" aria-label="Kroj — projekti" style="display: flex; align-items: center; gap: 9px; color: inherit; text-decoration: none">
+    <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M11.2 25.4c1.3-.5 2-1.8 2.1-3.8l.1-4.3h1.2l.1 4.3c.1 2 .8 3.3 2.1 3.8z" fill="#C49A6C"></path><path d="M13.9 18.4 10.6 16M14 18v-2.4M14.4 18.3l3.4-2.5" fill="none" stroke="#C49A6C" stroke-width="1.1" stroke-linecap="round"></path><path d="M9.6 25.4h8.8" stroke="#C49A6C" stroke-width="1.2" stroke-linecap="round"></path><path d="M3.6 15.2a2.6 2.6 0 0 1 .6-4.6a3 3 0 0 1 3.4-4.2a3.4 3.4 0 0 1 5-2.6a3.4 3.4 0 0 1 5.2.6a3 3 0 0 1 4 3.4a2.8 2.8 0 0 1 2.4 4a2.4 2.4 0 0 1-.4 4.2a2.6 2.6 0 0 1-4 .8a2.4 2.4 0 0 1-3.4.4a2.4 2.4 0 0 1-3.6 0a2.4 2.4 0 0 1-3.4-.4a2.6 2.6 0 0 1-4-.8a1.8 1.8 0 0 1-1.8-.8z" fill="#5E9B74"></path><path d="M3.9 12.9a2.6 2.6 0 0 1 .3-2.3a3 3 0 0 1 3.4-4.2a3.4 3.4 0 0 1 5-2.6a3.4 3.4 0 0 1 5.2.6a3 3 0 0 1 4 3.4a2.8 2.8 0 0 1 2.4 4a2.2 2.2 0 0 1-.3 1.4c-1-.7-2.3-.6-3.1.2c-.9-.8-2.4-.8-3.3 0c-1-.9-2.6-.9-3.6 0c-.9-.8-2.4-.8-3.3 0c-.8-.8-2.1-.9-3.1-.2c-.8-.4-1.4-.4-1.9-.2z" fill="#8CC5A2"></path><path d="M7.2 9.2a2.2 2.2 0 0 1 2.4-2.4a2.6 2.6 0 0 1 4.2-1.4a2.4 2.4 0 0 1 2.6.2c-1.6.2-2.6 1-3 2.2c-1.4-.6-3 0-3.6 1.4c-1-.4-2-.4-2.6 0z" fill="#B5DCC2"></path></svg>
+    <span style="font-weight: 700; font-size: 17px">Kroj</span>
+  </a>
+  <nav aria-label="Glavni meni" style="display: flex; align-items: center; gap: 2px; margin-left: 6px">
+    <a href="Projekti.html" class="k-top">Projekti</a>
+    <a href="Main.html" class="k-top"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V2h12" fill="none" stroke="currentColor" stroke-width="1.6"></path><path d="M3.5 3.5h5v3h-5zM3.5 6.5h2.5v6H3.5z" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg>Kuhinja Petrović</a>
+    <a href="Upiti.html" class="k-top">Upiti <span aria-label="3 nova" style="min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #8CC5A2; color: #1C1B19; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">3</span></a>
+  </nav>
+  <div style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+    <a href="Pretplata.html" style="font-size: 12.5px; color: #1C1B19; background: #8CC5A2; border-radius: 12px; padding: 4px 10px; text-decoration: none; font-weight: 600">Pro · proba još 12 dana</a>
+    <button type="button" class="k-btn" aria-haspopup="menu" aria-expanded="false" aria-current="page" style="min-height: 36px; padding: 0 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 7px; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; background: #F3F1EC; color: #1C1B19; border: 1px solid #F3F1EC">
+      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="7" cy="5" r="2" fill="#1F2B24" stroke="currentColor" stroke-width="1.6"></circle><circle cx="13" cy="10" r="2" fill="#1F2B24" stroke="currentColor" stroke-width="1.6"></circle><circle cx="8" cy="15" r="2" fill="#1F2B24" stroke="currentColor" stroke-width="1.6"></circle></svg>
+      Radionica
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+    </button>
+    <span title="Marko — [Radionica A]" style="width: 32px; height: 32px; border-radius: 50%; background: #6B4A33; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font: 700 13px 'IBM Plex Sans', sans-serif; border: 2px solid #3E5045">M</span>
+  </div>
+</header>
+<div style="flex: 1; display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 0">
+  <nav aria-label="Radionica" style="background: #FFFFFF; border-right: 1px solid #DDD8CE; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px">
+    <div style="padding: 10px 10px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5A52">Katalog i cene</div>
+    <sc-for list="{{nav}}" as="i" hint-placeholder-count="8"><button type="button" class="k-mi" aria-current="{{i.cur}}" onClick="{{i.pick}}" style="{{i.style}}"><span style="flex: 1">{{i.t}}</span><span class="c-x" style="font-size: 11.5px; color: #8A8378">{{i.n}}</span></button></sc-for>
+    <div style="padding: 14px 10px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5A52">Podešavanja</div>
+    <a href="Standardi.html" class="k-mi">Podrazumevane mere</a><a href="ProfilRadionice.html" class="k-mi">Profil radionice</a><a href="ProfilRadionice.html" class="k-mi">Korisnici i uloge</a><a href="Pretplata.html" class="k-mi">Paket i dodaci</a><a href="AIPodesavanja.html" class="k-mi">AI asistent</a>
+    <div style="margin-top: 12px; padding: 10px; border-top: 1px solid #EEEAE2; display: flex; align-items: center; gap: 10px">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 500">Pomoć na ekranu</span><span style="font-size: 12px; color: #5F5A52">oznake i i saveti</span></span>
+      <button type="button" role="switch" aria-checked="{{helpStr}}" aria-label="Pomoć na ekranu" onClick="{{toggleHelp}}" style="{{sw}}"><span style="{{knob}}"></span></button>
+    </div>
+  </nav>
+  <main style="padding: 22px 28px 90px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+    <div style="display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap">
+      <div style="flex: 1; min-width: 300px"><h1 style="margin: 0; font-size: 28px; display: flex; align-items: center; gap: 10px">{{secTitle}} <span class="c-x" style="font-size: 15px; color: #8A8378; font-weight: 500">{{secCount}}</span></h1><p style="margin: 4px 0 0; font-size: 14.5px; color: #5F5A52">{{secText}}</p></div>
+      <sc-if value="{{isRules}}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+      <button type="button" class="ui-btn ui-outline" onClick="{{openImp}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Uvezi</button>
+      <button type="button" class="ui-btn ui-outline"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Izvezi</button>
+      <button type="button" class="ui-btn ui-default" onClick="{{add}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Dodaj</button>
+    </div>
+    <sc-if value="{{hasMissing}}" hint-placeholder-val="{{ false }}"><div class="ui-alert ui-warn">{{missingT}}</div></sc-if>
+    <sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <div class="ui-search" style="width: 340px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><input class="ui-input" type="search" value="{{q}}" onInput="{{setQ}}" placeholder="{{qPh}}" aria-label="Pretraga"></div>
+      <div style="{{supSel.wrap}}"><button type="button" role="combobox" aria-haspopup="listbox" aria-label="Dobavljač" aria-expanded="{{supSel.open}}" onClick="{{supSel.toggle}}" onKeyDown="{{supSel.key}}" class="ui-select ui-trigger">{{supSel.label}}</button><sc-if value="{{supSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{supSel.box}}"><sc-for list="{{supSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div><div style="{{sortSel.wrap}}"><button type="button" role="combobox" aria-haspopup="listbox" aria-label="Redosled" aria-expanded="{{sortSel.open}}" onClick="{{sortSel.toggle}}" onKeyDown="{{sortSel.key}}" class="ui-select ui-trigger">{{sortSel.label}}</button><sc-if value="{{sortSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{sortSel.box}}"><sc-for list="{{sortSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div>
+      <span style="flex: 1"></span>
+      <div role="radiogroup" aria-label="Prikaz" class="ui-tabs" style="width: 200px"><sc-for list="{{views}}" as="o" hint-placeholder-count="2"><button type="button" role="radio" class="ui-tab" aria-checked="{{o.sel}}" onClick="{{o.pick}}">{{o.t}}</button></sc-for></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="5"><button type="button" class="c-pill" aria-pressed="{{c.sel}}" onClick="{{c.pick}}">{{c.t}} <span>{{c.n}}</span></button></sc-for>
+      <span class="ui-vsep" style="height: 24px; margin: 0 6px"></span>
+      <sc-for list="{{flts}}" as="c" hint-placeholder-count="4"><button type="button" class="c-pill" aria-pressed="{{c.sel}}" onClick="{{c.pick}}">{{c.t}}</button></sc-for>
+    </div>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="border: 1.5px dashed #BDB5A6; border-radius: 12px; padding: 40px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #5F5A52"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 5 5 3-3 3 3M15 9h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><strong style="color: #1C1B19; font-size: 16px">{{emptyT}}</strong><span style="font-size: 14px">Dodaj prvi artikal ili uvezi cenovnik.</span><div style="display: flex; gap: 8px"><button type="button" class="ui-btn ui-default" onClick="{{add}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Dodaj</button><button type="button" class="ui-btn ui-outline" onClick="{{openImp}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Uvezi</button></div></div></sc-if>
+    <sc-if value="{{paleta}}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 6px 0 0; font-size: 15px; font-weight: 600">{{g.t}}<span class="c-x" style="color: #8A8378; font-weight: 400; margin-left: 8px">{{g.n}}</span></h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px"><sc-for list="{{g.cards}}" as="c" hint-placeholder-count="4"><div class="c-card" role="button" tabindex="0" onClick="{{c.open}}" style="{{c.cardStyle}}">
+  <div style="position: relative; aspect-ratio: 4 / 3; background: #F7F5F0; border-bottom: 1px solid #EFEBE4"><svg viewBox="0 0 160 120" role="img" aria-label="{{c.name}}" style="width: 100%; height: 100%; display: block"><sc-for list="{{c.pic}}" as="q" hint-placeholder-count="6"><path d="{{q.d}}" fill="{{q.f}}" stroke="{{q.s}}" stroke-width="{{q.w}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg>
+    <button type="button" class="c-chk" role="checkbox" aria-checked="{{c.chk}}" aria-label="Izaberi {{c.name}}" onClick="{{c.toggle}}"><sc-if value="{{c.chkOn}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button>
+    <span style="position: absolute; right: 8px; top: 8px; display: flex; gap: 4px"><sc-if value="{{c.isDef}}" hint-placeholder-val="{{ false }}"><span class="c-badge" style="background: #1F2B24; color: #FFFFFF" title="{{c.roleT}}">Podrazumevano</span></sc-if><sc-if value="{{c.noPrice}}" hint-placeholder-val="{{ false }}"><span class="c-badge" style="background: #FBE3D3; color: #7C2D0A">Bez cene</span></sc-if></span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 12px; flex: 1">
+    <strong style="font-size: 13.5px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 35px">{{c.name}}</strong>
+    <span class="c-x" style="color: #8A8378; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.meta}}</span>
+    <sc-if value="{{c.hasSup}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #1D4632; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.sup}}</span></sc-if>
+    <span style="display: flex; align-items: baseline; gap: 4px; margin-top: auto; padding-top: 4px; white-space: nowrap"><strong class="c-x" style="font-size: 14px; font-weight: 600; color: #1C1B19">{{c.price}}</strong><span style="font-size: 12px; color: #5F5A52">{{c.unit}}</span></span>
+  </div>
+</div></sc-for></div>
+        </section>
+      </sc-for>
+    </sc-if>
+    <sc-if value="{{tabela}}" hint-placeholder-val="{{ false }}"><sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+      <div style="background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 10px; overflow: hidden"><table class="c-tbl"><thead><tr><th style="width: 34px"><button type="button" class="c-chk" role="checkbox" aria-checked="{{allChk}}" aria-label="Izaberi sve" onClick="{{toggleAll}}" style="position: static; opacity: 1"></button></th><th></th><th>Naziv · šifra</th><th>Proizvođač</th><th>Podkategorija</th><th>Podrazumevano za</th><th>Dobavljač</th><th style="text-align: right">Cena (RSD)</th><th>Jed.</th></tr></thead>
+      <tbody><sc-for list="{{rows}}" as="c" hint-placeholder-count="8"><tr>
+  <td style="width: 34px"><button type="button" class="c-chk" role="checkbox" aria-checked="{{c.chk}}" aria-label="Izaberi {{c.name}}" onClick="{{c.toggle}}" style="position: static; opacity: 1"><sc-if value="{{c.chkOn}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></td>
+  <td style="width: 52px; padding: 4px 6px"><svg viewBox="0 0 160 120" aria-hidden="true" style="width: 48px; height: 36px; display: block; border-radius: 4px; border: 1px solid #EFEBE4; background: #F7F5F0"><sc-for list="{{c.pic}}" as="q" hint-placeholder-count="6"><path d="{{q.d}}" fill="{{q.f}}" stroke="{{q.s}}" stroke-width="{{q.w}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg></td>
+  <td><button type="button" onClick="{{c.open}}" style="border: 0; background: none; padding: 0; font: 500 13.5px 'IBM Plex Sans', sans-serif; color: #1C1B19; cursor: pointer; text-align: left">{{c.name}}</button><div class="c-x" style="color: #8A8378">{{c.code}}</div></td>
+  <td>{{c.maker}}</td><td>{{c.subT}}</td>
+  <td><sc-if value="{{c.isDef}}" hint-placeholder-val="{{ false }}"><span class="c-badge" style="background: #1F2B24; color: #FFFFFF">{{c.roleT}}</span></sc-if></td>
+  <td>{{c.sup}}</td>
+  <td style="width: 130px"><input class="ui-input ui-num" aria-label="Cena {{c.name}}" value="{{c.priceV}}" onChange="{{c.priceCh}}" style="height: 32px; text-align: right; font-size: 13px"></td>
+  <td style="color: #5F5A52; white-space: nowrap">{{c.unit}}</td>
+</tr></sc-for></tbody></table></div>
+    </sc-if></sc-if>
+    </sc-if>
+    <sc-if value="{{isSup}}" hint-placeholder-val="{{ false }}">
+      <div class="ui-search" style="width: 340px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><input class="ui-input" type="search" value="{{q}}" onInput="{{setQ}}" placeholder="{{qPh}}" aria-label="Pretraga"></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px"><sc-for list="{{sups}}" as="s" hint-placeholder-count="3"><div class="c-card" role="button" tabindex="0" onClick="{{s.open}}" style="padding: 16px; gap: 10px">
+  <div style="display: flex; gap: 12px; align-items: center"><span style="{{s.logoStyle}}" aria-hidden="true">{{s.logo}}</span><div style="display: flex; flex-direction: column; min-width: 0"><strong style="font-size: 16px">{{s.name}}</strong><span style="font-size: 13px; color: #5F5A52">{{s.city}}</span></div></div>
+  <span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{s.cats}}" as="k" hint-placeholder-count="3"><span class="c-badge" style="background: #F2F8F4; color: #1D4632; font-weight: 500">{{k.t}}</span></sc-for></span>
+  <span style="font-size: 13px; color: #3D3A35">{{s.contact}}</span><span style="font-size: 13px; color: #3D3A35">{{s.lead}} · {{s.delivery}}</span>
+  <span class="c-x" style="color: #5F5A52; border-top: 1px solid #EFEBE4; padding-top: 8px">{{s.n}}</span>
+</div></sc-for></div>
+    </sc-if>
+    <sc-if value="{{isRules}}" hint-placeholder-val="{{ false }}">
+      <div class="ui-card" style="padding: 20px; display: flex; flex-direction: column; gap: 16px; max-width: 640px">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px"><sc-for list="{{rules}}" as="r" hint-placeholder-count="3"><label class="ui-label"><span>{{r.l}} ({{r.u}})</span><input class="ui-input ui-num" value="{{r.v}}" style="text-align: right"></label></sc-for></div>
+        <div class="ui-label"><span>Zaokruživanje ploča u obračunu</span><div role="radiogroup" aria-label="Zaokruživanje" class="ui-tabs" style="width: 360px"><sc-for list="{{roundOpts}}" as="o" hint-placeholder-count="3"><button type="button" role="radio" class="ui-tab" aria-checked="{{o.sel}}">{{o.t}}</button></sc-for></div></div>
+        <div class="ui-alert ui-okay">Kada se cena promeni: postojeće ponude zadržavaju cene iz trenutka slanja; novi obračuni koriste nove cene. Istorija promena je u svakom artiklu.</div>
+        <div><button type="button" class="ui-btn ui-default">Sačuvaj</button></div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+<sc-if value="{{nChk}}" hint-placeholder-val="{{ false }}"><div role="toolbar" aria-label="Izabrani artikli" style="position: absolute; left: calc(250px + 50%); transform: translateX(-62%); bottom: 20px; z-index: 30; display: flex; align-items: center; gap: 6px; background: #1F2B24; color: #FFFFFF; border-radius: 10px; padding: 8px 10px 8px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.25)"><strong style="font-size: 14px; margin-right: 8px; white-space: nowrap">{{chkT}}</strong>
+  <button type="button" class="ui-btn ui-sm" onClick="{{bulkPct}}" style="background: #2A3A31; color: #FFFFFF">Promeni cenu ±%</button><button type="button" class="ui-btn ui-sm" style="background: #2A3A31; color: #FFFFFF">Dodeli dobavljača</button><button type="button" class="ui-btn ui-sm" onClick="{{bulkArch}}" style="background: #2A3A31; color: #FFFFFF">Arhiviraj</button><button type="button" class="ui-btn ui-sm" onClick="{{bulkArch}}" style="background: #2A3A31; color: #F7A58A">Obriši</button>
+  <button type="button" class="ui-btn ui-sm ui-icon" aria-label="Poništi izbor" onClick="{{clearChk}}" style="background: transparent; color: #BDB6AA"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div></sc-if>
+<sc-if value="{{sheet.has}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(28,27,25,0.32); z-index: 40" onClick="{{closeSheet}}"></div>
+<aside role="dialog" aria-modal="true" aria-label="{{sheet.title}}" style="position: absolute; right: 0; top: 0; bottom: 0; width: 600px; background: #FFFFFF; z-index: 41; box-shadow: -12px 0 30px rgba(0,0,0,0.18); display: flex; flex-direction: column" onClick="{{closePop}}">
+  <header style="display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid #DDD8CE">
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #2E6B4E">{{sheet.kicker}}</span><h2 style="margin: 0; font-size: 20px; font-weight: 600">{{sheet.title}}</h2></div>
+    <button type="button" class="ui-btn ui-ghost ui-icon" aria-label="Zatvori" onClick="{{closeSheet}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+  </header>
+  <div style="flex: 1; min-height: 0; overflow-y: auto">
+    <div class="c-sec">
+      <h3>Slika<button type="button" class="k-tip " aria-label="Objašnjenje">i<span class="k-pop" role="tooltip">Prevuci sliku ovde, nalepi je (Ctrl+V) ili izaberi fajl. Prva slika je glavna — nju vidiš na kartici. PNG, JPG, WebP do 5 MB.</span></button></h3>
+      <sc-if value="{{sheet.hasPic}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; gap: 12px; align-items: flex-start">
+        <div style="width: 300px; aspect-ratio: 4 / 3; border: 1px solid #DDD8CE; border-radius: 8px; overflow: hidden; background: #F7F5F0; flex: none"><svg viewBox="0 0 160 120" role="img" aria-label="Glavna slika" style="width: 100%; height: 100%; display: block"><sc-for list="{{sheet.pic}}" as="q" hint-placeholder-count="6"><path d="{{q.d}}" fill="{{q.f}}" stroke="{{q.s}}" stroke-width="{{q.w}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg></div>
+        <div style="display: flex; flex-direction: column; gap: 8px; flex: 1">
+          <div style="display: flex; gap: 8px"><sc-for list="{{sheet.thumbs}}" as="t" hint-placeholder-count="2"><span style="width: 64px; height: 48px; border-radius: 6px; overflow: hidden; background: #F7F5F0; {{t.st}}"><svg viewBox="0 0 160 120" aria-hidden="true" style="width: 100%; height: 100%; display: block"><sc-for list="{{t.p}}" as="q" hint-placeholder-count="6"><path d="{{q.d}}" fill="{{q.f}}" stroke="{{q.s}}" stroke-width="{{q.w}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg></span></sc-for>
+            <button type="button" aria-label="Dodaj još jednu sliku" style="width: 64px; height: 48px; border: 1.5px dashed #BDB5A6; border-radius: 6px; background: #FFFFFF; color: #5F5A52; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+          <p style="margin: 0; font-size: 12.5px; color: #5F5A52; line-height: 1.4">{{sheet.picHint}}</p>
+          <sc-if value="{{sheet.isBoard}}" hint-placeholder-val="{{ false }}"><div class="c-grid2"><label class="ui-label"><span>Slika je u stvarnosti</span><input class="ui-input ui-num" value="1000 × 1500" aria-label="Stvarna veličina slike u mm"></label><label class="ui-label"><span>Površina</span><input class="ui-input" value="Mat"></label></div></sc-if>
+        </div>
+      </div>
+      </sc-if>
+      <sc-if value="{{sheet.noPic}}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{sheet.addPic}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 180px; border: 1.5px dashed #BDB5A6; border-radius: 10px; background: #FAF8F4; color: #5F5A52; cursor: pointer; font: inherit"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 5 5 3-3 3 3M15 9h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><strong style="font-size: 14px; color: #1C1B19">Prevuci sliku ovde ili klikni da izabereš</strong><span style="font-size: 12.5px">Ctrl+V nalepi sliku · ili <u>sa adrese (URL)</u> · PNG, JPG, WebP do 5 MB</span></button>
+      </sc-if>
+    </div>
+    <div class="c-sec">
+      <h3>Osnovno</h3>
+      <label class="ui-label"><span>Naziv *</span><input class="ui-input" value="{{sheet.name}}" onInput="{{sheet.setName}}" placeholder="npr. Šarka CLIP top 110° na rub" aria-invalid="{{sheet.nameErr}}"></label>
+      <div class="c-grid2">
+        <label class="ui-label"><span>Šifra</span><input class="ui-input ui-num" value="{{sheet.code}}" onInput="{{sheet.setCode}}" placeholder="šifra proizvođača"></label>
+        <label class="ui-label"><span>Proizvođač</span><input class="ui-input" value="{{sheet.maker}}" onInput="{{sheet.setMaker}}" placeholder="Blum, EGGER…"></label>
+        <div class="ui-label"><span>Podkategorija *</span><div style="{{sheet.subSel.wrap}}"><button type="button" role="combobox" aria-haspopup="listbox" aria-label="Podkategorija" aria-expanded="{{sheet.subSel.open}}" onClick="{{sheet.subSel.toggle}}" onKeyDown="{{sheet.subSel.key}}" class="ui-select ui-trigger">{{sheet.subSel.label}}</button><sc-if value="{{sheet.subSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{sheet.subSel.box}}"><sc-for list="{{sheet.subSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div></div>
+        <div class="ui-label"><span>Jedinica *</span><div style="{{sheet.unitSel.wrap}}"><button type="button" role="combobox" aria-haspopup="listbox" aria-label="Jedinica" aria-expanded="{{sheet.unitSel.open}}" onClick="{{sheet.unitSel.toggle}}" onKeyDown="{{sheet.unitSel.key}}" class="ui-select ui-trigger">{{sheet.unitSel.label}}</button><sc-if value="{{sheet.unitSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{sheet.unitSel.box}}"><sc-for list="{{sheet.unitSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div></div>
+      </div>
+    </div>
+    <sc-if value="{{sheet.hasFields}}" hint-placeholder-val="{{ true }}">
+    <div class="c-sec">
+      <h3>Mere i svojstva</h3>
+      <div class="c-grid2"><sc-for list="{{sheet.fields}}" as="f" hint-placeholder-count="4">
+        <sc-if value="{{f.isIn}}" hint-placeholder-val="{{ true }}"><label class="ui-label"><span>{{f.label}}<sc-if value="{{f.hasUnit}}" hint-placeholder-val="{{ false }}"><span style="color: #8A8378; font-weight: 400; margin-left: 4px">({{f.unit}})</span></sc-if></span><input class="{{f.mono}}" value="{{f.v}}" onInput="{{f.ch}}"></label></sc-if>
+        <sc-if value="{{f.isSel}}" hint-placeholder-val="{{ false }}"><div class="ui-label"><span>{{f.label}}</span><div style="{{f.sel.wrap}}"><button type="button" role="combobox" aria-haspopup="listbox" aria-label="{{f.label}}" aria-expanded="{{f.sel.open}}" onClick="{{f.sel.toggle}}" onKeyDown="{{f.sel.key}}" class="ui-select ui-trigger">{{f.sel.label}}</button><sc-if value="{{f.sel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{f.sel.box}}"><sc-for list="{{f.sel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div></div></sc-if>
+      </sc-for></div>
+    </div>
+    </sc-if>
+    <div class="c-sec">
+      <h3>Cena</h3>
+      <div class="c-grid2">
+        <label class="ui-label"><span>Cena po jedinici * (RSD, bez PDV-a)</span><input class="ui-input ui-num" value="{{sheet.priceV}}" onInput="{{sheet.setPrice}}" placeholder="0,00" aria-invalid="{{sheet.priceErr}}" style="text-align: right"></label>
+        <div style="display: flex; align-items: flex-end; font-size: 12.5px; color: #5F5A52; padding-bottom: 9px">Ova cena ulazi u obračun. Ako je cena kod dobavljača označena sa „koristi se“, ona je ovde.</div>
+      </div>
+      <sc-if value="{{sheet.hasSupRows}}" hint-placeholder-val="{{ true }}">
+      <div style="border: 1px solid #DDD8CE; border-radius: 8px; overflow: hidden"><table class="c-tbl"><thead><tr><th>Dobavljač</th><th>Njegova šifra</th><th style="text-align: right">Cena</th><th>Od</th><th></th></tr></thead><tbody>
+        <sc-for list="{{sheet.supRows}}" as="r" hint-placeholder-count="2"><tr><td>{{r.n}}</td><td class="c-x">{{r.code}}</td><td class="c-x" style="text-align: right">{{r.p}}</td><td class="c-x">{{r.dt}}</td><td><sc-if value="{{r.use}}" hint-placeholder-val="{{ true }}"><span class="c-badge" style="background: #E2EFE6; color: #1D4632">{{r.useT}}</span></sc-if></td></tr></sc-for>
+      </tbody></table></div>
+      </sc-if>
+      <button type="button" class="ui-btn ui-outline ui-sm" style="align-self: flex-start"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Dodaj cenu dobavljača</button>
+    </div>
+    <sc-if value="{{sheet.hasRoleField}}" hint-placeholder-val="{{ true }}">
+    <div class="c-sec">
+      <h3>Upotreba u obračunu<button type="button" class="k-tip " aria-label="Objašnjenje">i<span class="k-pop" role="tooltip">Uloga kaže gde ga konstrukcija troši (npr. šarka: 2 po krilu). Za svaku ulogu jedan artikal je podrazumevan — njega obračun koristi.</span></button></h3>
+      <div class="c-grid2" style="align-items: end">
+        <div class="ui-label"><span>Uloga u konstrukciji</span><div style="{{sheet.roleSel.wrap}}"><button type="button" role="combobox" aria-haspopup="listbox" aria-label="Uloga" aria-expanded="{{sheet.roleSel.open}}" onClick="{{sheet.roleSel.toggle}}" onKeyDown="{{sheet.roleSel.key}}" class="ui-select ui-trigger">{{sheet.roleSel.label}}</button><sc-if value="{{sheet.roleSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{sheet.roleSel.box}}"><sc-for list="{{sheet.roleSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div></div>
+        <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; padding-bottom: 7px"><button type="button" role="switch" aria-checked="{{sheet.defOn}}" aria-label="Podrazumevano za ovu ulogu" onClick="{{sheet.toggleDef}}" style="{{sheet.defSw}}"><span style="width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>Podrazumevano za ovu ulogu</label>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #5F5A52">{{sheet.usage}}</p>
+    </div>
+    </sc-if>
+    <div class="c-sec" style="border-bottom: 0"><h3>Napomena</h3><textarea class="ui-input" rows="2" placeholder="Interna napomena (ne ide u ponudu)" style="height: auto; resize: vertical"></textarea></div>
+  </div>
+  <footer style="display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-top: 1px solid #DDD8CE; background: #FAF8F4">
+    <sc-if value="{{sheet.isEdit}}" hint-placeholder-val="{{ true }}"><button type="button" class="ui-btn ui-ghost" onClick="{{sheet.askDel}}" style="color: #B42318"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Obriši</button><button type="button" class="ui-btn ui-ghost" onClick="{{sheet.dup}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Dupliraj</button></sc-if>
+    <span style="flex: 1"></span>
+    <button type="button" class="ui-btn ui-outline" onClick="{{closeSheet}}">Otkaži</button>
+    <button type="button" class="ui-btn ui-default" onClick="{{sheet.save}}">Sačuvaj</button>
+  </footer>
+</aside>
+</sc-if>
+<sc-if value="{{sheet.supHas}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(28,27,25,0.32); z-index: 40" onClick="{{closeSheet}}"></div>
+<aside role="dialog" aria-modal="true" aria-label="{{sheet.sName}}" style="position: absolute; right: 0; top: 0; bottom: 0; width: 600px; background: #FFFFFF; z-index: 41; box-shadow: -12px 0 30px rgba(0,0,0,0.18); display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; gap: 14px; padding: 18px 20px 14px; border-bottom: 1px solid #DDD8CE">
+    <span style="{{sheet.sLogoStyle}}" aria-hidden="true">{{sheet.sLogo}}</span>
+    <div style="flex: 1; min-width: 0"><span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #2E6B4E">Dobavljač · izmena</span><h2 style="margin: 2px 0 0; font-size: 20px; font-weight: 600">{{sheet.sName}}</h2></div>
+    <button type="button" class="ui-btn ui-ghost ui-icon" aria-label="Zatvori" onClick="{{closeSheet}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+  </header>
+  <div style="flex: 1; min-height: 0; overflow-y: auto">
+    <div class="c-sec"><h3>Podaci</h3>
+      <div class="c-grid2">
+        <label class="ui-label"><span>Naziv *</span><input class="ui-input" value="{{sheet.sName}}"></label><label class="ui-label"><span>Mesto</span><input class="ui-input" value="{{sheet.sCity}}"></label>
+        <label class="ui-label"><span>Kontakt osoba</span><input class="ui-input" value="{{sheet.sContact}}"></label><label class="ui-label"><span>Telefon</span><input class="ui-input" value="{{sheet.sPhone}}"></label>
+        <label class="ui-label"><span>E-pošta (upiti i porudžbine)</span><input class="ui-input" value="{{sheet.sEmail}}"></label><label class="ui-label"><span>Rok isporuke (dana)</span><input class="ui-input ui-num" value="{{sheet.sLead}}"></label>
+      </div>
+      <label class="ui-label"><span>Dostava</span><input class="ui-input" value="{{sheet.sDelivery}}"></label>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span style="font-size: 14px; font-weight: 500; margin-right: 4px">Prodaje:</span><sc-for list="{{sheet.sCats}}" as="k" hint-placeholder-count="3"><span class="c-badge" style="background: #F2F8F4; color: #1D4632; font-weight: 500; font-size: 13px; padding: 3px 10px">{{k.t}}</span></sc-for></div>
+    </div>
+    <div class="c-sec" style="border-bottom: 0"><h3>Njegove cene · <span style="text-transform: none; letter-spacing: 0; font-weight: 400">{{sheet.sCount}}</span></h3>
+      <div style="border: 1px solid #DDD8CE; border-radius: 8px; overflow: hidden"><table class="c-tbl"><tbody>
+        <sc-for list="{{sheet.sItems}}" as="r" hint-placeholder-count="5"><tr><td style="width: 48px; padding: 4px 6px"><svg viewBox="0 0 160 120" aria-hidden="true" style="width: 42px; height: 32px; display: block; border-radius: 4px; background: #F7F5F0"><sc-for list="{{r.pic}}" as="q" hint-placeholder-count="6"><path d="{{q.d}}" fill="{{q.f}}" stroke="{{q.s}}" stroke-width="{{q.w}}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></svg></td><td>{{r.n}}<div class="c-x" style="color: #8A8378">{{r.code}}</div></td><td class="c-x" style="text-align: right; white-space: nowrap">{{r.p}}</td></tr></sc-for>
+      </tbody></table></div>
+      <div style="display: flex; gap: 8px"><button type="button" class="ui-btn ui-outline ui-sm" onClick="{{openImp}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Uvezi cenovnik dobavljača</button><button type="button" class="ui-btn ui-outline ui-sm">Pošalji upit za cene</button></div>
+    </div>
+  </div>
+  <footer style="display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-top: 1px solid #DDD8CE; background: #FAF8F4"><button type="button" class="ui-btn ui-ghost" style="color: #B42318"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Obriši</button><span style="flex: 1"></span><button type="button" class="ui-btn ui-outline" onClick="{{closeSheet}}">Otkaži</button><button type="button" class="ui-btn ui-default" onClick="{{closeSheet}}">Sačuvaj</button></footer>
+</aside>
+</sc-if><sc-if value="{{imp.open}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(28,27,25,0.42); z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding-top: 40px" onClick="{{closePop}}">
+<section role="dialog" aria-modal="true" aria-labelledby="imp-h" style="width: 980px; max-height: calc(100% - 80px); background: #FFFFFF; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.28); display: flex; flex-direction: column; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #DDD8CE">
+    <h2 id="imp-h" style="margin: 0; font-size: 20px; font-weight: 600; flex: 1">Uvoz u katalog</h2>
+    <button type="button" class="ui-btn ui-ghost ui-icon" aria-label="Zatvori" onClick="{{imp.close}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+  </header>
+  <nav aria-label="Koraci uvoza" style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid #EFEBE4; background: #FAF8F4">
+    <sc-for list="{{imp.steps}}" as="s" hint-placeholder-count="4"><span aria-current="{{s.cur}}" style="display: inline-flex; align-items: center; gap: 8px"><span style="{{s.dotStyle}}"><sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if><sc-if value="{{s.notDone}}" hint-placeholder-val="{{ true }}">{{s.n}}</sc-if></span><span style="{{s.tStyle}}">{{s.t}}</span></span><sc-if value="{{s.sep}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style="flex: none"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="#A59D90" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></sc-for>
+  </nav>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+    <sc-if value="{{imp.step1}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: flex-end; gap: 12px"><div class="ui-label" style="width: 280px"><span>Šta uvoziš</span><div style="{{imp.secSel.wrap}}"><button type="button" role="combobox" aria-haspopup="listbox" aria-label="Šta uvoziš" aria-expanded="{{imp.secSel.open}}" onClick="{{imp.secSel.toggle}}" onKeyDown="{{imp.secSel.key}}" class="ui-select ui-trigger">{{imp.secSel.label}}</button><sc-if value="{{imp.secSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{imp.secSel.box}}"><sc-for list="{{imp.secSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div></div>
+        <span style="flex: 1"></span><button type="button" class="ui-btn ui-outline"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Preuzmi šablon CSV</button><button type="button" class="ui-btn ui-outline"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Preuzmi šablon Excel</button></div>
+      <div class="ui-alert ui-okay" style="display: flex; gap: 18px; flex-wrap: wrap"><span><strong>Kodiranje</strong> UTF-8</span><span><strong>Razdvajač</strong> ; (prepoznaje i ,)</span><span><strong>Decimale</strong> zarez ili tačka</span><span><strong>Cene</strong> u dinarima bez PDV-a, npr. 1240,00</span><span><strong>Slike</strong> ime fajla u ZIP-u ili https adresa</span></div>
+      <h3 style="margin: 4px 0 0; font-size: 15px">Kolone fajla „{{imp.file}}“ — redom, * je obavezno</h3>
+      <div style="border: 1px solid #DDD8CE; border-radius: 8px; overflow: hidden"><table class="c-tbl"><thead><tr><th>Kolona</th><th>Obavezno</th><th>Format</th><th>Primer</th></tr></thead><tbody>
+        <sc-for list="{{imp.cols}}" as="c" hint-placeholder-count="8"><tr><td class="c-x" style="{{c.nStyle}}">{{c.n}}</td><td>{{c.req}}</td><td style="color: #5F5A52">{{c.fmt}}</td><td class="c-x">{{c.ex}}</td></tr></sc-for>
+      </tbody></table></div>
+      <h3 style="margin: 4px 0 0; font-size: 15px">Kako izgleda u Excelu (prva 3 reda šablona)</h3>
+      <div style="border: 1px solid #DDD8CE; border-radius: 8px; overflow-x: auto"><table class="c-tbl" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px"><thead><tr><sc-for list="{{imp.head}}" as="h" hint-placeholder-count="8"><th style="font-family: 'IBM Plex Mono', monospace">{{h.n}}</th></sc-for></tr></thead><tbody>
+        <sc-for list="{{imp.rows}}" as="r" hint-placeholder-count="3"><tr><sc-for list="{{r.c}}" as="v" hint-placeholder-count="8"><td style="white-space: nowrap">{{v.v}}</td></sc-for></tr></sc-for>
+      </tbody></table></div>
+    </sc-if>
+    <sc-if value="{{imp.step2}}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px">
+        <div style="border: 1.5px dashed #8CC5A2; border-radius: 10px; background: #F2F8F4; padding: 26px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><strong style="font-size: 15px">{{imp.fname}}</strong><span style="font-size: 13px; color: #5F5A52">{{imp.fmeta}}</span><button type="button" class="ui-btn ui-outline ui-sm">Izaberi drugi fajl</button></div>
+        <div style="border: 1.5px dashed #BDB5A6; border-radius: 10px; background: #FAF8F4; padding: 26px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: #5F5A52"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 5 5 3-3 3 3M15 9h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><strong style="font-size: 14px; color: #1C1B19">Slike (nije obavezno)</strong><span style="font-size: 13px">ZIP sa slikama — imena fajlova kao u koloni „slika“</span><button type="button" class="ui-btn ui-outline ui-sm">Dodaj ZIP</button></div>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #5F5A52">CSV ili Excel (.xlsx — uzima se prvi list). Ništa se ne menja dok ne potvrdiš u koraku 4.</p>
+    </sc-if>
+    <sc-if value="{{imp.step3}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; font-size: 14px; color: #3D3A35">Kolone su uparene po nazivu. Proveri — za kolonu koja ne treba izaberi „— ne uvozi —“.</p>
+      <div style="border: 1px solid #DDD8CE; border-radius: 8px; overflow: visible"><table class="c-tbl"><thead><tr><th>Kolona u fajlu</th><th style="width: 280px">Polje u Kroju</th><th>Prvi red</th><th></th></tr></thead><tbody>
+        <sc-for list="{{imp.mapRows}}" as="m" hint-placeholder-count="8"><tr><td class="c-x">{{m.file}}</td><td><div style="{{m.sel.wrap}}"><button type="button" role="combobox" aria-haspopup="listbox" aria-label="Polje" aria-expanded="{{m.sel.open}}" onClick="{{m.sel.toggle}}" onKeyDown="{{m.sel.key}}" class="ui-select ui-trigger">{{m.sel.label}}</button><sc-if value="{{m.sel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{m.sel.box}}"><sc-for list="{{m.sel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div></td><td class="c-x" style="color: #5F5A52">{{m.ex}}</td><td style="font-size: 12.5px; {{m.autoStyle}}">{{m.auto}}</td></tr></sc-for>
+      </tbody></table></div>
+    </sc-if>
+    <sc-if value="{{imp.step4}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; gap: 10px">
+        <div class="ui-card" style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5F5A52">Novo</span><strong class="c-x" style="font-size: 24px; color: #1D4632">{{imp.cNew}}</strong></div>
+        <div class="ui-card" style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5F5A52">Izmena cene ili podataka</span><strong class="c-x" style="font-size: 24px; color: #7A5300">{{imp.cUpd}}</strong></div>
+        <div class="ui-card" style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border-color: #F0B08C"><span style="font-size: 13px; color: #7C2D0A">Greška — preskače se</span><strong class="c-x" style="font-size: 24px; color: #7C2D0A">{{imp.cErr}}</strong></div>
+      </div>
+      <div style="border: 1px solid #DDD8CE; border-radius: 8px; overflow: hidden"><table class="c-tbl"><thead><tr><th>Status</th><th>Šifra</th><th>Naziv</th><th style="text-align: right">Stara cena</th><th style="text-align: right">Nova cena</th><th>Napomena</th></tr></thead><tbody>
+        <sc-for list="{{imp.checkRows}}" as="r" hint-placeholder-count="6"><tr><td><span style="{{r.stStyle}}">{{r.st}}</span></td><td class="c-x">{{r.code}}</td><td>{{r.name}}</td><td class="c-x" style="text-align: right; color: #8A8378">{{r.old}}</td><td class="c-x" style="text-align: right; font-weight: 600">{{r.nw}}</td><td style="font-size: 12.5px; color: #7C2D0A">{{r.note}}</td></tr></sc-for>
+      </tbody></table></div>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 14px">Artikli kojih nema u fajlu:</span><div role="radiogroup" aria-label="Artikli kojih nema u fajlu" class="ui-tabs ui-sm" style="width: 300px"><sc-for list="{{imp.archOpts}}" as="o" hint-placeholder-count="2"><button type="button" role="radio" class="ui-tab" aria-checked="{{o.sel}}" onClick="{{o.pick}}">{{o.t}}</button></sc-for></div></div>
+    </sc-if>
+  </div>
+  <footer style="display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-top: 1px solid #DDD8CE; background: #FAF8F4">
+    <span style="font-size: 12.5px; color: #5F5A52">Ceo uvoz se može poništiti jednim klikom posle primene.</span><span style="flex: 1"></span>
+    <button type="button" class="ui-btn ui-outline" onClick="{{imp.close}}">Otkaži</button>
+    <sc-if value="{{imp.notFirst}}" hint-placeholder-val="{{ false }}"><button type="button" class="ui-btn ui-outline" onClick="{{imp.back}}">Nazad</button></sc-if>
+    <sc-if value="{{imp.notLast}}" hint-placeholder-val="{{ true }}"><button type="button" class="ui-btn ui-default" onClick="{{imp.next}}">Dalje</button></sc-if>
+    <sc-if value="{{imp.last}}" hint-placeholder-val="{{ false }}"><button type="button" class="ui-btn ui-default" onClick="{{imp.apply}}">{{imp.applyT}}</button></sc-if>
+  </footer>
+</section>
+</div>
+</sc-if><sc-if value="{{confirmClose}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(28,27,25,0.4); z-index: 60; display: flex; align-items: center; justify-content: center"><div role="alertdialog" aria-label="Odbaci izmene" class="ui-card" style="width: 420px; padding: 20px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px">Odbaci izmene?</h2><p style="margin: 0; font-size: 14px; color: #5F5A52">Izmene ovog artikla nisu sačuvane.</p><div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="ui-btn ui-outline" onClick="{{keep}}">Nastavi izmenu</button><button type="button" class="ui-btn ui-default" onClick="{{discard}}" style="background: #B42318">Odbaci</button></div></div></div></sc-if>
+<sc-if value="{{confirmDel}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(28,27,25,0.4); z-index: 60; display: flex; align-items: center; justify-content: center"><div role="alertdialog" aria-label="Brisanje" class="ui-card" style="width: 460px; padding: 20px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px">Obrisati artikal?</h2><p style="margin: 0; font-size: 14px; color: #5F5A52; line-height: 1.45">{{delT}}</p><div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="ui-btn ui-outline" onClick="{{noDel}}">Otkaži</button><sc-if value="{{delInUse}}" hint-placeholder-val="{{ true }}"><button type="button" class="ui-btn ui-default" onClick="{{doArch}}">Arhiviraj</button></sc-if><button type="button" class="ui-btn ui-outline" onClick="{{doDel}}" style="color: #B42318; border-color: #F0B08C">Ipak obriši</button></div></div></div></sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 14px; background: #1F2B24; color: #FFFFFF; border-radius: 8px; padding: 10px 12px 10px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); font-size: 14px">{{toast}}<button type="button" onClick="{{undo}}" style="border: 0; background: transparent; color: #8CC5A2; font: 600 14px 'IBM Plex Sans'; cursor: pointer">Poništi</button><button type="button" aria-label="Zatvori" onClick="{{hideToast}}" style="border: 0; background: transparent; color: #BDB6AA; cursor: pointer; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div></sc-if>
+</div>
+</script>
+<script type="text/x-dc-logic" id="dc-logic">
+// Example catalogue of the reference (docs/ADMIN_KATALOG.md). Prices in para. Pictures are drawn (PIC kinds), the app shows uploads.
+var SECTIONS = [
+  ['ploce', 'Ploče', 'Iverica, MDF, HDF, fronte i radne ploče. Slika je sken dekora — ista ide u 3D.'],
+  ['kant', 'Kant', 'ABS / PVC kant po debljini i dekoru. Cena po metru.'],
+  ['okov', 'Okov', 'Šarke, vođice, nogice, ručke, mehanizmi. Podrazumevani artikal svake uloge ulazi u obračun.'],
+  ['repro', 'Repro materijal', 'Šrafovi, tiplovi, silikon, lajsne — ono što se troši na montaži.'],
+  ['aparati', 'Aparati', 'Ugradni aparati: mere za nišu, 3D model, cena ako je prodaješ.'],
+  ['usluge', 'Usluge i rad', 'Sečenje, kantovanje, izrada, montaža, prevoz.'],
+  ['dobavljaci', 'Dobavljači', 'Pilane i prodavci: kontakt, rok, dostava i njihove cene.'],
+  ['pravila', 'Pravila cene', 'Marža, PDV, otpad i zaokruživanje ploča.']
+];
+var SUBS = {
+  ploce: [['iverica', 'Iverica'], ['fronta', 'Fronte'], ['radna', 'Radne ploče'], ['ledja', 'Leđa (HDF)']],
+  kant: [['08', 'Kant 0,8 mm'], ['2', 'Kant 2 mm']],
+  okov: [['sarka', 'Šarke'], ['vodjica', 'Vođice'], ['nogica', 'Nogice'], ['rucka', 'Ručke'], ['mehanizam', 'Mehanizmi'], ['vesaljka', 'Vešaljke i nosači']],
+  repro: [['spoj', 'Spojni'], ['montaza', 'Montaža']],
+  aparati: [['rerna', 'Rerne i ploče'], ['hladjenje', 'Hlađenje'], ['ostalo', 'Ostalo']],
+  usluge: [['pilana', 'Pilana'], ['rad', 'Rad']],
+  dobavljaci: [['pilana', 'Pilane'], ['okov', 'Okov i repro']]
+};
+var ROLES = {
+  hingeSet: 'Šarka (komplet)', drawerKit: 'Klizači za fioku', leg: 'Nogica', handle: 'Ručka', liftKit: 'Mehanizam kip krila', pusher: 'Potiskivač',
+  hanger: 'Vešaljka za gornji', shelfPin: 'Nosač police', plinthClip: 'Klipsa za soklu', fastenersLump: 'Spojni materijal (paušal)', wallStripPerM: 'Zidna lajsna',
+  worktopFittingsLump: 'Spojnice radne ploče, silikon', sinkPad: 'Podloga za sudoperu', cuttingPerM: 'Sečenje', edge08: 'Kant 0,8', edge2: 'Kant 2',
+  perElement: 'Izrada po elementu', installDay: 'Montaža (dan)', worktopPiece: 'Radna ploča (komad)'
+};
+// [id, section, sub, name, code, maker, unit, price (para), supplier, pic kind, colour, role, isDefault, attrs]
+var ITEMS = [
+  ['p1', 'ploce', 'iverica', 'Iverica 18 Platinasto bela', 'W980 ST2', 'EGGER', 'ploča', 695000, 's1', 'uni', '#F5F5F1', '', 0, { debljina: 18, format: '2800 × 2070', povrsina: 'ST2', sara: 'ne' }],
+  ['p2', 'ploce', 'iverica', 'Iverica 18 Svetlo siva', 'U708 ST9', 'EGGER', 'ploča', 890000, 's1', 'uni', '#D1CDCA', '', 0, { debljina: 18, format: '2800 × 2070', povrsina: 'ST9', sara: 'ne' }],
+  ['p3', 'ploce', 'iverica', 'Iverica 18 Hrast Bardolino prirodni', 'H1145 ST10', 'EGGER', 'ploča', 840000, 's1', 'wood', '#B98E5F', '', 0, { debljina: 18, format: '2800 × 2070', povrsina: 'ST10', sara: 'da' }],
+  ['p4', 'ploce', 'iverica', 'Iverica 18 Kosmos siva', 'U899 ST9', 'EGGER', 'ploča', 910000, 's3', 'uni', '#3C3835', '', 0, { debljina: 18, format: '2800 × 2070', povrsina: 'ST9', sara: 'ne' }],
+  ['p5', 'ploce', 'fronta', 'Fronta 18 Maslinasta mat', 'K522 SU', 'Kronospan', 'ploča', 1240000, 's3', 'uni', '#6E7552', '', 0, { debljina: 18, format: '2800 × 2070', povrsina: 'SU (mat)', sara: 'ne' }],
+  ['p6', 'ploce', 'fronta', 'Fronta 18 Orah Lincoln', 'K005 PW', 'Kronospan', 'ploča', 1180000, 's3', 'wood', '#7A5638', '', 0, { debljina: 18, format: '2800 × 2070', povrsina: 'PW', sara: 'da' }],
+  ['p7', 'ploce', 'radna', 'Radna ploča 38 Hrast', 'K360 RT', 'Kronospan', 'komad', 1450000, 's3', 'wood', '#9A6B43', 'worktopPiece', 1, { debljina: 38, format: '4100 × 600', povrsina: 'RT', sara: 'da' }],
+  ['p8', 'ploce', 'radna', 'Radna ploča 38 Beton', 'F186 ST9', 'EGGER', 'komad', 1650000, 's1', 'stone', '#A9A59E', '', 0, { debljina: 38, format: '4100 × 600', povrsina: 'ST9', sara: 'ne' }],
+  ['p9', 'ploce', 'radna', 'Radna ploča 38 Crni granit', 'K203 PE', 'Kronospan', 'komad', 1950000, 's3', 'stone', '#2B2A28', '', 0, { debljina: 38, format: '4100 × 600', povrsina: 'PE', sara: 'ne' }],
+  ['p10', 'ploce', 'ledja', 'HDF 3 bela', 'HDF3-B', 'Kronospan', 'ploča', 165000, 's3', 'uni', '#F4F4F0', '', 0, { debljina: 3, format: '2800 × 2070', povrsina: '—', sara: 'ne' }],
+  ['k1', 'kant', '08', 'ABS 0,8 × 22 Platinasto bela', 'W980', 'REHAU', 'm', 2800, 's1', 'edge', '#F5F5F1', 'edge08', 1, { debljina: 0.8, sirina: 22, materijal: 'ABS' }],
+  ['k2', 'kant', '08', 'ABS 0,8 × 22 Svetlo siva', 'U708', 'REHAU', 'm', 3100, 's1', 'edge', '#D1CDCA', '', 0, { debljina: 0.8, sirina: 22, materijal: 'ABS' }],
+  ['k3', 'kant', '2', 'ABS 2 × 22 Platinasto bela', 'W980', 'REHAU', 'm', 6200, 's1', 'edge', '#F5F5F1', 'edge2', 1, { debljina: 2, sirina: 22, materijal: 'ABS' }],
+  ['k4', 'kant', '2', 'ABS 2 × 22 Hrast Bardolino', 'H1145', 'EGGER', 'm', 7900, 's1', 'edgeWood', '#B98E5F', '', 0, { debljina: 2, sirina: 22, materijal: 'ABS' }],
+  ['k5', 'kant', '2', 'ABS 2 × 22 Maslinasta', 'K522', 'Kronospan', 'm', 8400, 's3', 'edge', '#6E7552', '', 0, { debljina: 2, sirina: 22, materijal: 'ABS' }],
+  ['o1', 'okov', 'sarka', 'Šarka CLIP top BLUMOTION 110° na rub', '71B3550', 'Blum', 'komplet', 69000, 's2', 'hinge', '', 'hingeSet', 1, { ugao: '110°', tip: 'na rub', usporivac: 'da', fronta: '16–24 mm' }],
+  ['o2', 'okov', 'sarka', 'Šarka CLIP top 110° polunaleganje', '71B3650', 'Blum', 'komplet', 71000, 's2', 'hinge', '', '', 0, { ugao: '110°', tip: 'polunaleganje', usporivac: 'da', fronta: '16–24 mm' }],
+  ['o3', 'okov', 'sarka', 'Šarka Sensys 110° bez usporivača (TIP-ON)', '9071205', 'Hettich', 'komplet', 54000, 's2', 'hinge', '', '', 0, { ugao: '110°', tip: 'na rub', usporivac: 'ne', fronta: '15–25 mm' }],
+  ['o4', 'okov', 'vodjica', 'Klizači Versalite H45 500 soft close', 'PB-H45-500', 'GTV', 'par', 145000, 's2', 'slide', '', 'drawerKit', 1, { duzina: 500, nosivost: '30 kg', izvlacenje: 'potpuno', zatvaranje: 'soft close' }],
+  ['o5', 'okov', 'vodjica', 'Tandembox antaro 500 komplet', '378M5002SA', 'Blum', 'par', 590000, 's2', 'drawer', '', '', 0, { duzina: 500, nosivost: '30 kg', izvlacenje: 'potpuno', zatvaranje: 'BLUMOTION' }],
+  ['o6', 'okov', 'nogica', 'Nogica 100 mm podesiva', 'NG-100', 'GTV', 'kom', 4500, 's2', 'leg', '', 'leg', 1, { visina: 100, hod: '25 mm' }],
+  ['o7', 'okov', 'nogica', 'Nogica 150 mm podesiva', 'NG-150', 'GTV', 'kom', 5800, 's2', 'leg', '', '', 0, { visina: 150, hod: '30 mm' }],
+  ['o8', 'okov', 'rucka', 'Ručka šipka 128 crna mat', 'UA-128-CR', 'Viefe', 'kom', 32000, 's2', 'bar', '#2B2A28', 'handle', 1, { razmak: 128, duzina: 148, boja: 'crna mat' }],
+  ['o9', 'okov', 'rucka', 'Ručka šipka 160 inox', 'UA-160-IN', 'Viefe', 'kom', 38000, 's2', 'bar', '#C9CED3', '', 0, { razmak: 160, duzina: 190, boja: 'inox' }],
+  ['o10', 'okov', 'rucka', 'Ručka dugme Ø30 mesing', 'DG-30-MS', 'Viefe', 'kom', 26000, 's2', 'knob', '#C8A45C', '', 0, { razmak: '—', duzina: 30, boja: 'mesing' }],
+  ['o11', 'okov', 'mehanizam', 'Aventos HK-S kip krilo', '20K2300', 'Blum', 'komplet', 640000, 's2', 'lift', '', 'liftKit', 1, { za: 'gornji, kip', snaga: '220–500' }],
+  ['o12', 'okov', 'mehanizam', 'TIP-ON potiskivač', '956.1004', 'Blum', 'kom', 52000, 's2', 'push', '', 'pusher', 1, { za: 'krilo bez ručke', snaga: '—' }],
+  ['o13', 'okov', 'vesaljka', 'Vešaljka za gornji element (par)', 'CAM-807', 'Camar', 'par', 28000, 's2', 'hanger', '', 'hanger', 1, { nosivost: '65 kg', podesivo: 'da' }],
+  ['o14', 'okov', 'vesaljka', 'Nosač police 5 mm', 'NP-5', 'GTV', 'kom', 300, 's2', 'pin', '', 'shelfPin', 1, { precnik: '5 mm', podesivo: '—' }],
+  ['r1', 'repro', 'spoj', 'Holšraf 4 × 50 upušteni (500 kom)', 'HS-4x50', 'Würth', 'kutija', 145000, 's2', 'screw', '', 'fastenersLump', 1, { pakovanje: '500 kom' }],
+  ['r2', 'repro', 'spoj', 'Tipl 8 × 35 (1000 kom)', 'TP-8x35', 'GTV', 'kutija', 98000, 's2', 'dowel', '', '', 0, { pakovanje: '1000 kom' }],
+  ['r3', 'repro', 'spoj', 'Klipsa za soklu', 'KL-SOK', 'GTV', 'kom', 1500, 's2', 'clip', '', 'plinthClip', 1, { pakovanje: '1 kom' }],
+  ['r4', 'repro', 'montaza', 'Silikon sanitarni providni 280 ml', 'SIL-SAN', 'Ceresit', 'kom', 69000, 's2', 'tube', '', '', 0, { pakovanje: '280 ml' }],
+  ['r5', 'repro', 'montaza', 'Zidna lajsna za radnu ploču 3 m', 'LAJ-ZID-3', 'Rehau', 'kom', 125000, 's2', 'strip', '#9A6B43', 'wallStripPerM', 1, { pakovanje: '3 m + 2 kape' }],
+  ['r6', 'repro', 'montaza', 'Alu podloga za sudoperu', 'ALU-SUD', 'GTV', 'kom', 89000, 's2', 'pad', '', 'sinkPad', 1, { pakovanje: '1 kom' }],
+  ['a1', 'aparati', 'rerna', 'Rerna ugradna 60 crna', 'HBA534BB0', 'Bosch', 'kom', 6499000, '', 'oven', '#1E1F21', '', 0, { mere: '595 × 595 × 548', nisa: '560 × 600 × 550', ugradni: 'da' }],
+  ['a2', 'aparati', 'rerna', 'Indukciona ploča 60', 'PUE611BB5E', 'Bosch', 'kom', 4999000, '', 'hob', '#1E1F21', '', 0, { mere: '592 × 51 × 522', nisa: '560 × — × 490', ugradni: 'da' }],
+  ['a3', 'aparati', 'hladjenje', 'Frižider ugradni 178', 'KIV87VSE0', 'Bosch', 'kom', 7999000, '', 'fridge', '#F2F2F0', '', 0, { mere: '541 × 1772 × 545', nisa: '560 × 1775 × 550', ugradni: 'da' }],
+  ['a4', 'aparati', 'ostalo', 'Mašina za sudove 60', 'SMV4HTX31E', 'Bosch', 'kom', 5999000, '', 'dish', '#C9CED3', '', 0, { mere: '598 × 815 × 550', nisa: '600 × 820 × 550', ugradni: 'da' }],
+  ['a5', 'aparati', 'ostalo', 'Aspirator ugradni 60', 'DFS067A51', 'Bosch', 'kom', 3299000, '', 'hood', '#C9CED3', '', 0, { mere: '598 × 203 × 290', nisa: '600 × — × 300', ugradni: 'da' }],
+  ['u1', 'usluge', 'pilana', 'Sečenje ploča', 'SEC', '', 'm reza', 5500, 's1', 'saw', '', 'cuttingPerM', 1, {}],
+  ['u2', 'usluge', 'pilana', 'CNC bušenje (šarke, ručke)', 'CNC', '', 'element', 25000, 's1', 'drill', '', '', 0, {}],
+  ['u3', 'usluge', 'rad', 'Izrada po elementu', 'IZR', '', 'element', 250000, '', 'hammer', '', 'perElement', 1, {}],
+  ['u4', 'usluge', 'rad', 'Montaža kod kupca', 'MON', '', 'dan', 1200000, '', 'person', '', 'installDay', 1, {}],
+  ['u5', 'usluge', 'rad', 'Prevoz', 'PRE', '', 'km', 6000, '', 'truck', '', '', 0, {}]
+];
+// [id, sub, name, city, contact, email, phone, leadDays, delivery, categories, colour]
+var SUPPLIERS = [
+  ['s1', 'pilana', 'Pilana Morava', 'Svilajnac', 'Milan Jovanović', 'porudzbine@pilana-morava.rs', '+381 35 123 456', 3, '2.500 RSD · besplatno od 60.000', ['Ploče', 'Kant', 'Usluge'], '#2E6B4E'],
+  ['s2', 'okov', 'Okov Centar', 'Jagodina', 'Ana Petrović', 'prodaja@okovcentar.rs', '+381 35 654 321', 2, 'besplatno', ['Okov', 'Repro'], '#6B4A33'],
+  ['s3', 'pilana', 'Ploča Plus', 'Ćuprija', 'Nenad Ilić', 'ponude@plocaplus.rs', '+381 35 777 888', 5, '3.000 RSD', ['Ploče', 'Kant'], '#4A86B8']
+];
+// fields of the sheet per section: [key, label, kind ('text' | 'num' | 'sel'), unit or options]
+var FIELDS = {
+  ploce: [['debljina', 'Debljina', 'num', 'mm'], ['format', 'Format ploče', 'text', 'mm'], ['povrsina', 'Površina', 'text', ''], ['sara', 'Šara (smer)', 'sel', ['da', 'ne']]],
+  kant: [['debljina', 'Debljina', 'num', 'mm'], ['sirina', 'Širina', 'num', 'mm'], ['materijal', 'Materijal', 'sel', ['ABS', 'PVC', 'melamin']]],
+  okov: {
+    sarka: [['ugao', 'Ugao otvaranja', 'text', ''], ['tip', 'Tip', 'sel', ['na rub', 'polunaleganje', 'unutra']], ['usporivac', 'Usporivač', 'sel', ['da', 'ne']], ['fronta', 'Za debljinu fronte', 'text', '']],
+    vodjica: [['duzina', 'Dužina', 'num', 'mm'], ['nosivost', 'Nosivost', 'text', ''], ['izvlacenje', 'Izvlačenje', 'sel', ['potpuno', 'delimično']], ['zatvaranje', 'Zatvaranje', 'text', '']],
+    nogica: [['visina', 'Visina', 'num', 'mm'], ['hod', 'Hod podešavanja', 'text', '']],
+    rucka: [['razmak', 'Razmak rupa', 'num', 'mm'], ['duzina', 'Dužina', 'num', 'mm'], ['boja', 'Boja / obrada', 'text', '']],
+    mehanizam: [['za', 'Za', 'text', ''], ['snaga', 'Faktor snage', 'text', '']],
+    vesaljka: [['nosivost', 'Nosivost', 'text', ''], ['podesivo', 'Podesivo', 'text', ''], ['precnik', 'Prečnik', 'text', '']]
+  },
+  repro: [['pakovanje', 'Pakovanje', 'text', '']],
+  aparati: [['mere', 'Mere Š × V × D', 'text', 'mm'], ['nisa', 'Niša Š × V × D', 'text', 'mm'], ['ugradni', 'Ugradni', 'sel', ['da', 'ne']]],
+  usluge: []
+};
+var UNITS = ['kom', 'par', 'komplet', 'm', 'm²', 'ploča', 'komad', 'kutija', 'm reza', 'element', 'dan', 'km', 'paušal'];
+
+// Drawn stand-ins for the photos / decor scans (the app shows the uploaded picture; these are the fallback style too).
+// viewBox 0 0 160 120. Returns [{d, f, s, w}].
+var INK = '#3D3A35', STEEL = '#C9CED3', STEEL2 = '#A9B0B7', WHITE = '#FFFFFF';
+function shade(hex, k) {
+  var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  var f = function (c) { return Math.max(0, Math.min(255, Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k))); };
+  return '#' + [f(r), f(g), f(b)].map(function (c) { return ('0' + c.toString(16)).slice(-2); }).join('');
+}
+function rr(x, y, w, h, r) { return 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + r + 'h' + (-(w - 2 * r)) + 'a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + (-r) + 'v' + (-(h - 2 * r)) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + (-r) + 'z'; }
+function circ(cx, cy, r) { return 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0z'; }
+function P(d, f, s, w) { return { d: d, f: f || 'none', s: s || 'none', w: w || 0 }; }
+function PIC(kind, c) {
+  c = c || '#D8D3C9';
+  var o = [];
+  if (kind === 'uni' || kind === 'wood' || kind === 'stone') {
+    o.push(P('M0 0h160v120H0z', c));
+    if (kind === 'wood') for (var i = 0; i < 14; i++) { var y = 6 + i * 8.4 + (i % 3) * 1.3; o.push(P('M0 ' + y + 'C40 ' + (y - 3 + (i % 2) * 5) + ' 90 ' + (y + 4) + ' 160 ' + (y - 2 + (i % 4)), 'none', shade(c, i % 2 ? -0.16 : -0.08), 1 + (i % 3) * 0.5)); }
+    if (kind === 'wood') o.push(P('M58 52c6-6 14-6 18 0s-4 12-12 10-10-6-6-10z', 'none', shade(c, -0.25), 1.2));
+    if (kind === 'stone') for (var j = 0; j < 70; j++) { var x = (j * 37) % 157 + 2, yy = (j * 53) % 117 + 2; o.push(P(circ(x, yy, 0.6 + (j % 4) * 0.45), shade(c, j % 3 ? 0.22 : -0.3))); }
+    o.push(P('M0 0h160v120H0z', 'none', 'rgba(0,0,0,0.08)', 1));
+    return o;
+  }
+  if (kind === 'edge' || kind === 'edgeWood') {
+    o.push(P(circ(66, 62, 44), c, INK, 1.4));
+    for (var e = 0; e < 5; e++) o.push(P(circ(66, 62, 38 - e * 6), 'none', shade(c, -0.18), 0.8));
+    o.push(P(circ(66, 62, 12), '#F3F1EC', INK, 1.2));
+    o.push(P('M100 34h52v14h-52z', c, INK, 1.2));
+    if (kind === 'edgeWood') o.push(P('M104 41h44', 'none', shade(c, -0.25), 1));
+    return o;
+  }
+  if (kind === 'hinge') {
+    o.push(P(circ(56, 60, 24), STEEL, INK, 1.6), P(circ(56, 60, 17), shade(STEEL, -0.18), INK, 1));
+    o.push(P('M72 48h48a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H72z', STEEL, INK, 1.6));
+    o.push(P('M126 52l18-8v32l-18-8z', STEEL2, INK, 1.4), P(circ(108, 60, 3.2), WHITE, INK, 1.2), P(circ(90, 60, 3.2), WHITE, INK, 1.2));
+    o.push(P(circ(42, 46, 3), WHITE, INK, 1), P(circ(42, 74, 3), WHITE, INK, 1));
+    return o;
+  }
+  if (kind === 'slide') {
+    o.push(P(rr(14, 46, 132, 16, 3), STEEL, INK, 1.5), P(rr(22, 62, 120, 12, 3), STEEL2, INK, 1.4));
+    for (var s = 0; s < 6; s++) o.push(P(circ(34 + s * 20, 54, 2.6), WHITE, INK, 1));
+    o.push(P('M146 50v20', 'none', INK, 2));
+    return o;
+  }
+  if (kind === 'drawer') {
+    o.push(P('M24 40l70-14 44 14v40l-70 14-44-14z', '#E8E9EB', INK, 1.5), P('M24 40l44 14 70-14', 'none', INK, 1.2), P('M68 54v40', 'none', INK, 1.2));
+    o.push(P('M30 48l32 10', 'none', STEEL2, 6));
+    return o;
+  }
+  if (kind === 'leg') {
+    o.push(P(rr(64, 18, 32, 12, 2), '#2B2A28', INK, 1.2), P(rr(70, 30, 20, 58, 4), '#3D3A35', INK, 1.2));
+    for (var l = 0; l < 6; l++) o.push(P('M70 ' + (40 + l * 7) + 'h20', 'none', '#6B675F', 1));
+    o.push(P('M56 88h48l-6 14H62z', '#2B2A28', INK, 1.2));
+    return o;
+  }
+  if (kind === 'bar') {
+    o.push(P(rr(14, 52, 132, 12, 6), c, INK, 1.4), P('M30 64v14M130 64v14', 'none', INK, 4));
+    o.push(P('M24 56h112', 'none', shade(c, 0.35), 2));
+    return o;
+  }
+  if (kind === 'knob') {
+    o.push(P(circ(80, 52, 26), c, INK, 1.6), P(circ(74, 46, 9), shade(c, 0.4)), P('M72 78h16v20H72z', shade(c, -0.25), INK, 1.2));
+    return o;
+  }
+  if (kind === 'lift') {
+    o.push(P(rr(22, 30, 46, 64, 6), '#E8E9EB', INK, 1.5), P('M60 46l70-22', 'none', INK, 6), P('M60 46l70-22', 'none', STEEL, 3.6), P(circ(60, 46, 6), STEEL2, INK, 1.2), P(circ(132, 24, 5), STEEL2, INK, 1.2));
+    return o;
+  }
+  if (kind === 'push') {
+    o.push(P(rr(40, 46, 70, 26, 6), '#E8E9EB', INK, 1.5), P(rr(110, 52, 20, 14, 4), '#6B675F', INK, 1.2), P('M130 59h14', 'none', INK, 2));
+    return o;
+  }
+  if (kind === 'hanger') {
+    o.push(P('M30 30h70v60H30z', '#E8E9EB', INK, 1.5), P('M100 40h30v14l-10 8h-20z', STEEL, INK, 1.4), P(circ(46, 52, 4), WHITE, INK, 1), P(circ(46, 72, 4), WHITE, INK, 1));
+    return o;
+  }
+  if (kind === 'pin') {
+    o.push(P('M40 60h60', 'none', STEEL2, 10), P('M40 60h60', 'none', INK, 0.8), P('M100 46h24v28h-24z', STEEL, INK, 1.4));
+    return o;
+  }
+  if (kind === 'screw') {
+    o.push(P('M30 50h12v20H30z', '#C8A45C', INK, 1.2), P('M42 54h96l8 6-8 6H42z', '#D8BE7E', INK, 1.2));
+    for (var t = 0; t < 12; t++) o.push(P('M' + (48 + t * 8) + ' 54l4 12', 'none', INK, 1));
+    o.push(P('M33 60h6M36 53v14', 'none', INK, 1.4));
+    return o;
+  }
+  if (kind === 'dowel') {
+    for (var d2 = 0; d2 < 3; d2++) { o.push(P(rr(30 + d2 * 34, 24 + d2 * 10, 22, 70, 9), '#E2C99A', INK, 1.3)); for (var g = 0; g < 6; g++) o.push(P('M' + (32 + d2 * 34) + ' ' + (36 + d2 * 10 + g * 9) + 'h18', 'none', '#B08E58', 1)); }
+    return o;
+  }
+  if (kind === 'clip') {
+    o.push(P('M50 30h40v18l-10 8v34H60V56l-10-8z', '#2B2A28', INK, 1.2), P('M60 70h20', 'none', '#6B675F', 2));
+    return o;
+  }
+  if (kind === 'tube') {
+    o.push(P('M24 50h88l10 6v8l-10 6H24z', WHITE, INK, 1.5), P('M122 58l26-2v8l-26-2z', '#E8E9EB', INK, 1.2), P('M36 50v20M100 50v20', 'none', '#2E6B4E', 2), P('M48 58h40', 'none', '#2E6B4E', 3));
+    return o;
+  }
+  if (kind === 'strip') {
+    o.push(P('M10 58h140v14H10z', c, INK, 1.3), P('M10 58c0-10 6-16 16-16h124v16', shade(c, 0.15), INK, 1.3), P('M10 58h140', 'none', shade(c, -0.25), 1));
+    return o;
+  }
+  if (kind === 'pad') {
+    o.push(P('M24 40l80-12 34 16-80 14z', '#DDE1E5', INK, 1.4), P('M24 40v30l34 16v-30', '#C4CAD0', INK, 1.4), P('M58 86l80-14V44', 'none', INK, 1.4));
+    return o;
+  }
+  if (kind === 'oven' || kind === 'dish' || kind === 'fridge' || kind === 'hood' || kind === 'hob') {
+    var dark = kind === 'oven' || kind === 'hob';
+    if (kind === 'fridge') { o.push(P(rr(52, 6, 56, 108, 4), c, INK, 1.4), P('M52 52h56', 'none', INK, 1.2), P('M100 20v20M100 62v30', 'none', '#8A8378', 2.6)); return o; }
+    if (kind === 'hood') { o.push(P('M30 54h100v18H30z', c, INK, 1.4), P('M62 20h36v34H62z', shade(c, -0.1), INK, 1.3), P('M40 66h20', 'none', INK, 1.4)); return o; }
+    if (kind === 'hob') { o.push(P(rr(18, 34, 124, 54, 5), c, INK, 1.4)); [[52, 56, 14], [104, 56, 11], [52, 76, 9], [104, 76, 9]].forEach(function (z) { o.push(P(circ(z[0], z[1] - 2, z[2]), 'none', '#6B675F', 1.4)); }); return o; }
+    o.push(P(rr(26, 14, 108, 96, 4), c, INK, 1.4));
+    if (dark) { o.push(P('M26 32h108', 'none', '#6B675F', 1.2), P(rr(38, 42, 84, 56, 4), '#34363A', '#6B675F', 1.2), P('M44 36h72', 'none', STEEL, 3)); }
+    else { o.push(P('M26 28h108', 'none', INK, 1.2), P('M42 21h40', 'none', '#6B675F', 2)); }
+    return o;
+  }
+  // services
+  var icon = {
+    saw: ['M40 84h80', circ(80, 56, 26), 'M80 30v-6M80 82v6M54 56h-6M106 56h6M62 38l-4-4M98 74l4 4M98 38l4-4M62 74l-4 4', circ(80, 56, 6)],
+    drill: ['M30 50h60v20H30z', 'M90 56h34v8H90z', 'M124 60h20', 'M46 70v20h20V70'],
+    hammer: ['M44 40h44v18H44z', 'M70 58l40 40', 'M62 104h60'],
+    person: [circ(80, 40, 16), 'M50 104c2-22 14-32 30-32s28 10 30 32'],
+    truck: ['M20 44h76v40H20z', 'M96 58h26l16 14v12H96z', circ(46, 88, 9), circ(118, 88, 9)]
+  }[kind] || ['M40 40h80v40H40z'];
+  icon.forEach(function (d) { o.push(P(d, 'none', '#2E6B4E', 3.2)); });
+  return o;
+}
+
+var TEMPLATES = {"ploce":{"title":"Ploče","file":"ploce.csv","cols":[{"n":"sifra","req":true,"fmt":"tekst, jedinstveno","ex":"IV18-W980"},{"n":"naziv","req":true,"fmt":"tekst","ex":"Iverica 18 bela W980"},{"n":"proizvodjac","req":false,"fmt":"tekst","ex":"EGGER"},{"n":"vrsta","req":true,"fmt":"iverica · mdf · hdf · fronta · radna-ploca · ledja","ex":"iverica"},{"n":"debljina_mm","req":true,"fmt":"broj (mm)","ex":"18"},{"n":"duzina_mm","req":true,"fmt":"broj (mm)","ex":"2800"},{"n":"sirina_mm","req":true,"fmt":"broj (mm)","ex":"2070"},{"n":"dekor_sifra","req":false,"fmt":"tekst","ex":"W980"},{"n":"povrsina","req":false,"fmt":"tekst (ST2, PW…)","ex":"ST2"},{"n":"sara","req":false,"fmt":"da / ne","ex":"ne"},{"n":"boja_hex","req":false,"fmt":"#RRGGBB","ex":"#F5F5F1"},{"n":"jedinica","req":true,"fmt":"kom · par · komplet · m · ploča …","ex":"ploca"},{"n":"cena_rsd","req":true,"fmt":"broj, zarez za decimale","ex":"6950,00"},{"n":"dobavljac","req":false,"fmt":"naziv iz Dobavljača","ex":"Pilana Jovanović"},{"n":"slika","req":false,"fmt":"ime fajla u ZIP-u ili https adresa","ex":"w980.jpg"}],"rows":[["IV18-W980","Iverica 18 bela W980","EGGER","iverica","18","2800","2070","W980","ST2","ne","#F5F5F1","ploca","6950,00","Pilana Jovanović","w980.jpg"],["IV18-H1145","Iverica 18 hrast Bardolino H1145","EGGER","iverica","18","2800","2070","H1145","ST10","da","#B98E5F","ploca","8400,00","Pilana Jovanović","https://example.com/h1145.jpg"],["HDF3-B","HDF 3 bela","Kronospan","ledja","3","2800","2070","","","ne","#F4F4F0","ploca","1650,00","Drvo Promet",""],["RP38-K003","Radna ploča 38 K003 Carbon Marine Wood","Kronospan","radna-ploca","38","4100","600","K003","PW","da","#4A4038","ploca","14200,00","Drvo Promet","k003.jpg"]],"count":48,"counts":[4,3,1],"check":[["Izmena","IV18-W980","Iverica 18 bela W980","1.000,00","1.050,00",""],["Novo","IV18-H1145","Iverica 18 hrast Bardolino H1145","","1.050,00",""],["Novo","HDF3-B","HDF 3 bela","","1.050,00",""],["Greška","","(prazan red 7)","","","nedostaje naziv"]]},"kant":{"title":"Kant","file":"kant.csv","cols":[{"n":"sifra","req":true,"fmt":"tekst, jedinstveno","ex":"ABS08-W980"},{"n":"naziv","req":true,"fmt":"tekst","ex":"ABS kant 0,8 × 22 bela W980"},{"n":"proizvodjac","req":false,"fmt":"tekst","ex":"REHAU"},{"n":"debljina_mm","req":true,"fmt":"broj (mm)","ex":"0,8"},{"n":"sirina_mm","req":true,"fmt":"broj (mm)","ex":"22"},{"n":"materijal","req":false,"fmt":"ABS · PVC · melamin","ex":"ABS"},{"n":"dekor_sifra","req":false,"fmt":"tekst","ex":"W980"},{"n":"jedinica","req":true,"fmt":"kom · par · komplet · m · ploča …","ex":"m"},{"n":"cena_rsd","req":true,"fmt":"broj, zarez za decimale","ex":"28,00"},{"n":"dobavljac","req":false,"fmt":"naziv iz Dobavljača","ex":"Pilana Jovanović"},{"n":"slika","req":false,"fmt":"ime fajla u ZIP-u ili https adresa","ex":""}],"rows":[["ABS08-W980","ABS kant 0,8 × 22 bela W980","REHAU","0,8","22","ABS","W980","m","28,00","Pilana Jovanović",""],["ABS2-W980","ABS kant 2 × 22 bela W980","REHAU","2","22","ABS","W980","m","62,00","Pilana Jovanović",""],["ABS2-H1145","ABS kant 2 × 22 hrast H1145","EGGER","2","22","ABS","H1145","m","79,00","Pilana Jovanović",""]],"count":48,"counts":[3,3,1],"check":[["Izmena","ABS08-W980","ABS kant 0,8 × 22 bela W980","1.000,00","1.050,00",""],["Novo","ABS2-W980","ABS kant 2 × 22 bela W980","","1.050,00",""],["Novo","ABS2-H1145","ABS kant 2 × 22 hrast H1145","","1.050,00",""],["Greška","","(prazan red 7)","","","nedostaje naziv"]]},"okov":{"title":"Okov","file":"okov.csv","cols":[{"n":"sifra","req":true,"fmt":"tekst, jedinstveno","ex":"71B3550"},{"n":"naziv","req":true,"fmt":"tekst","ex":"Šarka CLIP top BLUMOTION 110° na rub + pločica"},{"n":"proizvodjac","req":false,"fmt":"tekst","ex":"Blum"},{"n":"podkategorija","req":true,"fmt":"sarka · vodjica · nogica · rucka …","ex":"sarka"},{"n":"uloga","req":false,"fmt":"hingeSet, drawerKit, leg … (prazno = bez uloge)","ex":"hingeSet"},{"n":"svojstva","req":false,"fmt":"kljuc=vrednost | kljuc=vrednost","ex":"ugao=110|tip=na-rub|usporivac=da"},{"n":"jedinica","req":true,"fmt":"kom · par · komplet · m · ploča …","ex":"komplet"},{"n":"cena_rsd","req":true,"fmt":"broj, zarez za decimale","ex":"690,00"},{"n":"dobavljac","req":false,"fmt":"naziv iz Dobavljača","ex":"Okov Centar"},{"n":"slika","req":false,"fmt":"ime fajla u ZIP-u ili https adresa","ex":"71b3550.jpg"}],"rows":[["71B3550","Šarka CLIP top BLUMOTION 110° na rub + pločica","Blum","sarka","hingeSet","ugao=110|tip=na-rub|usporivac=da","komplet","690,00","Okov Centar","71b3550.jpg"],["GTV-H45-500","Klizači Versalite H45 500 soft close","GTV","vodjica","drawerKit","duzina_mm=500|nosivost_kg=30|soft_close=da|potpuno_izvlacenje=da","par","1450,00","Okov Centar",""],["NOG-100","Nogica 100 mm podesiva","Hettich","nogica","leg","visina_mm=100|hod_mm=25","kom","45,00","Okov Centar",""],["RU-128-CRN","Ručka šipka 128 crna mat","Viefe","rucka","handle","razmak_rupa_mm=128|duzina_mm=148|boja=crna mat","kom","320,00","Okov Centar","ru128.jpg"]],"count":48,"counts":[12,31,2],"check":[["Izmena","71B3550","Šarka CLIP top BLUMOTION 110° na rub","690,00","715,00",""],["Novo","71B3750","Šarka CLIP top 155° na rub","","1.290,00",""],["Izmena","PB-H45-500","Klizači Versalite H45 500 soft close","1.450,00","1.490,00",""],["Greška","NG-200","Nogica 200 mm","","dvesta","cena_rsd nije broj"],["Novo","UA-192-CR","Ručka šipka 192 crna mat","","360,00",""],["Greška","","Vešaljka bez šifre","","280,00","nedostaje sifra"]]},"repro":{"title":"Repro materijal","file":"repro.csv","cols":[{"n":"sifra","req":true,"fmt":"tekst, jedinstveno","ex":"HS-4x50"},{"n":"naziv","req":true,"fmt":"tekst","ex":"Holšraf 4 × 50 upušteni"},{"n":"proizvodjac","req":false,"fmt":"tekst","ex":"Würth"},{"n":"podkategorija","req":true,"fmt":"sarka · vodjica · nogica · rucka …","ex":"sraf"},{"n":"pakovanje_kom","req":false,"fmt":"broj","ex":"500"},{"n":"jedinica","req":true,"fmt":"kom · par · komplet · m · ploča …","ex":"kutija"},{"n":"cena_rsd","req":true,"fmt":"broj, zarez za decimale","ex":"1450,00"},{"n":"dobavljac","req":false,"fmt":"naziv iz Dobavljača","ex":"Okov Centar"},{"n":"slika","req":false,"fmt":"ime fajla u ZIP-u ili https adresa","ex":""}],"rows":[["HS-4x50","Holšraf 4 × 50 upušteni","Würth","sraf","500","kutija","1450,00","Okov Centar",""],["SIL-SAN-T","Silikon sanitarni providni 280 ml","Ceresit","silikon","1","kom","690,00","Okov Centar",""],["LAJ-ZID-3M","Zidna lajsna za radnu ploču 3 m","Rehau","lajsna","1","kom","1250,00","Okov Centar",""]],"count":48,"counts":[3,3,1],"check":[["Izmena","HS-4x50","Holšraf 4 × 50 upušteni","1.000,00","1.050,00",""],["Novo","SIL-SAN-T","Silikon sanitarni providni 280 ml","","1.050,00",""],["Novo","LAJ-ZID-3M","Zidna lajsna za radnu ploču 3 m","","1.050,00",""],["Greška","","(prazan red 7)","","","nedostaje naziv"]]},"aparati":{"title":"Aparati","file":"aparati.csv","cols":[{"n":"sifra","req":false,"fmt":"tekst, jedinstveno","ex":"HBA534BS0"},{"n":"naziv","req":true,"fmt":"tekst","ex":"Rerna ugradna 60"},{"n":"proizvodjac","req":false,"fmt":"tekst","ex":"Bosch"},{"n":"vrsta","req":true,"fmt":"iverica · mdf · hdf · fronta · radna-ploca · ledja","ex":"rerna"},{"n":"sirina_mm","req":true,"fmt":"broj (mm)","ex":"595"},{"n":"visina_mm","req":true,"fmt":"broj (mm)","ex":"595"},{"n":"dubina_mm","req":true,"fmt":"broj (mm)","ex":"548"},{"n":"nisa_sirina_mm","req":false,"fmt":"broj (mm)","ex":"560"},{"n":"nisa_visina_mm","req":false,"fmt":"broj (mm)","ex":"600"},{"n":"nisa_dubina_mm","req":false,"fmt":"broj (mm)","ex":"550"},{"n":"ugradni","req":false,"fmt":"da / ne","ex":"da"},{"n":"cena_rsd","req":false,"fmt":"broj, zarez za decimale","ex":"64990,00"},{"n":"slika","req":false,"fmt":"ime fajla u ZIP-u ili https adresa","ex":"rerna.jpg"}],"rows":[["HBA534BS0","Rerna ugradna 60","Bosch","rerna","595","595","548","560","600","550","da","64990,00","rerna.jpg"],["SMV4HTX31E","Mašina za sudove ugradna 60","Bosch","msp","598","815","550","600","820","550","da","59990,00",""]],"count":48,"counts":[2,3,1],"check":[["Izmena","HBA534BS0","Rerna ugradna 60","1.000,00","1.050,00",""],["Novo","SMV4HTX31E","Mašina za sudove ugradna 60","","1.050,00",""],["Greška","","(prazan red 7)","","","nedostaje naziv"]]},"usluge":{"title":"Usluge i rad","file":"usluge.csv","cols":[{"n":"sifra","req":true,"fmt":"tekst, jedinstveno","ex":"SEC"},{"n":"naziv","req":true,"fmt":"tekst","ex":"Sečenje ploča"},{"n":"uloga","req":false,"fmt":"hingeSet, drawerKit, leg … (prazno = bez uloge)","ex":"cuttingPerM"},{"n":"jedinica","req":true,"fmt":"kom · par · komplet · m · ploča …","ex":"m"},{"n":"cena_rsd","req":true,"fmt":"broj, zarez za decimale","ex":"55,00"}],"rows":[["SEC","Sečenje ploča","cuttingPerM","m","55,00"],["IZR","Izrada po elementu","perElement","element","2500,00"],["MON","Montaža kod kupca","installDay","dan","12000,00"]],"count":48,"counts":[3,3,1],"check":[["Izmena","SEC","Sečenje ploča","1.000,00","1.050,00",""],["Novo","IZR","Izrada po elementu","","1.050,00",""],["Novo","MON","Montaža kod kupca","","1.050,00",""],["Greška","","(prazan red 7)","","","nedostaje naziv"]]},"dobavljaci":{"title":"Dobavljači","file":"dobavljaci.csv","cols":[{"n":"naziv","req":true,"fmt":"tekst","ex":"Pilana Jovanović"},{"n":"pib","req":false,"fmt":"9 cifara","ex":"101234567"},{"n":"adresa","req":false,"fmt":"tekst","ex":"Industrijska 12"},{"n":"mesto","req":false,"fmt":"tekst","ex":"Svilajnac"},{"n":"kontakt","req":false,"fmt":"ime i prezime","ex":"Milan Jovanović"},{"n":"telefon","req":false,"fmt":"tekst","ex":"+381 35 123 456"},{"n":"email","req":false,"fmt":"e-pošta","ex":"porudzbine@pilana-jovanovic.rs"},{"n":"rok_dana","req":false,"fmt":"broj dana","ex":"3"},{"n":"dostava_rsd","req":false,"fmt":"broj","ex":"2500,00"},{"n":"besplatna_dostava_od_rsd","req":false,"fmt":"broj","ex":"60000,00"},{"n":"kategorije","req":false,"fmt":"ploce | kant | okov …","ex":"ploce|kant|usluge"},{"n":"logo","req":false,"fmt":"ime fajla ili adresa","ex":"pilana.png"}],"rows":[["Pilana Jovanović","101234567","Industrijska 12","Svilajnac","Milan Jovanović","+381 35 123 456","porudzbine@pilana-jovanovic.rs","3","2500,00","60000,00","ploce|kant|usluge","pilana.png"],["Okov Centar","107654321","Bulevar 5","Jagodina","Ana Petrović","+381 35 654 321","prodaja@okovcentar.rs","2","0","","okov|repro",""]],"count":48,"counts":[2,3,1],"check":[["Izmena","Pilana Jovanović","101234567","1.000,00","1.050,00",""],["Novo","Okov Centar","107654321","","1.050,00",""],["Greška","","(prazan red 7)","","","nedostaje naziv"]]},"cenovnik-dobavljaca":{"title":"Cenovnik dobavljača","file":"cenovnik-dobavljaca.csv","cols":[{"n":"dobavljac","req":true,"fmt":"naziv iz Dobavljača","ex":"Pilana Jovanović"},{"n":"sifra_dobavljaca","req":false,"fmt":"tekst","ex":"P-1001"},{"n":"nasa_sifra","req":false,"fmt":"šifra iz kataloga","ex":"IV18-W980"},{"n":"naziv","req":false,"fmt":"tekst","ex":"Iverica 18 bela W980"},{"n":"jedinica","req":false,"fmt":"kom · par · komplet · m · ploča …","ex":"ploca"},{"n":"cena_rsd","req":true,"fmt":"broj, zarez za decimale","ex":"6890,00"},{"n":"vazi_od","req":false,"fmt":"GGGG-MM-DD","ex":"2026-12-01"}],"rows":[["Pilana Jovanović","P-1001","IV18-W980","Iverica 18 bela W980","ploca","6890,00","2026-12-01"],["Pilana Jovanović","P-1002","IV18-H1145","Iverica 18 hrast H1145","ploca","8350,00","2026-12-01"],["Okov Centar","OC-71B3550","71B3550","Šarka CLIP top 110 + pločica","komplet","675,00","2026-11-15"]],"count":48,"counts":[3,3,1],"check":[["Izmena","Pilana Jovanović","P-1001","1.000,00","1.050,00",""],["Novo","Pilana Jovanović","P-1002","","1.050,00",""],["Novo","Okov Centar","OC-71B3550","","1.050,00",""],["Greška","","(prazan red 7)","","","nedostaje naziv"]]}};
+var INIT = {"sec": "okov", "imp": 4};
+function rsd(p) { var s = (p / 100).toFixed(2).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1]; }
+function toItem(a) { return { id: a[0], sec: a[1], sub: a[2], name: a[3], code: a[4], maker: a[5], unit: a[6], price: a[7], sup: a[8], pic: a[9], col: a[10], role: a[11], def: !!a[12], attrs: a[13], arch: false }; }
+var SUPN = {}; SUPPLIERS.forEach(function (s) { SUPN[s[0]] = s[2]; });
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    var init = (p && p.init) || INIT || {};
+    this.state = Object.assign({ sec: 'okov', sub: 'all', q: '', view: 'paleta', chk: {}, sheet: null, imp: 0, impSec: null, pop: null, selRect: null,
+      items: ITEMS.map(toItem), toast: null, help: true, flt: 'all', sort: 'naziv', supF: 'all' }, init);
+    if (init.sheetId) this.state.sheet = this.openDraft(init.sheetId);
+    if (init.newSheet) { this.state.sheet = this.newDraft(init.sec || 'okov'); if (init.sub) this.state.sheet.d.sub = init.sub; }
+    if (init.supOpen) this.state.sheet = { mode: 'sup', id: init.supOpen, d: {} };
+  }
+  openDraft(id) { var it = this.state.items.filter(function (x) { return x.id === id; })[0]; return { mode: 'edit', id: id, d: JSON.parse(JSON.stringify(it)), pics: 2, dirty: false }; }
+  newDraft(sec) {
+    var sub = (SUBS[sec] || [['', '']])[0][0];
+    return { mode: 'new', id: null, d: { id: 'n' + Date.now(), sec: sec, sub: sub, name: '', code: '', maker: '', unit: sec === 'kant' ? 'm' : sec === 'ploce' ? 'ploča' : 'kom', price: 0, sup: '', pic: '', col: '', role: '', def: false, attrs: {}, arch: false }, pics: 0, dirty: false };
+  }
+  renderVals() {
+    var self = this, st = this.state, set = function (o) { self.setState(o); };
+    var secMeta = SECTIONS.filter(function (s) { return s[0] === st.sec; })[0];
+    var isSup = st.sec === 'dobavljaci', isRules = st.sec === 'pravila';
+    // ---- custom Select (shadcn look) ----
+    var mkSel = function (key, opts, cur, pick, w) {
+      var isOpen = st.pop === key, c = opts.filter(function (o) { return o[0] === cur; })[0] || opts[0];
+      var r = st.selRect || { left: 0, top: 0, bottom: 0, width: 200 }, nn = Math.min(opts.length, 8) * 32 + 10, up = r.bottom + nn + 8 > window.innerHeight;
+      return { open: isOpen ? 'true' : 'false', isOpen: isOpen, label: c ? c[1] : '', wrap: 'position: relative; ' + (w ? 'width: ' + w + 'px; flex: none' : ''),
+        box: 'left: ' + r.left + 'px; width: ' + Math.max(r.width, 180) + 'px; ' + (up ? 'top: ' + Math.max(8, r.top - nn - 4) + 'px' : 'top: ' + (r.bottom + 4) + 'px'),
+        toggle: function (e) { if (e && e.stopPropagation) e.stopPropagation(); var b = e.currentTarget.getBoundingClientRect(); set({ pop: isOpen ? null : key, selRect: { left: b.left, top: b.top, bottom: b.bottom, width: b.width } }); },
+        key: function (e) { if (e.key === 'Escape' && isOpen) { e.stopPropagation(); set({ pop: null }); } },
+        opts: opts.map(function (o) { return { t: o[1], sel: o[0] === cur ? 'true' : 'false', on: o[0] === cur, pick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); self.setState({ pop: null }); pick(o[0]); } }; }) };
+    };
+    // ---- nav ----
+    var counts = {};
+    st.items.forEach(function (i) { if (!i.arch) counts[i.sec] = (counts[i.sec] || 0) + 1; });
+    counts.dobavljaci = SUPPLIERS.length;
+    var nav = SECTIONS.map(function (s) {
+      var on = s[0] === st.sec;
+      return { t: s[1], n: counts[s[0]] ? String(counts[s[0]]) : '', cur: on ? 'page' : 'false', style: on ? 'background: #E2EFE6; color: #1D4632; font-weight: 600' : '',
+        pick: function () { set({ sec: s[0], sub: 'all', q: '', chk: {}, flt: 'all', supF: 'all', sheet: null }); } };
+    });
+    // ---- list ----
+    var q = st.q.trim().toLowerCase();
+    var list = st.items.filter(function (i) {
+      if (i.sec !== st.sec) return false;
+      if (st.flt === 'arch' ? !i.arch : i.arch) return false;
+      if (st.flt === 'noprice' && i.price) return false;
+      if (st.flt === 'nopic' && i.pic) return false;
+      if (st.sub !== 'all' && i.sub !== st.sub) return false;
+      if (st.supF !== 'all' && i.sup !== st.supF) return false;
+      return !q || (i.name + ' ' + i.code + ' ' + i.maker + ' ' + (SUPN[i.sup] || '')).toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) { return st.sort === 'cena' ? a.price - b.price : st.sort === 'cenaD' ? b.price - a.price : a.name.localeCompare(b.name, 'sr'); });
+    var card = function (i) {
+      var on = !!st.chk[i.id];
+      return { id: i.id, name: i.name, code: i.code, maker: i.maker, meta: [i.code, i.maker].filter(Boolean).join(' · '),
+        price: i.price ? rsd(i.price) : '—', unit: '/ ' + i.unit, noPrice: !i.price, sup: SUPN[i.sup] || '', hasSup: !!i.sup,
+        pic: PIC(i.pic, i.col), isDef: i.def, roleT: i.role ? ROLES[i.role] : '', hasRole: !!i.role, arch: i.arch,
+        chk: on ? 'true' : 'false', chkOn: on, cardStyle: on ? 'border-color: #2E6B4E; box-shadow: 0 0 0 3px rgba(46,107,78,0.25)' : '',
+        open: function () { set({ sheet: self.openDraft(i.id), pop: null }); },
+        toggle: function (e) { if (e && e.stopPropagation) e.stopPropagation(); var c = Object.assign({}, st.chk); if (c[i.id]) delete c[i.id]; else c[i.id] = 1; set({ chk: c }); },
+        priceV: (i.price / 100).toFixed(2).replace('.', ','),
+        priceCh: function (e) { var v = Math.round(parseFloat(String(e.target.value).replace(/\./g, '').replace(',', '.')) * 100); if (!isNaN(v)) set({ items: st.items.map(function (x) { return x.id === i.id ? Object.assign({}, x, { price: v }) : x; }) }); },
+        subT: ((SUBS[i.sec] || []).filter(function (s) { return s[0] === i.sub; })[0] || ['', ''])[1] };
+    };
+    var groups = (SUBS[st.sec] || []).filter(function (s) { return st.sub === 'all' || s[0] === st.sub; }).map(function (s) {
+      var l = list.filter(function (i) { return i.sub === s[0]; });
+      return { t: s[1], n: String(l.length), cards: l.map(card), has: l.length > 0 };
+    }).filter(function (g) { return g.has; });
+    var rows = list.map(card);
+    var chips = [['all', 'Sve']].concat(SUBS[st.sec] || []).map(function (s) {
+      var n = s[0] === 'all' ? st.items.filter(function (i) { return i.sec === st.sec && !i.arch; }).length : st.items.filter(function (i) { return i.sec === st.sec && i.sub === s[0] && !i.arch; }).length;
+      return { t: s[1], n: String(n), sel: st.sub === s[0] ? 'true' : 'false', pick: function () { set({ sub: s[0] }); } };
+    });
+    var flts = [['all', 'Aktivni'], ['noprice', 'Bez cene'], ['nopic', 'Bez slike'], ['arch', 'Arhivirano']].map(function (f) { return { t: f[1], sel: st.flt === f[0] ? 'true' : 'false', pick: function () { set({ flt: f[0] }); } }; });
+    var supSel = mkSel('supF', [['all', 'Svi dobavljači']].concat(SUPPLIERS.map(function (s) { return [s[0], s[2]]; })), st.supF, function (v) { set({ supF: v }); }, 190);
+    var sortSel = mkSel('sort', [['naziv', 'Naziv A–Ž'], ['cena', 'Cena rastuće'], ['cenaD', 'Cena opadajuće']], st.sort, function (v) { set({ sort: v }); }, 160);
+    var views = [['paleta', 'Paleta'], ['tabela', 'Tabela']].map(function (v) { return { t: v[1], sel: st.view === v[0] ? 'true' : 'false', pick: function () { set({ view: v[0] }); } }; });
+    // roles without a default in this section
+    var secRoles = {};
+    st.items.forEach(function (i) { if (i.sec === st.sec && i.role) secRoles[i.role] = secRoles[i.role] || i.def; });
+    var missing = st.sec === 'repro' ? ['Spojnice radne ploče, silikon'] : [];
+    Object.keys(secRoles).forEach(function (r) { if (!secRoles[r]) missing.push(ROLES[r]); });
+    var nChk = Object.keys(st.chk).length;
+    // ---- suppliers ----
+    var sups = SUPPLIERS.filter(function (s) { return !q || (s[2] + ' ' + s[3]).toLowerCase().indexOf(q) >= 0; }).map(function (s) {
+      var n = st.items.filter(function (i) { return i.sup === s[0]; }).length;
+      return { name: s[2], city: s[3], contact: s[4] + ' · ' + s[6], email: s[5], lead: 'Rok ' + s[7] + ' dana', delivery: 'Dostava: ' + s[8], cats: s[9].map(function (c) { return { t: c }; }), n: n + ' artikala sa cenom',
+        logo: s[2].split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2), logoStyle: 'width: 48px; height: 48px; border-radius: 10px; flex: none; display: flex; align-items: center; justify-content: center; font: 700 17px \'IBM Plex Sans\', sans-serif; color: #FFFFFF; background: ' + s[10],
+        open: function () { set({ sheet: { mode: 'sup', id: s[0], d: {}, pics: 1 } }); } };
+    });
+    // ---- sheet ----
+    var sh = st.sheet, sv = { has: !!sh && sh.mode !== 'sup', supHas: !!sh && sh.mode === 'sup' };
+    if (sv.has) {
+      var d = sh.d, upd = function (patch) { var nd = Object.assign({}, d, patch); set({ sheet: Object.assign({}, sh, { d: nd, dirty: true }) }); };
+      var updA = function (k, v) { var a = Object.assign({}, d.attrs); a[k] = v; upd({ attrs: a }); };
+      var secT = (SECTIONS.filter(function (s) { return s[0] === d.sec; })[0] || ['', ''])[1];
+      var fl = FIELDS[d.sec]; if (fl && !Array.isArray(fl)) fl = fl[d.sub] || [];
+      sv.title = sh.mode === 'new' ? 'Novi artikal · ' + secT : d.name;
+      sv.kicker = sh.mode === 'new' ? 'Dodavanje' : secT + ' · izmena';
+      sv.isNew = sh.mode === 'new'; sv.isEdit = sh.mode === 'edit';
+      sv.name = d.name; sv.code = d.code; sv.maker = d.maker; sv.priceV = d.price ? (d.price / 100).toFixed(2).replace('.', ',') : '';
+      sv.setName = function (e) { upd({ name: e.target.value }); }; sv.setCode = function (e) { upd({ code: e.target.value }); }; sv.setMaker = function (e) { upd({ maker: e.target.value }); };
+      sv.setPrice = function (e) { var v = Math.round(parseFloat(String(e.target.value).replace(/\./g, '').replace(',', '.')) * 100); upd({ price: isNaN(v) ? 0 : v }); };
+      sv.subSel = mkSel('shSub', SUBS[d.sec] || [['', '—']], d.sub, function (v) { upd({ sub: v, attrs: {} }); });
+      sv.unitSel = mkSel('shUnit', UNITS.map(function (u) { return [u, u]; }), d.unit, function (v) { upd({ unit: v }); });
+      var roleOpts = [['', '— bez uloge —']].concat(Object.keys(ROLES).map(function (r) { return [r, ROLES[r]]; }));
+      sv.roleSel = mkSel('shRole', roleOpts, d.role, function (v) { upd({ role: v }); });
+      sv.hasRoleField = d.sec !== 'aparati';
+      sv.defOn = d.def ? 'true' : 'false'; sv.defSw = 'width: 40px; height: 22px; border-radius: 11px; border: 0; padding: 2px; cursor: pointer; display: inline-flex; flex: none; ' + (d.def ? 'background: #2E6B4E; justify-content: flex-end' : 'background: #BDB5A6; justify-content: flex-start');
+      sv.toggleDef = function () { upd({ def: !d.def }); };
+      sv.fields = (fl || []).map(function (f) {
+        var v = d.attrs[f[0]] == null ? '' : String(d.attrs[f[0]]);
+        var o = { label: f[1], unit: f[3] && typeof f[3] === 'string' ? f[3] : '', hasUnit: typeof f[3] === 'string' && !!f[3], isSel: f[2] === 'sel', isIn: f[2] !== 'sel', v: v, mono: f[2] === 'num' ? 'ui-input ui-num' : 'ui-input', ch: function (e) { updA(f[0], e.target.value); } };
+        if (o.isSel) o.sel = mkSel('shF' + f[0], f[3].map(function (x) { return [x, x]; }), v || f[3][0], function (x) { updA(f[0], x); });
+        return o;
+      });
+      sv.hasFields = sv.fields.length > 0;
+      sv.pic = PIC(d.pic || (d.sec === 'ploce' ? 'uni' : ''), d.col);
+      sv.hasPic = !!d.pic; sv.noPic = !d.pic;
+      sv.thumbs = d.pic ? [{ p: PIC(d.pic, d.col), on: 'true', st: 'border: 2px solid #2E6B4E' }, { p: PIC(d.pic, d.col ? shade(d.col, -0.12) : ''), on: 'false', st: 'border: 1px solid #DDD8CE' }] : [];
+      sv.isBoard = d.sec === 'ploce' || d.sec === 'kant';
+      sv.picHint = d.sec === 'ploce' ? 'Sken dekora — ponavlja se u 3D po stvarnoj veličini.' : d.sec === 'aparati' ? 'Fotografija aparata; 3D model se dodaje ispod.' : 'Fotografija na beloj podlozi — kartica pokazuje ovaj kadar.';
+      sv.addPic = function () { upd({ pic: d.sec === 'ploce' ? 'wood' : d.sec === 'kant' ? 'edge' : d.sec === 'okov' ? 'hinge' : 'tube', col: d.col || '#B98E5F' }); };
+      sv.supRows = sh.mode === 'edit' && d.sup ? [{ n: SUPN[d.sup], code: d.code, p: rsd(d.price), dt: '15. 11. 2026', use: true, useT: 'koristi se' }].concat(d.sec === 'ploce' || d.sec === 'kant' ? [{ n: d.sup === 's1' ? 'Ploča Plus' : 'Pilana Morava', code: 'PP-' + d.code.split(' ')[0], p: rsd(Math.round(d.price * 1.06)), dt: '02. 11. 2026', use: false, useT: '' }] : []) : [];
+      sv.hasSupRows = sv.supRows.length > 0;
+      sv.usage = sh.mode === 'edit' && d.role ? 'Podrazumevano za „' + ROLES[d.role] + '“ — koristi se u 4 projekta, 31 elementu.' : sh.mode === 'edit' ? 'Nije u upotrebi.' : '';
+      sv.valid = !!(d.name && d.unit && d.price);
+      sv.invalid = !sv.valid;
+      sv.nameErr = sh.mode === 'new' && sh.tried && !d.name; sv.priceErr = sh.mode === 'new' && sh.tried && !d.price;
+      sv.save = function () {
+        if (!(d.name && d.unit && d.price)) { set({ sheet: Object.assign({}, sh, { tried: true }) }); return; }
+        var items = sh.mode === 'new' ? st.items.concat([d]) : st.items.map(function (x) { return x.id === d.id ? d : x; });
+        set({ items: items, sheet: null, toast: sh.mode === 'new' ? 'Dodato: ' + d.name : 'Sačuvano: ' + d.name, undo: st.items });
+      };
+      sv.dup = function () { var c = JSON.parse(JSON.stringify(d)); c.id = 'n' + Date.now(); c.name = d.name + ' (kopija)'; c.def = false; set({ sheet: { mode: 'new', id: null, d: c, pics: sh.pics, dirty: true } }); };
+      sv.askDel = function () { set({ confirmDel: true }); };
+    }
+    if (sv.supHas) {
+      var S = SUPPLIERS.filter(function (s) { return s[0] === sh.id; })[0];
+      sv.sName = S[2]; sv.sCity = S[3]; sv.sContact = S[4]; sv.sEmail = S[5]; sv.sPhone = S[6]; sv.sLead = String(S[7]); sv.sDelivery = S[8];
+      sv.sLogo = S[2].split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2);
+      sv.sLogoStyle = 'width: 72px; height: 72px; border-radius: 14px; flex: none; display: flex; align-items: center; justify-content: center; font: 700 24px \'IBM Plex Sans\', sans-serif; color: #FFFFFF; background: ' + S[10];
+      sv.sCats = S[9].map(function (c) { return { t: c }; });
+      sv.sItems = st.items.filter(function (i) { return i.sup === S[0]; }).slice(0, 7).map(function (i) { return { n: i.name, code: i.code, p: rsd(i.price) + ' / ' + i.unit, pic: PIC(i.pic, i.col) }; });
+      sv.sCount = st.items.filter(function (i) { return i.sup === S[0]; }).length + ' artikala · cene od 15. 11. 2026';
+    }
+    var closeSheet = function () { if (sh && sh.dirty) set({ confirmClose: true }); else set({ sheet: null, pop: null }); };
+    // ---- import ----
+    var impSec = st.impSec || (isSup ? 'dobavljaci' : isRules ? 'okov' : st.sec);
+    var T = TEMPLATES[impSec] || TEMPLATES.okov;
+    var impSecSel = mkSel('impSec', Object.keys(TEMPLATES).map(function (k) { return [k, TEMPLATES[k].title]; }), impSec, function (v) { set({ impSec: v }); });
+    var steps = ['Šta uvoziš', 'Fajl', 'Kolone', 'Provera'].map(function (t, i) {
+      var n = i + 1, cur = st.imp === n, done = st.imp > n;
+      return { t: t, n: String(n), cur: cur ? 'step' : 'false', dotStyle: 'width: 24px; height: 24px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font: 600 12px \'IBM Plex Mono\', monospace; ' + (done ? 'background: #8CC5A2; color: #1C1B19' : cur ? 'background: #1F2B24; color: #FFFFFF' : 'border: 1.5px solid #BDB6AA; color: #8A8378'),
+        tStyle: 'font-size: 14px; ' + (cur ? 'font-weight: 600; color: #1C1B19' : done ? 'color: #1C1B19' : 'color: #8A8378'), sep: i < 3, done: done, notDone: !done };
+    });
+    var mapRows = T.cols.map(function (c, i) {
+      var head = c.n, skip = i === T.cols.length - 1 && impSec === 'okov';
+      return { file: skip ? 'napomena' : head, sel: mkSel('map' + i, [['', '— ne uvozi —']].concat(T.cols.map(function (x) { return [x.n, x.n + (x.req ? ' *' : '')]; })), skip ? '' : head, function () {}), ex: (T.rows[0] || [])[i] || '', auto: skip ? 'nije prepoznato' : 'automatski', autoStyle: skip ? 'color: #7C2D0A' : 'color: #1F5A2A' };
+    });
+    var checkRows = T.check.map(function (r) {
+      return { st: r[0], stStyle: 'font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; ' + (r[0] === 'Novo' ? 'background: #E2EFE6; color: #1D4632' : r[0] === 'Izmena' ? 'background: #FFF4D6; color: #7A5300' : 'background: #FBE3D3; color: #7C2D0A'),
+        code: r[1], name: r[2], old: r[3], nw: r[4], note: r[5], err: r[0] === 'Greška', ok: r[0] !== 'Greška', hasOld: !!r[3] };
+    });
+    var imp = {
+      open: st.imp > 0, step1: st.imp === 1, step2: st.imp === 2, step3: st.imp === 3, step4: st.imp === 4, steps: steps,
+      secSel: impSecSel, title: T.title, file: T.file, cols: T.cols.map(function (c) { return { n: c.n, req: c.req ? 'da' : '', fmt: c.fmt, ex: c.ex, nStyle: c.req ? 'font-weight: 600' : '' }; }),
+      head: T.cols.map(function (c) { return { n: c.n }; }), rows: T.rows.slice(0, 3).map(function (r) { return { c: r.map(function (v) { return { v: v }; }) }; }),
+      fname: T.file.replace('.csv', '') + '-decembar.csv', fmeta: T.count + ' redova · UTF-8 · razdvajač ;', mapRows: mapRows, checkRows: checkRows,
+      cNew: String(T.counts[0]), cUpd: String(T.counts[1]), cErr: String(T.counts[2]), applyT: 'Uvezi ' + (T.counts[0] + T.counts[1]) + ' ispravnih',
+      back: function () { set({ imp: Math.max(1, st.imp - 1), pop: null }); }, next: function () { set({ imp: Math.min(4, st.imp + 1), pop: null }); },
+      notFirst: st.imp > 1, notLast: st.imp < 4, last: st.imp === 4, close: function () { set({ imp: 0, pop: null }); },
+      apply: function () { set({ imp: 0, toast: 'Uvezeno ' + T.counts[0] + ' novih, izmenjeno ' + T.counts[1] + ', preskočeno ' + T.counts[2] + ' (greške).' }); },
+      archOpts: [['keep', 'Ostavi kakvi jesu'], ['arch', 'Arhiviraj']].map(function (o) { return { t: o[1], sel: (st.impArch || 'keep') === o[0] ? 'true' : 'false', pick: function () { set({ impArch: o[0] }); } }; })
+    };
+    return {
+      nav: nav, secTitle: secMeta[1], secText: secMeta[2], secCount: isSup ? String(SUPPLIERS.length) : String(counts[st.sec] || ''),
+      isList: !isSup && !isRules, isSup: isSup, isRules: isRules,
+      q: st.q, setQ: function (e) { set({ q: e.target.value }); }, qPh: isSup ? 'Traži dobavljača ili mesto' : 'Traži naziv, šifru, proizvođača, dobavljača',
+      chips: chips, hasChips: chips.length > 1, flts: flts, supSel: supSel, sortSel: sortSel, views: views,
+      paleta: st.view === 'paleta', tabela: st.view === 'tabela', groups: groups, rows: rows, empty: list.length === 0, notEmpty: list.length > 0,
+      emptyT: st.q ? 'Nema rezultata za „' + st.q + '“.' : 'Ovde još nema artikala.',
+      hasMissing: missing.length > 0 && !isSup && !isRules, missingT: 'Nema podrazumevanog artikla za: ' + missing.join(', ') + ' — obračun ih računa 0.',
+      nChk: nChk > 0, chkT: nChk + (nChk === 1 ? ' izabran' : ' izabrano'), clearChk: function () { set({ chk: {} }); },
+      allChk: rows.length > 0 && rows.every(function (r) { return st.chk[r.id]; }) ? 'true' : 'false',
+      toggleAll: function () { var c = {}; if (!(rows.length > 0 && rows.every(function (r) { return st.chk[r.id]; }))) rows.forEach(function (r) { c[r.id] = 1; }); set({ chk: c }); },
+      bulkArch: function () { var ids = st.chk; set({ items: st.items.map(function (x) { return ids[x.id] ? Object.assign({}, x, { arch: true }) : x; }), chk: {}, toast: 'Arhivirano: ' + nChk, undo: st.items }); },
+      bulkPct: function () { var ids = st.chk; set({ items: st.items.map(function (x) { return ids[x.id] ? Object.assign({}, x, { price: Math.round(x.price * 1.05) }) : x; }), toast: 'Cena +5 % za ' + nChk + ' artikala', undo: st.items }); },
+      add: function () { set({ sheet: isSup ? { mode: 'sup', id: 's1', d: {} } : self.newDraft(st.sec), pop: null }); },
+      openImp: function () { set({ imp: 1, impSec: null, pop: null }); },
+      sups: sups, sheet: sv, closeSheet: closeSheet,
+      confirmClose: !!st.confirmClose, discard: function () { set({ confirmClose: false, sheet: null }); }, keep: function () { set({ confirmClose: false }); },
+      confirmDel: !!st.confirmDel, delInUse: !!(sh && sh.d && sh.d.role), delT: sh && sh.d && sh.d.role ? '„' + sh.d.name + '“ se koristi u 4 projekta. Arhiviraj ga umesto brisanja — ostaje u starim projektima, ne nudi se za nove.' : 'Artikal nije u upotrebi i biće obrisan.',
+      doArch: function () { var id = sh.d.id; set({ confirmDel: false, sheet: null, items: st.items.map(function (x) { return x.id === id ? Object.assign({}, x, { arch: true }) : x; }), toast: 'Arhivirano: ' + sh.d.name, undo: st.items }); },
+      doDel: function () { var id = sh.d.id; set({ confirmDel: false, sheet: null, items: st.items.filter(function (x) { return x.id !== id; }), toast: 'Obrisano: ' + sh.d.name, undo: st.items }); },
+      noDel: function () { set({ confirmDel: false }); },
+      imp: imp, toast: st.toast, hasToast: !!st.toast, undo: function () { set({ items: st.undo || st.items, toast: null }); }, hideToast: function () { set({ toast: null }); },
+      closePop: function () { if (st.pop) set({ pop: null }); },
+      helpStr: st.help ? 'true' : 'false', toggleHelp: function () { set({ help: !st.help }); },
+      sw: 'width: 44px; height: 26px; border-radius: 13px; border: 0; padding: 3px; cursor: pointer; display: inline-flex; flex: none; ' + (st.help ? 'background: #2E6B4E; justify-content: flex-end' : 'background: #BDB5A6; justify-content: flex-start'),
+      knob: 'width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)',
+      helpClass: st.help ? 'k-helpon' : 'k-helpoff',
+      rules: [['Marža', '18', '%'], ['PDV', '20', '%'], ['Otpad ploča', '15', '%']].map(function (r) { return { l: r[0], v: r[1], u: r[2] }; }),
+      roundOpts: [['sheet', 'Cela ploča'], ['half', 'Pola ploče'], ['m2', 'Po m²']].map(function (o) { return { t: o[1], sel: o[0] === 'sheet' ? 'true' : 'false', pick: function () {} }; })
+    };
+  }
+}
+
+</script>
+<script>window.DC_PROPS = {};</script>
+<script src="dc-lite.js"></script>
+</body>
+</html>

@@ -350,5 +350,61 @@
   "w": 1440,
   "h": 920,
   "data": "Prostor posle uvoza 08-kombinovano (docs/NERAVNI_ZIDOVI.md §4): numerisana mesta za montažu na planu (zazor uz zid, ugao, pod), alat „Odstupanja ×20“, panel izabranog mesta sa grafikonom ravnosti zida i Select rešenja po pojasu (predlog označen), kartica Provera „N mesta za montažu“ + „Za montažu“ (lajsna, maska, silikon, passe, sokla — iz izbora). shadcn: Select, Button, Card, Tooltip."
+ },
+ {
+  "file": "Katalog.html",
+  "png": "Katalog.png",
+  "title": "Katalog i cene · Okov (paleta)",
+  "w": 1440,
+  "h": 1000,
+  "data": "Katalog i cene (docs/ADMIN_KATALOG.md, 2026-11-30): jedan obrazac — levo meni sekcija (Ploče, Kant, Okov, Repro, Aparati, Usluge i rad, Dobavljači, Pravila cene), zaglavlje sa Uvezi / Izvezi / + Dodaj, pretraga + Select dobavljač + Select redosled + Paleta|Tabela, čipovi podkategorija i filteri (Aktivni, Bez cene, Bez slike, Arhivirano). Paleta: kartice sa slikom 4:3, naziv, šifra · proizvođač, dobavljač, cena / jedinica, oznake Podrazumevano i Bez cene; checkbox na hover → traka za više artikala."
+ },
+ {
+  "file": "KatalogTabela.html",
+  "png": "KatalogTabela.png",
+  "title": "Katalog i cene · Ploče (tabela, izbor više)",
+  "w": 1440,
+  "h": 1000,
+  "data": "Katalog i cene (docs/ADMIN_KATALOG.md, 2026-11-30): jedan obrazac — levo meni sekcija (Ploče, Kant, Okov, Repro, Aparati, Usluge i rad, Dobavljači, Pravila cene), zaglavlje sa Uvezi / Izvezi / + Dodaj, pretraga + Select dobavljač + Select redosled + Paleta|Tabela, čipovi podkategorija i filteri (Aktivni, Bez cene, Bez slike, Arhivirano). Tabela: sličica, naziv + šifra, proizvođač, podkategorija, podrazumevano za (uloga), dobavljač, cena izmenljiva u redu, jedinica; 2 izabrana → tamna traka: Promeni cenu ±%, Dodeli dobavljača, Arhiviraj, Obriši."
+ },
+ {
+  "file": "KatalogArtikal.html",
+  "png": "KatalogArtikal.png",
+  "title": "Katalog i cene · izmena artikla (šarka)",
+  "w": 1440,
+  "h": 1000,
+  "data": "Katalog i cene (docs/ADMIN_KATALOG.md, 2026-11-30): jedan obrazac — levo meni sekcija (Ploče, Kant, Okov, Repro, Aparati, Usluge i rad, Dobavljači, Pravila cene), zaglavlje sa Uvezi / Izvezi / + Dodaj, pretraga + Select dobavljač + Select redosled + Paleta|Tabela, čipovi podkategorija i filteri (Aktivni, Bez cene, Bez slike, Arhivirano). Sheet 600 px s desna (isti za dodavanje i izmenu): Slika (glavna + sličice + dodaj), Osnovno, Mere i svojstva po podkategoriji, Cena + cene kod dobavljača, Upotreba u obračunu (uloga + Podrazumevano), Napomena; dno: Obriši (arhiviraj ako je u upotrebi), Dupliraj, Otkaži, Sačuvaj; posle: toast sa Poništi."
+ },
+ {
+  "file": "KatalogNovi.html",
+  "png": "KatalogNovi.png",
+  "title": "Katalog i cene · novi artikal (bez slike)",
+  "w": 1440,
+  "h": 1000,
+  "data": "Katalog i cene (docs/ADMIN_KATALOG.md, 2026-11-30): jedan obrazac — levo meni sekcija (Ploče, Kant, Okov, Repro, Aparati, Usluge i rad, Dobavljači, Pravila cene), zaglavlje sa Uvezi / Izvezi / + Dodaj, pretraga + Select dobavljač + Select redosled + Paleta|Tabela, čipovi podkategorija i filteri (Aktivni, Bez cene, Bez slike, Arhivirano). Novi artikal: zona za sliku (prevuci, Ctrl+V, URL), prazna polja, obavezna označena *, greške ispod polja posle Sačuvaj."
+ },
+ {
+  "file": "KatalogUvoz.html",
+  "png": "KatalogUvoz.png",
+  "title": "Katalog i cene · uvoz, korak 1: šablon CSV-a",
+  "w": 1440,
+  "h": 1000,
+  "data": "Katalog i cene (docs/ADMIN_KATALOG.md, 2026-11-30): jedan obrazac — levo meni sekcija (Ploče, Kant, Okov, Repro, Aparati, Usluge i rad, Dobavljači, Pravila cene), zaglavlje sa Uvezi / Izvezi / + Dodaj, pretraga + Select dobavljač + Select redosled + Paleta|Tabela, čipovi podkategorija i filteri (Aktivni, Bez cene, Bez slike, Arhivirano). Uvoz u 4 koraka (Šta uvoziš › Fajl › Kolone › Provera). Korak 1: Select sekcije, Preuzmi šablon CSV / Excel, pravila (UTF-8, ;, decimale, cene, slike), tabela kolona (obavezno, format, primer) i prva 3 reda kao u Excelu — iz fixtures/import/*.csv."
+ },
+ {
+  "file": "KatalogUvozProvera.html",
+  "png": "KatalogUvozProvera.png",
+  "title": "Katalog i cene · uvoz, korak 4: provera",
+  "w": 1440,
+  "h": 1000,
+  "data": "Katalog i cene (docs/ADMIN_KATALOG.md, 2026-11-30): jedan obrazac — levo meni sekcija (Ploče, Kant, Okov, Repro, Aparati, Usluge i rad, Dobavljači, Pravila cene), zaglavlje sa Uvezi / Izvezi / + Dodaj, pretraga + Select dobavljač + Select redosled + Paleta|Tabela, čipovi podkategorija i filteri (Aktivni, Bez cene, Bez slike, Arhivirano). Korak 4: brojevi Novo / Izmena / Greška, tabela redova (status, šifra, naziv, stara → nova cena, razlog greške), „Artikli kojih nema u fajlu: Ostavi / Arhiviraj“, dugme „Uvezi N ispravnih“; ceo uvoz se poništava jednim klikom."
+ },
+ {
+  "file": "KatalogDobavljaci.html",
+  "png": "KatalogDobavljaci.png",
+  "title": "Katalog i cene · Dobavljači",
+  "w": 1440,
+  "h": 1000,
+  "data": "Katalog i cene (docs/ADMIN_KATALOG.md, 2026-11-30): jedan obrazac — levo meni sekcija (Ploče, Kant, Okov, Repro, Aparati, Usluge i rad, Dobavljači, Pravila cene), zaglavlje sa Uvezi / Izvezi / + Dodaj, pretraga + Select dobavljač + Select redosled + Paleta|Tabela, čipovi podkategorija i filteri (Aktivni, Bez cene, Bez slike, Arhivirano). Dobavljači kao kartice (logo, mesto, kategorije, kontakt, rok, dostava, broj artikala sa cenom); sheet: podaci, njegove cene, Uvezi cenovnik dobavljača, Pošalji upit za cene."
  }
 ]

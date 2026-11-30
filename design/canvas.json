@@ -420,6 +420,69 @@
       "w": 1440,
       "x": 1520,
       "y": 13880
+    },
+    "Katalog.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Katalog i cene · Okov (paleta)",
+      "w": 1440,
+      "x": 0,
+      "y": 15200
+    },
+    "KatalogTabela.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Katalog i cene · Ploče (tabela, izbor više)",
+      "w": 1440,
+      "x": 1520,
+      "y": 15200
+    },
+    "KatalogArtikal.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Katalog i cene · izmena artikla (šarka)",
+      "w": 1440,
+      "x": 3040,
+      "y": 15200
+    },
+    "KatalogNovi.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Katalog i cene · novi artikal (bez slike)",
+      "w": 1440,
+      "x": 4560,
+      "y": 15200
+    },
+    "KatalogUvoz.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Katalog i cene · uvoz, korak 1: šablon CSV-a",
+      "w": 1440,
+      "x": 6080,
+      "y": 15200
+    },
+    "KatalogUvozProvera.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Katalog i cene · uvoz, korak 4: provera",
+      "w": 1440,
+      "x": 7600,
+      "y": 15200
+    },
+    "KatalogDobavljaci.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Katalog i cene · Dobavljači",
+      "w": 1440,
+      "x": 9120,
+      "y": 15200
     }
   },
   "createdOnFiles": {
@@ -494,6 +557,14 @@
       "w": 240,
       "x": 0,
       "y": 13600
+    },
+    "t9": {
+      "kind": "title1",
+      "maxW": 10560,
+      "text": "Katalog i cene (2026-11-30): jedan obrazac za ploče, kant, okov, repro, aparate, usluge i dobavljače",
+      "w": 240,
+      "x": 0,
+      "y": 14920
     }
   },
   "order": [
@@ -543,7 +614,14 @@
     "SesijaTelefon.dc.html",
     "Zaglavlja.dc.html",
     "UvozProstora.dc.html",
-    "ProstorZidovi.dc.html"
+    "ProstorZidovi.dc.html",
+    "Katalog.dc.html",
+    "KatalogTabela.dc.html",
+    "KatalogArtikal.dc.html",
+    "KatalogNovi.dc.html",
+    "KatalogUvoz.dc.html",
+    "KatalogUvozProvera.dc.html",
+    "KatalogDobavljaci.dc.html"
   ],
   "pages": [],
   "title": "Stolarska aplikacija — kuhinja"
