@@ -64,10 +64,11 @@ test('data made in browser 1 is there in a fresh browser 2; different data asks 
   // Browser 2: nothing local → everything comes from the account.
   const two = await browserWith(browser, session, {});
   await expect.poll(async () => (await stored(two, 'kroj-prices'))?.state?.marginPct, { timeout: 15_000 }).toBe(33);
-  expect((await stored(two, 'kroj-templates')).state.list.map((t: { name: string }) => t.name)).toContain('Moj šablon (cloud)');
-  expect((await stored(two, 'kroj-underlay')).state.byProject[project.id]).toMatchObject({ x: 10, y: 20, w: 5000 });
-  expect(await stored(two, 'kroj.help')).toBe('off');
-  expect(await stored(two, 'kroj.elementSplit')).toBe(41);
+  // keys arrive one after another: wait for each
+  await expect.poll(async () => (await stored(two, 'kroj-templates'))?.state?.list?.map((t: { name: string }) => t.name) ?? []).toContain('Moj šablon (cloud)');
+  await expect.poll(async () => (await stored(two, 'kroj-underlay'))?.state?.byProject?.[project.id]).toMatchObject({ x: 10, y: 20, w: 5000 });
+  await expect.poll(() => stored(two, 'kroj.help')).toBe('off');
+  await expect.poll(() => stored(two, 'kroj.elementSplit')).toBe(41);
 
   // Browser 3: its own different price list → asked; "Zadrži sa naloga" takes the account's.
   const three = await browserWith(browser, session, { 'kroj-prices': { state: { marginPct: 12 }, version: 0 } });

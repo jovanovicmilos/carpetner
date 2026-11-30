@@ -291,10 +291,6 @@ function EditorScreen() {
     change(p => ({ ...p, elements: [...p.elements, { ...e, id, label: id, offset }] }));
     setSel({ kind: 'el', id });
   }
-  function flipSel() {
-    const e = sel?.kind === 'el' ? findEl(sel.id) : undefined;
-    if (e) patchSel(sel!, { side: -sideOf(geoms, e) });
-  }
   // An empty room starts zoomed out to 8 m (design: view -1000,-1000, 8000 wide).
   const newEmpty = () => { change(() => emptyProject()); setSel(null); setView({ x: -1000, y: -1000, w: 8000, h: 6000 }); setMode('wall'); setPop(null); };
   // both replace the whole room and units: asked first (user 2026-11-26: "modal upozorenja … sve trenutno će biti izbrisano")
@@ -357,7 +353,6 @@ function EditorScreen() {
     else if (mod && k.toLowerCase() === 'd') duplicateSel();
     else if (mod) done = false;
     else if (k === 'Delete' || k === 'Backspace') { setMenu(null); deleteSel(); }
-    else if (k === 'f' || k === 'F') flipSel();
     else if (k === 'v' || k === 'V') { setMode('select'); setDraft(null); setArmed(null); }
     else if (k === 'w' || k === 'W') { setMode('wall'); setArmed(null); setSel(null); setMenu(null); }
     else if (k === 'Enter') { if (sel) setInspOpen(true); else done = false; }
@@ -704,7 +699,6 @@ function EditorScreen() {
     ),
     mItem('Mere i vrsta', I.ruler, () => setInspOpen(true), { kbd: 'Enter' }),
     mItem('Dupliraj pored', I.dup, duplicateSel, { kbd: 'Ctrl+D' }),
-    mItem('Druga strana zida', I.flip, flipSel, { kbd: 'F' }),
     // any unit opens in the Konfigurator: rows, size, shelves (user 2026-11-25)
     ...(asRows(menuEl) ? [mLink('Uredi u konfiguratoru', I.edit, `${customer ? '/kupac' : ''}/prilagodjeni?element=${menuEl.id}&iz=prostor`)] : []),
     ...(customer ? [] : [mLink('Konstrukcija i krojna lista', I.cab, `/element/${menuEl.id}`)]),
@@ -860,7 +854,7 @@ function EditorScreen() {
         <main className="flex min-h-0 min-w-0 flex-auto flex-col">
           <div className="flex min-h-0 flex-1">
             <div className="relative flex min-w-0 flex-1 items-center justify-center outline-none @container-size" ref={stageRef} tabIndex={0} onKeyDown={onKey}
-              aria-label="Plan prostora. Prečice: Delete briše izabrano, Ctrl+Z poništava, Ctrl+D duplira, F prebacuje na drugu stranu zida, strelice pomeraju, Esc otkazuje."
+              aria-label="Plan prostora. Prečice: Delete briše izabrano, Ctrl+Z poništava, Ctrl+D duplira, strelice pomeraju, Esc otkazuje."
               onPointerDown={ev => {
                 const t = ev.target as HTMLElement;
                 // Radix menus / popovers render in a portal, but React still bubbles their events here.
@@ -953,7 +947,6 @@ function EditorScreen() {
                     <span className="pr-2 pl-1.5 font-mono text-[12px] font-semibold whitespace-nowrap text-[#F3F1EC]">{title}</span>
                     {sel.kind === 'el' && elSel && <>
                       {hasDoors && <DkBtn tip={`Otvaranje: ${HINGE_NAME[curH]} — klik menja`} d={I.hinge} text={HINGE_SHORT[curH]} onClick={() => patchSel(sel, hingePatch(elSel, CYC[curH] ?? 'L'))} />}
-                      <DkBtn tip="Druga strana zida (F)" d={I.flip} onClick={flipSel} />
                       <DkBtn tip="Dupliraj pored (Ctrl+D)" d={I.dup} onClick={duplicateSel} />
                       <span className={BAR_SEP} />
                       <DkBtn tip="Mere i vrsta (Enter)" d={I.ruler} active={inspOpen} onClick={() => setInspOpen(!inspOpen)} />
@@ -1154,7 +1147,7 @@ function EditorScreen() {
 
 // Icon paths from design/screens/Main.html (floatVals).
 const I = {
-  hinge: 'M3 14V2M3 14l9-7', flip: 'M8 2v12M5 5L2 8l3 3M11 5l3 3-3 3', dup: 'M5.5 5.5h8v8h-8zM2.5 10.5v-8h8',
+  hinge: 'M3 14V2M3 14l9-7', dup: 'M5.5 5.5h8v8h-8zM2.5 10.5v-8h8',
   ruler: 'M2.5 10.5l8-8 3 3-8 8zM5 8l1.5 1.5M7 6l1.5 1.5M9 4l1.5 1.5', cab: 'M3 2h10v12H3zM3 6.5h10M8 6.5V14',
   more: 'M3 8h.01M8 8h.01M13 8h.01', trash: 'M2.5 4.5h11M6.5 4.5V2.5h3v2M4 4.5l.8 9.5h6.4l.8-9.5', wallv: 'M2 3h12v10H2zM5.5 13V9.5h3V13',
   ceil: 'M2 2.5h12M8 14V5M5 8l3-3 3 3', edit: 'M10.5 2.5l3 3-8 8h-3v-3zM9 4l3 3', wall: 'M2 13V3h12', fit: 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4', undo: 'M5.5 3.5l-3 3 3 3M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7',
