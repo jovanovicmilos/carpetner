@@ -116,9 +116,9 @@ export function LibraryPage() {
           </div>
         </div>
 
-        <Tabs value={tab} onValueChange={v => setTab(v as Tab)}><TabsList aria-label="Biblioteka izgleda" className="flex flex-wrap gap-1 border-0 border-b border-solid border-border">
+        <Tabs value={tab} onValueChange={v => setTab(v as Tab)}><TabsList variant="line" aria-label="Biblioteka izgleda">
           {([['mat', 'Materijali', String(rows.length)], ['open', 'Ručke i otvaranje', '4'], ['app', 'Aparati (3D modeli)', String(appliances.modeli.length)], ['cat', 'Katalog elemenata', `${shown}/${catalog.length}`]] as const).map(([k, t, n]) => (
-            <TabsTrigger key={k} value={k} className="min-h-11 border-0 border-b-[3px] border-solid border-transparent bg-transparent px-3.5 py-2.5 text-[14px] text-muted-foreground data-[state=active]:border-primary data-[state=active]:font-semibold data-[state=active]:text-foreground">{t}<span className="ml-1.5 font-mono text-[12px] font-normal text-muted-2">{n}</span></TabsTrigger>
+            <TabsTrigger key={k} value={k} className="flex-none">{t}<span className="font-mono text-xs font-normal text-muted-foreground">{n}</span></TabsTrigger>
           ))}
         </TabsList></Tabs>
 
