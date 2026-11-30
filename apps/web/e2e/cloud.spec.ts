@@ -47,7 +47,7 @@ test('data made in browser 1 is there in a fresh browser 2; different data asks 
   const template = { key: 'tpl-cloud', name: 'Moj šablon (cloud)', element: { kind: 'base', width: 600, height: 720, depth: 560, legs: 100, shelves: 1, doors: 1, hinge: 'L' } };
 
   // Browser 1: made before signing in on this computer → sent to the account.
-  const one = await browserWith(browser, session, {
+  await browserWith(browser, session, {
     'kroj-project': { state: { project }, version: 0 },
     'kroj-prices': { state: { marginPct: 33 }, version: 0 },
     'kroj-templates': { state: { list: [template] }, version: 0 },
@@ -55,8 +55,9 @@ test('data made in browser 1 is there in a fresh browser 2; different data asks 
     'kroj.help': 'off',
     'kroj.elementSplit': '41',
   });
-  await expect.poll(async () => (await fetch(`${API}/organizations/${(await one.evaluate(() => JSON.parse(localStorage.getItem('kroj-session')!).state.workshops[0]?.id))}/store`,
-    { headers: { Authorization: `Bearer ${session.accessToken}` } }).then(r => r.json())).map((x: { key: string }) => x.key).sort(), { timeout: 15_000 })
+  const auth = { headers: { Authorization: `Bearer ${session.accessToken}` } };
+  const org = (await fetch(`${API}/organizations`, auth).then(r => r.json()))[0].id; // from the API: the page may not have loaded it yet
+  await expect.poll(async () => (await fetch(`${API}/organizations/${org}/store`, auth).then(r => r.json())).map((x: { key: string }) => x.key).sort(), { timeout: 15_000 })
     .toEqual(expect.arrayContaining(['prices', 'templates', `underlay:${project.id}`]));
   await expect.poll(() => fetch(`${API}/me/store/prefs`, { headers: { Authorization: `Bearer ${session.accessToken}` } }).then(r => r.json()).then(r => r.data?.['kroj.help']), { timeout: 10_000 }).toBe('off');
 

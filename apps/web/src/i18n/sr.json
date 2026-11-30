@@ -75,5 +75,6 @@
   "library.repeat": "Kolika je površina jedne slike teksture u stvarnosti (širina × visina slike u mm). Bez ovoga šara u 3D ispadne prevelika ili premala.",
   "uvoz.kontrolna": "Izmeri jedan zid metrom ili laserom i upiši meru. Ako se razlikuje od crteža, ceo crtež se skalira (crtež u cm ili pogrešne jedinice).",
   "uvoz.slojevi": "{ime} pogađa ulogu po imenu sloja (ZID, WALL, SCAN → zidovi; PROZOR, VRATA → otvori; kote, tekst, nameštaj → ne uvozi). Promeni ako je pogrešno — skica se odmah menja.",
-  "uvoz.merenja": "2D crtež nema visinu: nagib zida (visak) i pad poda izmeri libelom ili laserom. Nije obavezno — upozorenja za njih se pojavljuju tek kad ih upišeš."
+  "uvoz.merenja": "2D crtež nema visinu: nagib zida (visak) i pad poda izmeri libelom ili laserom. Nije obavezno — upozorenja za njih se pojavljuju tek kad ih upišeš.",
+  "fit.chart": "Linija = stvarni zid (merenje), isprekidana = leđa elemenata, narandžasto = zazor između elementa i zida. Vertikalno uvećano."
 }

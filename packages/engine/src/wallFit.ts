@@ -174,3 +174,84 @@ export function wallFit(p: Project, s: FitSettings = DEFAULT_FIT, runsIn: FitRun
   for (const f of floor) if (f.sokla || f.legs !== 'ok') warnings.push({ code: 'pod-neravan', key: `pod:${f.wall}:${f.band}`, wall: f.wall, diff: f.diff, legs: f.legs });
   return { runs, corners, floor, warnings };
 }
+
+// ---------- places for the fitter (Prostor, design/screens/ProstorZidovi) and what the chosen solutions need
+
+export const SOLUTION_NAME: Record<FitSolution, string> = {
+  lajsna: 'Zidna lajsna', maska: 'Maska (pokrivna lajsna)', skrojiti: 'Skrojiti po zidu', silikon: 'Silikon', proveri: 'Proveri meru / odmakni elemente', nista: 'Ništa (prihvatam)',
+};
+const BAND_NAME: Record<Band, string> = { base: 'donji', wall: 'gornji', tall: 'visoki' };
+/** Solutions the fitter can pick for a strip of this band (the suggestion first). */
+export const solutionsFor = (band: Band, suggested: FitSolution | null): FitSolution[] =>
+  [...new Set([suggested ?? 'nista', band === 'base' ? 'lajsna' : 'maska', 'skrojiti', 'silikon', 'nista'] as FitSolution[])];
+
+export interface FitItem { key: string; band: Band; gap: number; suggested: FitSolution | null; chosen: FitSolution | null }
+/** One numbered place on the plan: a stretch of wall (all bands with the same stretch), a corner, or a floor. */
+export interface FitPlace {
+  n: number; kind: 'zid' | 'ugao' | 'pod'; wall: string; from?: Mm; to?: Mm; between?: [string, string];
+  title: string; sub: string;
+  /** Strips with a choice (zid); corners and floors have a fixed fix in `chips`. */
+  items: FitItem[];
+  chips: string[];
+}
+const mm1 = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
+const meters = (mm: number) => `${(mm / 1000).toFixed(2).replace('.', ',')} m`;
+
+export function fitPlaces(p: Project, f: WallFit): FitPlace[] {
+  const order = p.room.walls.map(w => w.id);
+  const out: Omit<FitPlace, 'n'>[] = [];
+  const strips = f.warnings.filter((w): w is Extract<FitWarning, { code: 'zid-neravan' }> => w.code === 'zid-neravan')
+    .sort((a, b) => order.indexOf(a.wall) - order.indexOf(b.wall) || a.from - b.from || a.to - b.to);
+  for (const s of strips) {
+    const item: FitItem = { key: s.key, band: s.band, gap: s.maxGap, suggested: s.solution, chosen: p.fit?.[s.key] ?? s.solution };
+    const same = out.find(x => x.kind === 'zid' && x.wall === s.wall && x.from === s.from && x.to === s.to);
+    if (same) { same.items.push(item); continue; }
+    out.push({ kind: 'zid', wall: s.wall, from: s.from, to: s.to, title: `Zid ${s.wall} · ${s.from}–${s.to} mm`, sub: '', items: [item], chips: [] });
+  }
+  for (const x of out) {
+    const gap = Math.max(...x.items.map(i => i.gap));
+    x.sub = `zazor do ${mm1(gap)} mm · ${meters(x.to! - x.from!)}`;
+    x.chips = x.items.map(i => `${BAND_NAME[i.band]}: ${i.chosen ? SOLUTION_NAME[i.chosen] : 'ništa'}`);
+  }
+  for (const c of f.corners) {
+    const angle = f.warnings.find(w => w.code === 'ugao-nije-90' && w.between.join() === c.between.join()), plumb = f.warnings.find(w => w.code === 'zid-nije-vertikalan' && w.between.join() === c.between.join());
+    if (!angle && !plumb) continue;
+    const parts = [angle && `zazor spreda ${mm1(c.gapAtDepth!)} mm`, plumb && `u vrhu ${mm1(c.sideTop!)} mm`].filter(Boolean);
+    out.push({ kind: 'ugao', wall: c.between[1], between: c.between,
+      title: `Ugao ${c.between.join('/')} · ${mm1(c.angle)}°${plumb ? ` · zid ${c.between[1]} nije u vertikali` : ''}`, sub: parts.join(', '), items: [],
+      chips: [c.worktop ? `Kosi spoj radne ploče (${mm1(c.worktop.cut)}°)` : c.kind === 'tupi' || plumb ? 'Passe skrojiti (+20 mm)' : 'Odmaknuti element / skrojiti stranicu'] });
+  }
+  for (const w of f.warnings) if (w.code === 'pod-neravan' && !out.some(x => x.kind === 'pod' && x.wall === w.wall)) {
+    const diff = Math.max(...f.warnings.filter((x): x is Extract<FitWarning, { code: 'pod-neravan' }> => x.code === 'pod-neravan' && x.wall === w.wall).map(x => x.diff));
+    out.push({ kind: 'pod', wall: w.wall, title: `Pod duž zida ${w.wall} · pad ${mm1(diff)} mm`, sub: w.legs === 'ok' ? 'nogice to podižu; sokla se skraja po podu' : 'nogice nisu dovoljne: podmetači ili postolje',
+      items: [], chips: [w.legs === 'ok' ? 'Sokla skrojiti po podu' : 'Podmetači / postolje'] });
+  }
+  return out.map((x, i) => ({ ...x, n: i + 1 }));
+}
+
+/** What the chosen solutions add to the repro materijal and the fitter's list ("Za montažu"): [what, how much]. */
+export function fitMaterials(p: Project, f: WallFit, s: FitSettings = DEFAULT_FIT, bar: Mm = 3000): [string, string][] {
+  const places = fitPlaces(p, f), rows: [string, string][] = [];
+  const m = meters;
+  const len = (pl: FitPlace) => pl.to! - pl.from!;
+  const strips = (sol: FitSolution, band?: (b: Band) => boolean) => places.filter(pl => pl.items.some(i => i.chosen === sol && (!band || band(i.band))));
+  const lajsna = strips('lajsna', b => b === 'base');
+  if (lajsna.length) {
+    const total = lajsna.reduce((t, pl) => t + len(pl), 0), walls = new Set(lajsna.map(pl => pl.wall)).size;
+    rows.push(['Zidna lajsna za radnu ploču', `${m(total)} → ${Math.ceil(total / bar)} × ${bar / 1000} m + ${2 * walls} kape`]);
+  }
+  const maska = places.flatMap(pl => pl.items.filter(i => i.chosen === 'maska').map(() => len(pl)));
+  if (maska.length) rows.push(['Maska (pokrivna lajsna)', m(maska.reduce((a, b) => a + b, 0))]);
+  const sil = strips('silikon').reduce((t, pl) => t + len(pl), 0);
+  if (sil) rows.push(['Silikon uz zid', `${m(sil)} → ${Math.ceil(sil / 6000)} ${Math.ceil(sil / 6000) === 1 ? 'tuba' : 'tube'}`]);
+  for (const pl of places) for (const i of pl.items) if (i.chosen === 'skrojiti')
+    rows.push([i.band === 'base' ? `Radna ploča zid ${pl.wall}` : `${BAND_NAME[i.band][0].toUpperCase()}${BAND_NAME[i.band].slice(1)} elementi zid ${pl.wall}`, `naruči dublje +${Math.ceil(i.gap)} mm, skrojiti po zidu`]);
+  for (const c of f.corners) {
+    if (c.worktop || (c.kind !== 'tupi' && !c.sideTop)) continue;
+    const gap = Math.max(c.kind === 'tupi' ? c.gapAtDepth ?? 0 : 0, c.sideTop ?? 0);
+    rows.push([`Passe ↔ zid ${c.between[1]}`, `zazor ${mm1(gap)} → naruči +${s.scribeAllowance}, skrojiti`]);
+  }
+  for (const x of f.floor) if (x.sokla && !rows.some(r => r[0] === `Sokla zid ${x.wall}`))
+    rows.push([`Sokla zid ${x.wall}`, `skrojiti po podu (${Math.round(Math.max(...f.floor.filter(y => y.wall === x.wall).map(y => y.diff)))} mm)`]);
+  return rows;
+}

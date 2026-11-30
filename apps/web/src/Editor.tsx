@@ -4,7 +4,7 @@ import {
   asRows, hoodFit, firstFreeOffset, fitUnderCeiling, heightToCeiling, frontRows, verticalRange, type OpeningKind,
   autoLayout, snapToSegments, DEFAULT_ELEMENT_MATERIALS, DOOR_KINDS, elementBox, fromDataModel, hingePatch, obstacleBox, type DataModelProject, DEFAULT_MATERIALS, DEFAULT_RULES, generateParts, hingeOf, labelPrefix, layerOf, layoutIssues,
   makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
-  wallGeoms, wallPoint, worktops, type Element, type ElementKind, type Installation, type Obstacle, type Opening, type Placement,
+  wallGeoms, wallPoint, worktops, wallFit, fitPlaces, fitMaterials, type Element, type ElementKind, type Installation, type Obstacle, type Opening, type Placement,
   type Hinge, type Point, type Project, type Room, type Unit,
 } from 'engine';
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -45,6 +45,7 @@ import { Label } from '@/components/ui/label';
 import { Minus, Plus, Search } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { RoomImportDialog } from './RoomImportDialog';
+import { FitCheck, FitOverlay, FitPanel } from './FitLayer';
 
 /** Grow a view box to 4:3 around its centre (the plan box is 4:3, so pan/zoom math stays 1:1). */
 const fit43 = (v: ViewBox): ViewBox => {
@@ -164,6 +165,14 @@ function EditorScreen() {
   }, [project, setProject, change]);
 
   const issues = useMemo(() => (project ? layoutIssues(project) : []), [project]);
+  // Uneven walls: numbered places for the fitter (FitLayer.tsx); the picked one opens its panel instead of the inspector.
+  const fit = useMemo(() => (project ? wallFit(project) : null), [project]);
+  const places = useMemo(() => (project && fit ? fitPlaces(project, fit) : []), [project, fit]);
+  const fitMat = useMemo(() => (project && fit ? fitMaterials(project, fit) : []), [project, fit]);
+  const [fitPick, setFitPick] = useState<number | null>(null);
+  const [fitEx, setFitEx] = useState(false);
+  const fitPlace = places.find(p => p.n === fitPick);
+  useEffect(() => { if (sel) setFitPick(null); }, [sel]);
   const bad = useMemo(() => new Set(issues.flatMap(i => i.ids)), [issues]);
   const fitted = project ? fit43(fitView(project)) : DEFAULT_VIEW;
   // design/screens/Main.html starts at a fixed 4.8 m view; fit only when the room does not fit in it.
@@ -651,7 +660,7 @@ function EditorScreen() {
   const title = selTitle(project, sel, unit);
   const hasDoors = sel?.kind === 'el' && item && 'kind' in item && DOOR_KINDS.includes((item as Element).kind);
   const elSel = sel?.kind === 'el' ? (item as Element | undefined) : undefined;
-  const nW = issues.length;
+  const nW = issues.length + places.length;
   const box = selBox(project, sel);
   const bar = sel && box && mode === 'select' && !armed && !menu && !dragging ? barPos(box, currentView) : null;
   const toggle = (k: 'leg' | 'chk') => { setPop(pop === k ? null : k); setMenu(null); };
@@ -885,6 +894,8 @@ function EditorScreen() {
                   }}
                   onDragOver={onDragOver} onDrop={onDrop} onDragLeave={() => { setDragOverPlacement(null); setCursor(null); }}
                   style={{ cursor: mode === 'wall' || armed ? 'crosshair' : 'default' }} />
+                <FitOverlay project={project} places={places} view={currentView} px={currentView.w / (planW || 822)} ex={fitEx} picked={fitPick}
+                  onPick={n => { setSel(null); setFitPick(n); }} />
                 {underlay && ulTool && ulTool.pts.length < 2 && (
                   <div className="absolute inset-0 cursor-crosshair touch-none" onPointerDown={ev => {
                     ev.preventDefault();
@@ -984,6 +995,8 @@ function EditorScreen() {
                 <IconBtn tip="Pravi uglovi (0° / 90°)" aria-label="Pravi uglovi" className={TOG} aria-pressed={ortho} onClick={() => setOrtho(!ortho)}><Ico d="M3 2.5V13h10.5M3 9.5h3.5V13" /></IconBtn>
                 <IconBtn tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" className={TOG} aria-pressed={showUp} onClick={() => setShowUp(!showUp)}><Ico d="M2 6l6-3 6 3-6 3zM2 10l6 3 6-3" /></IconBtn>
                 <IconBtn tip="Legenda plana" className={TOG} data-pop="leg" aria-pressed={pop === 'leg'} onClick={() => toggle('leg')}><Ico d={I.leg} /></IconBtn>
+                {room.walls.some(w => w.profile?.length) && <IconBtn tip="Odstupanja zidova ×20" aria-label="Prikaži odstupanja zidova uvećano 20 puta" className={cn(TOG, 'w-auto gap-1.5 px-2.5 text-[13px]')}
+                  aria-pressed={fitEx} onClick={() => setFitEx(!fitEx)}><Ico d="M2 10.5c2-3 4 2 6-1s4 1 6-2" />Odstupanja ×20</IconBtn>}
                 <Tip k="editor.tools"><ToolsHelp /></Tip>
               </div>
               {pop === 'leg' && <Legend onClose={() => setPop(null)} />}
@@ -1053,6 +1066,8 @@ function EditorScreen() {
                   <Button size="icon-xs" variant="ghost" aria-label="Zatvori" className="text-muted-foreground" onClick={() => setReplaced(null)}>×</Button>
                 </div>
               )}
+              {fitPlace && fit && <FitPanel project={project} fit={fit} pl={fitPlace} onClose={() => setFitPick(null)}
+                onChoose={(key, s) => change(p => ({ ...p, fit: { ...p.fit, [key]: s } }))} />}
               {sel && inspOpen && mode === 'select' && !partner && (
                 <aside aria-label="Svojstva izabranog" data-pop="insp"
                   className="absolute top-[56px] right-2 z-[28] flex max-h-[calc(100%-124px)] w-[300px] flex-col gap-3 overflow-y-auto rounded-xl border bg-card p-4 text-card-foreground shadow-md max-[900px]:top-auto max-[900px]:bottom-[60px] max-[900px]:left-2 max-[900px]:max-h-[48%] max-[900px]:w-auto">
@@ -1078,6 +1093,7 @@ function EditorScreen() {
                         if (id) { setSel({ kind: project.elements.some(e => e.id === id) ? 'el' : 'obs', id }); setInspOpen(true); setPop(null); }
                       }}>{i.text}</Button>
                     ))}
+                    <FitCheck places={places} materials={fitMat} picked={fitPick} onPick={n => { setSel(null); setFitPick(n); setPop(null); }} />
                     <div className="grid grid-cols-4 gap-1.5">
                       {([['Zidova', String(room.walls.length)], ['Donjih', String(lowers.length)],
                         ['Gornjih', String(project.elements.filter(e => e.kind === 'wall').length)],

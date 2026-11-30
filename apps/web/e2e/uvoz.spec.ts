@@ -45,3 +45,25 @@ test('07: the column is an obstacle; loading asks (units go), replaces the room,
   await page.getByRole('status').getByRole('button', { name: 'Poništi' }).click();
   await expect(page.getByText('D5 · 600')).toBeVisible();
 });
+
+test('after loading: numbered places on the plan, the panel picks a solution, Provera → Montaža lists what it needs', async ({ page }) => {
+  const d = await openImport(page, '08-kombinovano');
+  await d.getByLabel('Izmerena dužina zida A u mm').fill('3200'); // the example's wall A: its units stay
+  await d.getByRole('button', { name: 'Učitaj u prostor' }).click();
+  await page.getByRole('button', { name: 'Da, učitaj u prostor' }).click();
+  await expect(page.getByText('D2 · 800')).toBeVisible();
+  const first = page.getByRole('button', { name: /^Mesto 1: Zid A/ });
+  await first.click();
+  const panel = page.getByRole('complementary', { name: 'Izabrano mesto za montažu' });
+  await expect(panel).toContainText('Ravnost zida A');
+  const choice = panel.getByRole('combobox').first();
+  await choice.click();
+  await page.getByRole('option', { name: 'Silikon' }).click();
+  await expect(choice).toHaveText('Silikon');
+  await page.getByRole('button', { name: /upozorenj/ }).click();
+  const check = page.getByRole('region', { name: 'Montaža' });
+  await expect(check).toContainText(': Silikon');
+  await expect(check).toContainText('Silikon uz zid');
+  await page.getByRole('button', { name: 'Prikaži odstupanja zidova uvećano 20 puta' }).click();
+  await expect(page.getByRole('button', { name: 'Prikaži odstupanja zidova uvećano 20 puta' })).toHaveAttribute('aria-pressed', 'true');
+});

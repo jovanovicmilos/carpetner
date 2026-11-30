@@ -2,8 +2,7 @@
 // hardware, appliances and niches, first-sheet cutting layout, order panel (CSV + Excel + PDF: download, e-mail, Viber / WhatsApp).
 import {
   accessories, edgeCode, edgeTotals, edgeType, cutSheets, format, generateParts, hardware, mergeParts, PRESETS, sheetEstimate, worktops,
-  type CutSheet, type Element, type HardwareLine, type Part,
-} from 'engine';
+  type CutSheet, type Element, type HardwareLine, type Part, fitMaterials, wallFit } from 'engine';
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Badge } from '@/components/ui/badge';
@@ -160,6 +159,7 @@ export function CutList() {
     ...hardwareRows(hw),
     ['Zidna lajsna za radnu ploču + završeci', `${decimal(acc.wallStripMeters, 1)} m`],
     ['Spojnica radne ploče, silikon', `${acc.worktopConnectors} + ${acc.siliconeTubes}`],
+    ...fitMaterials(project, wallFit(project)), // uneven walls: what the fitter's chosen solutions need (Prostor → Montaža)
   ];
 
   return (

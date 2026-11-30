@@ -1,7 +1,7 @@
 // Uneven walls: every room in fixtures/rooms gives exactly its `expected` (tools/make_rooms.py, docs/NERAVNI_ZIDOVI.md §3).
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_FIT, fitRuns, wallFit, type Element, type Project } from '../src';
+import { DEFAULT_FIT, fitMaterials, fitPlaces, fitRuns, wallFit, type Element, type Project } from '../src';
 
 const dir = new URL('../../../fixtures/rooms/', import.meta.url);
 const rooms = readdirSync(dir).filter(f => /^\d\d-.*\.json$/.test(f)).map(f => JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
@@ -57,5 +57,30 @@ describe('wallFit — project shapes', () => {
     p.elements = [{ ...p.elements[0], width: 1200 }, { ...p.elements[0], id: 'X', offset: 2400, width: 1200 }];
     expect(fitRuns(p).map(r => [r.from, r.to])).toEqual([[0, 1200], [2400, 3600]]);
     expect(wallFit(p).warnings.map(w => w.key)).toEqual(['zid:A:base:0', 'zid:A:base:2720']);
+  });
+});
+
+describe('fitPlaces / fitMaterials — 08 as in design/screens/ProstorZidovi', () => {
+  const r = rooms.find(x => x.id === '08-kombinovano');
+  it('five numbered places: two stretches of A (base + wall), the tall end, the corner, the floor', () => {
+    const p = project(r), f = wallFit(p, r.settings), places = fitPlaces(p, f);
+    expect(places.map(x => x.title)).toEqual(['Zid A · 0–2440 mm', 'Zid A · 2730–3200 mm', 'Zid A · 3200–3800 mm', 'Ugao A/B · 91,2° · zid B nije u vertikali', 'Pod duž zida A · pad 7,6 mm']);
+    expect(places[0].sub).toBe('zazor do 10,9 mm · 2,44 m');
+    expect(places[0].chips).toEqual(['donji: Zidna lajsna', 'gornji: Maska (pokrivna lajsna)']);
+    expect(places[3].sub).toBe('zazor spreda 12,6 mm, u vrhu 6,5 mm');
+  });
+  it('materials follow the suggestions, and the fitter\'s choice changes them', () => {
+    const p = project(r), f = wallFit(p, r.settings);
+    expect(fitMaterials(p, f)).toEqual([
+      ['Zidna lajsna za radnu ploču', '2,91 m → 1 × 3 m + 2 kape'],
+      ['Maska (pokrivna lajsna)', '3,51 m'],
+      ['Passe ↔ zid B', 'zazor 12,6 → naruči +20, skrojiti'],
+      ['Sokla zid A', 'skrojiti po podu (8 mm)'],
+    ]);
+    const key = f.warnings.find(w => w.code === 'zid-neravan' && w.band === 'base')!.key;
+    const chosen = { ...p, fit: { [key]: 'silikon' as const } };
+    const rows = fitMaterials(chosen, wallFit(chosen, r.settings));
+    expect(rows[0]).toEqual(['Zidna lajsna za radnu ploču', '0,47 m → 1 × 3 m + 2 kape']);
+    expect(rows).toContainEqual(['Silikon uz zid', '2,44 m → 1 tuba']);
   });
 });

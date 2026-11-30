@@ -26,9 +26,11 @@ export function roomFromImport(imp: RoomImport, project: Project, plumb: Record<
     return !!old && !!now && Math.abs(old.length - now.length) <= 50;
   };
   room.walls = room.walls.map(w => (plumb[w.id] ? { ...w, plumb: plumb[w.id] } : w));
-  room.installations = project.room.installations.filter(i => stays(i.wallId));
+  // `side` was the old wall's; on the imported wall the default (towards the room) is right.
+  const noSide = <T extends { side?: 1 | -1 }>({ side: _, ...x }: T) => x as T;
+  room.installations = project.room.installations.filter(i => stays(i.wallId)).map(noSide);
   if (floor && room.walls[0]) room.floor = [{ wallId: room.walls[0].id, start: 0, end: floor }];
-  return { room, elements: project.elements.filter(e => stays(e.wallId)) };
+  return { room, elements: project.elements.filter(e => stays(e.wallId)).map(noSide) };
 }
 
 export function RoomImportDialog({ open, onOpenChange, project, onLoad }: {
