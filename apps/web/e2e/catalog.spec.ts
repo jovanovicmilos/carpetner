@@ -2,6 +2,7 @@
 // filters, table, inline price and bulk archive work against the server. Needs the local API (skipped otherwise).
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { crc32, deflateSync } from 'node:zlib';
 import { autoMap, parseCsv, rowsToRecords, type ImportSection } from 'engine';
 import { API, apiUp, browserWith, workshopOwner } from './api';
 
@@ -56,7 +57,57 @@ test('Okov: palette by group, warning for roles without a default, filters, tabl
   await expect(page.getByRole('cell', { name: /^Nogica 100 mm podesiva/ })).toBeHidden();
   await page.getByRole('button', { name: 'Arhivirano' }).click();
   await expect(page.getByRole('cell', { name: /^Nogica 100 mm podesiva/ })).toBeVisible();
-  if (process.env.SHOT) { await page.getByRole('button', { name: 'Aktivni' }).click(); await page.getByRole('tab', { name: 'Paleta' }).click(); await page.screenshot({ path: process.env.SHOT }); }
+});
+
+test('item sheet: add with a picture, edit price, make it the default, delete and undo', async ({ browser }) => {
+  const { session, org, auth } = await seeded();
+  const page = await browserWith(browser, session, {}, '/admin/katalog/okov');
+  const items = () => fetch(`${API}/organizations/${org}/catalog?archived=1&category=hardware`, { headers: auth }).then(r => r.json()) as Promise<{ name: string; price: number; images: string[]; isDefault: boolean; role?: string }[]>;
+  await page.getByRole('button', { name: 'Dodaj', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Novi artikal · Okov' });
+  await sheet.getByRole('button', { name: 'Sačuvaj' }).click();
+  await expect(sheet.getByText('Upiši naziv.')).toBeVisible();
+  await sheet.getByLabel('Naziv *').fill('Šarka test 95°');
+  await sheet.getByLabel('Cena po jedinici * (RSD, bez PDV-a)').fill('512,40');
+  await sheet.getByLabel('Ugao otvaranja').fill('95');
+  // A 2×2 PNG: resized / thumbnailed in the browser, uploaded, shown on the card.
+  const chunk = (type: string, data: Buffer) => { const b = Buffer.concat([Buffer.from(type), data]), len = Buffer.alloc(4), crc = Buffer.alloc(4); len.writeUInt32BE(data.length); crc.writeUInt32BE(crc32(b)); return Buffer.concat([len, b, crc]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(2, 0); ihdr.writeUInt32BE(2, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(Buffer.from([0, 200, 60, 20, 200, 60, 20, 0, 40, 120, 80, 40, 120, 80]))), chunk('IEND', Buffer.alloc(0))]);
+  await sheet.locator('input[type=file]').setInputFiles({ name: 'sarka.png', mimeType: 'image/png', buffer: png });
+  await expect(sheet.getByRole('button', { name: 'Glavna slika' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Sačuvaj' }).click();
+  await expect(page.getByRole('status')).toContainText('Dodato: Šarka test 95°');
+  await expect(page.getByRole('button', { name: 'Šarka test 95°' }).locator('img')).toBeVisible();
+  await expect.poll(async () => (await items()).find(i => i.name === 'Šarka test 95°')).toMatchObject({ price: 51240, images: [expect.any(String)] });
+
+  // Edit: role hingeSet + Podrazumevano → the warning no longer names the hinge.
+  await page.getByRole('button', { name: 'Šarka test 95°' }).click();
+  const edit = page.getByRole('dialog', { name: 'Šarka test 95°' });
+  if (process.env.SHOT) { await expect(edit).toBeVisible(); await page.waitForTimeout(600); await page.screenshot({ path: process.env.SHOT }); }
+  await edit.getByRole('combobox', { name: 'Uloga' }).click();
+  await page.getByRole('option', { name: 'Šarka (komplet)' }).click();
+  await edit.getByRole('switch', { name: 'Podrazumevano za ovu ulogu' }).click();
+  await edit.getByRole('button', { name: 'Sačuvaj' }).click();
+  await expect(page.getByText(/Nema podrazumevanog artikla za: Klizači/)).toBeVisible();
+  await expect(page.getByText(/Nema podrazumevanog artikla za: .*Šarka \(komplet\)/)).toBeHidden();
+
+  // Unsaved changes ask before closing.
+  await page.getByRole('button', { name: 'Šarka test 95°' }).click();
+  await edit.getByLabel('Naziv *').fill('Promenjeno');
+  await page.getByRole('dialog', { name: 'Promenjeno' }).getByRole('button', { name: 'Otkaži' }).click(); // the title follows the name
+  await page.getByRole('button', { name: 'Odbaci' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Šarka test 95°' })).toBeVisible();
+
+  // Delete: it has a role → offered archive; "Ipak obriši", then Poništi brings it back.
+  await page.getByRole('button', { name: 'Šarka test 95°' }).click();
+  await edit.getByRole('button', { name: 'Obriši' }).click();
+  await page.getByRole('button', { name: 'Ipak obriši' }).click();
+  await expect(page.getByRole('button', { name: 'Šarka test 95°' })).toBeHidden();
+  await page.getByRole('status').getByRole('button', { name: 'Poništi' }).click();
+  await expect(page.getByRole('button', { name: 'Šarka test 95°' })).toBeVisible();
+  await expect.poll(async () => (await items()).find(i => i.name === 'Šarka test 95°')).toMatchObject({ role: 'hingeSet', isDefault: true, price: 51240 });
 });
 
 test('signed out: the catalogue says it lives on the workshop account', async ({ page }) => {

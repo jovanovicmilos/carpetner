@@ -26,6 +26,7 @@ import {
   useCatalog, type CatalogItem, type SectionKey,
 } from './catalogData';
 import type { PicPath } from './catalogPic';
+import { CatalogItemSheet, emptyDraft, type Draft } from './CatalogItemSheet';
 import { apiFile, ApiError, useSession } from './session';
 import { download } from './ui';
 
@@ -81,8 +82,10 @@ export function CatalogPage() {
   const [q, setQ] = useState(''), [group, setGroup] = useState('all'), [flt, setFlt] = useState<Flt>('all'), [supF, setSupF] = useState('all');
   const [sort, setSort] = useState<Sort>('naziv'), [view, setView] = useState<'paleta' | 'tabela'>('paleta'), [chk, setChk] = useState<Set<string>>(new Set());
   const [pct, setPct] = useState(''), [askDel, setAskDel] = useState(false), [notice, setNotice] = useState('');
+  const [sheet, setSheet] = useState<Draft | null>(null), [toast, setToast] = useState<{ text: string; undo?: () => Promise<unknown> } | null>(null);
+  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { void loadCatalog(); }, [session?.user._id, workshops[0]?.id]);
-  useEffect(() => { setQ(''); setGroup('all'); setFlt('all'); setSupF('all'); setChk(new Set()); setNotice(''); }, [section]);
+  useEffect(() => { setQ(''); setGroup('all'); setFlt('all'); setSupF('all'); setChk(new Set()); setNotice(''); setSheet(null); }, [section]);
 
   const sec = (meta?.[0] ?? 'okov') as SectionKey, category = meta?.[3] ?? '';
   const supName = useMemo(() => new Map(suppliers.map(s => [s.id, s.name])), [suppliers]);
@@ -129,8 +132,7 @@ export function CatalogPage() {
   const card = (i: CatalogItem) => {
     const on = chk.has(i.id), sup = supName.get(mainSupplier(i)?.supplierId ?? '');
     return (
-      // shortcut: click selects until the add / edit sheet lands (next sub-step), then it opens the item.
-      <div key={i.id} role="button" tabIndex={0} aria-pressed={on} onClick={() => toggle(i.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i.id); } }} className={cn('group relative flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-solid border-border bg-white text-left transition-[box-shadow,border-color] hover:border-[#BDB5A6] hover:shadow-[0_4px_12px_rgba(28,27,25,0.08)] focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_rgba(46,107,78,0.3)] focus-visible:outline-none',
+      <div key={i.id} role="button" tabIndex={0} aria-label={i.name} onClick={() => setSheet(i)} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSheet(i); } }} className={cn('group relative flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-solid border-border bg-white text-left transition-[box-shadow,border-color] hover:border-[#BDB5A6] hover:shadow-[0_4px_12px_rgba(28,27,25,0.08)] focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_rgba(46,107,78,0.3)] focus-visible:outline-none',
         on && 'border-primary shadow-[0_0_0_3px_rgba(46,107,78,0.25)]')}>
         <div className="relative aspect-[4/3] border-0 border-b border-solid border-[#EFEBE4] bg-[#F7F5F0]">
           <Picture item={i} items={all} label={i.name} className="size-full" />
@@ -170,7 +172,7 @@ export function CatalogPage() {
             <DropdownMenuItem onSelect={() => void exportAs('xlsx')}>Excel (.xlsx)</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button disabled title="Dodavanje stiže u sledećem koraku"><Plus />Dodaj</Button>
+        <Button disabled={!org} onClick={() => setSheet(emptyDraft(sec, category))}><Plus />Dodaj</Button>
       </div>
 
       {!session || (loaded && !org) ? (
@@ -231,7 +233,7 @@ export function CatalogPage() {
                 <TableRow key={i.id} data-state={chk.has(i.id) ? 'selected' : undefined}>
                   <TableCell><Checkbox checked={chk.has(i.id)} onCheckedChange={() => toggle(i.id)} aria-label={`Izaberi ${i.name}`} /></TableCell>
                   <TableCell className="px-1.5 py-1"><Picture item={i} items={all} className="h-9 w-12 rounded border border-solid border-[#EFEBE4] bg-[#F7F5F0]" /></TableCell>
-                  <TableCell><span className="font-medium">{i.name}</span><div className="font-mono text-[12.5px] text-[#8A8378]">{i.code}</div></TableCell>
+                  <TableCell><Button variant="link" className="h-auto p-0 text-[13.5px] font-medium text-foreground" onClick={() => setSheet(i)}>{i.name}</Button><div className="font-mono text-[12.5px] text-[#8A8378]">{i.code}</div></TableCell>
                   <TableCell>{i.maker}</TableCell><TableCell>{groupTitle(sec, groupOf(sec, i))}</TableCell>
                   <TableCell>{i.isDefault && i.role && <Badge className="rounded-full bg-[#1F2B24] px-[7px] py-px text-[11.5px] text-white">{roleT(i.role)}</Badge>}</TableCell>
                   <TableCell>{supName.get(mainSupplier(i)?.supplierId ?? '')}</TableCell>
@@ -281,6 +283,15 @@ export function CatalogPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <CatalogItemSheet sec={sec} secTitle={meta[1]} draft={sheet} onClose={() => setSheet(null)} onSaved={(text, undo) => setToast({ text, undo })}
+        picture={(images, d, cls) => <Picture item={{ ...d, id: d.id ?? '', updatedAt: '', images }} items={all} className={cls} />} />
+      {toast && (
+        <div role="status" className="fixed bottom-6 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3.5 rounded-lg bg-[#1F2B24] py-2.5 pr-3 pl-4 text-[14px] text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
+          {toast.text}
+          {toast.undo && <Button variant="link" className="h-auto p-0 font-semibold text-[#8CC5A2]" onClick={() => { const u = toast.undo!; setToast(null); void u().catch(() => setNotice('Poništavanje nije uspelo — proveri vezu.')); }}>Poništi</Button>}
+          <Button variant="ghost" size="icon-xs" aria-label="Zatvori" className="text-[#BDB6AA] hover:bg-[#2A3A31] hover:text-white" onClick={() => setToast(null)}><X /></Button>
+        </div>
+      )}
     </AdminLayout>
   );
 }
