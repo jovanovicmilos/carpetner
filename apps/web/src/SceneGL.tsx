@@ -31,7 +31,7 @@ const LAYER: Record<Mat3, keyof Layers> = {
 const QUADS = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]];
 
 /** Box → geometry in meters (plan x, y, z up → three x, z, y), with per-face UVs in meters, u along the longer edge (grain). */
-function geometry(b: Box3, sills: number[] = []) {
+function geometry(b: Box3, sills: number[] = [], cutColour = WALL_CUT) {
   const v = b.corners.map(([x, y, z]) => new THREE.Vector3(x / 1000, z / 1000, y / 1000));
   const mid = v.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(v.length);
   const pos: number[] = [], uv: number[] = [];
@@ -53,12 +53,30 @@ function geometry(b: Box3, sills: number[] = []) {
   if (b.mat === 'zid') {
     const n = g.getAttribute('normal'), top = Math.max(...b.corners.map(c => c[2])), cut = !sills.some(s => Math.abs(s - top) < 1);
     const col: number[] = [];
-    for (let i = 0; i < n.count; i++) col.push(...(cut && n.getY(i) > 0.5 ? WALL_CUT : [1, 1, 1]));
+    for (let i = 0; i < n.count; i++) col.push(...(cut && n.getY(i) > 0.5 ? cutColour : [1, 1, 1]));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   }
   return g;
 }
 const WALL_CUT = new THREE.Color('#5A5650').toArray() as [number, number, number]; // linear already (colour management)
+/** Realistic view: the cut is light, like a presentation model (user's example picture, 2026-11-30). */
+const WALL_CUT_REAL = new THREE.Color('#ECE9E3').toArray() as [number, number, number];
+
+/**
+ * Realistic view: the room stands on a slab of its floor, 30 cm wider than the walls and 10 cm thick, like a presentation
+ * model; under the engine's floor (top at -20 mm).
+ */
+function slabGeometry(walls: THREE.BufferGeometry[]) {
+  const bb = new THREE.Box3();
+  for (const g of walls) { g.computeBoundingBox(); bb.union(g.boundingBox!); }
+  if (bb.isEmpty()) return null;
+  const m = 0.3, w = bb.max.x - bb.min.x + 2 * m, d = bb.max.z - bb.min.z + 2 * m;
+  const g = new RoundedBoxGeometry(w, 0.1, d, 2, 0.004);
+  const uv = g.getAttribute('uv'), pos = g.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) + w / 2, pos.getZ(i) + d / 2); // meters, as the floor
+  g.translate((bb.min.x + bb.max.x) / 2, -0.07, (bb.min.z + bb.max.z) / 2);
+  return g;
+}
 
 /**
  * Realistic view: a board as a box with its edges rounded by 1.5 mm, so they catch the light like a real edge band (sharp
@@ -192,13 +210,15 @@ export async function renderStill(project: Project, pal: Palette, width = 1600, 
   const mats = realMaterials(pal);
   await applyLooks(mats, project, useLooks.getState().looks);
   const parts = sceneBoxes(project, 38, 600, true).map(b => {
-    const mesh = new THREE.Mesh(rounded(b) ?? geometry(b, project.room.openings.map(o => o.sill)), mats[b.mat]);
+    const mesh = new THREE.Mesh(rounded(b) ?? geometry(b, project.room.openings.map(o => o.sill), WALL_CUT_REAL), mats[b.mat]);
     mesh.castShadow = b.mat !== 'zid' && b.mat !== 'pod' && b.mat !== 'staklo'; mesh.receiveShadow = b.mat !== 'staklo';
     scene.add(mesh);
     return { b, mesh };
   });
   const apps = applianceSpots(project).map(sp => applianceObject(sp, useWorkshop.getState().applianceFinish, pal.sink));
   apps.forEach(o => scene.add(o));
+  const slab = slabGeometry(parts.filter(p => p.b.mat === 'zid').map(p => p.mesh.geometry));
+  if (slab) { const m = new THREE.Mesh(slab, mats.pod); m.receiveShadow = true; scene.add(m); }
   const box = new THREE.Box3();
   for (const p of parts) if (p.b.mat !== 'zid' && p.b.mat !== 'pod' && p.b.mat !== 'prepreka') box.expandByObject(p.mesh);
   const c = box.getCenter(new THREE.Vector3()), off = camOffset('iso', box.getSize(new THREE.Vector3()).length() * 1.15);
@@ -214,7 +234,7 @@ export async function renderStill(project: Project, pal: Palette, width = 1600, 
   }
   renderer.render(scene, camera);
   const png = renderer.domElement.toDataURL('image/png');
-  parts.forEach(p => p.mesh.geometry.dispose()); apps.forEach(disposeObject);
+  parts.forEach(p => p.mesh.geometry.dispose()); slab?.dispose(); apps.forEach(disposeObject);
   Object.values(mats).forEach(m => { m.map?.dispose(); m.dispose(); });
   scene.environment.dispose(); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss();
   return png;
@@ -452,7 +472,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
     const boxes = sceneBoxes(project, 38, 600, !!real, true).filter(b => !(noPlinth && b.plinth)), ex = explodeBoxes(boxes, full);
     const off = boxes.map((b, i) => { const [dx, dy, dz] = ex[i].corners[0].map((v, k) => v - b.corners[0][k]); return new THREE.Vector3(dx / 1000, dz / 1000, dy / 1000); });
     const moves = motions(boxes, off);
-    return { moves, parts: boxes.map((b, i) => ({ b, g: (real && rounded(b)) || geometry(b, project.room.openings.map(o => o.sill)), el: project.elements.find(e => e.label === b.node), off: off[i] })) };
+    return { moves, parts: boxes.map((b, i) => ({ b, g: (real && rounded(b)) || geometry(b, project.room.openings.map(o => o.sill), real ? WALL_CUT_REAL : WALL_CUT), el: project.elements.find(e => e.label === b.node), off: off[i] })) };
   }, [project, real, full, noPlinth]);
   const moving = useRef<(THREE.Object3D | null)[]>([]);
   const mats = useMemo(() => (real ? realMaterials(real) : null), [real]);
@@ -473,6 +493,8 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
     return { bounds: bb, focus: explodable ? { a: ca, d: b.getCenter(new THREE.Vector3()).sub(ca) } : undefined };
   }, [parts, explodable]);
   useEffect(() => () => parts.forEach(p => p.g.dispose()), [parts]);
+  const slab = useMemo(() => (real ? slabGeometry(parts.filter(p => p.b.mat === 'zid').map(p => p.g)) : null), [parts, real]);
+  useEffect(() => () => slab?.dispose(), [slab]);
   // The picked element's card sits over the middle of its top (user 2026-11-22: which unit it is, its size, front).
   const picked = sel ? project.elements.find(e => e.id === sel) : undefined;
   // A clicked wall shows its card too (user 2026-11-22: "Zid A ili Zid B"); local to the 3D view.
@@ -527,7 +549,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
   return (
     <Canvas className="absolute inset-0 touch-none" shadows={!!real && !LOW} gl={{ preserveDrawingBuffer: true, antialias: true, alpha: still?.bg === null, toneMapping: THREE.NeutralToneMapping }} dpr={LOW ? [1, 1.5] : [1, 2]}
       camera={{ fov: real || still ? 35 : 40, near: 0.05, far: 200 }} onPointerMissed={() => { onSel(null); onPart?.(null); setWallSel(null); setTopSel(null); }}>
-      {still?.bg !== null && <color attach="background" args={[still?.bg ?? (night ? '#2B2A30' : '#E9E6DF')]} />}
+      {still?.bg !== null && <color attach="background" args={[still?.bg ?? (night ? '#2B2A30' : real ? '#F4F2EE' : '#E9E6DF')]} />}
       {real ? <>
         <ambientLight intensity={night ? 0.1 : 0.05} />
         <directionalLight position={[-2.5, 7, 4]} intensity={night ? 0.5 : 2.4} color={night ? '#FFD6A8' : '#FFF6EA'} castShadow
@@ -546,6 +568,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
       </>}
       {/* Both views: walls are solid; the ones between the camera and the room hide while orbiting (doll house). */}
       <DollHouse walls={walls} />
+      {slab && mats && layers.walls && <mesh geometry={slab} material={mats.pod} receiveShadow />}
       <Motions explode={!!explode} open={!!open} instant={!!still} parts={moves} refs={moving} focus={focus} />
       {parts.map((p, n) => ({ ...p, n })).filter(({ b, el }) => layers[el && b.mat === 'staklo' ? 'fronts' : LAYER[b.mat]]).map(({ b, g, el, n }, i) => {
         // Fronts tint when picked / over the ceiling; a vitrina's frame and glass ('aparat', 'staklo') with them.
@@ -630,7 +653,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
         <Bloom luminanceThreshold={1} mipmapBlur intensity={night ? 0.8 : 0} />
       </EffectComposer>}
       {!still && <OrbitControls makeDefault />}
-      <Rig cam={cam} camKey={camKey} box={bounds} target={focus?.a} far={still?.far ?? far ?? (explodable ? 1.3 : 1)} />
+      <Rig cam={cam} camKey={camKey} box={bounds} target={focus?.a} far={still?.far ?? far ?? (explodable ? 1.3 : real ? 1.2 : 1)} /* realistic: the whole model with its slab */ />
       {still?.onCamera && <CamReport bounds={bounds} on={still.onCamera} />}
     </Canvas>
   );
