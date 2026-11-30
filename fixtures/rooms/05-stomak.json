@@ -1,0 +1,370 @@
+{
+ "id": "05-stomak",
+ "name": "Zid sa stomakom (+12 mm)",
+ "about": "Zid A je izbočen 12 mm u sredini. Elementi stoje na najisturenijoj tački: na krajevima zazor 12 mm.",
+ "style": "cad",
+ "units": "mm",
+ "height": 2600,
+ "settings": {
+  "ignore": 2,
+  "silikon": 4,
+  "lajsna": 15,
+  "skrojiti": 40,
+  "angleTol": 0.3,
+  "legAdjust": 25,
+  "soklaScribe": 3,
+  "scribeAllowance": 20
+ },
+ "walls": [
+  {
+   "id": "A",
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    3600,
+    0
+   ],
+   "length": 3600,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [
+    {
+     "at": 0,
+     "dev": 0.0
+    },
+    {
+     "at": 100,
+     "dev": 1.0
+    },
+    {
+     "at": 200,
+     "dev": 2.1
+    },
+    {
+     "at": 300,
+     "dev": 3.1
+    },
+    {
+     "at": 400,
+     "dev": 4.1
+    },
+    {
+     "at": 500,
+     "dev": 5.1
+    },
+    {
+     "at": 600,
+     "dev": 6.0
+    },
+    {
+     "at": 700,
+     "dev": 6.9
+    },
+    {
+     "at": 800,
+     "dev": 7.7
+    },
+    {
+     "at": 900,
+     "dev": 8.5
+    },
+    {
+     "at": 1000,
+     "dev": 9.2
+    },
+    {
+     "at": 1100,
+     "dev": 9.8
+    },
+    {
+     "at": 1200,
+     "dev": 10.4
+    },
+    {
+     "at": 1300,
+     "dev": 10.9
+    },
+    {
+     "at": 1400,
+     "dev": 11.3
+    },
+    {
+     "at": 1500,
+     "dev": 11.6
+    },
+    {
+     "at": 1600,
+     "dev": 11.8
+    },
+    {
+     "at": 1700,
+     "dev": 12.0
+    },
+    {
+     "at": 1800,
+     "dev": 12.0
+    },
+    {
+     "at": 1900,
+     "dev": 12.0
+    },
+    {
+     "at": 2000,
+     "dev": 11.8
+    },
+    {
+     "at": 2100,
+     "dev": 11.6
+    },
+    {
+     "at": 2200,
+     "dev": 11.3
+    },
+    {
+     "at": 2300,
+     "dev": 10.9
+    },
+    {
+     "at": 2400,
+     "dev": 10.4
+    },
+    {
+     "at": 2500,
+     "dev": 9.8
+    },
+    {
+     "at": 2600,
+     "dev": 9.2
+    },
+    {
+     "at": 2700,
+     "dev": 8.5
+    },
+    {
+     "at": 2800,
+     "dev": 7.7
+    },
+    {
+     "at": 2900,
+     "dev": 6.9
+    },
+    {
+     "at": 3000,
+     "dev": 6.0
+    },
+    {
+     "at": 3100,
+     "dev": 5.1
+    },
+    {
+     "at": 3200,
+     "dev": 4.1
+    },
+    {
+     "at": 3300,
+     "dev": 3.1
+    },
+    {
+     "at": 3400,
+     "dev": 2.1
+    },
+    {
+     "at": 3500,
+     "dev": 1.0
+    },
+    {
+     "at": 3600,
+     "dev": 0.0
+    }
+   ],
+   "flatness": 12.0
+  },
+  {
+   "id": "B",
+   "a": [
+    3600,
+    0
+   ],
+   "b": [
+    3600,
+    3000
+   ],
+   "length": 3000,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "C",
+   "a": [
+    3600,
+    3000
+   ],
+   "b": [
+    0,
+    3000
+   ],
+   "length": 3600,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "D",
+   "a": [
+    0,
+    3000
+   ],
+   "b": [
+    0,
+    0
+   ],
+   "length": 3000,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  }
+ ],
+ "openings": [
+  {
+   "wall": "D",
+   "kind": "door",
+   "offset": 1900,
+   "width": 800,
+   "height": 2050,
+   "sill": 0
+  }
+ ],
+ "floor": null,
+ "runs": [
+  {
+   "wall": "A",
+   "band": "base",
+   "from": 0,
+   "to": 3600
+  },
+  {
+   "wall": "A",
+   "band": "wall",
+   "from": 0,
+   "to": 3600
+  }
+ ],
+ "detect": null,
+ "notInDxf": "plumb and floor are not in a 2D DXF: entered in the import step (Merenja) or from a 3D scan",
+ "tolerance": 0.5,
+ "expected": {
+  "runs": [
+   {
+    "wall": "A",
+    "band": "base",
+    "from": 0,
+    "to": 3600,
+    "offset": 12.0,
+    "maxGap": 12.0,
+    "strips": [
+     {
+      "from": 0,
+      "to": 1120,
+      "maxGap": 12.0,
+      "solution": "lajsna"
+     },
+     {
+      "from": 2480,
+      "to": 3600,
+      "maxGap": 12.0,
+      "solution": "lajsna"
+     }
+    ]
+   },
+   {
+    "wall": "A",
+    "band": "wall",
+    "from": 0,
+    "to": 3600,
+    "offset": 12.0,
+    "maxGap": 12.0,
+    "strips": [
+     {
+      "from": 0,
+      "to": 1120,
+      "maxGap": 12.0,
+      "solution": "maska"
+     },
+     {
+      "from": 2480,
+      "to": 3600,
+      "maxGap": 12.0,
+      "solution": "maska"
+     }
+    ]
+   }
+  ],
+  "corners": [
+   {
+    "between": [
+     "D",
+     "A"
+    ],
+    "angle": 90.0,
+    "deviation": 0.0
+   },
+   {
+    "between": [
+     "A",
+     "B"
+    ],
+    "angle": 90.0,
+    "deviation": 0.0
+   }
+  ],
+  "floor": [],
+  "warnings": [
+   {
+    "code": "zid-neravan",
+    "wall": "A",
+    "band": "base",
+    "from": 0,
+    "to": 1120,
+    "maxGap": 12.0,
+    "solution": "lajsna"
+   },
+   {
+    "code": "zid-neravan",
+    "wall": "A",
+    "band": "base",
+    "from": 2480,
+    "to": 3600,
+    "maxGap": 12.0,
+    "solution": "lajsna"
+   },
+   {
+    "code": "zid-neravan",
+    "wall": "A",
+    "band": "wall",
+    "from": 0,
+    "to": 1120,
+    "maxGap": 12.0,
+    "solution": "maska"
+   },
+   {
+    "code": "zid-neravan",
+    "wall": "A",
+    "band": "wall",
+    "from": 2480,
+    "to": 3600,
+    "maxGap": 12.0,
+    "solution": "maska"
+   }
+  ]
+ }
+}

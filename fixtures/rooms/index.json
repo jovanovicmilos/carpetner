@@ -1,0 +1,62 @@
+[
+ {
+  "id": "01-pravougaona",
+  "name": "Pravougaona, prava",
+  "style": "cad",
+  "warnings": 0
+ },
+ {
+  "id": "02-ugao-87",
+  "name": "Oštar ugao 87°",
+  "style": "cad",
+  "warnings": 1
+ },
+ {
+  "id": "03-ugao-93",
+  "name": "Tupi ugao 93°",
+  "style": "cad",
+  "warnings": 1
+ },
+ {
+  "id": "04-trapez",
+  "name": "Trapez (92° / 88,5°)",
+  "style": "cad",
+  "warnings": 2
+ },
+ {
+  "id": "05-stomak",
+  "name": "Zid sa stomakom (+12 mm)",
+  "style": "cad",
+  "warnings": 4
+ },
+ {
+  "id": "06-udubljen",
+  "name": "Udubljen zid (−9 mm)",
+  "style": "cad",
+  "warnings": 2
+ },
+ {
+  "id": "07-stub-nisa",
+  "name": "Stub i niša",
+  "style": "cad",
+  "warnings": 0
+ },
+ {
+  "id": "08-kombinovano",
+  "name": "Stvarna kuhinja (sve zajedno)",
+  "style": "cad",
+  "warnings": 8
+ },
+ {
+  "id": "09-skener",
+  "name": "Ista kuhinja, izvoz sa skenera",
+  "style": "skener",
+  "warnings": 8
+ },
+ {
+  "id": "10-arhitekta",
+  "name": "Plan arhitekte (idealan)",
+  "style": "arhitekta",
+  "warnings": 0
+ }
+]

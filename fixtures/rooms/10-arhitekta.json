@@ -1,0 +1,151 @@
+{
+ "id": "10-arhitekta",
+ "name": "Plan arhitekte (idealan)",
+ "about": "Plan stana: dvostruke linije zidova, vrata sa lukom, prozori, kote, nameštaj i susedna soba. Korisnik bira prostoriju klikom; nameštaj i tekst se ne uvoze.",
+ "style": "arhitekta",
+ "units": "mm",
+ "height": 2600,
+ "settings": {
+  "ignore": 2,
+  "silikon": 4,
+  "lajsna": 15,
+  "skrojiti": 40,
+  "angleTol": 0.3,
+  "legAdjust": 25,
+  "soklaScribe": 3,
+  "scribeAllowance": 20
+ },
+ "walls": [
+  {
+   "id": "A",
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    3600,
+    0
+   ],
+   "length": 3600,
+   "thickness": 250,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "B",
+   "a": [
+    3600,
+    0
+   ],
+   "b": [
+    3600,
+    3000
+   ],
+   "length": 3000,
+   "thickness": 250,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "C",
+   "a": [
+    3600,
+    3000
+   ],
+   "b": [
+    0,
+    3000
+   ],
+   "length": 3600,
+   "thickness": 250,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "D",
+   "a": [
+    0,
+    3000
+   ],
+   "b": [
+    0,
+    0
+   ],
+   "length": 3000,
+   "thickness": 120,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  }
+ ],
+ "openings": [
+  {
+   "wall": "B",
+   "kind": "window",
+   "offset": 900,
+   "width": 1400,
+   "height": 1400,
+   "sill": 900
+  },
+  {
+   "wall": "D",
+   "kind": "door",
+   "offset": 1900,
+   "width": 800,
+   "height": 2050,
+   "sill": 0
+  }
+ ],
+ "floor": null,
+ "runs": [
+  {
+   "wall": "A",
+   "band": "base",
+   "from": 0,
+   "to": 3600
+  }
+ ],
+ "detect": null,
+ "notInDxf": "plumb and floor are not in a 2D DXF: entered in the import step (Merenja) or from a 3D scan",
+ "tolerance": 0.5,
+ "expected": {
+  "runs": [
+   {
+    "wall": "A",
+    "band": "base",
+    "from": 0,
+    "to": 3600,
+    "offset": 0.0,
+    "maxGap": 0.0,
+    "strips": []
+   }
+  ],
+  "corners": [
+   {
+    "between": [
+     "D",
+     "A"
+    ],
+    "angle": 90.0,
+    "deviation": 0.0
+   },
+   {
+    "between": [
+     "A",
+     "B"
+    ],
+    "angle": 90.0,
+    "deviation": 0.0
+   }
+  ],
+  "floor": [],
+  "warnings": []
+ }
+}

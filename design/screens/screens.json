@@ -334,5 +334,21 @@
   "w": 1440,
   "h": 900,
   "data": "Zaglavlje sajta: gost (Prijava + Napravi svoju kuhinju), prijavljen kupac (Moje kuhinje + broj, avatar sa menijem: Moje kuhinje, Podešavanja naloga, Plaćanja i računi, Odjava), član radionice (Projekti + avatar)."
+ },
+ {
+  "file": "UvozProstora.html",
+  "png": "UvozProstora.png",
+  "title": "Uvoz prostora · DXF / skener, skica pre učitavanja",
+  "w": 1440,
+  "h": 920,
+  "data": "Dijalog nad Prostorom (2026-11-30, docs/NERAVNI_ZIDOVI.md §5): levo skica pre učitavanja (Crtež · Prepoznato · Odstupanja ×20) + tabela zidova (dužina, ugao, ravnost, visak); desno 1 Datoteka + kontrolna mera, 2 Slojevi (Zidovi / Otvori / Ne uvozi), 3 Zidovi (zadrži oblik / ispravi), 4 Merenja kojih nema u crtežu (visak, pod). Čipovi 01–10 = fixtures/rooms (podrazumevano 08). shadcn: Dialog, Tabs, Button, Input, Table, Tooltip, Alert."
+ },
+ {
+  "file": "ProstorZidovi.html",
+  "png": "ProstorZidovi.png",
+  "title": "Prostor · neravni zidovi, lajsne i montaža",
+  "w": 1440,
+  "h": 920,
+  "data": "Prostor posle uvoza 08-kombinovano (docs/NERAVNI_ZIDOVI.md §4): numerisana mesta za montažu na planu (zazor uz zid, ugao, pod), alat „Odstupanja ×20“, panel izabranog mesta sa grafikonom ravnosti zida i Select rešenja po pojasu (predlog označen), kartica Provera „N mesta za montažu“ + „Za montažu“ (lajsna, maska, silikon, passe, sokla — iz izbora). shadcn: Select, Button, Card, Tooltip."
  }
 ]

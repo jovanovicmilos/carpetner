@@ -1,0 +1,191 @@
+{
+ "id": "03-ugao-93",
+ "name": "Tupi ugao 93°",
+ "about": "Ugao A/B je 93°: isto kao 02, ugao otvoren — trougao iza ugaonog elementa.",
+ "style": "cad",
+ "units": "mm",
+ "height": 2600,
+ "settings": {
+  "ignore": 2,
+  "silikon": 4,
+  "lajsna": 15,
+  "skrojiti": 40,
+  "angleTol": 0.3,
+  "legAdjust": 25,
+  "soklaScribe": 3,
+  "scribeAllowance": 20
+ },
+ "walls": [
+  {
+   "id": "A",
+   "a": [
+    0.0,
+    0.0
+   ],
+   "b": [
+    3600,
+    0.0
+   ],
+   "length": 3600,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "B",
+   "a": [
+    3600,
+    0.0
+   ],
+   "b": [
+    3757.0,
+    2995.9
+   ],
+   "length": 3000,
+   "thickness": 200,
+   "angleAtStart": 93.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "C",
+   "a": [
+    3757.0,
+    2995.9
+   ],
+   "b": [
+    0.0,
+    3000.0
+   ],
+   "length": 3757,
+   "thickness": 200,
+   "angleAtStart": 87.1,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "D",
+   "a": [
+    0.0,
+    3000.0
+   ],
+   "b": [
+    0.0,
+    0.0
+   ],
+   "length": 3000,
+   "thickness": 200,
+   "angleAtStart": 89.9,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  }
+ ],
+ "openings": [
+  {
+   "wall": "D",
+   "kind": "door",
+   "offset": 1900,
+   "width": 800,
+   "height": 2050,
+   "sill": 0
+  }
+ ],
+ "floor": null,
+ "runs": [
+  {
+   "wall": "A",
+   "band": "base",
+   "from": 0,
+   "to": 3600
+  },
+  {
+   "wall": "B",
+   "band": "base",
+   "from": 0,
+   "to": 1800
+  },
+  {
+   "wall": "A",
+   "band": "wall",
+   "from": 0,
+   "to": 3600
+  }
+ ],
+ "detect": null,
+ "notInDxf": "plumb and floor are not in a 2D DXF: entered in the import step (Merenja) or from a 3D scan",
+ "tolerance": 0.5,
+ "expected": {
+  "runs": [
+   {
+    "wall": "A",
+    "band": "base",
+    "from": 0,
+    "to": 3600,
+    "offset": 0.0,
+    "maxGap": 0.0,
+    "strips": []
+   },
+   {
+    "wall": "B",
+    "band": "base",
+    "from": 0,
+    "to": 1800,
+    "offset": 0.0,
+    "maxGap": 0.0,
+    "strips": []
+   },
+   {
+    "wall": "A",
+    "band": "wall",
+    "from": 0,
+    "to": 3600,
+    "offset": 0.0,
+    "maxGap": 0.0,
+    "strips": []
+   }
+  ],
+  "corners": [
+   {
+    "between": [
+     "D",
+     "A"
+    ],
+    "angle": 90.0,
+    "deviation": 0.0
+   },
+   {
+    "between": [
+     "A",
+     "B"
+    ],
+    "angle": 93.0,
+    "deviation": 3.0,
+    "gapAtDepth": 31.4,
+    "depth": 600,
+    "kind": "tupi",
+    "worktop": {
+     "joint": "kosi spoj",
+     "cut": 46.5
+    },
+    "solution": "ugaoni element upija razliku; spoj radnih ploča pod uglom"
+   }
+  ],
+  "floor": [],
+  "warnings": [
+   {
+    "code": "ugao-nije-90",
+    "between": [
+     "A",
+     "B"
+    ],
+    "angle": 93.0,
+    "gapAtDepth": 31.4
+   }
+  ]
+ }
+}

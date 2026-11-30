@@ -1,0 +1,468 @@
+{
+ "id": "09-skener",
+ "name": "Ista kuhinja, izvoz sa skenera",
+ "about": "Isti prostor kao 08, kako ga daje laserski skener: jedna polilinija, tačka na 50 mm, šum ±1,5 mm, vrata kao prekid. Rezultat mora biti isti kao 08 u granici ±2 mm.",
+ "style": "skener",
+ "units": "mm",
+ "height": 2600,
+ "settings": {
+  "ignore": 2,
+  "silikon": 4,
+  "lajsna": 15,
+  "skrojiti": 40,
+  "angleTol": 0.3,
+  "legAdjust": 25,
+  "soklaScribe": 3,
+  "scribeAllowance": 20
+ },
+ "walls": [
+  {
+   "id": "A",
+   "a": [
+    0.0,
+    0.0
+   ],
+   "b": [
+    3800,
+    0.0
+   ],
+   "length": 3800,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [
+    {
+     "at": 0,
+     "dev": 0.0
+    },
+    {
+     "at": 100,
+     "dev": 0.6
+    },
+    {
+     "at": 200,
+     "dev": 1.2
+    },
+    {
+     "at": 300,
+     "dev": 1.7
+    },
+    {
+     "at": 400,
+     "dev": 2.3
+    },
+    {
+     "at": 500,
+     "dev": 2.8
+    },
+    {
+     "at": 600,
+     "dev": 3.3
+    },
+    {
+     "at": 700,
+     "dev": 3.8
+    },
+    {
+     "at": 800,
+     "dev": 4.3
+    },
+    {
+     "at": 900,
+     "dev": 4.7
+    },
+    {
+     "at": 1000,
+     "dev": 5.2
+    },
+    {
+     "at": 1100,
+     "dev": 5.5
+    },
+    {
+     "at": 1200,
+     "dev": 5.9
+    },
+    {
+     "at": 1300,
+     "dev": 6.2
+    },
+    {
+     "at": 1400,
+     "dev": 6.4
+    },
+    {
+     "at": 1500,
+     "dev": 6.6
+    },
+    {
+     "at": 1600,
+     "dev": 6.8
+    },
+    {
+     "at": 1700,
+     "dev": 6.9
+    },
+    {
+     "at": 1800,
+     "dev": 7.0
+    },
+    {
+     "at": 1900,
+     "dev": 7.0
+    },
+    {
+     "at": 2000,
+     "dev": 7.0
+    },
+    {
+     "at": 2100,
+     "dev": 6.9
+    },
+    {
+     "at": 2200,
+     "dev": 6.8
+    },
+    {
+     "at": 2300,
+     "dev": 6.6
+    },
+    {
+     "at": 2400,
+     "dev": 8.0
+    },
+    {
+     "at": 2500,
+     "dev": 10.2
+    },
+    {
+     "at": 2600,
+     "dev": 10.9
+    },
+    {
+     "at": 2700,
+     "dev": 9.6
+    },
+    {
+     "at": 2800,
+     "dev": 6.7
+    },
+    {
+     "at": 2900,
+     "dev": 4.7
+    },
+    {
+     "at": 3000,
+     "dev": 4.3
+    },
+    {
+     "at": 3100,
+     "dev": 3.8
+    },
+    {
+     "at": 3200,
+     "dev": 3.3
+    },
+    {
+     "at": 3300,
+     "dev": 2.8
+    },
+    {
+     "at": 3400,
+     "dev": 2.3
+    },
+    {
+     "at": 3500,
+     "dev": 1.7
+    },
+    {
+     "at": 3600,
+     "dev": 1.2
+    },
+    {
+     "at": 3700,
+     "dev": 0.6
+    },
+    {
+     "at": 3800,
+     "dev": 0.0
+    }
+   ],
+   "flatness": 10.9
+  },
+  {
+   "id": "B",
+   "a": [
+    3800,
+    0.0
+   ],
+   "b": [
+    3867.0,
+    3199.3
+   ],
+   "length": 3200,
+   "thickness": 200,
+   "angleAtStart": 91.2,
+   "plumb": 8,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "C",
+   "a": [
+    3867.0,
+    3199.3
+   ],
+   "b": [
+    0.0,
+    3200.0
+   ],
+   "length": 3867,
+   "thickness": 200,
+   "angleAtStart": 88.8,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "D",
+   "a": [
+    0.0,
+    3200.0
+   ],
+   "b": [
+    0.0,
+    0.0
+   ],
+   "length": 3200,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  }
+ ],
+ "openings": [
+  {
+   "wall": "C",
+   "kind": "window",
+   "offset": 900,
+   "width": 1200,
+   "height": 1400,
+   "sill": 950
+  },
+  {
+   "wall": "D",
+   "kind": "door",
+   "offset": 2100,
+   "width": 900,
+   "height": 2050,
+   "sill": 0
+  }
+ ],
+ "floor": {
+  "wall": "A",
+  "start": 0,
+  "end": -9
+ },
+ "runs": [
+  {
+   "wall": "A",
+   "band": "base",
+   "from": 0,
+   "to": 3200
+  },
+  {
+   "wall": "A",
+   "band": "tall",
+   "from": 3200,
+   "to": 3800
+  },
+  {
+   "wall": "A",
+   "band": "wall",
+   "from": 0,
+   "to": 3200
+  }
+ ],
+ "detect": null,
+ "notInDxf": "plumb and floor are not in a 2D DXF: entered in the import step (Merenja) or from a 3D scan",
+ "tolerance": 2,
+ "expected": {
+  "runs": [
+   {
+    "wall": "A",
+    "band": "base",
+    "from": 0,
+    "to": 3200,
+    "offset": 10.9,
+    "maxGap": 10.9,
+    "strips": [
+     {
+      "from": 0,
+      "to": 2430,
+      "maxGap": 10.9,
+      "solution": "lajsna"
+     },
+     {
+      "from": 2730,
+      "to": 3200,
+      "maxGap": 7.6,
+      "solution": "lajsna"
+     }
+    ]
+   },
+   {
+    "wall": "A",
+    "band": "tall",
+    "from": 3200,
+    "to": 3800,
+    "offset": 10.9,
+    "maxGap": 10.9,
+    "strips": [
+     {
+      "from": 3200,
+      "to": 3800,
+      "maxGap": 10.9,
+      "solution": "maska"
+     }
+    ]
+   },
+   {
+    "wall": "A",
+    "band": "wall",
+    "from": 0,
+    "to": 3200,
+    "offset": 10.9,
+    "maxGap": 10.9,
+    "strips": [
+     {
+      "from": 0,
+      "to": 2430,
+      "maxGap": 10.9,
+      "solution": "maska"
+     },
+     {
+      "from": 2730,
+      "to": 3200,
+      "maxGap": 7.6,
+      "solution": "maska"
+     }
+    ]
+   }
+  ],
+  "corners": [
+   {
+    "between": [
+     "D",
+     "A"
+    ],
+    "angle": 90.0,
+    "deviation": 0.0
+   },
+   {
+    "between": [
+     "A",
+     "B"
+    ],
+    "angle": 91.2,
+    "deviation": 1.2,
+    "gapAtDepth": 12.6,
+    "depth": 600,
+    "kind": "tupi",
+    "solution": "zazor spreda: passe/stranica skrojiti po zidu (+20 mm za skrojavanje); zid nije u vertikali: produžena stranica / passe skrojiti po visini",
+    "sideTop": 6.5
+   }
+  ],
+  "floor": [
+   {
+    "wall": "A",
+    "band": "base",
+    "from": 0,
+    "to": 3200,
+    "diff": 7.6,
+    "legs": "ok",
+    "sokla": "skrojiti"
+   },
+   {
+    "wall": "A",
+    "band": "tall",
+    "from": 3200,
+    "to": 3800,
+    "diff": 1.4,
+    "legs": "ok",
+    "sokla": null
+   }
+  ],
+  "warnings": [
+   {
+    "code": "zid-neravan",
+    "wall": "A",
+    "band": "base",
+    "from": 0,
+    "to": 2430,
+    "maxGap": 10.9,
+    "solution": "lajsna"
+   },
+   {
+    "code": "zid-neravan",
+    "wall": "A",
+    "band": "base",
+    "from": 2730,
+    "to": 3200,
+    "maxGap": 7.6,
+    "solution": "lajsna"
+   },
+   {
+    "code": "zid-neravan",
+    "wall": "A",
+    "band": "tall",
+    "from": 3200,
+    "to": 3800,
+    "maxGap": 10.9,
+    "solution": "maska"
+   },
+   {
+    "code": "zid-neravan",
+    "wall": "A",
+    "band": "wall",
+    "from": 0,
+    "to": 2430,
+    "maxGap": 10.9,
+    "solution": "maska"
+   },
+   {
+    "code": "zid-neravan",
+    "wall": "A",
+    "band": "wall",
+    "from": 2730,
+    "to": 3200,
+    "maxGap": 7.6,
+    "solution": "maska"
+   },
+   {
+    "code": "ugao-nije-90",
+    "between": [
+     "A",
+     "B"
+    ],
+    "angle": 91.2,
+    "gapAtDepth": 12.6
+   },
+   {
+    "code": "zid-nije-vertikalan",
+    "between": [
+     "A",
+     "B"
+    ],
+    "top": 6.5
+   },
+   {
+    "code": "pod-neravan",
+    "wall": "A",
+    "diff": 7.6,
+    "legs": "ok"
+   }
+  ]
+ }
+}

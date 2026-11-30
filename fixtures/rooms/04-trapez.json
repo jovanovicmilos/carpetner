@@ -1,0 +1,200 @@
+{
+ "id": "04-trapez",
+ "name": "Trapez (92° / 88,5°)",
+ "about": "Kuhinja u nizu između dva zida koja nisu pod 90°: na početku zazor spreda (passe skrojiti), na kraju visoki element ne staje spreda.",
+ "style": "cad",
+ "units": "mm",
+ "height": 2600,
+ "settings": {
+  "ignore": 2,
+  "silikon": 4,
+  "lajsna": 15,
+  "skrojiti": 40,
+  "angleTol": 0.3,
+  "legAdjust": 25,
+  "soklaScribe": 3,
+  "scribeAllowance": 20
+ },
+ "walls": [
+  {
+   "id": "A",
+   "a": [
+    0.0,
+    0.0
+   ],
+   "b": [
+    3600,
+    0.0
+   ],
+   "length": 3600,
+   "thickness": 200,
+   "angleAtStart": 92.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "B",
+   "a": [
+    3600,
+    0.0
+   ],
+   "b": [
+    3524.1,
+    2899.0
+   ],
+   "length": 2900,
+   "thickness": 200,
+   "angleAtStart": 88.5,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "C",
+   "a": [
+    3524.1,
+    2899.0
+   ],
+   "b": [
+    -101.2,
+    2898.2
+   ],
+   "length": 3625,
+   "thickness": 200,
+   "angleAtStart": 91.5,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "D",
+   "a": [
+    -101.2,
+    2898.2
+   ],
+   "b": [
+    0.0,
+    0.0
+   ],
+   "length": 2900,
+   "thickness": 200,
+   "angleAtStart": 88.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  }
+ ],
+ "openings": [
+  {
+   "wall": "C",
+   "kind": "door",
+   "offset": 1400,
+   "width": 900,
+   "height": 2050,
+   "sill": 0
+  }
+ ],
+ "floor": null,
+ "runs": [
+  {
+   "wall": "A",
+   "band": "base",
+   "from": 0,
+   "to": 3000
+  },
+  {
+   "wall": "A",
+   "band": "tall",
+   "from": 3000,
+   "to": 3600
+  },
+  {
+   "wall": "A",
+   "band": "wall",
+   "from": 0,
+   "to": 3000
+  }
+ ],
+ "detect": null,
+ "notInDxf": "plumb and floor are not in a 2D DXF: entered in the import step (Merenja) or from a 3D scan",
+ "tolerance": 0.5,
+ "expected": {
+  "runs": [
+   {
+    "wall": "A",
+    "band": "base",
+    "from": 0,
+    "to": 3000,
+    "offset": 0.0,
+    "maxGap": 0.0,
+    "strips": []
+   },
+   {
+    "wall": "A",
+    "band": "tall",
+    "from": 3000,
+    "to": 3600,
+    "offset": 0.0,
+    "maxGap": 0.0,
+    "strips": []
+   },
+   {
+    "wall": "A",
+    "band": "wall",
+    "from": 0,
+    "to": 3000,
+    "offset": 0.0,
+    "maxGap": 0.0,
+    "strips": []
+   }
+  ],
+  "corners": [
+   {
+    "between": [
+     "D",
+     "A"
+    ],
+    "angle": 92.0,
+    "deviation": 2.0,
+    "gapAtDepth": 21.0,
+    "depth": 600,
+    "kind": "tupi",
+    "solution": "zazor spreda: passe/stranica skrojiti po zidu (+20 mm za skrojavanje)"
+   },
+   {
+    "between": [
+     "A",
+     "B"
+    ],
+    "angle": 88.5,
+    "deviation": -1.5,
+    "gapAtDepth": 15.7,
+    "depth": 600,
+    "kind": "ostri",
+    "solution": "spreda kraće za 16 mm: odmaknuti element ili skrojiti stranicu"
+   }
+  ],
+  "floor": [],
+  "warnings": [
+   {
+    "code": "ugao-nije-90",
+    "between": [
+     "D",
+     "A"
+    ],
+    "angle": 92.0,
+    "gapAtDepth": 21.0
+   },
+   {
+    "code": "ugao-nije-90",
+    "between": [
+     "A",
+     "B"
+    ],
+    "angle": 88.5,
+    "gapAtDepth": 15.7
+   }
+  ]
+ }
+}

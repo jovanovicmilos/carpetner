@@ -1,0 +1,305 @@
+{
+ "id": "07-stub-nisa",
+ "name": "Stub i niša",
+ "about": "Stub 300×250 na zidu A (predlog: prepreka, ne zid) i niša 800×150 na zidu C (ostaje deo zida).",
+ "style": "cad",
+ "units": "mm",
+ "height": 2600,
+ "settings": {
+  "ignore": 2,
+  "silikon": 4,
+  "lajsna": 15,
+  "skrojiti": 40,
+  "angleTol": 0.3,
+  "legAdjust": 25,
+  "soklaScribe": 3,
+  "scribeAllowance": 20
+ },
+ "walls": [
+  {
+   "id": "A",
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    1500,
+    0
+   ],
+   "length": 1500,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "B",
+   "a": [
+    1500,
+    0
+   ],
+   "b": [
+    1500,
+    250
+   ],
+   "length": 250,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "C",
+   "a": [
+    1500,
+    250
+   ],
+   "b": [
+    1800,
+    250
+   ],
+   "length": 300,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "D",
+   "a": [
+    1800,
+    250
+   ],
+   "b": [
+    1800,
+    0
+   ],
+   "length": 250,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "E",
+   "a": [
+    1800,
+    0
+   ],
+   "b": [
+    4200,
+    0
+   ],
+   "length": 2400,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "F",
+   "a": [
+    4200,
+    0
+   ],
+   "b": [
+    4200,
+    3200
+   ],
+   "length": 3200,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "G",
+   "a": [
+    4200,
+    3200
+   ],
+   "b": [
+    2600,
+    3200
+   ],
+   "length": 1600,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "H",
+   "a": [
+    2600,
+    3200
+   ],
+   "b": [
+    2600,
+    3350
+   ],
+   "length": 150,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "I",
+   "a": [
+    2600,
+    3350
+   ],
+   "b": [
+    1800,
+    3350
+   ],
+   "length": 800,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "J",
+   "a": [
+    1800,
+    3350
+   ],
+   "b": [
+    1800,
+    3200
+   ],
+   "length": 150,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "K",
+   "a": [
+    1800,
+    3200
+   ],
+   "b": [
+    0,
+    3200
+   ],
+   "length": 1800,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  },
+  {
+   "id": "L",
+   "a": [
+    0,
+    3200
+   ],
+   "b": [
+    0,
+    0
+   ],
+   "length": 3200,
+   "thickness": 200,
+   "angleAtStart": 90.0,
+   "plumb": 0,
+   "profile": [],
+   "flatness": 0.0
+  }
+ ],
+ "openings": [],
+ "floor": null,
+ "runs": [
+  {
+   "wall": "E",
+   "band": "base",
+   "from": 0,
+   "to": 2400
+  }
+ ],
+ "detect": {
+  "columns": [
+   {
+    "parentWalls": [
+     "A",
+     "E"
+    ],
+    "offset": 1500,
+    "width": 300,
+    "depth": 250,
+    "walls": [
+     "B",
+     "C",
+     "D"
+    ],
+    "becomes": "obstacle column; A + E merge into one wall 4200"
+   }
+  ],
+  "niches": [
+   {
+    "parentWalls": [
+     "G",
+     "K"
+    ],
+    "offset": 1600,
+    "width": 800,
+    "depth": 150,
+    "walls": [
+     "H",
+     "I",
+     "J"
+    ],
+    "becomes": "stays as walls (G, H, I, J, K)"
+   }
+  ]
+ },
+ "notInDxf": "plumb and floor are not in a 2D DXF: entered in the import step (Merenja) or from a 3D scan",
+ "tolerance": 0.5,
+ "expected": {
+  "runs": [
+   {
+    "wall": "E",
+    "band": "base",
+    "from": 0,
+    "to": 2400,
+    "offset": 0.0,
+    "maxGap": 0.0,
+    "strips": []
+   }
+  ],
+  "corners": [
+   {
+    "between": [
+     "D",
+     "E"
+    ],
+    "angle": 90.0,
+    "deviation": 0.0
+   },
+   {
+    "between": [
+     "E",
+     "F"
+    ],
+    "angle": 90.0,
+    "deviation": 0.0
+   }
+  ],
+  "floor": [],
+  "warnings": []
+ }
+}

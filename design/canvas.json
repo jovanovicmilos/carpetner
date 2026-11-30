@@ -164,6 +164,24 @@
       "x": 7600,
       "y": 1040
     },
+    "UIKomponente.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "UI · shadcn/ui podrazumevano vs Kroj tema",
+      "w": 1440,
+      "x": 9120,
+      "y": 1040
+    },
+    "Paleta.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "title": "Paleta · zelena i drvo (predlog)",
+      "w": 1440,
+      "x": 10640,
+      "y": 1040
+    },
     "KupacStart.dc.html": {
       "expand": "fill",
       "h": 1000,
@@ -235,6 +253,14 @@
       "w": 1440,
       "x": 10640,
       "y": 5260
+    },
+    "Tok.dc.html": {
+      "h": 1440,
+      "is_interactive": true,
+      "title": "Tok · sajt → planer po ulozi (predlog za odobrenje)",
+      "w": 2560,
+      "x": 0,
+      "y": 7560
     },
     "Pregled.dc.html": {
       "expand": "fill",
@@ -376,6 +402,24 @@
       "w": 1440,
       "x": 6080,
       "y": 12560
+    },
+    "UvozProstora.dc.html": {
+      "expand": "fill",
+      "h": 920,
+      "is_interactive": true,
+      "title": "Uvoz prostora · DXF / skener, skica pre učitavanja",
+      "w": 1440,
+      "x": 0,
+      "y": 13880
+    },
+    "ProstorZidovi.dc.html": {
+      "expand": "fill",
+      "h": 920,
+      "is_interactive": true,
+      "title": "Prostor · neravni zidovi, lajsne i montaža",
+      "w": 1440,
+      "x": 1520,
+      "y": 13880
     }
   },
   "createdOnFiles": {
@@ -411,6 +455,14 @@
       "x": 0,
       "y": 4980
     },
+    "t4": {
+      "kind": "title1",
+      "maxW": 2560,
+      "text": "Novi tok (2026-11-20): sajt je ulaz, jedan planer po ulozi",
+      "w": 240,
+      "x": 0,
+      "y": 7280
+    },
     "t5": {
       "kind": "title1",
       "maxW": 9000,
@@ -434,6 +486,14 @@
       "w": 240,
       "x": 0,
       "y": 12280
+    },
+    "t8": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "Neravni zidovi (2026-11-30): uvoz DXF / skenera i montaža",
+      "w": 240,
+      "x": 0,
+      "y": 13600
     }
   },
   "order": [
@@ -455,6 +515,8 @@
     "Nacrti.dc.html",
     "Konfigurator.dc.html",
     "Biblioteka.dc.html",
+    "UIKomponente.dc.html",
+    "Paleta.dc.html",
     "KupacStart.dc.html",
     "KupacEditor.dc.html",
     "KupacPosalji.dc.html",
@@ -463,6 +525,7 @@
     "Saradnja.dc.html",
     "Pretplata.dc.html",
     "Dobavljaci.dc.html",
+    "Tok.dc.html",
     "Pregled.dc.html",
     "Pocetna.dc.html",
     "Inspiracija.dc.html",
@@ -478,7 +541,9 @@
     "SesijaStolar.dc.html",
     "SesijaStanja.dc.html",
     "SesijaTelefon.dc.html",
-    "Zaglavlja.dc.html"
+    "Zaglavlja.dc.html",
+    "UvozProstora.dc.html",
+    "ProstorZidovi.dc.html"
   ],
   "pages": [],
   "title": "Stolarska aplikacija — kuhinja"
