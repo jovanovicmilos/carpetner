@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BRAND, BrandMark } from './brand';
-import { AFTER_LOGIN, api, ApiError, errorText, loadWorkshops, signIn } from './session';
+import { api, ApiError, errorText, loadWorkshops, signIn } from './session';
 import { pull } from './sync';
 import { useProjects } from './projects';
 import { ALERT } from './ui';
@@ -33,6 +33,9 @@ export function LoginPage() {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const resetToken = useRef(params.get('lozinka'));
+  // Where a customer goes after signing in (`?next=`, from Pošalji and its e-mail link); only paths of this site.
+  // shortcut: Google sign-in loses it (the API's redirect does not carry it); add it to the OAuth state if customers need it.
+  const next = useRef(/^\/(?!\/)/.test(params.get('next') ?? '') ? params.get('next') : null);
   const reg = mode === 'reg';
 
   const run = async (job: () => Promise<void>) => {
@@ -44,13 +47,7 @@ export function LoginPage() {
     const workshops = await signIn(s);
     if (!workshops.length && s.user.kind === 'customer') {
       await pull(); // a kitchen made signed out goes into the account here
-      let next: string | null = null;
-      try { // set within the last hour (the link is valid 30 minutes), else stale
-        const a = JSON.parse(localStorage.getItem(AFTER_LOGIN) ?? 'null') as { to: string; at: number } | null;
-        localStorage.removeItem(AFTER_LOGIN);
-        if (a && Date.now() - a.at < 3600_000 && a.to.startsWith('/')) next = a.to;
-      } catch { /* private mode or old value */ }
-      navigate(next ?? '/moje-kuhinje'); return;
+      navigate(next.current ?? '/moje-kuhinje'); return;
     }
     if (!workshops.length) { setMode('workshop'); return; }
     await pull();

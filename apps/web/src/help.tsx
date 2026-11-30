@@ -1,20 +1,18 @@
 // Help system (docs/UI_PRAVILA.md): one on/off switch for all screens, "i" marks with explanations from i18n/sr.json.
-// The choice lives in localStorage ('kroj.help'), on the server per user while signed in (remote.ts "prefs").
+// The choice is the preference 'kroj.help' (prefs.ts).
 import { useId, useSyncExternalStore, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import texts from './i18n/sr.json';
 import { Button } from '@/components/ui/button';
 import { BRAND } from './brand';
+import { setPref, usePref } from './prefs';
 
 const KEY = 'kroj.help';
-const listeners = new Set<() => void>();
-const read = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } };
 
 export function useHelp(): [boolean, () => void] {
-  const on = useSyncExternalStore(cb => { listeners.add(cb); return () => listeners.delete(cb); }, read, () => true);
-  const toggle = () => { try { localStorage.setItem(KEY, on ? 'off' : 'on'); } catch { /* private mode: stays on */ } listeners.forEach(l => l()); };
-  return [on, toggle];
+  const on = usePref(KEY) !== 'off';
+  return [on, () => setPref(KEY, on ? 'off' : 'on')];
 }
 
 export type HelpKey = keyof typeof texts;

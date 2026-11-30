@@ -1,7 +1,7 @@
 // Element page (/element/:id): 3D centred and orbiting its own axis, Otvori / Rasklopi, board ↔ cut-list line,
 // accordion, splitter, Otvori u konfiguratoru, shared plinth note.
 import { expect, test } from '@playwright/test';
-import { drawnBox, open, orbit } from './util';
+import { drawnBox, go, open, orbit } from './util';
 
 const SEC = 'section[aria-label="Crtež elementa"]';
 const to3d = async (page: import('@playwright/test').Page, id = 'D4') => {
@@ -57,7 +57,7 @@ test('splitter: drag, remembered, double click back to 55 %', async ({ page }) =
   const b = (await sep.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, 500); await page.mouse.down(); await page.mouse.move(520, 500, { steps: 8 }); await page.mouse.up();
   await expect(sep).toHaveAttribute('aria-valuenow', '36');
-  await page.reload();
+  await go(page, '/'); await go(page, '/element/D4'); // signed out preferences last as long as the tab
   await expect(page.getByRole('separator', { name: 'Širina crteža' })).toHaveAttribute('aria-valuenow', '36');
   await page.getByRole('separator', { name: 'Širina crteža' }).dblclick();
   await expect(page.getByRole('separator', { name: 'Širina crteža' })).toHaveAttribute('aria-valuenow', '55');

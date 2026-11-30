@@ -8,7 +8,6 @@
 // - Keys this browser has and the account does not: sent once (data made before signing in on this computer); another
 //   account's leftovers are dropped and never sent. Keys the server deleted are removed here.
 // - `useSaveState`: saving / saved / error, for the header indicator and the "leave the page?" warning.
-// shortcut: the stores still keep a localStorage copy until step 3 removes their persist.
 import { EXAMPLE_PRICES, merge3 } from 'engine';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import { create } from 'zustand';
@@ -16,6 +15,7 @@ import { persist } from 'zustand/middleware';
 import { usePlan } from './locks';
 import { useLooks } from './materialLooks';
 import { useOfferImage } from './offerImage';
+import { usePrefs } from './prefs';
 import { usePrices, type PriceSettings } from './prices';
 import { useQuotes } from './quotes';
 import { api, ApiError, loadWorkshops, storeBase, useSession, type Workshop } from './session';
@@ -63,17 +63,16 @@ function map(prefix: string, store: AnyStore, field: string, legacy?: string): B
       return { [field]: m };
     }) };
 }
-/** Preferences and drafts the screens keep in localStorage (help, 3D view, panel sizes, chat dock, Pošalji drafts). */
+/** Preferences and drafts (prefs.ts). Before step 6 they were separate localStorage keys: taken in at start, removed once saved. */
 const PREF = /^(kroj\.|kroj-posalji:|kroj-chat-dock)/;
 const prefs: Binding = { prefix: 'prefs', scope: 'me',
-  read: () => {
-    const o: Record<string, string> = {};
-    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (PREF.test(k)) o[k] = localStorage.getItem(k)!; } } catch { /* private mode */ }
-    return { prefs: o };
-  },
-  write: (_, v) => { try { for (const [k, x] of Object.entries((v ?? {}) as Record<string, string>)) if (PREF.test(k)) localStorage.setItem(k, x); } catch { /* private mode */ } },
-  // localStorage has no change event in its own tab: the 2 s check below picks preference changes up.
-  watch: () => () => {} };
+  read: () => ({ prefs: usePrefs.getState().v }),
+  write: (_, v) => usePrefs.setState({ v: { ...((v ?? {}) as Record<string, string>) } }),
+  isDefault: v => !Object.keys(v as object).length,
+  watch: f => usePrefs.subscribe(f) };
+/** The old keys fill what the preferences do not have (the account's value wins per key). */
+const adoptLegacyPrefs = () => { try { usePrefs.setState(s => ({ v: { ...Object.fromEntries(legacyPrefs().map(k => [k, localStorage.getItem(k)!])), ...s.v } })); } catch { /* private mode */ } };
+const legacyPrefs = () => { const o: string[] = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (PREF.test(k)) o.push(k); } } catch { /* private mode */ } return o; };
 
 const BINDINGS: Binding[] = [
   whole('prices', usePrices, v => ({ ...v, prices: { ...EXAMPLE_PRICES, ...(v as unknown as PriceSettings).prices } }), 'kroj-prices'),
@@ -128,6 +127,7 @@ async function doLoad() {
     for (const k of Object.keys(local)) if (!items.some(i => i.key === k) && known.has(k)) b.write(k, undefined); // deleted on the server
   }
   useOwner.setState({ owner, keys });
+  adoptLegacyPrefs();
   ready = true;
   await push();
   if (useSaveState.getState().state === 'saved') dropLegacy(); // on the account now: the old browser copies go
@@ -147,9 +147,10 @@ function adoptLegacy() {
     if (state.byProject) for (const [id, v] of Object.entries(state.byProject as Data)) b.write(`${b.prefix}:${id}`, v); // map stores
     else b.write(b.prefix, { ...(b.read()[b.prefix] as Data), ...state }); // a whole store: its defaults + what was kept
   }
+  adoptLegacyPrefs();
 }
 function dropLegacy() {
-  try { for (const b of BINDINGS) if (b.legacy) localStorage.removeItem(b.legacy); } catch { /* private mode */ }
+  try { for (const k of [...BINDINGS.flatMap(b => (b.legacy ? [b.legacy] : [])), ...legacyPrefs()]) localStorage.removeItem(k); } catch { /* private mode */ }
 }
 
 /** Sends what differs from the server's value: new keys with base 0, changed with their version; removed keys are deleted. */
@@ -207,10 +208,14 @@ async function send(b: Binding, base: string, k: string, v: unknown) {
 
 const soon = () => { if (!ready) return; useSaveState.setState({ state: 'saving' }); window.clearTimeout(timer); timer = window.setTimeout(() => void push(), 1500); };
 
+let first: Promise<void> = Promise.resolve();
+/** Resolves when the first load at app start is done (or failed): the remembered open project is a preference. */
+export const firstLoad = () => first;
+
 /** Starts the data layer (once, from main.tsx). */
 export function startRemote() {
   adoptLegacy();
-  if (useSession.getState().session) void loadWorkshops().then(load).catch(() => useSaveState.setState({ state: 'error' }));
+  if (useSession.getState().session) first = loadWorkshops().then(load).catch(() => useSaveState.setState({ state: 'error' }));
   useSession.subscribe((s, p) => {
     if (s.session?.user._id === p.session?.user._id && s.workshops[0]?.id === p.workshops[0]?.id) return;
     ready = false; server.clear();
@@ -218,7 +223,7 @@ export function startRemote() {
   });
   for (const b of BINDINGS) b.watch(soon);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ready) void load().catch(() => {}); });
-  window.setInterval(() => { if (ready && !busy) void push(); }, 2000); // preferences (no change event) and retries after an error
+  window.setInterval(() => { if (ready && !busy && useSaveState.getState().state === 'error') void push(); }, 2000); // retries after an error
   // Leaving with unsent changes asks first.
   window.addEventListener('beforeunload', e => { if (useSaveState.getState().state !== 'saved') e.preventDefault(); });
   // Plan: the owner's "Aktiviraj" / add-ons go to the workshop's grants (designers keep trying it locally only).

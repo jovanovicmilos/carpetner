@@ -16,7 +16,8 @@ import { PlannerHeader } from './Planner';
 import { kitchenSummary } from './Pregled';
 import { useProjects } from './projects';
 import { dirWords, type DirShop } from './directory';
-import { AFTER_LOGIN, api, ApiError, base64, errorText, useSession } from './session';
+import { getPref, setPref } from './prefs';
+import { api, ApiError, base64, errorText, useSession } from './session';
 import { useProject } from './store';
 
 type Shop = { id: string; name: string; city: string; mount: boolean; where: string; lead: string; extra: string; jobs: string; featured: boolean; g: string[] };
@@ -42,10 +43,10 @@ export function Posalji() {
   const serverId = useProjects(s => (project ? s.list[project.id]?.serverId : undefined));
   const [dir, setDir] = useState<Shop[] | null>(null);
   const draftKey = `kroj-posalji:${project?.id ?? ''}`;
-  const draft = (() => { try { return JSON.parse(localStorage.getItem(draftKey) ?? '{}') as { sel?: string[]; message?: string }; } catch { return {}; } })();
+  const draft = (() => { try { return JSON.parse(getPref(draftKey) ?? '{}') as { sel?: string[]; message?: string }; } catch { return {}; } })();
   const [sel, setSel] = useState<string[]>(draft.sel ?? []);
   const [message, setMessage] = useState(draft.message ?? '');
-  useEffect(() => { try { localStorage.setItem(draftKey, JSON.stringify({ sel, message })); } catch { /* private mode */ } }, [draftKey, sel, message]);
+  useEffect(() => setPref(draftKey, sel.length || message ? JSON.stringify({ sel, message }) : null), [draftKey, sel, message]);
   const [photos, setPhotos] = useState<{ url: string; blob: Blob }[]>([]);
   const [error, setError] = useState('');
   const [city, setCity] = useState('');
@@ -68,7 +69,7 @@ export function Posalji() {
     try {
       const data = await Promise.all(photos.map(async p => base64(new Uint8Array(await p.blob.arrayBuffer()))));
       await api('POST', '/me/requests', { projectId: serverId, workshops: sel, message, photos: data });
-      try { localStorage.removeItem(draftKey); } catch { /* private mode */ }
+      setPref(draftKey, null);
       navigate('/kupac/ponude');
     }
     catch (e) { setError(errorText(e instanceof ApiError ? e.code : 'server')); }
@@ -203,10 +204,9 @@ function AccountBox({ n, shop }: { n: number; shop: boolean }) {
   // shortcut: "Rok izrade" is drawn, not a filter yet (most workshops have no lead time in their profile).
   const [busy, setBusy] = useState(false);
   if (shop) return <p className="m-0 rounded-lg bg-background px-3 py-2.5 text-[13.5px] leading-[1.45] text-ink-2">Prijavljen si kao radionica. Kuhinju stolaru šalje kupac iz svog naloga.</p>;
-  const back = () => { try { localStorage.setItem(AFTER_LOGIN, JSON.stringify({ to: '/kupac/posalji', at: Date.now() })); } catch { /* private mode */ } };
   const go = async () => {
     setBusy(true); setError('');
-    try { back(); await api('POST', '/auth/link', { email: mail }); setSent(mail.trim()); }
+    try { await api('POST', '/auth/link', { email: mail, next: '/kupac/posalji' }); setSent(mail.trim()); }
     catch (e) { setError(errorText(e instanceof ApiError ? e.code : 'server')); }
     finally { setBusy(false); }
   };
@@ -226,7 +226,7 @@ function AccountBox({ n, shop }: { n: number; shop: boolean }) {
           className="min-h-11 rounded-lg border-line-strong px-3 text-[15px] text-foreground" /></label>
       {error && <p id="acc-err" role="alert" className="m-0 text-[13px] text-[#8A1C22]">{error}</p>}
       <Button type="submit" size="none" disabled={busy || !mail.trim()} className="min-h-12 rounded-lg text-[16px] font-semibold">Pošalji link za prijavu</Button>
-      <span className="text-[13px] text-muted-foreground">Već imaš nalog? <Link to="/prijava" onClick={back}>Prijavi se</Link></span>
+      <span className="text-[13px] text-muted-foreground">Već imaš nalog? <Link to="/prijava?next=%2Fkupac%2Fposalji">Prijavi se</Link></span>
     </form>
   );
 }

@@ -46,22 +46,24 @@ test('data made in browser 1 is there in a fresh browser 2; the account wins ove
   expect(img.headers.get('content-type')).toBe('image/png');
   expect(Buffer.from(await img.arrayBuffer()).toString('base64')).toBe(underlay.src.split(',')[1]);
   expect(await stored(one, 'kroj-underlay')).toBeNull(); // the old browser copy went with the save
-  await expect.poll(() => stored(two, 'kroj.help')).toBe('off');
-  await expect.poll(() => stored(two, 'kroj.elementSplit')).toBe(41);
+  // Preferences live in memory now (step 6): the header switch shows the account's choice; the old keys are gone.
+  await expect(two.getByRole('switch', { name: 'Pomoć na ekranu' })).toHaveAttribute('aria-checked', 'false');
+  await expect.poll(() => stored(one, 'kroj.help')).toBeNull();
 
   // Browser 3: its own different price list → the account's wins, no question (remote.ts).
   const three = await browserWith(browser, session, { 'kroj-prices': { state: { marginPct: 12 }, version: 0 } }, '/admin/katalog/pravila');
   await expect(three.getByLabel('Marža (%)')).toHaveValue('33', { timeout: 15_000 });
   await expect(three.getByRole('alertdialog')).toHaveCount(0);
 
-  // Two browsers change preferences at the same time: the later one gets 409, merges, and both changes stay.
-  await two.evaluate(() => localStorage.setItem('kroj.dva', '2'));
-  await three.evaluate(() => localStorage.setItem('kroj.tri', '3'));
-  await expect.poll(() => fetch(`${API}/me/store/prefs`, { headers: { Authorization: `Bearer ${session.accessToken}` } }).then(r => r.json()).then(r => [r.data?.['kroj.dva'], r.data?.['kroj.tri']]), { timeout: 15_000 }).toEqual(['2', '3']);
-
-  // A later change in browser 2 goes to the account too.
-  await two.evaluate(() => localStorage.setItem('kroj.help', 'on'));
-  await expect.poll(() => fetch(`${API}/me/store/prefs`, { headers: { Authorization: `Bearer ${session.accessToken}` } }).then(r => r.json()).then(r => r.data?.['kroj.help']), { timeout: 10_000 }).toBe('on');
+  // Browser 2 turns help on; browser 4 then comes with old keys of its own: the account's value wins per key, an old key
+  // the account does not have fills the gap, and the old keys leave the browser.
+  await two.getByRole('switch', { name: 'Pomoć na ekranu' }).click();
+  await expect.poll(() => fetch(`${API}/me/store/prefs`, auth).then(r => r.json()).then(r => r.data?.['kroj.help']), { timeout: 10_000 }).toBe('on');
+  const four = await browserWith(browser, session, { 'kroj.tri': '3', 'kroj.help': 'off' }, '/admin/katalog/pravila');
+  const prefs = () => fetch(`${API}/me/store/prefs`, auth).then(r => r.json()).then(r => [r.data?.['kroj.help'], r.data?.['kroj.tri'], r.data?.['kroj.elementSplit']]);
+  await expect.poll(prefs, { timeout: 15_000 }).toEqual(['on', '3', '41']);
+  await expect(four.getByRole('switch', { name: 'Pomoć na ekranu' })).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(() => four.evaluate(() => Object.keys(localStorage).filter(k => /^(kroj\.|kroj-posalji:|kroj-chat-dock)/.test(k)))).toEqual([]);
 });
 
 test('projects live on the account: an old browser copy is sent and removed, the open project comes back after a reload', async ({ browser }) => {

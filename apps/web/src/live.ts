@@ -37,7 +37,7 @@ interface LiveState {
   /** What the other side did since the previous poll (edits light up on the plan, messages pop up). */
   fresh: LiveMsg[];
 }
-export const useLive = create<LiveState>()(() => ({ offline: false, reading: false, typing: false, dock: false, dockRight: Number(localStorage.getItem('kroj-chat-dock-x')) || 16, editorChat: false, modal: false, headHidden: false, pin: null, fresh: [] }));
+export const useLive = create<LiveState>()(() => ({ offline: false, reading: false, typing: false, dock: false, dockRight: 16, editorChat: false, modal: false, headHidden: false, pin: null, fresh: [] }));
 
 /** Wide layout = the desktop editor (the editor stacks under 900 px): dock there, chat head + modal below. */
 export const WIDE = '(min-width: 901px)';

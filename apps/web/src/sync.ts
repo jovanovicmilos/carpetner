@@ -11,6 +11,8 @@ import { create } from 'zustand';
 import { api, ApiError, loadWorkshops, useSession } from './session';
 import { LEGACY_PROJECTS, useProjects, type StoredProject } from './projects';
 import { LEGACY_PROJECT, loadedProject, useProject } from './store';
+import { getPref, setPref } from './prefs';
+import { firstLoad } from './remote';
 
 interface ListItem { id: string; clientId?: string; name: string; customer: string; updatedAt: string; resume?: StoredProject['resume'] }
 
@@ -75,8 +77,7 @@ export const useProjectsReady = create<{ ready: boolean }>()(() => ({ ready: !us
 const OPEN = 'kroj.open';
 function reopen() {
   if (useProject.getState().project) return;
-  let id: string | null = null;
-  try { id = localStorage.getItem(OPEN); } catch { /* private mode */ }
+  const id = getPref(OPEN);
   const e = id ? useProjects.getState().list[id] : undefined;
   if (e) useProject.getState().setProject(loadedProject(e.project));
 }
@@ -96,6 +97,7 @@ export async function pull() {
     await refresh(it.id); // edited here since: merged with this side's edits
   }
   pulled = true;
+  await firstLoad();
   reopen();
   void push(); // projects made here before signing in go to the workshop (or the customer's account)
 }
@@ -122,7 +124,7 @@ export async function deleteProject(id: string, confirm: { password?: string; na
 
 /** Starts syncing (once, from main.tsx). */
 export function startSync() {
-  const remember = (id?: string) => { if (id) try { localStorage.setItem(OPEN, id); } catch { /* private mode */ } };
+  const remember = (id?: string) => { if (id) setPref(OPEN, id); };
   remember(useProject.getState().project?.id); // a project taken in from an old browser copy at start
   useProject.subscribe((s, p) => { if (s.project && s.project.id !== p.project?.id) remember(s.project.id); });
   useProjects.subscribe(() => {

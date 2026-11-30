@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { ago, clock, editText, firstName, isHere, openChat, revert, sendMessage, SIDE_COLOR, useLive, WIDE, type Edit, type LiveMsg, type Thread } from './live';
 import type { Partner } from './partner';
 import { Avatar } from './Presence';
+import { setPref, usePref } from './prefs';
 import { useSession } from './session';
 import { useProject } from './store';
 
@@ -117,12 +118,12 @@ export function ChatDock(props: FeedProps & { customer: boolean }) {
   const t = useThread(partner), open = useLive(s => s.dock), wide = useWide();
   const uid = useSession(s => s.session?.user._id ?? '');
   const key = `kroj-chat-dock:${uid}`;
+  const kept = usePref(key), keptX = usePref('kroj-chat-dock-x');
   useEffect(() => { // remembered per user; first time: customer open, workshop collapsed (design)
-    let v: string | null = null;
-    try { v = localStorage.getItem(key); } catch { /* private mode */ }
-    useLive.setState({ dock: v === null ? customer : v === '1' });
-  }, [key, customer]);
-  const toggle = (o = !open) => { useLive.setState({ dock: o }); try { localStorage.setItem(key, o ? '1' : '0'); } catch { /* private mode */ } };
+    useLive.setState({ dock: kept === null ? customer : kept === '1' });
+  }, [kept, customer]);
+  useEffect(() => { if (keptX) useLive.setState({ dockRight: Number(keptX) || 16 }); }, [keptX]);
+  const toggle = (o = !open) => { useLive.setState({ dock: o }); setPref(key, o ? '1' : '0'); };
   useReading(open && wide);
   const other = otherOf(t, partner), unread = open ? 0 : t?.unread ?? 0;
   const offline = useLive(s => s.offline);
@@ -138,7 +139,7 @@ export function ChatDock(props: FeedProps & { customer: boolean }) {
         onPointerDown={e => { if ((e.target as HTMLElement).closest('a,button')) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, right: clamp(right), moved: false }; }}
         onPointerMove={e => { const d = drag.current; if (!d) return; if (Math.abs(e.clientX - d.x) > 5) d.moved = true; if (d.moved) useLive.setState({ dockRight: clamp(d.right - (e.clientX - d.x)) }); }}
         onPointerUp={() => { const d = drag.current; drag.current = null; if (!d) return;
-          if (d.moved) { try { localStorage.setItem('kroj-chat-dock-x', String(useLive.getState().dockRight)); } catch { /* private mode */ } } else toggle(); }}>
+          if (d.moved) setPref('kroj-chat-dock-x', String(useLive.getState().dockRight)); else toggle(); }}>
         <Face name={other.name} side={other.side} here={other.here} size={36} />
         <span className="flex min-w-0 flex-1 flex-col leading-[1.3]">
           <span className="flex min-w-0 items-baseline gap-1.5"><strong className="truncate text-[14px]">{other.name}{customer && t?.here ? ` (${partner.name})` : ''}</strong>

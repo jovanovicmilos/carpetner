@@ -1,12 +1,12 @@
 // Draggable divider between two columns (user 2026-11-26: Element page, Konfigurator left and right). Drag, ← / → step,
-// double click = default; the size is kept in this browser (per-viewer convenience). Hidden under 900 px, where columns stack.
-import { useState } from 'react';
+// double click = default; the size is a preference (prefs.ts). Hidden under 900 px, where columns stack.
+import { setPref, usePref } from './prefs';
 
-/** A size clamped to [min, max], remembered in localStorage under `key`. */
+/** A size clamped to [min, max], remembered as the preference `key` (prefs.ts). */
 export function useStoredSize(key: string, def: number, min: number, max: number) {
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
-  const [size, setState] = useState(() => { try { return clamp(Number(localStorage.getItem(key)) || def); } catch { return def; } });
-  const set = (v: number) => { const c = clamp(v); setState(c); try { localStorage.setItem(key, String(Math.round(c))); } catch { /* private mode */ } };
+  const size = clamp(Number(usePref(key)) || def);
+  const set = (v: number) => setPref(key, String(Math.round(clamp(v))));
   return [size, set, { min, max, def }] as const;
 }
 

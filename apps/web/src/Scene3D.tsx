@@ -6,6 +6,7 @@ import {
   type Element, type OpeningKind, type Point, type Project, type WallGeom,
 } from 'engine';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { setPref, usePref } from './prefs';
 import { Link, Navigate } from 'react-router';
 import { frontLayout } from './fronts';
 import { Header } from './Header';
@@ -74,8 +75,8 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const putImage = useOfferImage(s => s.put);
   const [decors, setDecors] = useState<'front' | 'top' | null>(null);
   // The last chosen view stays (a workshop mostly works in Tehnički); first visit = Realni as the design.
-  const [real, setRealState] = useState(() => { try { return localStorage.getItem('kroj.3dview') !== 'tech'; } catch { return true; } });
-  const setReal = (v: boolean) => { setRealState(v); try { localStorage.setItem('kroj.3dview', v ? 'real' : 'tech'); } catch { /* private mode */ } };
+  const real = usePref('kroj.3dview') !== 'tech';
+  const setReal = (v: boolean) => setPref('kroj.3dview', v ? 'real' : 'tech');
   const [solid, setSolid] = useState(true);
   const [inst, setInst] = useState(true);
   const [opened, setOpened] = useState(false); // "Otvori": doors swing open, drawers pull out (animated, user 2026-11-25)

@@ -230,6 +230,14 @@ describe('customers (sign-in link, own kitchens)', () => {
     expect((await call('POST', '/auth/link/confirm', { token: s.body.accessToken })).status).toBe(401);
   });
 
+  it('the link carries where to go after signing in (a path of this site only)', async () => {
+    const next = (mail: string) => new URL(outbox.findLast(m => m.to === mail)!.text.match(/https?:\/\/\S+/)![0]).searchParams.get('next');
+    await call('POST', '/auth/link', { email: 'next.a@primer.rs', next: '/kupac/posalji' });
+    expect(next('next.a@primer.rs')).toBe('/kupac/posalji');
+    await call('POST', '/auth/link', { email: 'next.b@primer.rs', next: '//zlo.example/x' });
+    expect(next('next.b@primer.rs')).toBeNull();
+  });
+
   it('kitchens belong to their customer: not to another customer, not to a workshop', async () => {
     const ana = await linkIn('ana.k@primer.rs');
     const marko = await linkIn('marko.k@primer.rs');

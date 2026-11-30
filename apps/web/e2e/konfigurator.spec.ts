@@ -49,7 +49,7 @@ test('side panels resize and are remembered', async ({ page }) => {
   await drag('Širina krojne liste', 880);
   await expect(page.getByRole('separator', { name: 'Širina podešavanja' })).toHaveAttribute('aria-valuenow', '320');
   await expect(page.getByRole('separator', { name: 'Širina krojne liste' })).toHaveAttribute('aria-valuenow', '560');
-  await page.reload();
+  await go(page, '/element/D4'); await go(page, '/prilagodjeni?element=D4'); // signed out preferences last as long as the tab
   await expect(page.getByRole('separator', { name: 'Širina krojne liste' })).toHaveAttribute('aria-valuenow', '560');
 });
 

@@ -154,7 +154,8 @@ export function authRouter({ rateLimit = true } = {}) {
     const mail = email(req.body);
     const user = await User.findOne({ email: mail }) as UserDoc | null
       ?? await User.create({ email: mail, name: mail.split('@')[0], kind: 'customer' }) as UserDoc;
-    if (user.isActive) await linkMail(user.email, sign(user._id, 'link', 30 * 60, linkSecret(user)));
+    const next = typeof req.body?.next === 'string' && /^\/(?!\/)[\w\-/]{0,100}$/.test(req.body.next) ? req.body.next : undefined; // a path of this site only
+    if (user.isActive) await linkMail(user.email, sign(user._id, 'link', 30 * 60, linkSecret(user)), next);
     res.status(204).send();
   });
 
