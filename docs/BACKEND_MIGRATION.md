@@ -1,6 +1,6 @@
 # Backend migration — everything on the server, nothing in the browser
 
-Status: **plan** (2026-11-30, the user asked for the plan; nothing implemented yet). Goal: the database (MongoDB, `apps/api`)
+Status: **plan, decisions made** (2026-11-30; nothing implemented yet — start with step 1). Goal: the database (MongoDB, `apps/api`)
 is the only place user data lives. The browser keeps only what it needs while the tab is open (memory) and the
 sign-in itself. Reloading, another computer or a cleared browser show exactly the same state.
 
@@ -70,7 +70,12 @@ Each step: API test (`apps/api/test`), e2e that clears storage and reloads, PROG
 
 Order: 1 → 2 → 3 → 4 (biggest) → 5 → 6 → 7 → 9 → 10 → 11; 8 whenever the open question is answered.
 
-## Open questions for the user
+## Decisions (user, 2026-11-30: "idemo sa tvojim predlozima")
+
+All four proposals accepted: no account = demo in memory with "Prijavi se da sačuvaš"; internet required (no offline editing);
+files in GridFS first; undo in memory per tab.
+
+## Questions that were open
 
 - **Without an account:** demo in memory (proposal above), or sign-in required before the editor opens?
 - **Offline:** fine to need the internet to work (proposal), or must the workshop work without a connection?
