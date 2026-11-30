@@ -25,7 +25,7 @@ import { useProject } from './store';
 import { FrontThumb, ObstacleIcon, type ThumbEl } from './UnitIcon';
 
 const SceneGL = lazy(() => import('./SceneGL').then(m => ({ default: m.SceneGL })));
-import { ALERT, APP_FIXED, Choice, IconBtn, SegmentedControl } from './ui';
+import { ALERT, APP_FIXED, Choice, download, IconBtn, SegmentedControl } from './ui';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -46,6 +46,7 @@ import { Minus, Plus, Search } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { RoomImportDialog } from './RoomImportDialog';
 import { FitCheck, FitOverlay, FitPanel } from './FitLayer';
+import { fileSlug } from './orderPackage';
 
 /** Grow a view box to 4:3 around its centre (the plan box is 4:3, so pan/zoom math stays 1:1). */
 const fit43 = (v: ViewBox): ViewBox => {
@@ -1093,7 +1094,8 @@ function EditorScreen() {
                         if (id) { setSel({ kind: project.elements.some(e => e.id === id) ? 'el' : 'obs', id }); setInspOpen(true); setPop(null); }
                       }}>{i.text}</Button>
                     ))}
-                    <FitCheck places={places} materials={fitMat} picked={fitPick} onPick={n => { setSel(null); setFitPick(n); setPop(null); }} />
+                    <FitCheck places={places} materials={fitMat} picked={fitPick} onPick={n => { setSel(null); setFitPick(n); setPop(null); }}
+                      onPdf={async () => { const { montazniListPdf } = await import('./montazniListPdf'); download(`montazni-list-${fileSlug(project.name) || 'projekat'}.pdf`, await montazniListPdf(project, new Date()) as BlobPart, 'application/pdf'); }} />
                     <div className="grid grid-cols-4 gap-1.5">
                       {([['Zidova', String(room.walls.length)], ['Donjih', String(lowers.length)],
                         ['Gornjih', String(project.elements.filter(e => e.kind === 'wall').length)],

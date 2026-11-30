@@ -122,7 +122,7 @@ export function FitPanel({ project, fit, pl, onChoose, onClose }: {
 }
 
 /** Provera → "Montaža": the places (click = show on the plan) and what they need. */
-export function FitCheck({ places, materials, picked, onPick }: { places: FitPlace[]; materials: [string, string][]; picked: number | null; onPick: (n: number) => void }) {
+export function FitCheck({ places, materials, picked, onPick, onPdf }: { places: FitPlace[]; materials: [string, string][]; picked: number | null; onPick: (n: number) => void; onPdf: () => void }) {
   if (!places.length) return null;
   return (
     <section aria-label="Montaža" className="flex flex-col gap-1.5">
@@ -141,6 +141,9 @@ export function FitCheck({ places, materials, picked, onPick }: { places: FitPla
           {materials.map(([t, q]) => <div key={t} className="flex gap-2.5 text-[13px]"><span className="flex-1">{t}</span><span className="text-right font-mono text-[12.5px] text-ink-2">{q}</span></div>)}
         </div>
       )}
+      <Button variant="outline" size="sm" className="self-start" onClick={onPdf}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>Montažni list (PDF)
+      </Button>
     </section>
   );
 }

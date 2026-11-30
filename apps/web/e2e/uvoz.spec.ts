@@ -1,6 +1,7 @@
 // Uvezi prostor (DXF, skener): the sketch and the wall table before loading, layer roles change it, loading replaces the
 // room (asks when units would go) and Poništi brings the old one back. Files: fixtures/rooms.
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { open } from './util';
 
@@ -64,6 +65,11 @@ test('after loading: numbered places on the plan, the panel picks a solution, Pr
   const check = page.getByRole('region', { name: 'Montaža' });
   await expect(check).toContainText(': Silikon');
   await expect(check).toContainText('Silikon uz zid');
+  const [pdf] = await Promise.all([page.waitForEvent('download'), check.getByRole('button', { name: 'Montažni list (PDF)' }).click()]);
+  expect(pdf.suggestedFilename()).toMatch(/^montazni-list-.*\.pdf$/);
+  const bytes = readFileSync((await pdf.path())!);
+  expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
+  if (process.env.PDF_OUT) await pdf.saveAs(process.env.PDF_OUT);
   await page.getByRole('button', { name: 'Prikaži odstupanja zidova uvećano 20 puta' }).click();
   await expect(page.getByRole('button', { name: 'Prikaži odstupanja zidova uvećano 20 puta' })).toHaveAttribute('aria-pressed', 'true');
 });
