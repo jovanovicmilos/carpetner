@@ -3,6 +3,7 @@
 // Members edit; only the owner deletes (archive is the everyday "remove"). A save may carry `base` (the updatedAt it started
 // from): someone saved since → 409 with the current item, the client merges and sends again.
 // shortcut: no "used in N projects" check on delete yet — the client asks "Arhiviraj umesto brisanja?"; add with the roles in projects.
+import { SECTIONS, type ImportSection } from 'engine';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { auth } from './auth';
@@ -43,7 +44,7 @@ function itemFields(b: Body, create: boolean) {
   if (create || has(b, 'name')) out.name = str(b, 'name');
   if (create || has(b, 'category')) out.category = oneOf(b, 'category', CATEGORIES);
   if (create || has(b, 'unit')) out.unit = oneOf(b, 'unit', UNITS);
-  if (create || has(b, 'price')) { const p = int(b, 'price'); if (p === undefined) throw new HttpError(400, 'invalid_price'); out.price = p; }
+  if (has(b, 'price')) out.price = int(b, 'price');
   for (const k of ['sub', 'code', 'maker', 'role']) if (has(b, k)) out[k] = text(b, k);
   if (has(b, 'attrs')) {
     const a = b!.attrs;
@@ -87,7 +88,7 @@ const base = (b: Body) => typeof b?.base === 'string' ? new Date(b.base) : null;
 
 export function catalogRouter() {
   const r = Router();
-  r.use(['/catalog', '/suppliers', '/organizations/:org/catalog', '/organizations/:org/suppliers'], auth);
+  r.use(['/catalog', '/suppliers', '/organizations/:org/catalog', '/organizations/:org/suppliers', '/organizations/:org/import'], auth);
 
   // Both collections share list / create / read / update / delete; items add price history and the one default per role.
   for (const [name, Model, fields] of [['catalog', CatalogItemModel, itemFields], ['suppliers', SupplierModel, supplierFields]] as const) {
@@ -117,7 +118,7 @@ export function catalogRouter() {
       const m = await memberOf(req.user!, req.params.org);
       const d: Doc = (await M.create({ ...fields(req.body, true), organizationId: m.organizationId })).toObject();
       await oneDefault(d);
-      if (name === 'catalog') await PriceChangeModel.create({ organizationId: m.organizationId, itemId: d._id, new: d.price, by: req.user!._id, source: 'rucno' });
+      if (name === 'catalog' && d.price !== undefined) await PriceChangeModel.create({ organizationId: m.organizationId, itemId: d._id, new: d.price, by: req.user!._id, source: 'rucno' });
       res.status(201).send(itemOut(d));
     });
 
@@ -151,6 +152,120 @@ export function catalogRouter() {
     if (!d) throw new HttpError(404, 'not_found');
     await memberOf(req.user!, String(d.organizationId));
     res.send((await PriceChangeModel.find({ itemId: d._id }).sort({ createdAt: -1, _id: -1 }).limit(200).lean()).map(c => ({ old: c.old, new: c.new, at: (c as { createdAt?: Date }).createdAt, by: String(c.by), source: c.source })));
+  });
+  // Uvezi (§6): rows already read by the engine (catalogImport.ts) in the browser; every row is checked again here.
+  // Without `apply` nothing is written: the answer is the Provera step (new / update / same / error per row). With `apply`
+  // the same rows are written. Items match by code, else by name + maker, within the section's category; suppliers by PIB,
+  // else name; supplier prices by the supplier's code, else our code. An unknown supplier name is created on apply.
+  // shortcut: no single undo of a whole import yet (Poništi in the toast); add an import id on the written docs when the UI needs it.
+  r.post('/organizations/:org/import', async (req, res) => {
+    const CI = CatalogItemModel as unknown as mongoose.Model<Doc>, SU = SupplierModel as unknown as mongoose.Model<Doc>, PC = PriceChangeModel as unknown as mongoose.Model<Doc>;
+    const org = (await memberOf(req.user!, req.params.org)).organizationId;
+    const section = req.body?.section as ImportSection, rows = req.body?.rows;
+    if (typeof section !== 'string' || !Object.hasOwn(SECTIONS, section)) throw new HttpError(400, 'invalid_section');
+    if (!Array.isArray(rows) || rows.length > 5000 || !rows.every(plain)) throw new HttpError(400, 'invalid_rows');
+    const sec = SECTIONS[section], apply = req.body.apply === true, by = req.user!._id;
+    const out: Record<string, unknown>[] = [], counts = { new: 0, update: 0, same: 0, error: 0, archived: 0 };
+    const add = (line: number, status: 'new' | 'update' | 'same' | 'error', more: Record<string, unknown> = {}) => { counts[status]++; out.push({ line, status, ...more }); };
+    const lower = (v: unknown) => String(v ?? '').trim().toLowerCase();
+    const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    const clean = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+
+    const sups = new Map((await SU.find({ organizationId: org }).lean()).map(s => [lower(s.name), s as Doc]));
+    const supplierOf = async (name: unknown) => {
+      if (typeof name !== 'string' || !name.trim() || name.length > 200) return { id: undefined, fresh: false };
+      let s = sups.get(lower(name));
+      const fresh = !s;
+      if (!s && apply) sups.set(lower(name), s = (await SU.create({ organizationId: org, name: name.trim() })).toObject());
+      return { id: s?._id as mongoose.Types.ObjectId | undefined, fresh };
+    };
+    const checked = (fn: () => Record<string, unknown>) => { try { return clean(fn()); } catch (e) { if (e instanceof HttpError) return e.code; throw e; } };
+    const keys = new Set<string>();
+    const once = (k: string) => !keys.has(k) && !!keys.add(k);
+
+    if (sec.kind === 'items') {
+      const items = (await CI.find({ organizationId: org, category: sec.category }).lean()) as Doc[];
+      const byCode = new Map(items.filter(i => i.code).map(i => [lower(i.code), i])), byName = new Map(items.map(i => [`${lower(i.name)}|${lower(i.maker)}`, i]));
+      const seen = new Set<string>();
+      for (const row of rows) {
+        const line = Number(row.line) || 0;
+        if (typeof row.error === 'string') { add(line, 'error', { error: row.error }); continue; }
+        const { supplier, ...data } = (plain(row.data) ? row.data : {}) as Record<string, unknown>;
+        const f = checked(() => itemFields({ ...data, category: sec.category }, true));
+        if (typeof f === 'string') { add(line, 'error', { error: f }); continue; }
+        const nameKey = `${lower(f.name)}|${lower(f.maker)}`;
+        if (!once(f.code ? `c:${lower(f.code)}` : `n:${nameKey}`)) { add(line, 'error', { error: 'duplicate_row' }); continue; }
+        const old = (f.code ? byCode.get(lower(f.code)) : undefined) ?? byName.get(nameKey);
+        const sup = await supplierOf(supplier);
+        if (sup.id && f.price !== undefined) {
+          const list = ((old?.supplierPrices ?? []) as Doc[]).filter(x => String(x.supplierId) !== String(sup.id));
+          const prev = ((old?.supplierPrices ?? []) as Doc[]).find(x => String(x.supplierId) === String(sup.id));
+          f.supplierPrices = [...list, clean({ ...prev, supplierId: sup.id, price: f.price })];
+        }
+        const more = { ...(sup.fresh && { newSupplier: String(supplier).trim() }) };
+        if (!old) {
+          add(line, 'new', more);
+          if (apply) {
+            const d = await CI.create({ ...f, organizationId: org });
+            if (f.price !== undefined) await PC.create({ organizationId: org, itemId: d._id, new: f.price, by, source: 'uvoz' });
+          }
+          continue;
+        }
+        seen.add(String(old._id));
+        if (!old.archived && Object.entries(f).every(([k, v]) => same(v, old[k]))) { add(line, 'same', { id: String(old._id) }); continue; }
+        add(line, 'update', { id: String(old._id), oldPrice: old.price, newPrice: f.price, ...more });
+        if (apply) {
+          await CI.updateOne({ _id: old._id }, { $set: { ...f, archived: false } });
+          if (f.price !== undefined && f.price !== old.price) await PC.create({ organizationId: org, itemId: old._id, old: old.price, new: f.price, by, source: 'uvoz' });
+        }
+      }
+      // "Artikle kojih nema u fajlu: arhiviraj"
+      if (req.body.missing === 'archive') for (const i of items) if (!seen.has(String(i._id)) && !i.archived) {
+        counts.archived++;
+        if (apply) await CI.updateOne({ _id: i._id }, { $set: { archived: true } });
+      }
+    } else if (sec.kind === 'suppliers') {
+      const list = [...sups.values()];
+      for (const row of rows) {
+        const line = Number(row.line) || 0;
+        if (typeof row.error === 'string') { add(line, 'error', { error: row.error }); continue; }
+        const { logo: _logo, ...data } = (plain(row.data) ? row.data : {}) as Record<string, unknown>; // logo: with the pictures step
+        const f = checked(() => supplierFields(data, true));
+        if (typeof f === 'string') { add(line, 'error', { error: f }); continue; }
+        if (!once(lower(f.name))) { add(line, 'error', { error: 'duplicate_row' }); continue; }
+        const old: Doc | undefined = (f.pib && list.find(s => s.pib === f.pib)) || sups.get(lower(f.name));
+        if (!old) { add(line, 'new'); if (apply) await SU.create({ ...f, organizationId: org }); continue; }
+        if (!old.archived && Object.entries(f).every(([k, v]) => same(v, old[k]))) { add(line, 'same', { id: String(old._id) }); continue; }
+        add(line, 'update', { id: String(old._id) });
+        if (apply) await SU.updateOne({ _id: old._id }, { $set: { ...f, archived: false } });
+      }
+    } else {
+      const items = (await CI.find({ organizationId: org }).lean()) as Doc[];
+      for (const row of rows) {
+        const line = Number(row.line) || 0;
+        if (typeof row.error === 'string') { add(line, 'error', { error: row.error }); continue; }
+        const d = (plain(row.data) ? row.data : {}) as Record<string, unknown>;
+        if (typeof d.supplier !== 'string' || !d.supplier.trim()) { add(line, 'error', { error: 'missing_supplier' }); continue; }
+        if (!Number.isInteger(d.price) || (d.price as number) < 0) { add(line, 'error', { error: 'invalid_price' }); continue; }
+        if (d.validFrom !== undefined && !date(d.validFrom)) { add(line, 'error', { error: 'invalid_validFrom' }); continue; }
+        const known = sups.get(lower(d.supplier));
+        const item: Doc | undefined = (known && d.supplierCode && items.find(i => (i.supplierPrices as Doc[]).some(x => String(x.supplierId) === String(known._id) && lower(x.code) === lower(d.supplierCode))))
+          || (d.code ? items.find(i => lower(i.code) === lower(d.code)) : undefined);
+        if (!item) { add(line, 'error', { error: 'unknown_item' }); continue; }
+        if (!once(String(item._id) + '|' + lower(d.supplier))) { add(line, 'error', { error: 'duplicate_row' }); continue; }
+        const sup = await supplierOf(d.supplier);
+        const prev = (item.supplierPrices as Doc[]).find(x => known && String(x.supplierId) === String(known._id));
+        const entry = clean({ supplierId: sup.id, code: typeof d.supplierCode === 'string' ? d.supplierCode.slice(0, 200) : prev?.code, price: d.price, validFrom: d.validFrom });
+        const more = { id: String(item._id), oldPrice: prev?.price, newPrice: d.price, ...(sup.fresh && { newSupplier: d.supplier.trim() }) };
+        if (prev && prev.price === entry.price && prev.code === entry.code && prev.validFrom === entry.validFrom) { add(line, 'same', more); continue; }
+        add(line, 'update', more);
+        if (apply) {
+          item.supplierPrices = [...(item.supplierPrices as Doc[]).filter(x => x !== prev), entry];
+          await CI.updateOne({ _id: item._id }, { $set: { supplierPrices: item.supplierPrices } });
+        }
+      }
+    }
+    res.send({ rows: out, counts });
   });
   return r;
 }

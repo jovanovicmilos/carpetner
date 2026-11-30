@@ -27,3 +27,4 @@ export { addDays, allows, can, DEFAULT_PRODUCTS, entitlements, limit, PLUS_DAYS,
 export { merge3 } from './diff';
 export { guessRole, importedRoom, importRoom, type ImportLayer, type ImportOptions, type ImportWall, type LayerRole, type RoomImport } from './roomImport';
 export { DEFAULT_FIT, fitMaterials, fitPlaces, fitRuns, SOLUTION_NAME, solutionsFor, wallFit, type FitItem, type FitPlace, type Band, type FitCorner, type FitFloor, type FitRun, type FitSettings, type FitStrip, type FitWarning, type WallFit } from './wallFit';
+export { autoMap, parseCsv, parseNumber, recordsToCsv, rowsToRecords, SECTIONS, type ImportRow, type ImportSection } from './catalogImport';

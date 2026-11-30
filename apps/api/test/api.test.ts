@@ -1,5 +1,7 @@
 // End to end against an in-memory MongoDB: accounts, workshops with the trial plan, and workshop isolation of projects.
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { autoMap, parseCsv, rowsToRecords, type ImportSection } from 'engine';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { MongoMemoryServer } from 'mongodb-memory-server';
@@ -606,5 +608,64 @@ describe('catalogue and suppliers (docs/ADMIN_KATALOG.md §8)', () => {
     expect((await call('GET', `/catalog/${h2.id}`, undefined, a.accessToken)).status).toBe(404);
     expect((await call('DELETE', `/suppliers/${sup.body.id}`, undefined, a.accessToken)).status).toBe(204);
     expect((await call('GET', `/organizations/${org}/suppliers`, undefined, a.accessToken)).body).toEqual([]);
+  });
+});
+
+describe('catalogue import (docs/ADMIN_KATALOG.md §6)', () => {
+  const rowsOf = (s: ImportSection, text = readFileSync(new URL(`../../../fixtures/import/${s === 'cenovnik' ? 'cenovnik-dobavljaca' : s}.csv`, import.meta.url), 'utf8')) => {
+    const t = parseCsv(text); return rowsToRecords(s, t, autoMap(s, t[0]));
+  };
+  it('every template: dry run writes nothing, apply writes it, a second run is all "same"; supplier prices; archive missing; isolation', async () => {
+    const a = await signUp('vlasnik.uvoz@radionica.rs');
+    const b = await signUp('strani.uvoz@radionica.rs');
+    const org = (await call('POST', '/organizations', { name: 'Uvoz A' }, a.accessToken)).body.id as string;
+    await call('POST', '/organizations', { name: 'Uvoz B' }, b.accessToken);
+    const imp = (section: ImportSection, rows: unknown[], extra: Record<string, unknown> = {}, t = a.accessToken) => call('POST', `/organizations/${org}/import`, { section, rows, ...extra }, t);
+
+    expect((await imp('okov', rowsOf('okov'), {}, b.accessToken)).body).toEqual({ error: 'not_found' });
+    expect((await imp('nesto' as ImportSection, [])).body).toEqual({ error: 'invalid_section' });
+
+    const dry = await imp('okov', rowsOf('okov'));
+    expect(dry.body.counts).toEqual({ new: 4, update: 0, same: 0, error: 0, archived: 0 });
+    expect(dry.body.rows[0]).toMatchObject({ line: 2, status: 'new', newSupplier: 'Okov Centar' });
+    expect((await call('GET', `/organizations/${org}/catalog`, undefined, a.accessToken)).body).toEqual([]);
+    expect((await call('GET', `/organizations/${org}/suppliers`, undefined, a.accessToken)).body).toEqual([]);
+
+    for (const s of ['dobavljaci', 'ploce', 'kant', 'okov', 'repro', 'aparati', 'usluge'] as const) {
+      const n = rowsOf(s).length, r = await imp(s, rowsOf(s), { apply: true });
+      expect(r.body.counts, s).toEqual({ new: n, update: 0, same: 0, error: 0, archived: 0 });
+      expect((await imp(s, rowsOf(s))).body.counts, `${s} again`).toEqual({ new: 0, update: 0, same: n, error: 0, archived: 0 });
+    }
+    const list = (await call('GET', `/organizations/${org}/catalog`, undefined, a.accessToken)).body as { code: string; price?: number; supplierPrices: { supplierId: string; price: number }[]; attrs: Record<string, unknown> }[];
+    expect(list).toHaveLength(4 + 3 + 4 + 3 + 2 + 3);
+    const sups = (await call('GET', `/organizations/${org}/suppliers`, undefined, a.accessToken)).body as { id: string; name: string }[];
+    expect(sups.map(s => s.name).sort()).toEqual(['Drvo Promet', 'Okov Centar', 'Pilana Jovanović']); // "Drvo Promet" came from ploce.csv
+    const hinge = list.find(i => i.code === '71B3550')!;
+    expect(hinge).toMatchObject({ price: 69000, attrs: { ugao: 110, usporivac: true, slika: '71b3550.jpg' } });
+    expect(hinge.supplierPrices).toEqual([{ supplierId: sups.find(s => s.name === 'Okov Centar')!.id, price: 69000 }]);
+    expect(list.find(i => i.code === 'SMV4HTX31E')!.price).toBe(5999000);
+
+    // Supplier price list: matched by our code, sets the supplier's code, price and date.
+    const sp = await imp('cenovnik', rowsOf('cenovnik'), { apply: true });
+    expect(sp.body.counts).toEqual({ new: 0, update: 3, same: 0, error: 0, archived: 0 });
+    expect(sp.body.rows[2]).toMatchObject({ status: 'update', oldPrice: 69000, newPrice: 67500 });
+    const h = (await call('GET', `/catalog/${sp.body.rows[2].id as string}`, undefined, a.accessToken)).body;
+    expect(h.supplierPrices).toEqual([{ supplierId: sups.find(s => s.name === 'Okov Centar')!.id, code: 'OC-71B3550', price: 67500, validFrom: '2026-11-15' }]);
+    expect(h.price).toBe(69000); // our price stays; the supplier's is beside it
+    expect((await imp('cenovnik', rowsOf('cenovnik'))).body.counts.same).toBe(3); // now matched by the supplier's code
+
+    // A changed price, a bad row, a duplicate; "archive what is not in the file".
+    const okov = rowsOf('okov', 'sifra;naziv;podkategorija;jedinica;cena_rsd;dobavljac\n71B3550;Šarka CLIP top BLUMOTION 110° na rub + pločica;sarka;komplet;720,00;Okov Centar\nX1;Nova;sarka;tona;1;\n71B3550;dupla;sarka;kom;1;\nX2;Bez cene;sarka;kom;abc;\n');
+    const r = await imp('okov', okov, { missing: 'archive' });
+    expect(r.body.rows).toEqual([
+      { line: 2, status: 'update', id: h.id, oldPrice: 69000, newPrice: 72000 },
+      { line: 3, status: 'error', error: 'invalid_unit' },
+      { line: 4, status: 'error', error: 'duplicate_row' },
+      { line: 5, status: 'error', error: 'cena nije broj' },
+    ]);
+    expect(r.body.counts.archived).toBe(3);
+    await imp('okov', okov, { missing: 'archive', apply: true });
+    expect((await call('GET', `/organizations/${org}/catalog?category=hardware`, undefined, a.accessToken)).body.map((i: { code: string }) => i.code)).toEqual(['71B3550']);
+    expect((await call('GET', `/catalog/${h.id}/prices`, undefined, a.accessToken)).body.map((c: { new: number; source: string }) => `${c.source}:${c.new}`)).toEqual(['uvoz:72000', 'uvoz:69000']);
   });
 });

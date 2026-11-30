@@ -172,7 +172,7 @@ export const StoreModel = mongoose.model('Store', new Schema({
 
 /** Katalog i cene (docs/ADMIN_KATALOG.md §8): one collection for every category of the workshop's catalogue. Prices in para. */
 export const CATEGORIES = ['board', 'edge', 'hardware', 'consumable', 'appliance', 'service'] as const;
-export const UNITS = ['kom', 'par', 'komplet', 'm', 'm2', 'ploca', 'kg', 'pausal'] as const;
+export const UNITS = ['kom', 'par', 'komplet', 'm', 'm2', 'ploca', 'kg', 'kutija', 'pausal', 'element', 'dan', 'km'] as const;
 export const CatalogItemModel = mongoose.model('CatalogItem', new Schema({
   organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
   category: { type: String, enum: CATEGORIES, required: true },
@@ -183,7 +183,8 @@ export const CatalogItemModel = mongoose.model('CatalogItem', new Schema({
   images: { type: [Schema.Types.ObjectId], default: [] },
   /** Boards: { repeat: { w, h }, finish, grain, license, source } (today's MaterialLook). */
   look: { type: Schema.Types.Mixed },
-  price: { type: Number, required: true },
+  /** Unset = "Bez cene". */
+  price: { type: Number },
   supplierPrices: { type: [{ _id: false, supplierId: Schema.Types.ObjectId, code: String, price: Number, validFrom: String }], default: [] },
   /** Engine PriceList key this item prices (§5); one default per role and workshop. */
   role: String, isDefault: { type: Boolean, default: false },

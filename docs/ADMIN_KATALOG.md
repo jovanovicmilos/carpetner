@@ -1,6 +1,6 @@
 # Admin: catalogue, prices and suppliers — one pattern for everything
 
-Status: spec 2026-11-30; design boards delivered (bf55084); server step 2a done (catalog.ts: CRUD, suppliers, price history) — (user: "Cenovnik, Materijali i cene i Dobavljači u adminu mora se
+Status: spec 2026-11-30; design boards delivered (bf55084); server steps 2a (catalog.ts: CRUD, suppliers, price history) and 2b (import: engine catalogImport.ts + POST /organizations/:org/import) done — (user: "Cenovnik, Materijali i cene i Dobavljači u adminu mora se
 kompletno promeniti … svaka operacija CRUD … uniformisano … kad se dodaje materijal da može da se doda i slika …
 kao paleta … kao modal za novi materijal u 3D prikazu … uvoz, ali da se vidi patern kako treba da izgleda taj CSV").
 Order of work: §9. Import templates: `fixtures/import/*.csv`.
