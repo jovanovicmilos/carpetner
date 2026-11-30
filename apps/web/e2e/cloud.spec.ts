@@ -39,7 +39,13 @@ test('data made in browser 1 is there in a fresh browser 2; the account wins ove
   // Browser 2: nothing local → everything comes from the account (settings live in memory: checked on the screen).
   const two = await browserWith(browser, session, {}, '/admin/katalog/pravila');
   await expect(two.getByLabel('Marža (%)')).toHaveValue('33', { timeout: 15_000 });
-  await expect.poll(async () => (await stored(two, 'kroj-underlay'))?.state?.byProject?.[project.id]).toMatchObject({ x: 10, y: 20, w: 5000 });
+  // The underlay image is a file on the server; the store document only names it (step 5).
+  const ul = await fetch(`${API}/organizations/${org}/store/${encodeURIComponent(`underlay:${project.id}`)}`, auth).then(r => r.json());
+  expect(ul.data).toMatchObject({ x: 10, y: 20, w: 5000, src: expect.stringMatching(/^file:[0-9a-f]{24}$/) });
+  const img = await fetch(`${API}/files/${ul.data.src.slice(5)}`, auth);
+  expect(img.headers.get('content-type')).toBe('image/png');
+  expect(Buffer.from(await img.arrayBuffer()).toString('base64')).toBe(underlay.src.split(',')[1]);
+  expect(await stored(one, 'kroj-underlay')).toBeNull(); // the old browser copy went with the save
   await expect.poll(() => stored(two, 'kroj.help')).toBe('off');
   await expect.poll(() => stored(two, 'kroj.elementSplit')).toBe(41);
 

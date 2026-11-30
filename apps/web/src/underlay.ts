@@ -1,31 +1,16 @@
 // Imported apartment plan shown under the 2D editor (docs/NACRTI_I_IZVOZ.md "Uvoz"): an image placed in plan mm.
-// Kept outside the project model (a drawing aid, not model data): one per project, in `kroj-underlay`, on the server
-// through remote.ts ("underlay:<project id>").
+// Kept outside the project model (a drawing aid, not model data): one per project, in memory; signed in, on the server
+// through remote.ts ("underlay:<project id>", the image as file:<id>).
 // Image or PDF (page 1): placed 5 m wide, calibrated by one measure. DXF: drawn 1:1 from its units, lines kept for snapping.
 import { parseDxf, type Seg } from 'engine';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
 import { BRAND } from './brand';
 import { useProject } from './store';
 
 /** `segs`: DXF lines as fractions of the image (x / w, y / h), so they follow calibration and moving. */
 export interface Underlay { src: string; x: number; y: number; w: number; h: number; opacity: number; segs?: Seg[] }
 
-export const useUnderlays = create<{ byProject: Record<string, Underlay> }>()(persist(
-  () => ({ byProject: {} }),
-  // A full localStorage (large image) must not break the app: the underlay then lives only until reload (and on the server).
-  { name: 'kroj-underlay', version: 1,
-    // Before 2026-11-30 there was one underlay per browser: it goes to the project open then.
-    migrate: (old, v) => {
-      const u = (old as { underlay?: Underlay | null }).underlay, id = useProject.getState().project?.id;
-      return { byProject: v === 0 && u && id ? { [id]: u } : {} };
-    },
-    storage: createJSONStorage(() => ({
-    getItem: k => { try { return localStorage.getItem(k); } catch { return null; } },
-    setItem: (k, v) => { try { localStorage.setItem(k, v); } catch { /* quota */ } },
-    removeItem: k => { try { localStorage.removeItem(k); } catch { /* ignore */ } },
-  })) },
-));
+export const useUnderlays = create<{ byProject: Record<string, Underlay> }>()(() => ({ byProject: {} }));
 
 /** The open project's underlay. */
 export function useUnderlay() {

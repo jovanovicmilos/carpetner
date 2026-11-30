@@ -1,6 +1,6 @@
 # Backend migration — everything on the server, nothing in the browser
 
-Status: **in progress** — steps 1 (versioned store), 2 (remote.ts data layer) and 3 (settings in memory; old copies adopted once — step 9 for these stores) done 2026-11-30; step 4 (projects in memory, reopened from the account; routes by id and list-only fields deferred) done; next step 5. Offer images / underlays wait for step 5, the plan store for the visual tests' seeding. The catalogue (docs/ADMIN_KATALOG.md) went straight to server collections. Goal: the database (MongoDB, `apps/api`)
+Status: **steps 1–5 done (2026-11-30)**, steps 6–11 open — see "Implementation" below.
 is the only place user data lives. The browser keeps only what it needs while the tab is open (memory) and the
 sign-in itself. Reloading, another computer or a cleared browser show exactly the same state.
 
@@ -69,6 +69,26 @@ Each step: API test (`apps/api/test`), e2e that clears storage and reloads, PROG
     `TESTS.md`, CLAUDE.md.
 
 Order: 1 → 2 → 3 → 4 (biggest) → 5 → 6 → 7 → 9 → 10 → 11; 8 whenever the open question is answered.
+
+## Implementation (2026-11-30)
+
+| Step | State | Where |
+|---|---|---|
+| 1 Versioned store | done | `StoreModel.version`; `PUT …/store/:key { data, base }` → 409 `{ error: 'conflict', current }` when someone wrote since; GET / list return `version`. Writes without `base` still win (texture uploads, one-time flags — one writer). `apps/api/src/workshops.ts` |
+| 2 Client data layer | done | `apps/web/src/remote.ts` (replaced cloud.tsx): load on start / sign-in / workshop switch / tab back, server wins per key; push 1.5 s after a store change with `base`, 409 → GET → `merge3(last seen, mine, theirs)` → resend; keys only this browser has are sent once (unless the app's defaults); another account's leftovers dropped; keys deleted on the server removed here. `useSaveState` (saved / saving / error) + beforeunload warning. The "Zadrži sa naloga / Pošalji ove" dialog is gone. |
+| 3 Settings stores | done | prices, suppliers, templates, workshop, looks, quotes: no `persist`. Old copies (`kroj-prices` …) adopted at start, removed after the first save (step 9 for these). Forms that copied a value at first render follow late server values until touched (Pravila cene, Ponuda's Marža, Biblioteka drafts). |
+| 4 Projects | done (partly) | `store.ts` + `projects.ts` without `persist`; old `kroj-project` / `kroj-projects` adopted at start, removed by `sync.ts` when everything is on the account; the open project's id = preference `kroj.open`, reopened after a reload; `ProjectsGate` waits for the account's projects ("Učitavam projekte…"). **Deferred:** routes with the project id, list-only fields (the list holds full projects in memory). |
+| 5 Files | done | `POST /organizations/:org/files` and `POST /me/files` (a customer's own; read only by them), `GET /files/:id`. `fileRefs.ts`: a picture is a data URL in the store and `file:<id>` in the server document (uploaded once per image, cached both ways; SVG / > 5 MB stay inline). Offer images (`offerImage:<project>`) and plan underlays (`underlay:<project>`.src) go through it, their stores have no `persist` (old copies adopted). Textures: memory + `texture:<key>` = `file:<id>` (older data URLs still read); IndexedDB dropped. Catalogue pictures were files from the start (docs/ADMIN_KATALOG.md). |
+| 6 Prefs and drafts | open | still localStorage (`kroj.*`, `kroj-posalji:*`, `kroj-chat-dock*`, `kroj.open`), mirrored to `/me/store` `prefs` by remote.ts |
+| 7 Session cookie | open | `kroj-session` (tokens) still in localStorage |
+| 8 Signed-out bar | open | signed out works as an in-memory demo; the "Prijavi se da sačuvaš" bar is not drawn yet (needs a design) |
+| 9 Move old browser data | done for steps 3–5 stores and projects | prefs / session not needed (6 / 7 replace them) |
+| 10 Errors / offline UI | open | `useSaveState` exists; the header indicator needs a design |
+| 11 Guard + cleanup | open | e2e "nothing of ours in storage" once 6–7 are done; `kroj-cloud` (owner + keys) and `kroj-plan` (visual tests seed the trial with it) remain |
+
+What is still in the browser: `kroj-session`, `kroj-cloud`, `kroj-plan`, the preference keys above, `AFTER_LOGIN` redirect. Everything else is in memory and on the server.
+
+Tests: api `versions` (stale base, create race, legacy write, /me), pictures (/me/files owner-only); e2e `cloud.spec.ts` (old copies sent and removed, account wins, parallel preference edits merge, underlay is a file on the server, project reopens after a reload, signed-out reload starts again), `catalog.spec.ts` (catalogue against the API).
 
 ## Decisions (user, 2026-11-30: "idemo sa tvojim predlozima")
 

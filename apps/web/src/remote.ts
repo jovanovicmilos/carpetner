@@ -21,7 +21,8 @@ import { useQuotes } from './quotes';
 import { api, ApiError, loadWorkshops, storeBase, useSession, type Workshop } from './session';
 import { useSuppliers } from './suppliers';
 import { useTemplates } from './templates';
-import { useUnderlays } from './underlay';
+import { useUnderlays, type Underlay } from './underlay';
+import { filesOf, fromRef, toRef } from './fileRefs';
 import { useWorkshop } from './workshop';
 
 type Data = Record<string, unknown>;
@@ -37,6 +38,9 @@ interface Binding {
   write: (key: string, v: unknown) => void;
   /** Local value nobody changed (the app's defaults): never sent as "this browser's data". */
   isDefault?: (v: unknown) => boolean;
+  /** Pictures: the server keeps `file:<id>`, the store the data URL (fileRefs.ts, step 5). */
+  encode?: (v: unknown, files: string) => Promise<unknown>;
+  decode?: (v: unknown) => Promise<unknown>;
   /** Called with a store's set; returns the unsubscribe. */
   watch: (f: () => void) => () => void;
 }
@@ -78,8 +82,9 @@ const BINDINGS: Binding[] = [
   whole('workshop', useWorkshop, undefined, 'kroj-workshop'),
   whole('looks', useLooks, undefined, 'kroj-looks'),
   map('quote', useQuotes, 'byProject', 'kroj-quotes'),
-  map('offerImage', useOfferImage, 'byProject'),
-  map('underlay', useUnderlays, 'byProject'),
+  { ...map('offerImage', useOfferImage, 'byProject', 'kroj-offer-image'), encode: (v, f) => toRef(v as string, f), decode: v => fromRef(v as string) },
+  { ...map('underlay', useUnderlays, 'byProject', 'kroj-underlay'),
+    encode: async (v, f) => ({ ...(v as Underlay), src: await toRef((v as Underlay).src, f) }), decode: async v => ({ ...(v as Underlay), src: await fromRef((v as Underlay).src) }) },
   prefs,
 ];
 const owns = (b: Binding, k: string) => k === b.prefix || k.startsWith(`${b.prefix}:`);
@@ -116,7 +121,8 @@ async function doLoad() {
     for (const it of items) {
       const { data, version } = await api<{ data: unknown; version: number }>('GET', url(base, it.key));
       server.set(it.key, { version, data });
-      if (!same(local[it.key], data)) b.write(it.key, data);
+      const shown = b.decode ? await b.decode(data) : data;
+      if (!same(local[it.key], shown)) b.write(it.key, shown);
       keys.push(it.key);
     }
     for (const k of Object.keys(local)) if (!items.some(i => i.key === k) && known.has(k)) b.write(k, undefined); // deleted on the server
@@ -138,7 +144,7 @@ function adoptLegacy() {
     let state: Data | undefined;
     try { state = JSON.parse(localStorage.getItem(b.legacy) ?? 'null')?.state; } catch { /* broken copy: ignored */ }
     if (!state) continue;
-    if (b.prefix === 'quote') for (const [id, v] of Object.entries((state.byProject ?? {}) as Data)) b.write(`${b.prefix}:${id}`, v);
+    if (state.byProject) for (const [id, v] of Object.entries(state.byProject as Data)) b.write(`${b.prefix}:${id}`, v); // map stores
     else b.write(b.prefix, { ...(b.read()[b.prefix] as Data), ...state }); // a whole store: its defaults + what was kept
   }
 }
@@ -159,8 +165,9 @@ async function push() {
       const local = b.read();
       for (const [k, v] of Object.entries(local)) {
         const s = server.get(k);
-        if (s ? same(s.data, v) : b.isDefault?.(v)) continue;
-        await send(b, base, k, v);
+        const enc = b.encode ? await b.encode(v, filesOf(base)) : v;
+        if (s ? same(s.data, enc) : b.isDefault?.(v)) continue;
+        await send(b, base, k, enc);
       }
       for (const k of [...server.keys()]) if (owns(b, k) && !(k in local)) {
         await api('DELETE', url(base, k));
@@ -191,7 +198,8 @@ async function send(b: Binding, base: string, k: string, v: unknown) {
       const cur = await api<{ data: unknown; version: number }>('GET', url(base, k));
       mine = merge3(s?.data, mine, cur.data);
       server.set(k, { version: cur.version, data: cur.data });
-      if (!same(mine, b.read()[k])) b.write(k, mine);
+      const shown = b.decode ? await b.decode(mine) : mine;
+      if (!same(shown, b.read()[k])) b.write(k, shown);
     }
   }
   throw new Error('conflict');

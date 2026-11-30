@@ -722,6 +722,14 @@ describe('catalogue pictures (docs/ADMIN_KATALOG.md §7)', () => {
     expect((await call('POST', `/organizations/${org}/suppliers`, { name: 'S', logo: other }, a.accessToken)).body).toEqual({ error: 'invalid_images' });
     expect((await call('POST', `/organizations/${org}/suppliers`, { name: 'S', logo: up.body.id }, a.accessToken)).body.logo).toBe(up.body.id);
 
+    // A user's own files (no workshop): only they read them.
+    const mine = await call('POST', '/me/files', { data: png }, b.accessToken);
+    expect(mine.status).toBe(201);
+    expect((await get('', a.accessToken)).status).toBe(200);
+    const getAs = async (id: string, t: string) => (await fetch(`${base}/files/${id}`, { headers: { Authorization: `Bearer ${t}` } })).status;
+    expect(await getAs(mine.body.id, b.accessToken)).toBe(200);
+    expect(await getAs(mine.body.id, a.accessToken)).toBe(404);
+
     // Import: ids from the ZIP upload are kept, a foreign id is a row error, a bare logo file name is dropped.
     const r = await call('POST', `/organizations/${org}/import`, { section: 'okov', apply: true, rows: [
       { line: 2, data: { ...item, name: 'Šarka S1', code: 'S1', sub: 'sarka', images: [up.body.id] } }, { line: 3, data: { ...item, name: 'Šarka S2', code: 'S2', sub: 'sarka', images: [other] } }] }, a.accessToken);

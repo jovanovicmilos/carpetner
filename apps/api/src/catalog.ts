@@ -8,7 +8,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { auth } from './auth';
 import { HttpError, imageType, str } from './http';
-import { CATEGORIES, CatalogItemModel, FileModel, PriceChangeModel, SupplierModel, UNITS, type UserDoc } from './models';
+import { CATEGORIES, CatalogItemModel, FileModel, PriceChangeModel, RequestModel, SupplierModel, UNITS, type UserDoc } from './models';
 import { memberOf, oid, ownerOf } from './workshops';
 
 type Body = Record<string, unknown> | undefined;
@@ -168,23 +168,26 @@ export function catalogRouter() {
   // Pictures (§7): the browser sends the original (≤ 2000 px long side) and a 400 px WebP thumbnail, base64 in JSON.
   // shortcut: pixel sizes are the browser's job (no image decoder here); only type and bytes are checked. Files of a deleted
   // item stay (a duplicated item may share them); sweep unreferenced workshop files when storage moves to object storage.
-  r.use(['/organizations/:org/files', '/files'], auth);
+  r.use(['/organizations/:org/files', '/me/files', '/files'], auth);
   const MAX_IMAGE = 5 * 1024 * 1024, MAX_THUMB = 300 * 1024;
   const bytes = (v: unknown, max: number) => {
     const b = typeof v === 'string' && v.length <= Math.ceil(max / 3) * 4 + 4 ? Buffer.from(v, 'base64') : Buffer.alloc(0);
     if (!b.length || b.length > max || !imageType(b)) throw new HttpError(400, 'bad_image');
     return b;
   };
-  r.post('/organizations/:org/files', async (req, res) => {
-    const m = await memberOf(req.user!, req.params.org);
+  // A customer without a workshop keeps their own files (offer image, plan underlay: docs/BACKEND_MIGRATION.md step 5).
+  for (const path of ['/organizations/:org/files', '/me/files']) r.post(path, async (req, res) => {
+    const org = req.params.org ? (await memberOf(req.user!, req.params.org)).organizationId : undefined;
     const data = bytes(req.body?.data, MAX_IMAGE), thumb = req.body?.thumb === undefined ? undefined : bytes(req.body.thumb, MAX_THUMB);
-    const f = await FileModel.create({ ownerUserId: req.user!._id, organizationId: m.organizationId, type: imageType(data)!, size: data.length, data, thumb });
+    const f = await FileModel.create({ ownerUserId: req.user!._id, ...(org && { organizationId: org }), type: imageType(data)!, size: data.length, data, thumb });
     res.status(201).send({ id: f.id as string, type: f.type, size: f.size });
   });
   r.get('/files/:id', async (req, res) => {
     const f = await FileModel.findById(oid(req.params.id));
-    if (!f?.organizationId) throw new HttpError(404, 'not_found'); // request photos have their own route (requests.ts)
-    await memberOf(req.user!, String(f.organizationId));
+    if (!f) throw new HttpError(404, 'not_found');
+    if (f.organizationId) await memberOf(req.user!, String(f.organizationId));
+    // A user's own file; request photos (sent to workshops) have their own route (requests.ts).
+    else if (String(f.ownerUserId) !== String(req.user!._id) || await RequestModel.exists({ photos: f._id })) throw new HttpError(404, 'not_found');
     const small = req.query.thumb === '1' && f.thumb?.length;
     res.type(small ? imageType(f.thumb!)! : f.type).setHeader('Cache-Control', 'private, max-age=31536000, immutable'); // a file never changes
     res.send(small ? f.thumb : f.data);

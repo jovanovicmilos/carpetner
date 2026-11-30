@@ -1,10 +1,11 @@
 // Material looks for the realistic 3D (docs/3D.md "Materijali", DATA_MODEL `MaterialLook`, Admin → Biblioteka → Materijali).
 // A look belongs to a board material (by id), a worktop decor ("wt:<name>") or a floor ("floor:<name>").
-// Bundled CC0 textures live in public/textures; textures the workshop uploads are kept in IndexedDB (too big for localStorage).
-// Looks are on the server while signed in (remote.ts "looks"), uploaded textures as "texture:<look key>" (data URLs).
+// Bundled CC0 textures live in public/textures; textures the workshop uploads are files on the server (see below).
+// Looks are on the server while signed in (remote.ts "looks"), uploaded textures as "texture:<look key>" = file:<id>.
 import { create } from 'zustand';
 import { DECOR_IMG_MM, decorOf, worktopDecor } from './decors';
 import { api, apiFile, storeBase } from './session';
+import { filesOf, fromRef, toRef } from './fileRefs';
 import { useCatalog } from './catalogData';
 
 export type Finish = 'matte' | 'satin' | 'gloss';
@@ -61,37 +62,28 @@ export function catalogLook(key: string): MaterialLook | undefined {
 }
 export const lookOf = (looks: Record<string, MaterialLook>, key: string): MaterialLook => catalogLook(key) ?? looks[key] ?? BUNDLED[key] ?? decorLook(key) ?? PLAIN;
 
-// ---------- uploaded texture files (IndexedDB "kroj", store "textures", key = look key)
-const db = () => new Promise<IDBDatabase>((ok, no) => {
-  const r = indexedDB.open('kroj', 1);
-  r.onupgradeneeded = () => r.result.createObjectStore('textures');
-  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
-});
-const tx = async <T,>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>) => {
-  const d = await db();
-  return new Promise<T>((ok, no) => { const q = f(d.transaction('textures', mode).objectStore('textures')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-};
-const idbGet = (key: string) => tx<Blob | undefined>('readonly', s => s.get(key) as IDBRequest<Blob | undefined>);
-const asDataUrl = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+// ---------- uploaded texture files (docs/BACKEND_MIGRATION.md step 5): in this tab's memory; signed in, a file on the
+// server named by the store key "texture:<look key>" (file:<id>; older values were data URLs and still read).
+const textures = new Map<string, Blob>();
 
-/** Saves an uploaded texture here and, signed in, on the server ("texture:<look key>"; a file over ~6 MB stays only here). */
+/** Keeps an uploaded texture for this tab and, signed in, on the server. */
 export async function putTexture(key: string, file: Blob) {
-  await tx('readwrite', s => s.put(file, key));
+  textures.set(key, file);
   const base = storeBase();
-  if (base) await api('PUT', `${base}/${encodeURIComponent(`texture:${key}`)}`, { data: await asDataUrl(file) }).catch(() => {});
+  if (!base) return;
+  const url = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = () => no(r.error); r.readAsDataURL(file); });
+  await api('PUT', `${base}/${encodeURIComponent(`texture:${key}`)}`, { data: await toRef(url, filesOf(base)) }).catch(() => {});
 }
-/** The texture from this browser, else from the server (then kept here). */
+/** The texture of this tab, else from the server. */
 export async function getTexture(key: string) {
-  const b = await idbGet(key).catch(() => undefined), base = storeBase();
+  const b = textures.get(key), base = storeBase();
   if (b || !base) return b;
   const r = await api<{ data: string }>('GET', `${base}/${encodeURIComponent(`texture:${key}`)}`).catch(() => null);
   if (!r) return undefined;
-  const blob = await (await fetch(r.data)).blob();
-  await tx('readwrite', s => s.put(blob, key)).catch(() => {});
+  const blob = await (await fetch(await fromRef(r.data))).blob();
+  textures.set(key, blob);
   return blob;
 }
-
-/** URL to load a look's texture: bundled path, or an object URL of the uploaded file; null = colour only (also while "check"). */
 export async function textureUrl(key: string, look: MaterialLook): Promise<string | null> {
   if (!look.file || look.license === 'check') return null;
   if (look.file.startsWith('/textures/') || look.file.startsWith('/decors/')) return look.file;
