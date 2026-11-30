@@ -122,6 +122,8 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
       aria-label={`Tlocrt: ${walls.length} zidova, ${project.elements.map(e => `${e.label} ${KIND_NAME[e.kind]} ${e.width}`).join(', ')}`}
       {...svgProps}>
       <defs>
+        {/* 100 mm squares (user 2026-11-30: "mreža sitnija"), every 500 mm a stronger line; zoomed far out only the 500 mm lines. */}
+        <pattern id="grid100" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#EFEBE4" strokeWidth={view.w / 1100} /></pattern>
         <pattern id="grid500" width="500" height="500" patternUnits="userSpaceOnUse"><path d="M500 0H0V500" fill="none" stroke="#E4DFD5" strokeWidth={view.w / 900} /></pattern>
         <pattern id="hatch" width={8 * P} height={8 * P} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width={8 * P} height={8 * P} fill="#EDE9E1" /><rect width={4 * P} height={8 * P} fill="#CFC8BB" />
@@ -136,6 +138,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
       </defs>
       {/* Background far beyond the view box, so the grid also fills letterboxed edges and stays while panning. */}
       <rect x={-GRID_EXTENT} y={-GRID_EXTENT} width={2 * GRID_EXTENT} height={2 * GRID_EXTENT} fill="#FAF8F4" />
+      {view.w <= 12000 && <rect x={-GRID_EXTENT} y={-GRID_EXTENT} width={2 * GRID_EXTENT} height={2 * GRID_EXTENT} fill="url(#grid100)" />}
       <rect x={-GRID_EXTENT} y={-GRID_EXTENT} width={2 * GRID_EXTENT} height={2 * GRID_EXTENT} fill="url(#grid500)" />
       {underlay && <image href={underlay.src} x={underlay.x} y={underlay.y} width={underlay.w} height={underlay.h} opacity={underlay.opacity} preserveAspectRatio="none" pointerEvents="none" />}
 

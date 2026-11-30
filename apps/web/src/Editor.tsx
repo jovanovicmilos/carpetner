@@ -76,8 +76,6 @@ const KIND_BTN = 'min-h-8 rounded-md border border-solid border-border bg-white 
 const UL_BTN = 'min-h-8 rounded-md px-2.5 text-[13px] font-normal';
 const NONE = '-'; // Radix Select has no empty value: "no own choice" (project / existing kind)
 const DEFAULT_VIEW: ViewBox = { x: -700, y: -700, w: 4800, h: 3600 };
-const roomFits = (p: Project) => roomWalls(p.room).flatMap(w => [w.a, w.b])
-  .every(q => q.x > DEFAULT_VIEW.x && q.x < DEFAULT_VIEW.x + DEFAULT_VIEW.w && q.y > DEFAULT_VIEW.y && q.y < DEFAULT_VIEW.y + DEFAULT_VIEW.h);
 const viewCenter = (v: ViewBox): Point => ({ x: v.x + v.w / 2, y: v.y + v.h / 2 });
 const presetOf = (p: Project) => PRESETS[p.presetId === 'none' ? 'workshop' : p.presetId];
 const emptyProject = (): Project => ({
@@ -179,8 +177,8 @@ function EditorScreen() {
   useEffect(() => { if (sel) setFitPick(null); }, [sel]);
   const bad = useMemo(() => new Set(issues.flatMap(i => i.ids)), [issues]);
   const fitted = project ? fitAsp(fitView(project), asp) : DEFAULT_VIEW;
-  // design/screens/Main.html starts at a fixed 4.8 m view; fit only when the room does not fit in it.
-  const startView = () => (project && !roomFits(project) ? fitted : fitAsp(DEFAULT_VIEW, asp));
+  // Opening a project always fits the room to the plan (user 2026-11-30: "prilikom učitavanja uvek uklopi"); empty = the default view.
+  const startView = () => (project && roomWalls(project.room).length ? fitted : fitAsp(DEFAULT_VIEW, asp));
   // The view keeps x, y and width; its height always follows the plan box.
   const currentView = (({ x, y, w }) => ({ x, y, w, h: w * asp }))(view ?? startView());
   // Fit once, then keep the view still while the user draws or drags (no jumps between clicks); the first fit is redone
