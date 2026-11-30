@@ -140,6 +140,42 @@ test('import: template shown, file read, columns mapped, check per row, apply, u
   await expect.poll(async () => (await fetch(`${API}/organizations/${org}/suppliers?archived=1`, auth).then(r => r.json())).length).toBe(0);
 });
 
+test('Dobavljači: cards, sheet with their prices, edit, add, delete, import their price list', async ({ browser }) => {
+  const { session, org, auth } = await seeded();
+  const page = await browserWith(browser, session, {}, '/admin/katalog/dobavljaci');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Dobavljači');
+  const card = page.getByRole('button', { name: 'Okov Centar' });
+  await expect(card).toContainText('Jagodina');
+  await expect(card).toContainText('Rok 2 dana · Dostava: besplatna');
+  await expect(card).toContainText('7 artikala sa cenom'); // okov 4 + repro 3 of the templates
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-list.png` });
+  await card.click();
+  const sheet = page.getByRole('dialog', { name: 'Okov Centar' });
+  await expect(sheet.getByText(/Njegove cene · \d+ artikala/)).toBeVisible();
+  await expect(sheet.getByRole('cell', { name: /Šarka CLIP top BLUMOTION/ })).toBeVisible();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-sheet.png` });
+  await sheet.getByLabel('Telefon').fill('+381 35 000 111');
+  await sheet.getByRole('button', { name: 'Sačuvaj' }).click();
+  await expect(page.getByRole('status')).toContainText('Sačuvano: Okov Centar');
+  await expect.poll(async () => (await fetch(`${API}/organizations/${org}/suppliers`, { headers: auth }).then(r => r.json())).find((x: { name: string }) => x.name === 'Okov Centar').phone).toBe('+381 35 000 111');
+
+  await page.getByRole('button', { name: 'Dodaj', exact: true }).click();
+  const add = page.getByRole('dialog', { name: 'Novi dobavljač' });
+  await add.getByLabel('Naziv *').fill('Okov Plus');
+  await add.getByLabel('Mesto').fill('Kragujevac');
+  await add.getByRole('button', { name: 'Okov', exact: true }).click();
+  await add.getByRole('button', { name: 'Sačuvaj' }).click();
+  await expect(page.getByRole('button', { name: 'Okov Plus' })).toContainText('Kragujevac');
+  await page.getByRole('button', { name: 'Okov Plus' }).click();
+  await page.getByRole('dialog', { name: 'Okov Plus' }).getByRole('button', { name: 'Obriši' }).click();
+  await page.getByRole('button', { name: 'Ipak obriši' }).click();
+  await expect(page.getByRole('button', { name: 'Okov Plus' })).toBeHidden();
+
+  await page.getByRole('button', { name: 'Okov Centar' }).click();
+  await page.getByRole('button', { name: 'Uvezi cenovnik dobavljača' }).click();
+  await expect(page.getByRole('dialog', { name: 'Uvoz u katalog' }).getByText('Kolone fajla „cenovnik-dobavljaca.csv“ — redom, * je obavezno')).toBeVisible();
+});
+
 test('signed out: the catalogue says it lives on the workshop account', async ({ page }) => {
   await page.goto('/admin/katalog/ploce');
   await expect(page.getByText('Katalog i cene se čuvaju na nalogu radionice.')).toBeVisible();

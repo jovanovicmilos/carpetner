@@ -2,7 +2,7 @@
 // Ploče, Kant, Okov, Repro, Aparati, Usluge — header with Uvezi / Izvezi / + Dodaj, the missing-default warning, search,
 // supplier and sort Selects, Paleta | Tabela, group chips and filters, cards grouped by sub-category or the table with
 // inline price, and the bulk bar for selected items. Data: catalogData.ts (server only).
-import { parseCsv, recordsToCsv } from 'engine';
+import { parseCsv, recordsToCsv, type ImportSection } from 'engine';
 import { Download, ImageIcon, Plus, Search, Upload, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { Navigate, useParams } from 'react-router';
@@ -27,6 +27,7 @@ import {
 } from './catalogData';
 import type { PicPath } from './catalogPic';
 import { CatalogImportDialog } from './CatalogImportDialog';
+import { emptySupplier, SupplierList, SupplierSheet, type SupplierDraft } from './CatalogSuppliers';
 import { CatalogItemSheet, emptyDraft, prepare, type Draft } from './CatalogItemSheet';
 import { apiFile, ApiError, useSession } from './session';
 import { download } from './ui';
@@ -77,16 +78,18 @@ function PriceCell({ item }: { item: CatalogItem }) {
 
 export function CatalogPage() {
   const { section = 'okov' } = useParams();
-  const meta = sectionOf(section);
+  const isSup = section === 'dobavljaci';
+  const meta = isSup ? (['okov', 'Dobavljači', 'Pilane i prodavci: kontakt, rok, dostava i njihove cene.', ''] as const) : sectionOf(section);
   const { items: all, suppliers, loaded, error, org } = useCatalog();
   const session = useSession(s => s.session), workshops = useSession(s => s.workshops);
   const [q, setQ] = useState(''), [group, setGroup] = useState('all'), [flt, setFlt] = useState<Flt>('all'), [supF, setSupF] = useState('all');
   const [sort, setSort] = useState<Sort>('naziv'), [view, setView] = useState<'paleta' | 'tabela'>('paleta'), [chk, setChk] = useState<Set<string>>(new Set());
   const [pct, setPct] = useState(''), [askDel, setAskDel] = useState(false), [notice, setNotice] = useState('');
+  const [supSheet, setSupSheet] = useState<SupplierDraft | null>(null), [impSec, setImpSec] = useState<ImportSection | null>(null);
   const [imp, setImp] = useState(false), [sheet, setSheet] = useState<Draft | null>(null), [toast, setToast] = useState<{ text: string; undo?: () => Promise<unknown> } | null>(null);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { void loadCatalog(); }, [session?.user._id, workshops[0]?.id]);
-  useEffect(() => { setQ(''); setGroup('all'); setFlt('all'); setSupF('all'); setChk(new Set()); setNotice(''); setSheet(null); }, [section]);
+  useEffect(() => { setQ(''); setGroup('all'); setFlt('all'); setSupF('all'); setChk(new Set()); setNotice(''); setSheet(null); setSupSheet(null); }, [section]);
 
   const sec = (meta?.[0] ?? 'okov') as SectionKey, category = meta?.[3] ?? '';
   const supName = useMemo(() => new Map(suppliers.map(s => [s.id, s.name])), [suppliers]);
@@ -119,14 +122,16 @@ export function CatalogPage() {
     void bulk(i => (i.price === undefined ? Promise.resolve() : saveItem(i.id, { price: Math.round((i.price * (100 + k)) / 100), source: 'masovno' })));
     setPct('');
   };
+  const activeSup = suppliers.filter(x => !x.archived);
+  const count = isSup ? activeSup.length : active.length;
   const exportAs = async (kind: 'csv' | 'xlsx') => {
     const rows = mine.filter(i => !i.archived).map(i => ({ ...i, supplier: supName.get(mainSupplier(i)?.supplierId ?? '') }));
-    const csv = recordsToCsv(sec, rows);
-    if (kind === 'csv') return download(`katalog-${sec}.csv`, `﻿${csv}`, 'text/csv;charset=utf-8');
+    const csv = isSup ? recordsToCsv('dobavljaci', activeSup as unknown as Record<string, unknown>[]) : recordsToCsv(sec, rows);
+    if (kind === 'csv') return download(`katalog-${isSup ? 'dobavljaci' : sec}.csv`, `﻿${csv}`, 'text/csv;charset=utf-8');
     const XLSX = await import('xlsx');
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(parseCsv(csv)), meta?.[1] ?? sec);
-    download(`katalog-${sec}.xlsx`, XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    download(`katalog-${isSup ? 'dobavljaci' : sec}.xlsx`, XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   };
 
   if (!meta) return <Navigate to="/admin/katalog/okov" replace />;
@@ -162,25 +167,32 @@ export function CatalogPage() {
     <AdminLayout>
       <div className="flex flex-wrap items-end gap-2.5">
         <div className="min-w-[300px] flex-1">
-          <h1 className="m-0 flex items-center gap-2.5 text-[28px]">{meta[1]} <span className="font-mono text-[15px] font-medium text-[#8A8378]">{active.length || ''}</span></h1>
+          <h1 className="m-0 flex items-center gap-2.5 text-[28px]">{meta[1]} <span className="font-mono text-[15px] font-medium text-[#8A8378]">{count || ''}</span></h1>
           <p className="mt-1 mb-0 text-[14.5px] text-muted-foreground">{meta[2]}</p>
         </div>
         <Button variant="outline" disabled={!org} onClick={() => setImp(true)}><Upload />Uvezi</Button>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild><Button variant="outline" disabled={!active.length}><Download />Izvezi</Button></DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild><Button variant="outline" disabled={!count}><Download />Izvezi</Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => void exportAs('csv')}>CSV (za Excel i uvoz)</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => void exportAs('xlsx')}>Excel (.xlsx)</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button disabled={!org} onClick={() => setSheet(emptyDraft(sec, category))}><Plus />Dodaj</Button>
+        <Button disabled={!org} onClick={() => (isSup ? setSupSheet(emptySupplier()) : setSheet(emptyDraft(sec, category)))}><Plus />Dodaj</Button>
       </div>
 
       {!session || (loaded && !org) ? (
         <Alert><AlertDescription>Katalog i cene se čuvaju na nalogu radionice. {session ? 'Napravi radionicu u Profilu radionice.' : 'Prijavi se da ih vidiš i menjaš.'}</AlertDescription></Alert>
       ) : error ? (
         <Alert variant="destructive"><AlertDescription>Katalog nije učitan — proveri vezu. <Button variant="link" className="h-auto p-0" onClick={() => void loadCatalog()}>Pokušaj ponovo</Button></AlertDescription></Alert>
-      ) : <>
+      ) : isSup ? <>
+        {notice && <Alert variant="destructive" role="alert"><AlertDescription>{notice}</AlertDescription></Alert>}
+        <InputGroup className="w-[340px] max-w-full bg-white">
+          <InputGroupAddon><Search aria-hidden="true" /></InputGroupAddon>
+          <InputGroupInput type="search" aria-label="Pretraga" value={q} onChange={e => setQ(e.target.value)} placeholder="Traži dobavljača ili mesto" />
+        </InputGroup>
+        {!loaded ? <p className="m-0 text-muted-foreground">Učitavam…</p> : <SupplierList q={q} onOpen={setSupSheet} />}
+      </> : <>
         {missing.length > 0 && <Alert className="border-0 bg-warn-soft text-warn-ink"><AlertDescription className="text-warn-ink">Nema podrazumevanog artikla za: {missing.join(', ')} — obračun ih računa 0.</AlertDescription></Alert>}
         {notice && <Alert variant="destructive" role="alert"><AlertDescription>{notice}</AlertDescription></Alert>}
 
@@ -285,7 +297,10 @@ export function CatalogPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <CatalogImportDialog open={imp} start={sec} onClose={() => setImp(false)} onDone={(text, undo) => setToast({ text, undo })} prepare={prepare} />
+      <CatalogImportDialog open={imp} start={impSec ?? (isSup ? 'dobavljaci' : sec)} onClose={() => { setImp(false); setImpSec(null); }} onDone={(text, undo) => setToast({ text, undo })} prepare={prepare} />
+      <SupplierSheet draft={supSheet} onClose={() => setSupSheet(null)} onSaved={(text, undo) => setToast({ text, undo })}
+        onImport={() => { setSupSheet(null); setImpSec('cenovnik'); setImp(true); }}
+        picture={i => <Picture item={i} items={all} className="size-full" />} />
       <CatalogItemSheet sec={sec} secTitle={meta[1]} draft={sheet} onClose={() => setSheet(null)} onSaved={(text, undo) => setToast({ text, undo })}
         picture={(images, d, cls) => <Picture item={{ ...d, id: d.id ?? '', updatedAt: '', images }} items={all} className={cls} />} />
       {toast && (
