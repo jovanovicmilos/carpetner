@@ -1,6 +1,6 @@
 # Uneven walls and room import (DXF / scanner)
 
-Status: design 2026-11-30 (user: "da se importuje DXF po želji i neravni zidovi … da vidimo kako izgleda skica pre
+Status: **implemented 2026-11-30** (steps 1–4 + montažni list; see "Implementation" at the end). Design 2026-11-30 (user: "da se importuje DXF po želji i neravni zidovi … da vidimo kako izgleda skica pre
 učitavanja … elementi ne moraju da se prilagođavaju, ali mora postojati upozorenje i gde treba dodati lajsne prilikom
 montaže, ili šta god odabere stolar"). References: `design/screens/UvozProstora.*` (import dialog) and
 `design/screens/ProstorZidovi.*` (warnings on the plan). Test rooms: `fixtures/rooms/` (made by `tools/make_rooms.py`).
@@ -126,3 +126,37 @@ Test files: `fixtures/rooms/` — 01 straight control, 02/03 corners 87° / 93°
 polyline, point every 50 mm, ±1.5 mm noise, door as a gap), 10 architect's flat plan (double lines, door arcs,
 dimensions, furniture, a second room). No public "as-built" DXFs with uneven walls exist; these imitate what a laser
 scanner (2Dscanner, Leica DISTO + DST 360, Flexijet) exports.
+
+## Implementation (2026-11-30)
+
+| Part | Where | Test |
+|---|---|---|
+| Model: `Wall.profile`, `Wall.plumb`, `Room.floor`, `Project.fit` | `packages/engine/src/types.ts` | — |
+| Rules §3: `wallFit`, `fitRuns`, `DEFAULT_FIT` | `packages/engine/src/wallFit.ts` | `wallFit.test.ts`: all 10 rooms = `expected` |
+| Places + materials §4: `fitPlaces`, `fitMaterials`, `solutionsFor`, `SOLUTION_NAME` | same | 08 gives the reference's five places and its materials |
+| Import §5: `importRoom`, `importedRoom`, `guessRole`; `parseDxf` keeps entities / layers / `$INSUNITS` | `packages/engine/src/roomImport.ts`, `dxfImport.ts` | `roomImport.test.ts`: 01–10, 07 column, 09 ≈ 08, 10 picks the kitchen, units |
+| Dialog "Uvezi prostor iz crteža" | `apps/web/src/RoomImportDialog.tsx` (Prostor → ⋯ Projekat) | `e2e/uvoz.spec.ts` |
+| Prostor: strips, numbered places, ×20, panel, Provera → Montaža | `apps/web/src/FitLayer.tsx`, `Editor.tsx` | `e2e/uvoz.spec.ts` |
+| Montažni list PDF | `apps/web/src/montazniListPdf.ts` | `e2e/uvoz.spec.ts` (download is a PDF) |
+| Repro materijal | Krojna lista → Okov i repro materijal (`fitMaterials` rows) | — |
+
+Decisions made while building it:
+- The analysis works on the **stored profile** (samples every 100 mm, 0.1 mm, linear between), not on the true wall curve —
+  the engine only has the samples; `tools/make_rooms.py` does the same, so `expected` matches exactly.
+- Corners are found by **shared wall end points**, not by contour order (Brzi start rooms have no closed contour).
+- Import: corners = turn > 8° over 150 mm, at least 140 mm apart (a 150 mm niche stays two corners); a jog into the room
+  ≤ 600 deep and ≤ 1000 wide becomes a column obstacle and the walls either side merge (`columns: false` keeps walls);
+  wall thickness = distance to the outer face that holds the room, else 200; a scanner's open polyline with a gap ≤ 1500
+  is closed and the gap becomes a door.
+- Units and installations stay on walls with the same id and length ±50 mm; their old `side` is dropped (default = room side).
+- A place = a stretch of one wall with all its bands (base + wall + tall share a number), a corner, or a floor along a wall.
+  Corner and floor places show the fix; only wall strips have a choice (Select).
+- Materials: wall strip in bars of 3 m + 2 caps per wall, maska in metres, silicone 1 tube per 6 m, "skrojiti" = order
+  deeper by the gap, passe +`scribeAllowance` at an obtuse / out-of-plumb run end, plinth scribed to the floor.
+- The places live in the Provera popover ("Montaža") instead of the reference's separate bottom-left card (spec §4).
+- Montažni list (A4 landscape, vector): plan with units and numbered places · places with the chosen solution and a tick
+  box · "Za montažu — poneti" · flatness of each measured wall. No design reference exists for it.
+
+Known limits: at off-square corners the editor's inner length (axis − th/2 per joined end) differs from the real face by
+th/2 · cot(angle) (≈ 5 mm for 200 mm at 87°); DWG is not read; real scanner / architect files beyond the 10 test rooms
+are untested; import entry points from Brzi start and Nacrti are not added yet.

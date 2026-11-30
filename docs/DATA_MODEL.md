@@ -29,11 +29,17 @@ interface Project {
   elements: Element[];
   rules: ConstructionRules;
   materials: Record<string, Material>;
+  customerKind?: 'person' | 'company';   // 2026-11-30: Projekti prikazuje kupca kao naslov; nema = pogađa se (d.o.o. / a.d. / s.r. → firma), customerKindOf
+  fit?: Record<string, FitSolution>;      // 2026-11-30: izbor montažera po mestu (ključ = wallFit warning key); nema = predlog
 }
+type FitSolution = 'silikon' | 'lajsna' | 'maska' | 'skrojiti' | 'proveri' | 'nista';
 
 interface Point { x: Mm; y: Mm }
 interface Wall { id: string; name: string; a: Point; b: Point; thickness: Mm;
-  heightStart?: Mm; heightEnd?: Mm }   // kosina (potkrovlje): visina zida na početku / kraju; nema = roomHeight (2026-11-20)
+  heightStart?: Mm; heightEnd?: Mm;    // kosina (potkrovlje): visina zida na početku / kraju; nema = roomHeight (2026-11-20)
+  profile?: { at: Mm; dev: number }[]; // 2026-11-30, docs/NERAVNI_ZIDOVI.md: izmereno lice zida, odstupanje od prave (> 0 = ka prostoriji), 0,1 mm
+  plumb?: Mm }                         // vrh zida u odnosu na dno na visini prostorije (> 0 = naginje ka prostoriji)
+// Room dobija floor?: { wallId, start: Mm, end: Mm }[] — nivo poda duž zida (2026-11-30)
 
 interface Opening {
   id: string; kind: 'window' | 'door'; wallId: string;
@@ -143,9 +149,22 @@ autoLayout(input: QuickStartInput, preset): Project      // docs/BRZI_START.md
 quote(project, priceList): Quote
 compareSuppliers(project, priceLists[]): Comparison
 format(mm, unit): string                                  // 720 → "720" | "72,0"
+// 2026-11-30 — neravni zidovi i uvoz (docs/NERAVNI_ZIDOVI.md)
+wallFit(project, settings?, runs?): WallFit               // trake zazora, uglovi, pod, upozorenja (sa stabilnim `key`)
+fitPlaces(project, fit): FitPlace[]                       // numerisana mesta za montažera
+fitMaterials(project, fit): [string, string][]            // repro materijal iz izabranih rešenja
+importRoom(dxfText, options?): RoomImport                 // slojevi, prostorije, zidovi + profil, otvori, stubovi
+importedRoom(result, base): Room                          // osovine zidova + syncWalls
+parseDxf(text): DxfPlan                                   // + entities, layers, insunits
+customerKindOf(project): 'person' | 'company'
 ```
 
-## Baza (Postgres / Supabase), RLS po `organization_id`
+## Baza — stvarno stanje (MongoDB, `apps/api/src/models.ts`, odluka 2026-11-20)
+- `users`, `organizations`, `memberships`, `invites`, `projects` (data = ceo `Project`), `requests`, `offers`, `messages`, `grants`, `files`.
+- `stores` (2026-11-30): jedan JSON dokument po ključu, vlasnik radionica (`organizationId`) ili korisnik (`userId`) — `prices`, `suppliers`, `templates`, `workshop`, `looks`, `quote:<projekat>`, `offerImage:<projekat>`, `underlay:<projekat>`, `texture:<izgled>`, `prefs` (korisnik). Rute `/organizations/:org/store[/:key]` (provera članstva) i `/me/store[/:key]`; web `cloud.tsx`. Slike kao data URL u dokumentu (do ~6 MB) dok ne dođe objektno skladište.
+- `PUT /organizations/:org/grants` (samo vlasnik) — „Aktiviraj“ bez plaćanja dok se ne izabere provajder.
+
+## Baza (Postgres / Supabase), RLS po `organization_id` — prvobitni plan, zamenjen MongoDB-om (gore)
 - `organizations` (id, name, plan, trial_ends_at, default_preset, help_default)
 - `memberships` (user_id, organization_id, role: owner | designer)
 - `projects` (id, organization_id, name, customer, data jsonb = `Project`, updated_at)

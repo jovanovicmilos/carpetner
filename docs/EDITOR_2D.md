@@ -3,16 +3,16 @@
 Ekran: `design/Main.dc.html`. Radi kao prototip: u njegovom `<script>` delu je kompletna logika (geometrija, lepljenje, kolizije, crtanje zidova), pa je koristi kao referencu za `apps/web` i `packages/engine`.
 
 ## Raspored ekrana
-**Aplikacija preko celog ekrana, strana se nikad ne skroluje** (`height: 100vh; overflow: hidden`). Plan (mreža) zauzima **ceo slobodan prostor desno od biblioteke** do desne ivice i do dna (bez okvira i bez razmaka; izmena 2026-11-30, ranije 4:3): razmera prikaza = izmerena visina / širina plana (`ASP`), pa je 1 mm isti vodoravno i uspravno; „Uklopi“ uklapa prostoriju u tu razmeru, a promena veličine prozora ne pomera prikaz. **Nema trake alata ispod zaglavlja, nema stalnog desnog panela ni statusne trake** — sve kontrole plutaju nad planom, pa plan dobija ceo prostor između biblioteke i desne ivice.
+**Aplikacija preko celog ekrana, strana se nikad ne skroluje** (`height: 100vh; overflow: hidden`). Plan (mreža) zauzima **ceo slobodan prostor desno od biblioteke** do desne ivice i do dna (bez okvira i bez razmaka; izmena 2026-11-30, ranije 4:3): razmera prikaza = izmerena visina / širina plana (`ASP`), pa je 1 mm isti vodoravno i uspravno; „Uklopi“ uklapa prostoriju u tu razmeru, a promena veličine prozora ne pomera prikaz. **Otvaranje prostora uvek uklapa prostoriju u plan** (korisnik 2026-11-30; ranije fiksni prikaz 4,8 m; prazan prostor = podrazumevani prikaz). **Mreža:** svetle kocke od 100 mm ispod jačih linija na 500 mm; kad je prikaz širi od 12 m vide se samo linije na 500 mm (korisnik 2026-11-30: „sitnija mreža“). **Nema trake alata ispod zaglavlja, nema stalnog desnog panela ni statusne trake** — sve kontrole plutaju nad planom, pa plan dobija ceo prostor između biblioteke i desne ivice.
 
 Elementi ekrana (svi nad planom, `position: absolute` u kontejneru plana, 8 px od ivice, bele kartice sa senkom `0 4px 14px rgba(28,27,25,.10)`, radijus 10):
 
 | Mesto | Šta | Detalji |
 |---|---|---|
 | levo | **Biblioteka** 240 px (jedini stalni panel) | zaglavlje „Biblioteka" + dugme ‹ koje je sakriva; kad je sakrivena, u traci alata se pojavi ikonica biblioteke kao prvo dugme |
-| gore levo | **Traka alata (ikonice 36×36)** | Izaberi i pomeri (V) · Crtaj zidove (W) · \| · Poništi (Ctrl+Z) · \| · Mreža 50 mm · Pravi uglovi · Gornji elementi · Legenda · „i". Uključeni prekidači: pozadina `#FBE3D3`, ikona `#7C2D0A`, unutrašnja ivica `#E2804D`; aktivan režim: crna pozadina, bela ikona. Svaka ikonica ima tamni tooltip ispod sa nazivom i prečicom (`data-tip`, uvek uključen — to je naziv dugmeta, ne „Pomoć") |
+| gore levo | **Traka alata (ikonice 36×36)** | Izaberi i pomeri (V) · Crtaj zidove (W) · \| · Poništi (Ctrl+Z) · \| · Mreža 50 mm · Pravi uglovi · Gornji elementi · Legenda · **Odstupanja ×20** (samo kad neki zid ima izmeren profil — `docs/NERAVNI_ZIDOVI.md`) · „i". Uključeni prekidači: pozadina `#FBE3D3`, ikona `#7C2D0A`, unutrašnja ivica `#E2804D`; aktivan režim: crna pozadina, bela ikona. Svaka ikonica ima tamni tooltip ispod sa nazivom i prečicom (`data-tip`, uvek uključen — to je naziv dugmeta, ne „Pomoć") |
 | gore u sredini | **Traka uputstva** (samo u režimu crtanja zidova ili postavljanja iz biblioteke) | narandžasta pilula: naslov + uputstvo, „Završi zid" (dok se crta) i „Gotovo / Otkaži · Esc" |
-| gore desno | **⋯ Projekat** | meni: Uklopi prikaz · Brzi start · Učitaj primer · — · Novi prazan prostor |
+| gore desno | **⋯ Projekat** | meni: Uklopi prikaz · Brzi start · Učitaj primer · **Uvezi prostor (DXF, skener)** (radionica; `docs/NERAVNI_ZIDOVI.md` §5) · — · Novi prazan prostor |
 | desno (samo kad je nešto izabrano) | **Panel mera** 300 px, plutajući (top 60, max visina 100 % − 124 px, svoj skrol) | natpis „Izabrano · …", naslov, × (sakriva panel, izbor ostaje; Enter ili dugme „Mere" ga vraća). Sadržaj: polja mera, vrsta, širine, otvaranje, instalacije iza, „Konstrukcija i krojna lista" / „Pogled na zid i instalacije". **Bez dugmadi Obriši/Dupliraj/Druga strana** — ona su u traci akcija i meniju |
 | iznad izabranog | **Traka akcija** (tamna, `#1C1B19`, radijus 10) | prati element pri zumu/pomeranju (pozicija u % plana), iznad elementa, a ispod njega ako je element uz gornju ivicu; sakriva se dok se vuče i dok je otvoren meni. Vidi tabelu ispod |
 | dole levo | **Provera** (čip) | zeleni „✓ Sve je u redu" ili narandžasti „! N upozorenja"; klik otvara karticu: upozorenja (klik na upozorenje bira element i otvara mere), 4 brojke (zidova, donjih, gornjih, radna ploča), zbir stavki |
@@ -28,7 +28,7 @@ Ispod 900 px: biblioteka je traka gore (max 150 px); panel mera ide preko donje 
 ### Traka akcija (iznad izabranog)
 | Izabrano | Dugmad (redom) |
 |---|---|
-| element | oznaka „D2 · Sudopera 800" · **otvaranje** (ikonica krila + L/D/2/–, klik kruži levo → desno → 2 krila → bez; samo za elemente sa vratima) · druga strana zida (F) · dupliraj pored (Ctrl+D) · \| · mere i vrsta (Enter; uključeno dok je panel otvoren) · konstrukcija i krojna lista (link) · ⋯ još opcija (otvara isti meni kao desni klik) · \| · **obriši** (crvena ikona) |
+| element | oznaka „D2 · Sudopera 800" · **otvaranje** (ikonica krila + L/D/2/–, klik kruži levo → desno → 2 krila → bez; samo za elemente sa vratima) · dupliraj pored (Ctrl+D) · \| · mere i vrsta (Enter; uključeno dok je panel otvoren) · konstrukcija i krojna lista (link) · ⋯ još opcija (otvara isti meni kao desni klik) · \| · **obriši** (crvena ikona) |
 | zid | oznaka „Zid A · 3200" · dužina i debljina · pogled na zid i instalacije (link) · ⋯ · \| · obriši zid i sve na njemu |
 | prepreka / instalacija | oznaka · mere i položaj · do plafona (dimnjak, stub, kanal, ostalo) · ⋯ · \| · obriši |
 
@@ -37,7 +37,7 @@ Bela kartica 256 px, pojavljuje se na mestu kursora i okreće se levo/gore ako n
 
 | Na čemu | Stavke |
 |---|---|
-| element | segment **Otvaranje (gledano spreda): Levo / Desno / 2 krila / Bez** (samo elementi sa krilima) · segment **Ručke: Šipka / Dugme / Profil / Pritisak** (naslov „Ručke (kao projekat)“ dok element prati projekat) · Mere i vrsta `Enter` · Dupliraj pored `Ctrl+D` · Druga strana zida `F` · Konstrukcija i krojna lista · — · **Obriši element** `Del` (crveno) |
+| element | segment **Otvaranje (gledano spreda): Levo / Desno / 2 krila / Bez** (samo elementi sa krilima) · segment **Ručke: Šipka / Dugme / Profil / Pritisak** (naslov „Ručke (kao projekat)“ dok element prati projekat) · Mere i vrsta `Enter` · Dupliraj pored `Ctrl+D` · Konstrukcija i krojna lista · — · **Obriši element** `Del` (crveno) |
 | zid | Dužina i debljina `Enter` · Pogled na zid i instalacije · Nastavi zid od ovog ugla `W` · — · Obriši zid i sve na njemu `Del` |
 | prepreka | Mere i položaj (instalacija: Visina od poda) `Enter` · Do plafona (2600) · Pogled na zid i instalacije · — · Obriši `Del` |
 | prazan deo plana | Crtaj zid odavde `W` · Uklopi prikaz · Poništi `Ctrl+Z` · — · Sakrij/Prikaži gornje elemente · Legenda plana |
@@ -50,7 +50,6 @@ U režimu crtanja zidova desni klik završava trenutni zid (ili izlazi iz režim
 | Delete / Backspace | obriši izabrano |
 | Ctrl/Cmd + Z | poništi |
 | Ctrl/Cmd + D | dupliraj pored |
-| F | druga strana zida |
 | ← → ↑ ↓ | pomeri izabrano 10 mm duž zida (Shift = 50 mm); slobodne prepreke po X/Y |
 | Enter | otvori panel mera |
 | V / W | izaberi i pomeri / crtaj zidove |
@@ -76,7 +75,7 @@ Kontejner plana ima `tabindex="0"` i dobija fokus na klik po planu; prečice se 
 | Panel mera zida | dužina, debljina, dugme **„Pogled na zid i instalacije →“** (otvara ekran Pogled na zid za taj zid). Brisanje: traka akcija / meni / Delete |
 | Polja za unos | čuvaju se na Enter ili kad polje izgubi fokus; prikaz i unos u mm ili cm |
 | Poništi | istorija promena (60 koraka) |
-| Zum i pomeranje plana | točkić = zum oko kursora; dugmad −/+ i „Uklopi" (dole desno, prikazan %); prevlačenje praznog dela plana (ili srednjim tasterom u bilo kom režimu) pomera pogled; mreža od 500 mm prati zum |
+| Zum i pomeranje plana | točkić = zum oko kursora; dugmad −/+ i „Uklopi" (dole desno, prikazan %); prevlačenje praznog dela plana (ili srednjim tasterom u bilo kom režimu) pomera pogled; mreža od 100 / 500 mm prati zum |
 
 ## Geometrija
 - Zid: `a`, `b` (osa zida), `th` (debljina). Element: `wall`, `t` (pomeraj duž ose od `a`), `side` (+1 / −1 = strana normale), `w`.
@@ -98,3 +97,7 @@ Kontejner plana ima `tabindex="0"` i dobija fokus na klik po planu; prečice se 
 
 ## Pogled na zid i instalacije (`/zid/:id`)
 - **Izbor instalacije (korisnik 2026-11-26):** klik na oznaku instalacije na crtežu (ili Enter / razmak kad je u fokusu) je bira: zeleni prsten oko oznake, njen red u tabeli „Instalacije“ desno je zelen i podebljan i skroluje se u vidljivo. Klik na red (ne na polje ili ×) bira obrnuto; ponovni klik ili klik u prazno crteža skida izbor.
+
+## Izmene 2026-11-30
+- **Bez „Druga strana zida“** (dugme u traci akcija, stavka menija, prečica F) — korisnik: „nepotrebno je“. Element i dalje ima `side`; podrazumevano je strana ka prostoriji.
+- **Neravni zidovi u planu** (`apps/web/src/FitLayer.tsx`, referenca `design/screens/ProstorZidovi`): narandžaste trake uz zid gde je zazor, numerisana mesta (deo zida / ugao / pod) — klik otvara panel gore desno (grafikon ravnosti, izbor rešenja po pojasu, čuva se u `project.fit`); Provera dobija grupu „Montaža“, spisak „Za montažu“ i dugme „Montažni list (PDF)“. Detalji: `docs/NERAVNI_ZIDOVI.md`.

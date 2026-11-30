@@ -25,6 +25,7 @@ Pročitaj pre rada:
 - `docs/UI_PRAVILA.md` — radni ekrani bez skrola strane (2D/3D uvek vidljivi), sistem pomoći (oznake i, kartica na planu, legenda)
 - `docs/NACRTI_I_IZVOZ.md` — tehnički nacrti (spreda, odozgo, radne ploče), izvoz DXF/PDF/GLB/OBJ, uvoz podloge; primeri u `fixtures/export/`
 - `docs/EDITOR_2D.md` — 2D editor: crtanje zidova, prepreke, drag & drop elemenata
+- `docs/NERAVNI_ZIDOVI.md` — neravni zidovi i uvoz prostora iz DXF-a / skenera: pravila, mesta za montažu, montažni list; test prostorije `fixtures/rooms/` (`tools/make_rooms.py`)
 - `docs/BRZI_START.md` — Brzi start: auto-raspored kuhinje i prečice
 - `docs/AI.md` — AI asistent: MCP konektor za Claude, AI u aplikaciji, predefinisani zadaci, predlozi na proveru
 - `docs/KATALOG.md`, `docs/OTVARANJE.md`, `docs/3D.md` — katalog i prilagođeni element, ručke, 3D (tehnički/realni, aparati)
