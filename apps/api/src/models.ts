@@ -169,3 +169,40 @@ export const StoreModel = mongoose.model('Store', new Schema({
 }, { timestamps: true, minimize: false })
   .index({ organizationId: 1, key: 1 }, { unique: true, partialFilterExpression: { organizationId: { $exists: true } } })
   .index({ userId: 1, key: 1 }, { unique: true, partialFilterExpression: { userId: { $exists: true } } }));
+
+/** Katalog i cene (docs/ADMIN_KATALOG.md §8): one collection for every category of the workshop's catalogue. Prices in para. */
+export const CATEGORIES = ['board', 'edge', 'hardware', 'consumable', 'appliance', 'service'] as const;
+export const UNITS = ['kom', 'par', 'komplet', 'm', 'm2', 'ploca', 'kg', 'pausal'] as const;
+export const CatalogItemModel = mongoose.model('CatalogItem', new Schema({
+  organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
+  category: { type: String, enum: CATEGORIES, required: true },
+  sub: String, code: String, name: { type: String, required: true }, maker: String,
+  unit: { type: String, enum: UNITS, required: true },
+  /** Fields of the category (§4) and unknown import columns. */
+  attrs: { type: Schema.Types.Mixed, default: {} },
+  images: { type: [Schema.Types.ObjectId], default: [] },
+  /** Boards: { repeat: { w, h }, finish, grain, license, source } (today's MaterialLook). */
+  look: { type: Schema.Types.Mixed },
+  price: { type: Number, required: true },
+  supplierPrices: { type: [{ _id: false, supplierId: Schema.Types.ObjectId, code: String, price: Number, validFrom: String }], default: [] },
+  /** Engine PriceList key this item prices (§5); one default per role and workshop. */
+  role: String, isDefault: { type: Boolean, default: false },
+  archived: { type: Boolean, default: false },
+}, { timestamps: true, minimize: false }));
+
+export const SupplierModel = mongoose.model('Supplier', new Schema({
+  organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
+  name: { type: String, required: true }, pib: String, address: String, place: String, contact: String, phone: String, email: String,
+  leadDays: Number, delivery: Number, freeFrom: Number,
+  categories: { type: [String], default: [] },
+  logo: { type: Schema.Types.ObjectId },
+  archived: { type: Boolean, default: false },
+}, { timestamps: true }));
+
+/** Price history of a catalogue item (who, when, from where). */
+export const PriceChangeModel = mongoose.model('PriceChange', new Schema({
+  organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true },
+  itemId: { type: Schema.Types.ObjectId, ref: 'CatalogItem', required: true, index: true },
+  old: Number, new: Number, by: { type: Schema.Types.ObjectId, ref: 'User' },
+  source: { type: String, enum: ['rucno', 'uvoz', 'masovno'], default: 'rucno' },
+}, { timestamps: { updatedAt: false } }));

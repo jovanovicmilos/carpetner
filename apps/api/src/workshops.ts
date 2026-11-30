@@ -12,12 +12,12 @@ import { inviteMail } from './mail';
 import { GrantModel, InviteModel, Membership, Organization, ProjectModel, RequestModel, StoreModel, User, type UserDoc } from './models';
 
 const today = () => new Date().toISOString().slice(0, 10);
-const oid = (v: unknown) => {
+export const oid = (v: unknown) => {
   if (typeof v !== 'string' || !mongoose.isValidObjectId(v)) throw new HttpError(404, 'not_found');
   return new mongoose.Types.ObjectId(v);
 };
 
-async function memberOf(user: UserDoc, orgId: unknown) {
+export async function memberOf(user: UserDoc, orgId: unknown) {
   const m = await Membership.findOne({ userId: user._id, organizationId: oid(orgId) });
   if (!m) throw new HttpError(404, 'not_found');
   return m;
@@ -38,7 +38,7 @@ async function projectFor(user: UserDoc, id: unknown) {
   return p;
 }
 
-async function ownerOf(user: UserDoc, orgId: unknown) {
+export async function ownerOf(user: UserDoc, orgId: unknown) {
   const m = await memberOf(user, orgId);
   if (m.role !== 'owner') throw new HttpError(403, 'owner_only');
   return m;

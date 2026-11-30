@@ -547,3 +547,64 @@ describe('store (workshop and user data beside the projects)', () => {
     expect(r.body.features).not.toContain('cutlist'); // Pro trial dropped with the switch to Start
   });
 });
+
+describe('catalogue and suppliers (docs/ADMIN_KATALOG.md §8)', () => {
+  it('members add and edit, another workshop sees nothing, only the owner deletes; price history; one default per role; 409 on a stale base', async () => {
+    const a = await signUp('vlasnik.kat@radionica.rs');
+    const d = await signUp('majstor.kat@radionica.rs');
+    const b = await signUp('strani.kat@radionica.rs');
+    const org = (await call('POST', '/organizations', { name: 'Katalog A' }, a.accessToken)).body.id as string;
+    await call('POST', '/organizations', { name: 'Katalog B' }, b.accessToken);
+    await call('POST', `/organizations/${org}/invites`, { email: 'majstor.kat@radionica.rs' }, a.accessToken);
+
+    const sup = await call('POST', `/organizations/${org}/suppliers`, { name: 'Okov Centar', pib: '101234567', email: 'Prodaja@Okov.rs', categories: ['hardware', 'hardware'] }, d.accessToken);
+    expect(sup.status).toBe(201);
+    expect(sup.body).toMatchObject({ name: 'Okov Centar', email: 'prodaja@okov.rs', categories: ['hardware'], archived: false });
+    expect((await call('POST', `/organizations/${org}/suppliers`, { name: 'X', pib: '12' }, a.accessToken)).body).toEqual({ error: 'invalid_pib' });
+
+    const hinge = { category: 'hardware', sub: 'sarka', code: '71B3550', name: 'Blum Clip top 110°', maker: 'Blum', unit: 'komplet', price: 42000,
+      attrs: { ugao: 110, usporivac: true }, role: 'hingeSet', isDefault: true, supplierPrices: [{ supplierId: sup.body.id, price: 41000, validFrom: '2026-11-30' }] };
+    const h1 = await call('POST', `/organizations/${org}/catalog`, hinge, d.accessToken);
+    expect(h1.status).toBe(201);
+    expect(h1.body).toMatchObject({ name: 'Blum Clip top 110°', price: 42000, isDefault: true, attrs: { ugao: 110 } });
+    expect(h1.body).not.toHaveProperty('organizationId');
+    for (const [bad, err] of [[{ price: 1.5 }, 'invalid_price'], [{ unit: 'tona' }, 'invalid_unit'], [{ category: 'x' }, 'invalid_category'], [{ attrs: { a: { b: 1 } } }, 'invalid_attrs'], [{ name: ' ' }, 'missing_name']] as const)
+      expect((await call('POST', `/organizations/${org}/catalog`, { ...hinge, ...bad }, a.accessToken)).body).toEqual({ error: err });
+
+    // A second default hinge takes the role over.
+    const h2 = (await call('POST', `/organizations/${org}/catalog`, { ...hinge, code: 'H2', name: 'Hettich Sensys', price: 38000 }, a.accessToken)).body;
+    const h1now = (await call('GET', `/catalog/${h1.body.id}`, undefined, a.accessToken)).body;
+    expect(h1now.isDefault).toBe(false);
+    expect(h2.isDefault).toBe(true);
+    expect((await call('PUT', `/catalog/${h1.body.id}`, { price: 1, base: h1.body.updatedAt }, a.accessToken)).status).toBe(409); // changed by the takeover
+
+    // Edit: price history; a stale base is refused with the current item; null clears a field.
+    const e = await call('PUT', `/catalog/${h1.body.id}`, { price: 45000, code: null, base: h1now.updatedAt }, d.accessToken);
+    expect(e.status).toBe(200);
+    expect(e.body.price).toBe(45000);
+    expect(e.body).not.toHaveProperty('code');
+    const stale = await call('PUT', `/catalog/${h1.body.id}`, { price: 1, base: h1now.updatedAt }, a.accessToken);
+    expect(stale.status).toBe(409);
+    expect(stale.body.current.price).toBe(45000);
+    expect((await call('GET', `/catalog/${h1.body.id}/prices`, undefined, a.accessToken)).body.map((c: { old?: number; new: number }) => [c.old ?? null, c.new])).toEqual([[42000, 45000], [null, 42000]]);
+
+    // Archive hides it from the list unless asked.
+    await call('PUT', `/catalog/${h1.body.id}`, { archived: true }, d.accessToken);
+    expect((await call('GET', `/organizations/${org}/catalog`, undefined, d.accessToken)).body.map((x: { name: string }) => x.name)).toEqual(['Hettich Sensys']);
+    expect((await call('GET', `/organizations/${org}/catalog?archived=1&category=hardware`, undefined, d.accessToken)).body).toHaveLength(2);
+    expect((await call('GET', `/organizations/${org}/catalog?category=board`, undefined, d.accessToken)).body).toHaveLength(0);
+
+    // Another workshop: 404 everywhere, nothing changes.
+    for (const [m, p, body] of [['GET', `/organizations/${org}/catalog`], ['POST', `/organizations/${org}/catalog`, hinge], ['GET', `/catalog/${h2.id}`], ['PUT', `/catalog/${h2.id}`, { price: 1 }],
+      ['DELETE', `/catalog/${h2.id}`], ['GET', `/catalog/${h2.id}/prices`], ['GET', `/suppliers/${sup.body.id}`], ['PUT', `/suppliers/${sup.body.id}`, { name: 'Y' }], ['DELETE', `/suppliers/${sup.body.id}`]] as const)
+      expect((await call(m, p, body, b.accessToken)).body, `${m} ${p}`).toEqual({ error: 'not_found' });
+    expect((await call('GET', `/organizations/${org}/catalog`)).status).toBe(401);
+
+    // Delete: the owner only.
+    expect((await call('DELETE', `/catalog/${h2.id}`, undefined, d.accessToken)).body).toEqual({ error: 'owner_only' });
+    expect((await call('DELETE', `/catalog/${h2.id}`, undefined, a.accessToken)).status).toBe(204);
+    expect((await call('GET', `/catalog/${h2.id}`, undefined, a.accessToken)).status).toBe(404);
+    expect((await call('DELETE', `/suppliers/${sup.body.id}`, undefined, a.accessToken)).status).toBe(204);
+    expect((await call('GET', `/organizations/${org}/suppliers`, undefined, a.accessToken)).body).toEqual([]);
+  });
+});
