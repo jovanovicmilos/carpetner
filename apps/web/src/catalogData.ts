@@ -2,7 +2,9 @@
 // (apps/api/src/catalog.ts) and kept in memory only — the server is the source of truth (docs/BACKEND_MIGRATION.md).
 // Sections, groups and labels follow design/src/katalog/data.js; stored values follow the API / import templates.
 import { buildPriceList, PRICE_ROLES, type ImportSection } from 'engine';
+import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
+import { usePrices, type PriceSettings } from './prices';
 import { PIC, type PicPath } from './catalogPic';
 import { api, ApiError, useSession } from './session';
 
@@ -136,4 +138,23 @@ export async function saveItem(id: string, patch: Partial<CatalogItem> & { sourc
 export async function deleteItem(id: string) {
   await api('DELETE', `/catalog/${id}`);
   useCatalog.setState(s => ({ items: s.items.filter(x => x.id !== id) }));
+}
+
+/**
+ * Prices for Obračun / Poređenje / Element / Brzi start: the catalogue's role defaults over the old price list (prices.ts).
+ * A role without a priced default keeps its old price until the old list is moved into the catalogue (ADMIN_KATALOG §9 step 5);
+ * then the catalogue alone counts and a missing role is 0 with the warning.
+ */
+export function withCatalog(s: PriceSettings, items: CatalogItem[]): PriceSettings {
+  const { prices: c, missing } = buildPriceList(items);
+  const own = (Object.keys(PRICE_ROLES) as (keyof typeof PRICE_ROLES)[]).filter(r => !missing.includes(r));
+  if (!own.length && !Object.keys(c.sheets).length && !Object.keys(c.edgingPerM).length) return s;
+  return { ...s, prices: { ...s.prices, ...Object.fromEntries(own.map(r => [r, c[r]])), sheets: { ...s.prices.sheets, ...c.sheets }, edgingPerM: { ...s.prices.edgingPerM, ...c.edgingPerM } } };
+}
+
+/** The price settings with the workshop's catalogue applied (loads the catalogue once when signed in to a workshop). */
+export function useEffectivePrices(): PriceSettings {
+  const settings = usePrices(), items = useCatalog(s => s.items), cat = useCatalog(s => s.org), ws = useSession(s => s.workshops[0]?.id);
+  useEffect(() => { if (ws && cat !== ws) void loadCatalog(); }, [ws, cat]);
+  return useMemo(() => withCatalog(settings, ws && cat === ws ? items : []), [settings, items, ws, cat]);
 }

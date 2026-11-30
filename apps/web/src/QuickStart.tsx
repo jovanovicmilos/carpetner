@@ -26,7 +26,8 @@ import { SceneGL } from './SceneGL';
 import { useProject } from './store';
 import { useWorkshop } from './workshop';
 import { newProjectId } from './projects';
-import { pricedProject, usePrices } from './prices';
+import { pricedProject } from './prices';
+import { useEffectivePrices } from './catalogData';
 
 type Want = { dw: boolean; fridge: boolean; up: boolean; ceil: boolean; ovenTall: boolean; isl: boolean };
 type Sec = 'proj' | 'shape' | 'walls' | 'inst' | 'want' | 'mat';
@@ -50,7 +51,7 @@ const X0 = 70, Y0 = 70;
 export function QuickStart() {
   const navigate = useNavigate();
   const setProject = useProject(s => s.setProject);
-  const settings = usePrices();
+  const settings = useEffectivePrices();
   const requests = useNewRequests();
   const [shape, setShape] = useState<Shape>('L');
   const [m, setM] = useState({ a: 3200, b: 2400, c: 2000, h: 2600, water: 1500, power: 900, win: 1100, winW: 1000 });

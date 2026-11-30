@@ -17,7 +17,8 @@ import { FIELD } from './fields';
 import { Locked } from './locks';
 import { AdminLayout } from './AppShell';
 import { Tip } from './help';
-import { pricedProject, usePrices } from './prices';
+import { pricedProject } from './prices';
+import { useEffectivePrices } from './catalogData';
 import { useProject } from './store';
 import { fileSlug, orderFiles, type PackageParts } from './orderPackage';
 import { readSheetRows } from './sheetFile';
@@ -39,7 +40,7 @@ const NOTE = 'border bg-card';
 
 export function Compare() {
   const stored = useProject(s => s.project);
-  const settings = usePrices();
+  const settings = useEffectivePrices();
   const [off, setOff] = useState<Record<string, boolean>>({});
   const { list: suppliers, save, remove } = useSuppliers();
   const [adding, setAdding] = useState(false);

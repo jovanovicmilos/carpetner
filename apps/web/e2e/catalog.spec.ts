@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { autoMap, parseCsv, rowsToRecords, type ImportSection } from 'engine';
 import { API, apiUp, browserWith, workshopOwner } from './api';
+import { example } from './util';
 
 test.beforeAll(async () => { test.skip(!(await apiUp()), 'local API not running'); });
 
@@ -190,6 +191,18 @@ test('Pravila cene: margin, VAT, waste and rounding are saved to the price setti
   await expect(page.getByRole('status')).toContainText('Sačuvana pravila cene');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kroj-prices')!).state);
   expect(saved).toMatchObject({ marginPct: 30, vatPct: 20, wastePct: 12.5, rounding: 'm2' });
+});
+
+test('Obračun uses the catalogue: the price of the default hinge, the old price list for roles without a default', async ({ browser }) => {
+  const session = await workshopOwner();
+  const auth = { Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' };
+  const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id;
+  await fetch(`${API}/organizations/${org}/catalog`, { method: 'POST', headers: auth,
+    body: JSON.stringify({ category: 'hardware', sub: 'sarka', name: 'Šarka iz kataloga', unit: 'komplet', price: 99900, role: 'hingeSet', isDefault: true }) });
+  const page = await browserWith(browser, session, { 'kroj-project': { state: { project: example() }, version: 0 } }, '/ponuda');
+  const hinge = page.getByRole('row', { name: /Šarka sa usporivačem \+ pločica/ });
+  await expect(hinge).toContainText('999');
+  await expect(page.getByRole('row', { name: /Klizači za fioke/ })).toContainText('3.900'); // no default drawer kit → the old price
 });
 
 test('signed out: the catalogue says it lives on the workshop account', async ({ page }) => {

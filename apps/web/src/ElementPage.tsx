@@ -11,7 +11,8 @@ import { Header } from './Header';
 import { Tip } from './help';
 import { fmt, KIND_NAME, num, ownName } from './labels';
 import { useProject } from './store';
-import { usePrices, workshopMaterials } from './prices';
+import { workshopMaterials } from './prices';
+import { useEffectivePrices } from './catalogData';
 import { APP_FIXED, Choice, SegmentedControl, STEP_DONE } from './ui';
 import { Locked } from './locks';
 import { useTemplates } from './templates';
@@ -73,7 +74,7 @@ const GROUP = 'flex flex-col gap-2 text-sm font-medium';
 export function ElementPage() {
   const { id } = useParams();
   const { project, change } = useProject();
-  const prices = usePrices();
+  const prices = useEffectivePrices();
   const addTemplate = useTemplates(s => s.add);
   const [tpl, setTpl] = useState<{ name: string; dims: boolean; mats: boolean; rules: boolean } | null>(null);
   const [saved, setSaved] = useState<string | null>(null);

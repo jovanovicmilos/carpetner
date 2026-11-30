@@ -3,7 +3,8 @@
 // "Pošalji kupcu": system share sheet with the PDF (tablet/phone), else PDF download + mailto. shortcut: no server e-mail until the backend.
 // "Napravi PDF" downloads quotePdf.ts (loaded on demand: pdf-lib + font).
 import { DEFAULT_QUOTE, PRESETS, quote } from 'engine';
-import { pricedProject, usePrices } from './prices';
+import { pricedProject } from './prices';
+import { useEffectivePrices } from './catalogData';
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -29,7 +30,7 @@ const rsd = (p: number) => Math.round(p / 100).toLocaleString('sr-Latn');
 
 export function QuotePage() {
   const project = useProject(s => s.project);
-  const current = usePrices();
+  const current = useEffectivePrices();
   const issued = useQuotes(s => (project ? s.byProject[project.id] : undefined));
   const { issue, drop } = useQuotes();
   // A made quote keeps its prices; the current Cenovnik applies again only after "Preračunaj".
