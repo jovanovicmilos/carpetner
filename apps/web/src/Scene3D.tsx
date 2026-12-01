@@ -298,7 +298,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Slika za ponudu</DialogTitle>
-              <DialogDescription>Foto-kvalitetan snimak trenutnog kadra u realnom prikazu (materijali, svetlo, senke). Ide na prvu stranu ponude kupcu.</DialogDescription>
+              <DialogDescription>Snimak u realnom prikazu (materijali, svetlo, senke). Ide na prvu stranu ponude kupcu.</DialogDescription>
             </DialogHeader>
             {([['Kadar', 'cam', [['cur', 'Trenutni'], ['front', 'Spreda'], ['corner', 'Iz ugla']]], ['Veličina', 'size', [['fhd', '1920 × 1080'], ['big', '3000 × 2000']]]] as const).map(([label, key, opts]) => (
               <div key={key} className="flex flex-col gap-2 text-sm font-medium">{label}
