@@ -23,12 +23,12 @@ export const dayOf = (iso: string) => {
   return d.toDateString() === today.toDateString() ? 'Danas' : d.toDateString() === y.toDateString() ? 'Juče' : `${d.getDate()}. ${d.getMonth() + 1}.`;
 };
 
-/** Right aside: the Element panel (`head` = kind + name, then "Komentar", then `body`). On a phone it shows only while
- * something is selected (a bottom sheet). Wide: the bottom keeps room for the chat dock, so every field scrolls above it. */
+/** Right aside: the Element panel (`head` = kind + name, then "Komentar", then `body`). Shown only while something is
+ * selected (user 2026-12-01: no empty sidebar; on a phone a bottom sheet). Wide: the bottom keeps room for the chat dock. */
 export function SessionPanel({ head, body, selected, open, className }: { head: ReactNode; body: ReactNode; selected?: { id: string; name: string }; open: boolean; className?: string }) {
   const dock = useLive(s => s.dock);
   return (
-    <aside aria-label="Izabrano" className={cn('box-border flex min-h-0 flex-[0_0_340px] flex-col gap-3 overflow-y-auto border-0 border-l border-solid border-border bg-white px-4 pt-3.5', dock ? 'pb-[560px]' : 'pb-20', 'max-[900px]:pb-4', !open && 'max-[900px]:hidden', className)}>
+    <aside aria-label="Izabrano" className={cn('box-border flex min-h-0 flex-[0_0_340px] flex-col gap-3 overflow-y-auto border-0 border-l border-solid border-border bg-white px-4 pt-3.5', dock ? 'pb-[560px]' : 'pb-20', 'max-[900px]:pb-4', !open && 'hidden', className)}>
       {head}
       {selected && <Button variant="outline" size="none" className="min-h-[38px] flex-none rounded-md border-primary text-[13px] font-semibold text-accent-ink" onClick={() => openChat(selected)}>Komentar na {selected.name}</Button>}
       {body}

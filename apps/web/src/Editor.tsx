@@ -100,6 +100,10 @@ const Customer = createContext(false);
 const zidLink = (customer: boolean, id: string) => `${customer ? '/kupac' : ''}/zid/${id}`;
 
 export function Editor({ customer = false }: { customer?: boolean }) {
+  // Before the open project arrives (reopened from the account after a reload) nothing is drawn: EditorScreen's hooks
+  // run past its own `!project` guard, so mounting it without a project and then with one broke the hook order (blank page).
+  const has = useProject(s => !!s.project);
+  if (!has) return customer ? <Navigate to="/kupac" replace /> : null;
   return <Customer.Provider value={customer}><EditorScreen /></Customer.Provider>;
 }
 
@@ -1156,7 +1160,7 @@ function EditorScreen() {
             head={sel ? <>
               <div><div className="text-[12px] font-semibold tracking-[0.06em] text-primary uppercase">{inspKind(project, sel)}</div><h2 className="mt-0.5 mb-0 text-[18px]">{inspTitle(project, sel)}</h2></div>
               {remote.some(r => r.id === sel.id) && <div className="rounded-lg bg-[#F6EEE2] px-2.5 py-2 text-[13px] text-[#3A2A1F]">{(() => { const r = remote.find(x => x.id === sel.id)!; return `Upravo izmenjeno (${r.who}): ${r.what}.`; })()}</div>}
-            </> : <p className="m-0 text-[13.5px] leading-[1.5] text-muted-foreground">Izaberi element ili zid na planu da vidiš i menjaš mere. Komentar na element stiže u poruke.</p>}
+            </> : null}
             body={sel && inspBody} />
           <ChatDock partner={partner} customer={customer} unit={shownUnit} onShow={showUnit} onUndo={e => change(p => revert(p, e))} />
           <ChatHead partner={partner} unit={shownUnit} onShow={showUnit} onUndo={e => change(p => revert(p, e))} />

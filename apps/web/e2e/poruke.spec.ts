@@ -24,8 +24,17 @@ test('a message from the customer shows in the workshop\'s chat dock in Prostor 
   const page = await browserWith(browser, shop, {}, `/projekat?p=${k.id}`);
   const dock = page.getByRole('region', { name: /^Poruke sa: / });
   await expect(dock).toContainText('Dobar dan, kada možete da izmerite?', { timeout: 15_000 }); // collapsed: the last message as the preview
+  // Shared session: the Izabrano sidebar only while something is selected (user 2026-12-01: no empty sidebar).
+  await expect(page.getByRole('complementary', { name: 'Izabrano' })).toBeHidden();
+  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click(); // its unit labels are the click targets
+  const b = (await page.locator('svg text', { hasText: /^D2/ }).first().boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height + 20);
+  await expect(page.getByRole('complementary', { name: 'Izabrano' })).toBeVisible();
   await page.getByRole('button', { name: /^Otvori poruke/ }).click();
   await expect(dock.getByRole('list', { name: 'Poruke i izmene' })).toContainText('Dobar dan, kada možete da izmerite?');
+  // A reload of Prostor draws it once the project is back from the account (it used to go blank: hook order).
+  await page.reload();
+  await expect(page.getByRole('img', { name: /^Tlocrt: / })).toBeVisible({ timeout: 15_000 });
   await page.goto(`/krojna-lista?p=${k.id}`); // another project screen: the dock of AppShell (ProjectChat)
   await expect(page.getByRole('region', { name: /^Poruke sa: / })).toContainText('Dobar dan', { timeout: 15_000 });
 });
