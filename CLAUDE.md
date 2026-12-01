@@ -62,6 +62,7 @@ Pročitaj pre rada:
 - `pnpm i`
 - `pnpm -F engine test`
 - `pnpm -F web dev`
+- `pnpm dev` — API + web together; `pnpm seed` — **wipes** the local DB and fills demo accounts (stolar@kroj.test / kupac@kroj.test, lozinka123); details in `docs/LOCAL_SETUP.md`
 - `pnpm test:all` — svi testovi (engine + funkcionalni e2e + vizuelni), ~40 s; opis u `docs/TESTS.md`. Nova funkcija ili popravka dobija test u istom koraku.
 - `pnpm -F web test:e2e` — funkcionalni testovi u browseru (`apps/web/e2e/`)
 - `pnpm -F web test:visual` — Playwright poređenje sa `design/screens/*.png` (sa `design/screens/fonts-test.css`, Google Fonts blokirani — DESIGN_SPEC §1 i §8)

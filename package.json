@@ -4,6 +4,8 @@
   "scripts": {
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "test:all": "pnpm -F engine test && pnpm -F api test && pnpm -F web test:e2e && pnpm -F web test:visual"
+    "test:all": "pnpm -F engine test && pnpm -F api test && pnpm -F web test:e2e && pnpm -F web test:visual",
+    "dev": "pnpm --parallel -F api -F web dev",
+    "seed": "pnpm -F api seed"
   }
 }
