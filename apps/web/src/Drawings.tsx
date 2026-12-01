@@ -190,6 +190,7 @@ export function Drawings() {
           {gate.dialog}
           {toast && <Alert role="status" className="border-ok-strong bg-ok-soft text-ok"><Check /><AlertDescription className="text-ok">{toast}</AlertDescription></Alert>}
           <Button variant="outline" className="h-auto min-h-9 border-dashed py-2 whitespace-normal" onClick={() => fileRef.current?.click()}><Upload />Uvezi plan stana (DXF / PDF) kao podlogu</Button>
+          <Button variant="outline" className="h-auto min-h-9 border-dashed py-2 whitespace-normal" onClick={() => navigate('/projekat', { state: { importRoom: true } })}><Upload />Napravi zidove iz crteža (DXF, skener)</Button>
           <input ref={fileRef} type="file" accept="image/*,application/pdf,.pdf,.dxf" hidden onChange={async ev => {
             const f = ev.target.files?.[0];
             ev.target.value = '';

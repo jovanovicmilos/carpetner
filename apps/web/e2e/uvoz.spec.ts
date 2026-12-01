@@ -73,3 +73,21 @@ test('after loading: numbered places on the plan, the panel picks a solution, Pr
   await page.getByRole('button', { name: 'Prikaži odstupanja zidova uvećano 20 puta' }).click();
   await expect(page.getByRole('button', { name: 'Prikaži odstupanja zidova uvećano 20 puta' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('Brzi start → Imam crtež / sken: a new project with the drawing\'s room and no units, opened in Prostor', async ({ page }) => {
+  await open(page, '/brzi-start');
+  await page.getByRole('button', { name: 'Imam crtež / sken (DXF)' }).click();
+  await page.getByLabel('DXF datoteka').setInputFiles(room('07-stub-nisa'));
+  await page.getByRole('dialog', { name: 'Uvezi prostor iz crteža' }).getByRole('button', { name: 'Učitaj u prostor' }).click();
+  await expect(page).toHaveURL(/\/projekat/);
+  const plan = page.getByRole('img', { name: /^Tlocrt: 8 zidova,?$/ });
+  await expect(plan).toBeVisible();
+  await expect(plan).not.toContainText('NaN');
+});
+
+test('Nacrti → Napravi zidove iz crteža opens the import dialog in Prostor', async ({ page }) => {
+  await open(page, '/nacrti');
+  await page.getByRole('button', { name: 'Napravi zidove iz crteža (DXF, skener)' }).click();
+  await expect(page).toHaveURL(/\/projekat/);
+  await expect(page.getByRole('dialog', { name: 'Uvezi prostor iz crteža' })).toBeVisible();
+});

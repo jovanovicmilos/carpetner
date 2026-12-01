@@ -10,7 +10,7 @@ export interface WallGeom {
   ux: number; uy: number;   // unit direction a → b
   nx: number; ny: number;   // unit normal (side +1)
   th: Mm;
-  offA: Mm; offB: Mm;       // th/2 at ends joined to another wall, else 0
+  offA: Mm; offB: Mm;       // th/2 at an inside corner, −th/2 at an outside one (niche side, jog), 0 at a free end
   inner: Mm;                // L − offA − offB
 }
 export interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -45,14 +45,25 @@ export function wallGeoms(room: Room): Record<string, WallGeom> {
   const walls = roomWalls(room);
   // A corner only where the walls turn: a straight continuation (a split wall) keeps the full length on both parts.
   const dir = (w: { a: Point; b: Point }) => { const l = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) || 1; return { x: (w.b.x - w.a.x) / l, y: (w.b.y - w.a.y) / l }; };
-  const joined = (id: string, p: Point) => {
-    const w = walls.find(x => x.id === id)!, d = dir(w);
-    return walls.some(o => { if (o.id === id || !(same(o.a, p) || same(o.b, p))) return false; const e = dir(o); return Math.abs(d.x * e.y - d.y * e.x) > 0.01; });
+  // Room centre, as interiorSide finds it.
+  const solid = walls.filter(w => !w.island), n = solid.length || 1;
+  const cx = solid.reduce((s, w) => s + (w.a.x + w.b.x) / 2, 0) / n, cy = solid.reduce((s, w) => s + (w.a.y + w.b.y) / 2, 0) / n;
+  /** Inner face shortened (+1) at an inside corner, lengthened (−1) at an outside one (a niche side, a jog round a column), 0 = free end. */
+  const corner = (w: Wall, p: Point): 0 | 1 | -1 => {
+    const d = dir(w), mx = (w.a.x + w.b.x) / 2, my = (w.a.y + w.b.y) / 2;
+    const side = (cx - mx) * -d.y + (cy - my) * d.x >= 0 ? 1 : -1; // room side of w along its normal (-uy, ux)
+    for (const o of walls) {
+      if (o.id === w.id || !(same(o.a, p) || same(o.b, p))) continue;
+      const e = dir(o), away = same(o.a, p) ? e : { x: -e.x, y: -e.y };
+      if (Math.abs(d.x * e.y - d.y * e.x) <= 0.01) continue;
+      return (away.x * -d.y + away.y * d.x) * side > 0 ? 1 : -1;
+    }
+    return 0;
   };
   return Object.fromEntries(walls.map(w => {
     const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy) || 1;
     const ux = dx / L, uy = dy / L, th = w.thickness;
-    const offA = joined(w.id, w.a) ? th / 2 : 0, offB = joined(w.id, w.b) ? th / 2 : 0;
+    const offA = (corner(w, w.a) * th) / 2, offB = (corner(w, w.b) * th) / 2;
     return [w.id, { wall: w, ax: w.a.x, ay: w.a.y, L, ux, uy, nx: -uy, ny: ux, th, offA, offB, inner: Math.round(L - offA - offB) }];
   }));
 }

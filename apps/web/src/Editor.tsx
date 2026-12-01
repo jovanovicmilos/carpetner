@@ -9,7 +9,7 @@ import {
 } from 'engine';
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import fixture from '../../../fixtures/kuhinja-petrovic.json';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { FIELD, FIELD_INPUT, HingeField, LenField, NameField } from './fields';
 import { Header } from './Header';
 import { nameOf, PlannerHeader } from './Planner';
@@ -300,7 +300,9 @@ function EditorScreen() {
   // both replace the whole room and units: asked first (user 2026-11-26: "modal upozorenja … sve trenutno će biti izbrisano")
   const [confirmReplace, setConfirmReplace] = useState<null | 'new' | 'example'>(null);
   // Uvezi prostor (RoomImportDialog): units on walls that do not match would go, so that asks first.
-  const [importOpen, setImportOpen] = useState(false);
+  // Nacrti → "Napravi zidove iz crteža" comes here with the dialog open (docs/NERAVNI_ZIDOVI.md §5).
+  const importAsked = (useLocation().state as { importRoom?: boolean } | null)?.importRoom === true;
+  const [importOpen, setImportOpen] = useState(() => importAsked && !customer);
   const [pendingImport, setPendingImport] = useState<null | { room: Room; elements: Element[] }>(null);
   const applyImport = (r: { room: Room; elements: Element[] }) => {
     change(p => ({ ...p, room: r.room, elements: r.elements })); setSel(null); setView(null); setMode('select'); setPop(null);

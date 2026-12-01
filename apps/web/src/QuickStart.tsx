@@ -17,7 +17,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Toggle } from '@/components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { AlertTriangle, ArrowLeft, Check, Minus, Move, Plus } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Check, Minus, Move, Plus, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { FIELD } from './fields';
 import { APP_FIXED, SegmentedControl } from './ui';
@@ -26,6 +26,7 @@ import { SceneGL } from './SceneGL';
 import { useProject } from './store';
 import { useWorkshop } from './workshop';
 import { newProjectId } from './projects';
+import { RoomImportDialog } from './RoomImportDialog';
 import { pricedProject } from './prices';
 import { useEffectivePrices } from './catalogData';
 
@@ -101,6 +102,9 @@ export function QuickStart() {
     setProject({ ...project, id: newProjectId(), name });
     navigate(path);
   };
+  // "Imam crtež / sken" (docs/NERAVNI_ZIDOVI.md §5): the room comes from the drawing, units are placed in Prostor (autoLayout needs the I / L / U room).
+  const [importOpen, setImportOpen] = useState(false);
+  const empty: Project = { ...project, elements: [], room: { ...project.room, installations: [] } };
 
   // ---- plan ----
   const H = Math.max(m.b, U ? m.c : 0);
@@ -256,7 +260,13 @@ export function QuickStart() {
 
       <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1fr)_320px]">
         <aside aria-label="Podaci za raspored" className="overflow-y-auto border-0 border-r border-solid border-border bg-white">
-          <div className="px-4 pt-3.5 pb-1.5"><p className="m-0 text-sm leading-normal text-ink-2">Popuni šta znaš — plan desno se slaže odmah. Sve kasnije menjaš u editoru.</p></div>
+          <div className="px-4 pt-3.5 pb-1.5"><p className="m-0 text-sm leading-normal text-ink-2">Popuni šta znaš — plan desno se slaže odmah. Sve kasnije menjaš u editoru.</p>
+            <Button variant="outline" size="sm" className="mt-2 w-full border-dashed" onClick={() => setImportOpen(true)}><Upload />Imam crtež / sken (DXF)</Button>
+            {importOpen && <RoomImportDialog open onOpenChange={setImportOpen} project={empty} onLoad={r => {
+              const name = [info.name.trim() || 'Kuhinja', info.city.trim()].filter(Boolean).join(', ');
+              setProject({ ...empty, id: newProjectId(), name, room: r.room, elements: r.elements });
+              navigate('/projekat');
+            }} />}</div>
           <Accordion type="multiple" value={openSecs} onValueChange={v => setOpen(Object.fromEntries(v.map(k => [k, true])))} className="border-0 border-t border-solid border-line-soft">
             {secs.map(([k, t, sum, body], i) => {
               const on = !!open[k];

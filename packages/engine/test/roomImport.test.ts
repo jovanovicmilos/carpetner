@@ -36,6 +36,8 @@ describe('importRoom — fixtures/rooms', () => {
     expect(got.walls[0].length).toBe(4200);
     expect(got.obstacles).toEqual([{ kind: 'column', wallId: 'A', offset: 1500, width: 300, depth: 250 }]);
     expect(importRoom(r.dxf, { columns: false }).walls.length).toBe(12);
+    // outside corners (the niche's mouth) lengthen the inner face: was 150 − 2 · 100 = −50 ("NaN mm" on the plan)
+    expect(importedRoom(got, { height: 2600 }).walls.map(w => w.length)).toEqual(got.walls.map(w => w.length));
   });
 
   it('09 (scanner) gives the same analysis as 08 within ±2 mm', () => {

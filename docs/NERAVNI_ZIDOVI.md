@@ -157,6 +157,13 @@ Decisions made while building it:
 - Montažni list (A4 landscape, vector): plan with units and numbered places · places with the chosen solution and a tick
   box · "Za montažu — poneti" · flatness of each measured wall. No design reference exists for it.
 
-Known limits: at off-square corners the editor's inner length (axis − th/2 per joined end) differs from the real face by
-th/2 · cot(angle) (≈ 5 mm for 200 mm at 87°); DWG is not read; real scanner / architect files beyond the 10 test rooms
-are untested; import entry points from Brzi start and Nacrti are not added yet.
+Known limits: at off-square corners the editor's inner length (axis − th/2 at an inside corner, + th/2 at an outside
+one) differs from the real face by th/2 · cot(angle) (≈ 5 mm for 200 mm at 87°); DWG is not read; real scanner /
+architect files beyond the 10 test rooms are untested.
+
+Entry points (2026-12-01): Prostor → Projekat → "Uvezi prostor (DXF, skener)"; Brzi start → "Imam crtež / sken (DXF)"
+under the intro line (a new project with the drawing's room, no units — autoLayout needs the I / L / U room; the name,
+customer, place, unit and preset from the form; opens Prostor); Nacrti → "Napravi zidove iz crteža (DXF, skener)" under
+"Uvezi plan stana … kao podlogu" (opens Prostor with the dialog open, so the usual "units would go" question and Poništi
+apply). Neither button is in the design references (BrziStart, Nacrti): placed as dashed outline buttons like the
+underlay one; to Claude Design when those screens are next redone.
