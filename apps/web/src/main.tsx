@@ -1,4 +1,5 @@
 import { lazy, StrictMode, Suspense, type ReactNode } from 'react';
+import { OfferNotice } from './OfferNotice';
 import { createRoot } from 'react-dom/client';
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
@@ -130,6 +131,7 @@ const render = () => createRoot(document.getElementById('root')!).render(
         {SiteAssets && <Route path="/dev/site-assets" element={<Suspense><SiteAssets /></Suspense>} />}
       </Routes>
       </ProjectsGate>
+      <OfferNotice />
     </BrowserRouter>
     </TooltipProvider>
   </StrictMode>,

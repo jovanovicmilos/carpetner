@@ -59,6 +59,8 @@ try {
 
   // Customer with a kitchen sent to the workshop
   const kupac = await account('kupac@kroj.test', 'Ana Kupac');
+  // Real customers come from the sign-in link (kind 'customer', no password); this one keeps a password for local sign-in.
+  await mongoose.connection.collection('users').updateOne({ email: 'kupac@kroj.test' }, { $set: { kind: 'customer' } });
   const kitchen = { ...example, id: 'seed-kupac-kuhinja', name: 'Moja kuhinja', customer: 'Ana Kupac' };
   const p = await call<{ id: string }>('POST', '/me/projects', { name: kitchen.name, customer: kitchen.customer, data: kitchen }, kupac);
   await call('POST', '/me/requests', { projectId: p.id, workshops: [org], message: 'Dobar dan, zanima me cena za ovu kuhinju. Mere sam uneo sam.' }, kupac);

@@ -19,7 +19,7 @@ import { PAGE, SiteFrame } from './Site';
 import { useProject } from './store';
 
 type State = { st: 'live' | 'wait' | 'draft'; text: string; av?: string };
-type Card = { key: string; t: string; m: string; vis: string; state: State; news: string; cta: string; to: string; sec?: [string, string]; open?: Project; c: string[] };
+type Card = { key: string; t: string; m: string; vis: string; state: State; news: string; /** an offer waits: the news opens it */ offerTo?: string; cta: string; to: string; sec?: [string, string]; open?: Project; c: string[] };
 const MINE: Card[] = ([
   { t: 'Ugaona 320 × 240', m: 'Plus do 18. 2. · poslato 2 radionice', vis: 'Privatno', state: { st: 'live', text: 'Uživo sa Radionica Hrast', av: 'Petar Stanić' }, news: '2 nove poruke · ponuda v2 stigla', cta: 'Otvori kuhinju', to: '/kupac/prostor', sec: ['Saradnja', '/saradnja'], c: ['#FFFFFF', '#C49A6C', '#FFFFFF'] },
   { t: 'Varijanta B — tamna', m: 'kopija prve, izmenjen izgled', vis: 'Javno', state: { st: 'wait', text: 'Poslato — čeka radionicu (1 dan)' }, news: '', cta: 'Otvori kuhinju', to: '/kupac/prostor', c: ['#2A3A31', '#C49A6C', '#2A3A31'] },
@@ -43,7 +43,7 @@ function cardOf(e: StoredProject, reqs: MyRequest[]): Card {
     : { st: 'draft', text: `Nije poslato · korak ${STEP.find(([re]) => re.test(e.resume?.path ?? ''))?.[1] ?? 'Prostor'}` };
   const unread = rs.reduce((a, r) => a + (r.unread ?? 0), 0), offers = rs.filter(r => r.offer?.status === 'sent');
   const news = [unread && `${unread} ${unread === 1 ? 'nova poruka' : unread < 5 ? 'nove poruke' : 'novih poruka'}`, ...offers.map(r => `ponuda v${r.offer!.version} stigla`)].filter(Boolean).join(' · ');
-  return { key: e.project.id, t: `${shape} ${size}`, vis: 'Javno', state, news, open: e.project, c: [front, '#C49A6C', front],
+  return { key: e.project.id, t: `${shape} ${size}`, vis: 'Javno', state, news, ...(offers.length && { offerTo: '/kupac/ponude' }), open: e.project, c: [front, '#C49A6C', front],
     m: rs.length ? `poslato ${rs.length} ${rs.length === 1 ? 'radionici' : 'radionice'} · ${date(rs[0].createdAt)}` : `izmenjeno ${date(e.updatedAt)}`,
     cta: rs.length ? 'Otvori kuhinju' : 'Nastavi', to: rs.length ? '/kupac/prostor' : e.resume?.path ?? '/kupac/prostor',
     ...(taken && { sec: ['Saradnja', `/saradnja/${taken.id}`] as [string, string] }) };
@@ -98,7 +98,10 @@ export function MojeKuhinje() {
                   <span aria-hidden="true" className={cn('size-[9px] flex-none rounded-full', DOT_CLS[k.state.st])} /><span className="flex-1">{k.state.text}</span>
                   {k.state.av && <Avatar name={k.state.av} side="shop" size={24} />}
                 </div>
-                {k.news && <span className="self-start rounded-[10px] bg-accent-soft px-[9px] py-[3px] text-[13px] font-semibold text-accent-ink">{k.news}</span>}
+                {k.news && (k.offerTo
+                  // user 2026-12-01: "piše ponuda v1 stigla i ne znam gde da kliknem" — the news opens the offer
+                  ? <Link to={k.offerTo} className="self-start rounded-[10px] bg-accent-soft px-[9px] py-[3px] text-[13px] font-semibold text-accent-ink">{k.news} · Otvori ponudu →</Link>
+                  : <span className="self-start rounded-[10px] bg-accent-soft px-[9px] py-[3px] text-[13px] font-semibold text-accent-ink">{k.news}</span>)}
                 <div className="mt-auto flex gap-2">
                   <Link to={k.to} onClick={e => { if (k.open) { e.preventDefault(); setProject(k.open); navigate(k.to); } }}
                     className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-primary text-[14.5px] font-semibold text-white no-underline hover:text-white">{k.cta}</Link>

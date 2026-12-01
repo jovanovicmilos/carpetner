@@ -36,7 +36,8 @@ const n3 = (n: number) => `${n} ${n === 1 ? 'stolaru' : 'stolara'}`;
 
 export function Ponude() {
   const project = useProject(s => s.project);
-  const customer = useSession(s => s.session?.user.kind === 'customer');
+  // signed in = the account's real requests (a workshop account can send a kitchen too — OfferNotice links here for anyone)
+  const customer = useSession(s => !!s.session);
   const [accepted, setAccepted] = useState(false);
   if (customer) return <MyOffers />;
   if (!project) return <Navigate to="/kupac" replace />;
