@@ -103,6 +103,16 @@ export function Editor({ customer = false }: { customer?: boolean }) {
   // Before the open project arrives (reopened from the account after a reload) nothing is drawn: EditorScreen's hooks
   // run past its own `!project` guard, so mounting it without a project and then with one broke the hook order (blank page).
   const has = useProject(s => !!s.project);
+  // Novi projekat → "Prazan plan" (user 2026-12-01: "nema nikakvu funkciju" — it opened /projekat with no project: blank page):
+  // a new empty room, then the drawing of walls starts (the state is replaced, so a reload / back does not empty it again).
+  const location = useLocation(), navigate = useNavigate();
+  const fresh = !customer && (location.state as { newEmpty?: boolean } | null)?.newEmpty === true;
+  useEffect(() => {
+    if (!fresh) return;
+    useProject.getState().setProject(emptyProject());
+    navigate(location.pathname, { replace: true, state: { drawWalls: true } });
+  }, [fresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (fresh) return null;
   if (!has) return customer ? <Navigate to="/kupac" replace /> : null;
   return <Customer.Provider value={customer}><EditorScreen /></Customer.Provider>;
 }
@@ -118,7 +128,8 @@ function EditorScreen() {
     ...LIBRARY,
   ].filter(l => !hiddenCatalog.includes(l.key));
   const svgRef = useRef<SVGSVGElement>(null);
-  const [mode, setMode] = useState<'select' | 'wall'>('select');
+  const drawWalls = (useLocation().state as { drawWalls?: boolean } | null)?.drawWalls === true; // "Prazan plan" (see Editor)
+  const [mode, setMode] = useState<'select' | 'wall'>(drawWalls ? 'wall' : 'select');
   const [armed, setArmed] = useState<LibItem | null>(null);
   const [sel, setSel] = useResumed<Selection | null>('editor.sel', null);
   const [draft, setDraft] = useState<{ from: Point; chainStart: Point } | null>(null);
@@ -146,6 +157,7 @@ function EditorScreen() {
   // 2D plan Tehnički | Realni (default Realni) and the Kote layer (default on), remembered in the user's prefs (design/BRIEF_2D_PLAN.md).
   const real = usePref('kroj.plan2d') !== 'teh', kote = usePref('kroj.kote') !== 'off';
   const [view, setView] = useResumed<ViewBox | null>('editor.view', null);
+  useEffect(() => { if (drawWalls) setView({ x: -1000, y: -1000, w: 8000, h: 6000 }); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- empty room: 8 m, as newEmpty
   // Floating UI (docs/EDITOR_2D.md): library shown, measurements panel open, right-click menu, popover (legend / project / checks).
   const [libOpen, setLibOpen] = useState(true);
   const [libTab, setLibTab] = useState<'el' | 'obs'>('el');

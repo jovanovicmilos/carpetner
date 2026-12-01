@@ -131,3 +131,11 @@ test('a wall unit dropped from the library where a wall unit hangs goes on top o
   await expect(page.getByText(/Stoji na G3 \(od njegovog vrha do plafona\)/)).toBeVisible();
   await expect(page.getByText('Sve je u redu')).toBeVisible(); // stacked, not "G3 i G5 se preklapaju"
 });
+
+test('Novi projekat → Prazan plan opens an empty room ready to draw walls (it used to open a blank page)', async ({ page }) => {
+  await open(page, '/brzi-start'); // even with another project open
+  await page.getByRole('tab', { name: 'Prazan plan' }).click();
+  await expect(page).toHaveURL(/\/projekat$/);
+  await expect(page.getByText('Novi prostor').first()).toBeVisible();
+  await expect(page.getByText(/prvi ugao prostorije/)).toBeVisible(); // wall drawing is on
+});
