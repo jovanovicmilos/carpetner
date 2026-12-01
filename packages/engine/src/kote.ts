@@ -3,13 +3,10 @@ import { PRESETS } from './presets';
 import { interiorSide, layerOf, roomWalls, sideOf, wallGeoms, wallPoint } from './geometry';
 import type { Mm, Point, Project } from './types';
 
-/** Narrower passage in front of a run = orange in the plan + a Provera warning (never blocking). shortcut: fixed 1000, move into the preset when STANDARDI gets a passage value. */
-export const MIN_PASSAGE: Mm = 1000;
-
 /** Stops along the wall (from the inner start, 0 … inner); `items[i]` = id of the unit / opening that starts at `stops[i]` (undefined for a gap). */
 export interface DimChain { wallId: string; stops: Mm[]; items: (string | undefined)[]; of: 'units' | 'openings' | 'none' }
 /** From the middle of a run's front straight across to the nearest wall face or other run front. */
-export interface Clearance { wallId: string; side: 1 | -1; from: Point; to: Point; length: Mm; narrow: boolean; ids: string[] }
+export interface Clearance { wallId: string; side: 1 | -1; from: Point; to: Point; length: Mm; min: Mm; narrow: boolean; ids: string[] }
 
 export function planDimensions(p: Project): { chains: DimChain[]; clearances: Clearance[] } {
   const geoms = wallGeoms(p.room);
@@ -26,7 +23,7 @@ export function planDimensions(p: Project): { chains: DimChain[]; clearances: Cl
     return { wallId: w.id, stops, items: stops.map(v => spans.find(s => Math.abs(s.a - v) <= 5)?.id), of: units.length ? 'units' : holes.length ? 'openings' : 'none' };
   });
 
-  const top = PRESETS[p.presetId === 'none' ? 'workshop' : p.presetId].worktopDepth;
+  const { worktopDepth: top, minPassage } = PRESETS[p.presetId === 'none' ? 'workshop' : p.presetId];
   const runs = new Map<string, { wallId: string; side: 1 | -1; t0: Mm; t1: Mm; d: Mm; ids: string[] }>();
   for (const e of floor) {
     const side = sideOf(geoms, e), k = `${e.wallId}:${side}`;
@@ -54,7 +51,7 @@ export function planDimensions(p: Project): { chains: DimChain[]; clearances: Cl
     }
     if (best === Infinity) continue;
     const length = Math.round(best);
-    clearances.push({ wallId: r.wallId, side: r.side, from, to: { x: from.x + dx * best, y: from.y + dy * best }, length, narrow: length < MIN_PASSAGE, ids: r.ids });
+    clearances.push({ wallId: r.wallId, side: r.side, from, to: { x: from.x + dx * best, y: from.y + dy * best }, length, min: minPassage, narrow: length < minPassage, ids: r.ids });
   }
   return { chains, clearances };
 }

@@ -13,6 +13,7 @@ export interface Dimensions {
   wallUnitHeight: Mm;
   worktopOverhang: Mm;   // worktop front past the carcass
   elementWidth: Mm;      // suggested width of a new unit
+  minPassage: Mm;        // free floor in front of a run; narrower = orange in the plan + a Provera warning (workshop practice, not in EN 1116)
 }
 
 const en1116: Dimensions = {
@@ -20,7 +21,7 @@ const en1116: Dimensions = {
   baseCarcassHeight: 900 - 100 - 38, baseCarcassDepth: 560,
   worktopToWallUnit: 550, wallUnitDepth: 320,
   wallUnitHeight: 720, // not in the standards table; workshop value
-  worktopOverhang: 20, elementWidth: 600,
+  worktopOverhang: 20, elementWidth: 600, minPassage: 1000,
 };
 
 export const PRESETS: Record<'en1116' | 'iso3055' | 'workshop', Dimensions> = {

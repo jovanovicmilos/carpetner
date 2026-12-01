@@ -13,7 +13,7 @@ export {
   boxesOverlap, DOOR_KINDS, elementBox, faceBox, hingeOf, hingePatch, interiorSide, layerOf, layersMeet, nearestWall, nextWallId, obstacleBox, placeOnWall,
   blindFor, blindSpan, CORNER_MASK, cornerMask, isSloped, placeUnit, roomWalls, setWallLength, sideOf, syncWalls, wallGeoms, wallHeightAt, wallPoint, splitWall, moveCorner, cornerAngle, setCornerAngle, type Box, type Layer, type Placement, type WallGeom,
 } from './geometry';
-export { MIN_PASSAGE, planDimensions, type Clearance, type DimChain } from './kote';
+export { planDimensions, type Clearance, type DimChain } from './kote';
 export { fromDataModel, type DataModelProject } from './dataModel';
 export { cuttingMeters, DEFAULT_QUOTE, EXAMPLE_PRICES, quote, type PriceList, type Quote, type QuoteLine, type QuoteOptions } from './quote';
 export { compareSuppliers, EXAMPLE_SUPPLIERS, type Comparison, type Supplier, type SupplierPrices, type SupplierQuote } from './compare';

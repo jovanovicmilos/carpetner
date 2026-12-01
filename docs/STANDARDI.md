@@ -24,6 +24,7 @@ Granice (min/max) se UVEK koriste za upozorenja (opciono i kad je preset `none`)
 | `worktopToWallUnit` | 550 | 592 | ≥ 450 |
 | `wallUnitDepth` | 320 | 320 | 310 – 400 (ukupno) |
 | `unitWidthSuggestions` | 400, 500, 600, 900 | 300…1000 | nominalne širine |
+| `minPassage` | 1000 | 1000 | uži prolaz ispred niza = narandžasto na planu (Kote) + upozorenje u Proveri; nije iz EN 1116 nego radionička praksa |
 | `builtUnderRecessHeight` | 820 / 870 / 920 | — | min. visina niše za aparat ispod radne |
 
 Napomena: EN 1116 ne važi za komercijalne kuhinje (restorani, hoteli).
