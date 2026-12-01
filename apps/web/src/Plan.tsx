@@ -12,9 +12,11 @@ export type SelKind = 'wall' | 'el' | 'obs' | 'opening' | 'inst';
 export interface Selection { kind: SelKind; id: string }
 export interface ViewBox { x: number; y: number; w: number; h: number }
 
-// Plan texts: centred on their point, never catch the pointer (the item under them does).
-const TEXT = '[dominant-baseline:central] [text-anchor:middle] pointer-events-none';
-const LABEL = `${TEXT} font-mono font-semibold`, MARK = `${TEXT} font-mono font-bold`, OBS = `${TEXT} font-sans font-semibold`;
+// Plan texts: centred on their point, never catch the pointer (the item under them does). Attributes, not classes, so the
+// plan also draws right as a standalone SVG picture (PDF offer: quotePdf.ts).
+export const MONO = "'IBM Plex Mono', ui-monospace, monospace", SANS = "'IBM Plex Sans', system-ui, sans-serif";
+const TEXT = { dominantBaseline: 'central', textAnchor: 'middle', pointerEvents: 'none' } as const;
+const LABEL = { ...TEXT, fontFamily: MONO, fontWeight: 600 }, MARK = { ...TEXT, fontFamily: MONO, fontWeight: 700 }, OBS = { ...TEXT, fontFamily: SANS, fontWeight: 600 };
 const KIND_FILL: Record<string, string> = {
   'corner-blind': '#EADBC4', base: '#EADBC4', drawer: '#EADBC4', sink: '#C9DAF2', 'appliance-front': '#EADBC4',
   oven: '#3A3936', filler: '#E0CCAD', tall: '#D6BE98', wall: 'rgba(46,107,78,0.10)',
@@ -59,13 +61,17 @@ interface Props extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
   real?: boolean;
   /** Kote layer: dimension chains outside the walls + clearances; replaces the wall length labels. */
   kote?: boolean;
+  /** A drawing sheet (Nacrti Prezentacija, PDF offer): white paper, no editor grid, no wall corner handles. */
+  sheet?: boolean;
+  /** Nacrti switches: unit numbers (Brojevi), room door swings (Smer otvaranja), installation markers (Instalacije). Default on. */
+  labels?: boolean; swings?: boolean; installations?: boolean;
 }
 
 /** Hinge at the end of the opening? Seen from the room, left = wall start when the room is on side +1; no hinge = at the start. */
 export const doorHingeAtEnd = (o: { hinge?: 'L' | 'R' }, side: 1 | -1) => (o.hinge ? (o.hinge === 'R') === (side > 0) : false);
 
 export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
-  { project, view, unit = 'mm', showWallUnits = true, selection, bad, ghost, draft, onItemDown, onItemHover, interactive, px, underlay, onCornerDown, remote, real, kote, ...svgProps }, ref,
+  { project, view, unit = 'mm', showWallUnits = true, selection, bad, ghost, draft, onItemDown, onItemHover, interactive, px, underlay, onCornerDown, remote, real, kote, sheet, labels = true, swings = true, installations = true, ...svgProps }, ref,
 ) {
   const room = project.room;
   const geoms = wallGeoms(room);
@@ -101,7 +107,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
             stroke={theirs ? remote!.color : selected ? ACCENT : wrong ? BAD : real ? 'transparent' : up ? ACCENT : INK} strokeWidth={(theirs ? 3 : selected ? 2.5 : wrong ? 2 : up ? 1.5 : 1.2) * P}
             strokeDasharray={up && !selected && !wrong && !theirs ? `${4 * P} ${3 * P}` : undefined} />
           {theirs && <rect x={x} y={y} width={e.width} height={e.depth} fill="none" stroke={remote!.color} vectorEffect="non-scaling-stroke" pointerEvents="none" className="remote-pulse" />}
-          {!real && <text x={x + e.width / 2} y={ly} className={LABEL} fontSize={fs}
+          {!real && <text x={x + e.width / 2} y={ly} {...LABEL} fontSize={fs}
             fill={e.kind === 'oven' && !selected && !wrong ? '#FFFFFF' : up ? '#1D4632' : INK}>{e.label}{e.width >= 300 ? ` · ${fmt(e.width, unit)}` : ''}</text>}
         </g>
         {!real && swing(e, g, side, up)}
@@ -124,7 +130,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
 
 
   return (
-    <svg ref={ref} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="img" className={interactive ? 'block size-full touch-none overflow-hidden rounded-[7px] select-none' : 'block h-auto w-full'}
+    <svg ref={ref} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="img" fontFamily={SANS} className={interactive ? 'block size-full touch-none overflow-hidden rounded-[7px] select-none' : 'block h-auto w-full'}
       aria-label={`Tlocrt: ${walls.length} zidova, ${project.elements.map(e => `${e.label} ${KIND_NAME[e.kind]} ${e.width}`).join(', ')}`}
       {...svgProps}>
       <defs>
@@ -143,13 +149,13 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
         <filter id="marker-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy={P} stdDeviation={1.5 * P} floodOpacity="0.25" /></filter>
       </defs>
       {/* Background far beyond the view box, so the grid also fills letterboxed edges and stays while panning. */}
-      <rect x={-GRID_EXTENT} y={-GRID_EXTENT} width={2 * GRID_EXTENT} height={2 * GRID_EXTENT} fill={real ? PAPER_REAL : '#FAF8F4'} />
-      <g opacity={real ? 0.35 : 1}>
+      <rect x={-GRID_EXTENT} y={-GRID_EXTENT} width={2 * GRID_EXTENT} height={2 * GRID_EXTENT} fill={sheet ? '#FFFFFF' : real ? PAPER_REAL : '#FAF8F4'} />
+      <g opacity={sheet ? 0 : real ? 0.35 : 1}>
         {view.w <= 12000 && <rect x={-GRID_EXTENT} y={-GRID_EXTENT} width={2 * GRID_EXTENT} height={2 * GRID_EXTENT} fill="url(#grid100)" />}
         <rect x={-GRID_EXTENT} y={-GRID_EXTENT} width={2 * GRID_EXTENT} height={2 * GRID_EXTENT} fill="url(#grid500)" />
       </g>
       {underlay && <image href={underlay.src} x={underlay.x} y={underlay.y} width={underlay.w} height={underlay.h} opacity={underlay.opacity} preserveAspectRatio="none" pointerEvents="none" />}
-      {real && <RealArt project={project} P={P} showWallUnits={showWallUnits} />}
+      {real && <RealArt project={project} P={P} showWallUnits={showWallUnits} labels={labels} swings={swings} />}
 
       {walls.map(w => {
         const g = geoms[w.id];
@@ -207,7 +213,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
             <g key={o.id} {...on({ kind: 'obs', id: o.id })} className={cls}>
               {title}
               <rect x={o.x} y={o.y} width={o.width} height={o.depth} fill={fill} stroke={stroke} strokeWidth={sw} strokeDasharray={dash} />
-              <text x={o.x + o.width / 2} y={o.y + o.depth / 2} className={OBS} fontSize={10 * P} fill={INK}>{name}</text>
+              <text x={o.x + o.width / 2} y={o.y + o.depth / 2} {...OBS} fontSize={10 * P} fill={INK}>{name}</text>
             </g>
           );
         }
@@ -218,7 +224,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
           <g key={o.id} transform={onWall(g)} {...on({ kind: 'obs', id: o.id })} className={cls}>
             {title}
             <rect x={g.offA + (o.offset ?? 0)} y={side > 0 ? g.th / 2 : -(g.th / 2 + o.depth)} width={o.width} height={o.depth} fill={fill} stroke={stroke} strokeWidth={sw} />
-            {o.kind === 'chimney' && <text x={g.offA + (o.offset ?? 0) + o.width / 2} y={side > 0 ? g.th / 2 + o.depth / 2 : -(g.th / 2 + o.depth / 2)} className={OBS} fontSize={10 * P} fill={INK}>Dimnjak</text>}
+            {o.kind === 'chimney' && <text x={g.offA + (o.offset ?? 0) + o.width / 2} y={side > 0 ? g.th / 2 + o.depth / 2 : -(g.th / 2 + o.depth / 2)} {...OBS} fontSize={10 * P} fill={INK}>Dimnjak</text>}
           </g>
         );
       })}
@@ -230,7 +236,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
 
       {kote && <KoteLayer project={project} dims={planDimensions(project)} P={P} real={!!real} unit={unit} />}
 
-      {room.installations.map(i => {
+      {installations && room.installations.map(i => {
         const g = geoms[i.wallId];
         if (!g) return null;
         const [letter, bg, fg] = INSTALLATION_MARK[i.kind];
@@ -240,7 +246,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
           <g key={i.id} {...on({ kind: 'inst', id: i.id })} className={cls}>
             {!onItemHover && <title>{`${i.id} · ${fmt(i.offset, unit)} od početka zida · h ${fmt(i.height, unit)}`}</title>} {/* the editor shows its own card */}
             <circle cx={p.x} cy={p.y} r={10 * P} fill={bg} stroke={sel ? ACCENT : bad?.has(i.id) ? BAD : '#FFFFFF'} strokeWidth={2 * P} filter="url(#marker-shadow)" />
-            <text x={p.x} y={p.y} className={MARK} fontSize={11 * P} fill={fg}>{letter}</text>
+            <text x={p.x} y={p.y} {...MARK} fontSize={11 * P} fill={fg}>{letter}</text>
           </g>
         );
       })}
@@ -253,11 +259,11 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
         return (
           <g key={`dim-${w.id}`} pointerEvents="none">
             <rect x={m.x - tw / 2} y={m.y - th / 2} width={tw} height={th} rx={3 * P} fill="rgba(243,241,236,0.9)" />
-            <text x={m.x} y={m.y} className={LABEL} fontSize={12 * P} fill={sel ? ACCENT : INK}>{t}</text>
+            <text x={m.x} y={m.y} {...LABEL} fontSize={12 * P} fill={sel ? ACCENT : INK}>{t}</text>
           </g>
         );
       })}
-      {walls.flatMap(w => [w.a, w.b]).map((p, i) => (
+      {!sheet && walls.flatMap(w => [w.a, w.b]).map((p, i) => (
         <rect key={i} x={p.x - 4 * P} y={p.y - 4 * P} width={8 * P} height={8 * P} fill="#FFFFFF" stroke={INK} strokeWidth={1.5 * P} pointerEvents="none" />
       ))}
 
@@ -285,7 +291,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
       {draft && (
         <g pointerEvents="none">
           <line x1={draft.from.x} y1={draft.from.y} x2={draft.to.x} y2={draft.to.y} stroke="rgba(46,107,78,0.55)" strokeWidth={120} />
-          <text x={(draft.from.x + draft.to.x) / 2} y={(draft.from.y + draft.to.y) / 2 - fs * 1.5} className={LABEL} fontSize={fs} fill={ACCENT}>
+          <text x={(draft.from.x + draft.to.x) / 2} y={(draft.from.y + draft.to.y) / 2 - fs * 1.5} {...LABEL} fontSize={fs} fill={ACCENT}>
             {fmt(Math.round(Math.hypot(draft.to.x - draft.from.x, draft.to.y - draft.from.y)), unit)}
           </text>
         </g>

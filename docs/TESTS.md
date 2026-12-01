@@ -14,6 +14,7 @@ Run one file or one test: `pnpm -F web test:e2e e2e/element.spec.ts`, `pnpm -F w
 ## Functional tests (`apps/web/e2e/`)
 - **element.spec.ts** — Element page: 3D centred and still centred after orbiting (own axis; reads the WebGL picture back, `drawnBox`), Rasklopi / Sklopi / Otvori, cut-list line ↔ boards, right-column accordion (cut list first, all open, folds), splitter (drag, remembered, double click), Otvori u konfiguratoru (not for the dishwasher front), shared plinth note.
 - **prostor.spec.ts** — Novi prazan prostor dialog (Otkaži / Da) and the visible Poništi, Učitaj primer asks first, Esc cancels placing, double click → Konfigurator and back to Prostor, library hover → 3D card.
+- **tlocrt.spec.ts** — Nacrti Prezentacija · odozgo = Realni plan with Kote (Kote switch hides them; the technical drawing stays for DXF / SVG; Kombinovano keeps the technical sheet); the PDF offer with the plan picture downloads (fails when the standalone SVG lacks its namespace).
 - **alerts.spec.ts** — the Ponuda "Nema cene" warning is one line with its Katalog i cene link inside (AlertDescription is a grid: text with inline elements goes in a `<p>`).
 - **scene3d.spec.ts** — Realni 3D draws on demand: once settled, 1 s without WebGL draw calls; orbiting draws again.
 - **photo.spec.ts** — „Slika za ponudu“ Visoko (`renderPhoto`, 480 × 300, 24 samples): background light, walls light, oak worktop warm — the things that traced black before the 2026-12-01 fixes.

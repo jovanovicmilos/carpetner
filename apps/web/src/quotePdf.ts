@@ -9,19 +9,30 @@ import { INK, M, MUTED, pdfWriter } from './pdfKit';
 import { realPalette } from './look';
 import { useOfferImage } from './offerImage';
 import { Iso } from './Scene3D';
+import { fitView, Plan } from './Plan';
 
 const rsd = (p: number) => Math.round(p / 100).toLocaleString('sr-Latn');
 
 /** The 3D screen's isometric view as PNG bytes (same drawing as /3d). */
-async function isoPng(project: Project, worktopThickness: number): Promise<Uint8Array> {
-  const svg = renderToStaticMarkup(createElement(Iso, {
-    project, solid: true, inst: false, sel: null, onSel: () => {}, worktopThickness, pal: realPalette(project),
-    layers: { walls: true, carcass: true, fronts: true, tops: true, dims: false },
-  })).replace('<svg ', '<svg width="1480" height="1600" ');
+const isoPng = (project: Project, worktopThickness: number) => svgPng(renderToStaticMarkup(createElement(Iso, {
+  project, solid: true, inst: false, sel: null, onSel: () => {}, worktopThickness, pal: realPalette(project),
+  layers: { walls: true, carcass: true, fronts: true, tops: true, dims: false },
+})), 1480, 1600);
+
+/** The Realni 2D plan with Kote (as on Prostor / Nacrti Prezentacija) as PNG bytes, 1400 px high. */
+function planPng(project: Project) {
+  const v = fitView(project, 950), h = 1400, w = Math.round((h * v.w) / v.h);
+  return svgPng(renderToStaticMarkup(createElement(Plan, { project, view: v, px: v.h / 620, real: true, kote: true, sheet: true })), w, h);
+}
+
+/** An SVG (markup) drawn on a white canvas of w × h, cropped to the drawn pixels; PNG bytes. */
+async function svgPng(markup: string, width: number, height: number): Promise<Uint8Array> {
+  // a standalone SVG picture needs its namespace (React does not write it)
+  const svg = markup.replace('<svg ', `<svg width="${width}" height="${height}" ${markup.includes('xmlns=') ? '' : 'xmlns="http://www.w3.org/2000/svg" '}`);
   const img = new Image();
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   await img.decode();
-  const c = Object.assign(document.createElement('canvas'), { width: 1480, height: 1600 });
+  const c = Object.assign(document.createElement('canvas'), { width, height });
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c.width, c.height);
   ctx.drawImage(img, 0, 0);
@@ -63,7 +74,19 @@ export async function quotePdf({ project, q, opt, onlyTotal, worktopThickness, d
   pdf.page.drawImage(png, { x: (W - iw) / 2, y: pdf.y - ih, width: iw, height: ih });
   pdf.y -= ih + 18;
 
-  // Elements
+  // Plan from above with the dimensions and passages (Realni 2D plan, design/BRIEF_2D_PLAN.md)
+  if (project.room.walls.length) {
+    const plan = await doc.embedPng(await planPng(project));
+    const ph = Math.min(300, ((W - 2 * M) * plan.height) / plan.width), pw = (ph * plan.width) / plan.height;
+    room(ph + 34);
+    text('Tlocrt', M, 13, bold);
+    pdf.y -= 10;
+    pdf.page.drawImage(plan, { x: (W - pw) / 2, y: pdf.y - ph, width: pw, height: ph });
+    pdf.y -= ph + 18;
+  }
+
+  // Elements (the heading never stays alone at the bottom of a page)
+  room(80);
   text('Elementi', M, 13, bold);
   pdf.y -= 16;
   const cols = [M, M + 50, M + 200];

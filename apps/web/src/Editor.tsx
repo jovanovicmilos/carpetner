@@ -34,6 +34,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/h
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { realPalette } from './look';
 import { setPref, usePref } from './prefs';
+import { REAL_LEGEND } from './PlanArt';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useTemplates } from './templates';
@@ -1330,19 +1331,6 @@ const LEGEND: [React.CSSProperties, string, string?][] = [
 ];
 
 // Realni plan (design Main "realLegend"): legend card entries and the strip at the bottom of the plan.
-const REAL_LEGEND: [React.CSSProperties, string, string?][] = [
-  [{ background: '#5A5652' }, 'Zid (puna debljina)'],
-  [{ background: '#EEE8DE', border: '1px solid #D3CABA' }, 'Pod'],
-  [{ background: '#F5F1EA', border: '1.2px solid #D8CFC0' }, 'Radna ploča (donji elementi)'],
-  [{ background: '#B8874F', border: '1.2px solid #8A6034' }, 'Visoki element (dekor fronte)'],
-  [{ background: '#C3C7CA', border: '1.2px solid #80868B' }, 'Sudopera i ceđaljka'],
-  [{ background: '#1C1D1F' }, 'Ploča za kuvanje'],
-  [{ border: '1.2px dashed #7A5A3A' }, 'Gornji element (iznad radne ploče)'],
-  [{ borderTop: '1.5px solid #8A6034', height: 0, transform: 'rotate(-35deg)' }, 'Vrata i luk otvaranja'],
-  [{ background: '#FFFFFF', border: '1.5px solid #5A5652', borderLeft: 0, borderRight: 0 }, 'Prozor u zidu'],
-  [{ background: '#FFFFFF', border: '1px solid #1C1B19' }, 'Prolaz (Kote) · narandžasto ispod 1000', '↔'],
-  [{ background: '#1E50C8', color: '#FFFFFF', borderRadius: '50%', width: 20, height: 20 }, 'Voda · O odvod · S struja · G gas', 'V'],
-];
 const SW = { width: 18, height: 12, borderRadius: 2 };
 const REAL_STRIP: [React.CSSProperties | null, string][] = [
   [{ ...SW, background: '#B8874F', border: '1px solid #8A6034' }, 'VISOKI'], [{ ...SW, background: '#F5F1EA', border: '1px solid #D8CFC0' }, 'RADNA PLOČA'],

@@ -15,6 +15,8 @@ import { Header } from './Header';
 import { useResumed } from './projects';
 import { Tip } from './help';
 import { INSTALLATION_MARK } from './labels';
+import { fitView, Plan } from './Plan';
+import { REAL_LEGEND } from './PlanArt';
 import { encodeCp1250, svgToDxf } from './dxf';
 import { APP_FIXED, download } from './ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -196,7 +198,7 @@ export function Drawings() {
             catch (e) { setToast(e instanceof Error && /[čćšžđ]|DXF|PDF/.test(e.message) ? e.message : 'Plan nije učitan. Uvozi se slika (PNG / JPG), PDF ili DXF.'); }
           }} />
           <h2 className="m-0 border-0 border-t border-solid border-border pt-3.5 text-lg font-semibold">Legenda</h2>
-          {LEGEND[view].map(([st, t]) => <div key={t} className="flex items-start gap-2.5 text-sm leading-normal"><span style={st} /><span>{t}</span></div>)}
+          {(view === 'top' && style === 'present' ? REAL_LEGEND.filter(l => !l[2]).map(([st, t]) => [sw(st), t] as [React.CSSProperties, string]) : LEGEND[view]).map(([st, t]) => <div key={t} className="flex items-start gap-2.5 text-sm leading-normal"><span style={st} /><span>{t}</span></div>)}
           <div className="flex flex-col gap-2 border-0 border-t border-solid border-border pt-3.5">
             <h3 className="m-0 text-base font-semibold">Strana otvaranja</h3>
             <Table>
@@ -240,7 +242,13 @@ export function Sheet({ project, view, wallId, show, style, paper = 'A3', no }: 
       // Printed sheet: landscape, one per page; heights = paper height − 20 mm margins (the @page rule is added while printing).
       no && cn('box-border break-after-page justify-center [&_svg]:max-w-none', paper === 'A3' ? 'h-[276mm] [&_svg]:max-h-[236mm]' : 'h-[189mm] [&_svg]:max-h-[150mm]'))}>
       {view === 'front' && <FrontView project={project} wallId={wallId} show={show} />}
-      {view === 'top' && <TopView project={project} show={show} />}
+      {view === 'top' && (style === 'present' ? <>
+        {/* Prezentacija = the customer's plan: the Realni 2D plan with Kote (design/BRIEF_2D_PLAN.md); DXF / SVG still export the technical drawing below */}
+        {(() => { const v = fitView(project, show.dim ? 950 : 700); return ( // 620 px high on screen; strokes / texts sized for that (px = mm per screen px)
+          <Plan project={project} view={v} px={v.h / 620} real kote={show.dim} sheet labels={show.num} swings={show.open} installations={show.inst}
+            className="block h-[620px] w-full max-w-[1060px]" />); })()}
+        <div hidden><TopView project={project} show={show} /></div>
+      </> : <TopView project={project} show={show} />)}
       {view === 'pdt' && <WorktopView project={project} show={show} />}
       {style !== 'present' && (
         <Table aria-label="Sastavnica nacrta" className="w-auto min-w-[420px] self-end border-[1.5px] border-solid border-foreground font-mono text-[11px] [&_td]:border [&_td]:border-solid [&_td]:border-foreground [&_td]:px-2 [&_td]:py-1 [&_td]:align-middle">

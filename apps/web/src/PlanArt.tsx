@@ -5,7 +5,7 @@ import { interiorSide, PRESETS, roomWalls, sideOf, wallGeoms, wallPoint, type El
 import { decorOf, worktopDecor } from './decors';
 import { fmt } from './labels';
 import { materialColor, WOOD as WOOD_DECORS } from './look';
-import { doorHingeAtEnd } from './Plan';
+import { doorHingeAtEnd, MONO } from './Plan';
 
 const FLOOR = '#EEE8DE', WALLC = '#5A5652', TOP = '#F5F1EA', TOPL = '#D8CFC0', WOOD = '#B8874F', WOODD = '#8A6034', WOODL = '#C99A63';
 export const PAPER_REAL = '#F6F3EC';
@@ -28,7 +28,7 @@ function tallKind(e: Element): ['oven' | 'fridge' | null, string] {
   return [null, 'OSTAVA'];
 }
 
-export function RealArt({ project, P, showWallUnits }: { project: Project; P: number; showWallUnits: boolean }) {
+export function RealArt({ project, P, showWallUnits, labels = true, swings = true }: { project: Project; P: number; showWallUnits: boolean; labels?: boolean; swings?: boolean }) {
   const room = project.room, geoms = wallGeoms(room);
   const walls = roomWalls(room).filter(w => !w.island);
   const top = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId].worktopDepth;
@@ -71,8 +71,8 @@ export function RealArt({ project, P, showWallUnits }: { project: Project; P: nu
           <g key={o.id} transform={onWall(g)}>
             <path d={`M${x0} 0H${x1}`} stroke={FLOOR} strokeWidth={g.th + 2} />
             {/* wooden leaf 40 mm, opened 90°, dashed swing */}
-            <rect x={r ? hx - 40 : hx} y={s > 0 ? h : -(h + o.width)} width={40} height={o.width} fill={WOOD} stroke={WOODD} strokeWidth={P} />
-            <path d={`M${hx} ${s * (h + o.width)}A${o.width} ${o.width} 0 0 ${(s > 0) === r ? 1 : 0} ${fx} ${s * h}`} fill="none" stroke="#8A8378" strokeWidth={1.2 * P} strokeDasharray={`${5 * P} ${4 * P}`} />
+            {swings && <rect x={r ? hx - 40 : hx} y={s > 0 ? h : -(h + o.width)} width={40} height={o.width} fill={WOOD} stroke={WOODD} strokeWidth={P} />}
+            {swings && <path d={`M${hx} ${s * (h + o.width)}A${o.width} ${o.width} 0 0 ${(s > 0) === r ? 1 : 0} ${fx} ${s * h}`} fill="none" stroke="#8A8378" strokeWidth={1.2 * P} strokeDasharray={`${5 * P} ${4 * P}`} />}
             {jambs(WALLC, 1.6 * P)}
           </g>
         );
@@ -99,7 +99,7 @@ export function RealArt({ project, P, showWallUnits }: { project: Project; P: nu
               </g>
               <text x={c.x} y={c.y - 8 * P} {...TXT} fontSize={9.5 * P} fontWeight={700} letterSpacing="0.05em" fill="#3A2814">VISOKI</text>
               <text x={c.x} y={c.y + 3 * P} {...TXT} fontSize={9.5 * P} fontWeight={700} letterSpacing="0.05em" fill="#3A2814">{name}</text>
-              <text x={c.x} y={c.y + 14 * P} {...TXT} className="font-mono" fontSize={8.5 * P} fontWeight={600} fill="#5C4024">{e.label}</text>
+              {labels && <text x={c.x} y={c.y + 14 * P} {...TXT} fontFamily={MONO} fontSize={8.5 * P} fontWeight={600} fill="#5C4024">{e.label}</text>}
             </g>
           );
         }
@@ -129,7 +129,7 @@ export function RealArt({ project, P, showWallUnits }: { project: Project; P: nu
                 </g>)}
               </>}
             </g>
-            <text x={lc.x} y={lc.y} {...TXT} transform={`rotate(${readable(deg(g))} ${lc.x} ${lc.y})`} className="font-mono" fontSize={9 * P} fontWeight={600} fill="#A39A8C">{e.label}</text>
+            {labels && <text x={lc.x} y={lc.y} {...TXT} transform={`rotate(${readable(deg(g))} ${lc.x} ${lc.y})`} fontFamily={MONO} fontSize={9 * P} fontWeight={600} fill="#A39A8C">{e.label}</text>}
           </g>
         );
       })}
@@ -173,7 +173,7 @@ export function KoteLayer({ project, dims, P, real, unit }: { project: Project; 
         const seg = stops[i + 1] - stops[i];
         if (seg < 140) continue;
         const tm = (stops[i] + stops[i + 1]) / 2, c = at(tm, off + 9 * P);
-        out.push(<text key={`${k}-v${i}`} x={c.x} y={c.y} {...TXT} transform={`rotate(${rot} ${c.x} ${c.y})`} className={real ? undefined : 'font-mono'}
+        out.push(<text key={`${k}-v${i}`} x={c.x} y={c.y} {...TXT} transform={`rotate(${rot} ${c.x} ${c.y})`} fontFamily={real ? undefined : MONO}
           fontSize={(total ? 11.5 : 10.5) * P} fontWeight={total ? 700 : 600} letterSpacing={total && real ? '0.03em' : undefined} fill={DIM}>
           {total && real ? `ZID ${ch.wallId} · ${lenText(seg, real, unit)}` : lenText(seg, real, unit)}</text>);
         const nm = !total && real && seg >= 260 ? kindOf(ch.items[i]) : undefined;
@@ -189,7 +189,22 @@ export function KoteLayer({ project, dims, P, real, unit }: { project: Project; 
     out.push(<path key={`c${i}`} d={`M${c.from.x} ${c.from.y}L${m.x - dx * half} ${m.y - dy * half}M${m.x + dx * half} ${m.y + dy * half}L${c.to.x} ${c.to.y}`} stroke={col} strokeWidth={1.1 * P} />);
     out.push(head(c.from.x, c.from.y, -dx, -dy, col, 9 * P, `c${i}a`), head(c.to.x, c.to.y, dx, dy, col, 9 * P, `c${i}b`));
     if (c.narrow) out.push(<rect key={`c${i}r`} x={m.x - half} y={m.y - 9 * P} width={2 * half} height={18 * P} fill="#FBE3D3" />);
-    out.push(<text key={`c${i}t`} x={m.x} y={m.y} {...TXT} className={real ? undefined : 'font-mono'} fontSize={11 * P} fontWeight={600} fill={c.narrow ? '#7C2D0A' : DIM}>{txt}</text>);
+    out.push(<text key={`c${i}t`} x={m.x} y={m.y} {...TXT} fontFamily={real ? undefined : MONO} fontSize={11 * P} fontWeight={600} fill={c.narrow ? '#7C2D0A' : DIM}>{txt}</text>);
   });
   return <g pointerEvents="none">{out}</g>;
 }
+
+/** Legend of the Realni plan (Prostor legend card, Nacrti Prezentacija · odozgo): swatch style, text, optional glyph. */
+export const REAL_LEGEND: [React.CSSProperties, string, string?][] = [
+  [{ background: '#5A5652' }, 'Zid (puna debljina)'],
+  [{ background: '#EEE8DE', border: '1px solid #D3CABA' }, 'Pod'],
+  [{ background: '#F5F1EA', border: '1.2px solid #D8CFC0' }, 'Radna ploča (donji elementi)'],
+  [{ background: '#B8874F', border: '1.2px solid #8A6034' }, 'Visoki element (dekor fronte)'],
+  [{ background: '#C3C7CA', border: '1.2px solid #80868B' }, 'Sudopera i ceđaljka'],
+  [{ background: '#1C1D1F' }, 'Ploča za kuvanje'],
+  [{ border: '1.2px dashed #7A5A3A' }, 'Gornji element (iznad radne ploče)'],
+  [{ borderTop: '1.5px solid #8A6034', height: 0, transform: 'rotate(-35deg)' }, 'Vrata i luk otvaranja'],
+  [{ background: '#FFFFFF', border: '1.5px solid #5A5652', borderLeft: 0, borderRight: 0 }, 'Prozor u zidu'],
+  [{ background: '#FFFFFF', border: '1px solid #1C1B19' }, 'Prolaz (Kote) · narandžasto ispod 1000', '↔'],
+  [{ background: '#1E50C8', color: '#FFFFFF', borderRadius: '50%', width: 20, height: 20 }, 'Voda · O odvod · S struja · G gas', 'V'],
+];

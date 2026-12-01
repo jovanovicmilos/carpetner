@@ -12,7 +12,7 @@ Ekran: `design/Nacrti.dc.html`. Primeri pravih izvoza: `fixtures/export/` (napra
 Isti brojevi elemenata (D1, G1, V1…) važe u nacrtima, krojnoj listi i na nalepnicama.
 
 ## Stil
-- **Prezentacija**: boje, za kupca.
+- **Prezentacija**: boje, za kupca. **Tlocrt · odozgo u Prezentaciji (2026-12-01)** = Realni 2D plan sa kotama i prolazima (isti crtež kao Prostor → Realni, `Plan` sa `sheet`); prekidači: Brojevi = oznake elemenata, Kote = lanci + prolazi, Smer otvaranja = krilo i luk vrata prostorije, Instalacije = oznake instalacija. DXF / SVG i dalje izvoze tehnički tlocrt. Isti plan ide u PDF ponudu kao „Tlocrt“ posle 3D slike.
 - **Tehnički**: crno-belo, sastavnica (projekat, nacrt, razmera, radionica, crtao, list), za radionicu i montažu.
 - **Kombinovano** (podrazumevano): boje + sastavnica.
 - PDF: A3, 3 lista, razmera 1:20, vektorski.
