@@ -1415,6 +1415,11 @@ function ElementPanel({ el, unit, inner, fit, toCeiling, installations, types, p
       <div className="grid grid-cols-2 gap-2.5 max-[520px]:grid-cols-1">
         <LenField label={`Širina (${unit})`} value={el.width} unit={unit} onCommit={setWidth} tip="editor.width" primary />
         <LenField label="Od početka zida" value={el.offset} unit={unit} onCommit={v => onChange({ offset: Math.max(0, Math.min(inner - el.width, v)) })} tip="editor.offset" />
+        {/* wall units: depth and height from the floor here too — a unit stacked on another may stand out in front (user 2026-12-01) */}
+        {layer === 'up' && <>
+          <LenField label={`Dubina (${unit})`} value={el.depth} unit={unit} onCommit={v => onChange({ depth: Math.max(100, Math.min(900, v)) })} />
+          <LenField label="Od poda (donja ivica)" value={el.elevation} unit={unit} onCommit={v => onChange({ elevation: Math.max(0, v) })} />
+        </>}
       </div>
       {fit?.height && (
         <div className={cn(ALERT, 'flex flex-col items-start gap-2')} role="status">Ne staje ispod kosine / plafona.

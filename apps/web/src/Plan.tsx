@@ -95,23 +95,29 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
     if (!g) return null;
     const side = sideOf(geoms, e), up = e.kind === 'wall';
     const selected = isSel('el', e.id), wrong = bad?.has(e.id), theirs = remote?.ids.includes(e.id);
-    // Stacked wall units (engine stackAbove): the one on top is drawn as the strip of half the depth at the wall, the one under
-    // it keeps the front half for its label and clicks — both stay selectable on the plan.
-    const onTop = up && wallUnits.some(o => o !== e && o.wallId === e.wallId && sideOf(geoms, o) === side && o.offset < e.offset + e.width && e.offset < o.offset + o.width && verticalRange(o)[1] <= (e.elevation ?? 0));
-    const under = up && wallUnits.some(o => o !== e && o.wallId === e.wallId && sideOf(geoms, o) === side && o.offset < e.offset + e.width && e.offset < o.offset + o.width && (o.elevation ?? 0) >= verticalRange(e)[1]);
-    const d = onTop ? e.depth / 2 : e.depth;
+    // Stacked wall units (engine stackAbove): the one on top is its own unit — full outline at its own depth (it may stand out
+    // in front of the one under it), but it takes clicks only in the strip at the wall and where it stands out; the one under
+    // keeps the rest for its label and clicks, so both stay selectable on the plan.
+    const along = (o: Element) => o !== e && o.wallId === e.wallId && sideOf(geoms, o) === side && o.offset < e.offset + e.width && e.offset < o.offset + o.width;
+    const below = up ? wallUnits.find(o => along(o) && verticalRange(o)[1] <= (e.elevation ?? 0)) : undefined;
+    const under = up && wallUnits.some(o => along(o) && (o.elevation ?? 0) >= verticalRange(e)[1]);
+    const d = e.depth;
     const x = g.offA + e.offset, y = side > 0 ? g.th / 2 : -(g.th / 2 + d);
+    /** Rectangle from `a` to `b` mm out from the wall face. */
+    const band = (a: number, b: number) => ({ x, y: side > 0 ? g.th / 2 + a : -(g.th / 2 + b), width: e.width, height: b - a });
+    const hits = below ? [band(0, Math.min(d, below.depth) / 2), ...(d > below.depth ? [band(below.depth, d)] : [])] : [];
     // Label along the wall, centred; wall units put it at the wall edge (design: align-self flex-start for side +1, padding 2px).
     const ly = under ? (side > 0 ? y + e.depth / 2 + 9.5 * P : y + e.depth / 2 - 9.5 * P) : up ? (side > 0 ? y + 9.5 * P : y + d - 9.5 * P) : y + e.depth / 2;
     return (
       <g key={e.id} {...on({ kind: 'el', id: e.id })} className={cls}>
         <title>{`${e.label} · ${KIND_NAME[e.kind]} ${e.width}${ownName(e)}`}</title>
         <g transform={onWall(g)}>
-          <rect x={x} y={y} width={e.width} height={d}
-            fill={real ? (selected ? 'rgba(46,107,78,0.12)' : wrong ? 'rgba(192,38,45,0.16)' : 'transparent')
+          <rect x={x} y={y} width={e.width} height={d} pointerEvents={below ? 'none' : undefined}
+            fill={below ? 'none' : real ? (selected ? 'rgba(46,107,78,0.12)' : wrong ? 'rgba(192,38,45,0.16)' : 'transparent')
               : wrong ? (up ? 'rgba(192,38,45,0.12)' : '#F6D5D3') : selected && !up ? '#E2EFE6' : KIND_FILL[e.kind]}
             stroke={theirs ? remote!.color : selected ? ACCENT : wrong ? BAD : real ? 'transparent' : up ? ACCENT : INK} strokeWidth={(theirs ? 3 : selected ? 2.5 : wrong ? 2 : up ? 1.5 : 1.2) * P}
             strokeDasharray={up && !selected && !wrong && !theirs ? `${4 * P} ${3 * P}` : undefined} />
+          {hits.map((h, i) => <rect key={i} {...h} fill="transparent" />)}
           {theirs && <rect x={x} y={y} width={e.width} height={d} fill="none" stroke={remote!.color} vectorEffect="non-scaling-stroke" pointerEvents="none" className="remote-pulse" />}
           {!real && <text x={x + e.width / 2} y={ly} {...LABEL} fontSize={fs}
             fill={e.kind === 'oven' && !selected && !wrong ? '#FFFFFF' : up ? '#1D4632' : INK}>{e.label}{e.width >= 300 ? ` · ${fmt(e.width, unit)}` : ''}</text>}

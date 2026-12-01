@@ -92,7 +92,12 @@ test('element iznad: a wall unit gets a second one on top up to the ceiling (kla
   // the new unit: on top of G1, up to the ceiling, one lift-up front
   await expect(page.getByText('Sve je u redu')).toBeVisible(); // stacked is not "G1 i G5 se preklapaju"
   await expect(page.getByRole('group', { name: 'Strana otvaranja' })).toHaveCount(0); // a klapna has no Levo / Desno
-  // G1 stays selectable on the plan: its front half (G5 is the strip at the wall)
+  // its own unit: deeper than G1, it stands out in front (user: "da može da izađe 20 cm napred")
+  const dub = page.getByLabel('Dubina (mm)');
+  await dub.fill('520'); await dub.press('Enter');
+  await expect(page.getByText('Dubina 520 · Zid A')).toBeVisible();
+  await expect(page.getByText('Sve je u redu')).toBeVisible();
+  // G1 stays selectable on the plan: its front half (G5 takes clicks at the wall and where it stands out)
   await page.keyboard.press('Escape');
   await page.mouse.click(b.x + b.width / 2, b.y + b.height + 40);
   await expect(bar).toContainText('G1');
