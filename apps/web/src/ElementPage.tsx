@@ -1,7 +1,7 @@
 // Element page, laid out as design/Element.dc.html: element chips, carcass drawing (front without fronts + section),
 // construction rules, the element's cut list, hardware, dark summary; printable part labels.
 import {
-  asRows, backCutout, blindFor, DEFAULT_DRAWER_DEPTH_RESERVE, openingOf, DEFAULT_SLIDE, drawerSet, edgeCode, edgeTotals, format, SLIDES, frontRows, generateParts, hardware, heightToCeiling, makeElement, PRESETS, sheetEstimate,
+  asRows, backCutout, blindFor, hasHingedDoors, DEFAULT_DRAWER_DEPTH_RESERVE, openingOf, DEFAULT_SLIDE, drawerSet, edgeCode, edgeTotals, format, SLIDES, frontRows, generateParts, hardware, heightToCeiling, makeElement, PRESETS, sheetEstimate,
   type ConstructionRules, type Element, type ElementKind, type Part, type Project, type Unit,
 } from 'engine';
 import { lazy, Suspense, useRef, useState } from 'react';
@@ -428,7 +428,6 @@ const KINDS: [ElementKind, string][] = [
   ['appliance-front', 'Fronta aparata'], ['filler', 'Filer'], ['wall', 'Gornji'], ['tall', 'Visoki'],
 ];
 const NO_SHELVES = new Set<ElementKind>(['sink', 'filler', 'appliance-front']); // as the design
-const DOOR_KINDS = new Set<ElementKind>(['base', 'sink', 'corner-blind', 'wall', 'tall']);
 const GAP = 3; // between drawer fronts
 const ROW_NAME: Record<string, string> = { door: 'krilo', door2: '2 krila', drawer: 'fioka', app: 'aparat', hood: 'aspirator', glass: 'staklo', open: 'otvoreno', lift: 'kip', panel: 'panel' };
 
@@ -500,7 +499,7 @@ function MeasureCard({ el, unit, materials, onChange, onKind, toCeiling, sharedP
           <Button asChild variant="outline" size="sm" className="ml-auto no-underline"><Link to={`/prilagodjeni?element=${el.id}`}>Uredi u konfiguratoru</Link></Button>
         </div>
       )}
-      {DOOR_KINDS.has(el.kind) && (
+      {hasHingedDoors(el) && (
         <div className="grid grid-cols-2 gap-2.5 max-[520px]:grid-cols-1">
           {/* shortcut: a tall unit is always fridge + upper door (2 doors on one side), so only the side is offered. */}
           {el.kind !== 'tall' && (

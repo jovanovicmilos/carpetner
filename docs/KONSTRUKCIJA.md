@@ -44,6 +44,8 @@ Varijante:
 | Leđa | 1 | `(W − 4) × (H − 4)` | — |
 | Vrata | 1 | `(H − 4) × (W − 3)` | 2D 2K 2 |
 
+**Element iznad (korisnik 2026-12-01: „element na element, do plafona“):** drugi gornji element postavljen na gornji ispod sebe — **poseban korpus** (montira se na donji), iste širine, dubine i materijala, visina od vrha donjeg do plafona / kosine, jedna fronta **klapna** (red `lift`: „Fronta kip“ + „Mehanizam za kip krilo“ u okovu i ceni), bez polica. Engine `stackAbove(project, lower, id)`; nema ga kad ostaje manje od 200 mm do plafona.
+
 ## Visoki element (`tall`) — primer frižider W 600, H 2070
 Bok 2 × 2070×560; dno/vrh/pregrada 3 × 564×560; leđa gornjeg dela 596×366; vrata frižider 1696×597; gornja vrata 366×597.
 

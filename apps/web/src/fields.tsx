@@ -1,5 +1,5 @@
 // Shared form fields: length input (mm/cm at the UI edge) and the element construction fields.
-import { DOOR_KINDS, hingeOf, hingePatch, type Element, type Hinge, type Unit } from 'engine';
+import { hasHingedDoors, hingeOf, hingePatch, type Element, type Hinge, type Unit } from 'engine';
 
 const HINGES: [Hinge, string][] = [['L', 'Levo'], ['R', 'Desno'], ['LR', '2 krila'], ['none', 'Bez']];
 import { useEffect, useId, useState } from 'react';
@@ -32,7 +32,7 @@ export function LenField({ label, value, unit, onCommit, placeholder, tip, prima
 
 /** Door opening side (design/Main.dc.html): Levo / Desno / 2 krila / Bez; tall units only L/R. */
 export function HingeField({ el, onChange }: { el: Element; onChange: (p: Partial<Element>) => void }) {
-  if (!DOOR_KINDS.includes(el.kind)) return null;
+  if (!hasHingedDoors(el)) return null;
   return (
     <div className={FIELD} role="group" aria-label="Strana otvaranja">
       <span className="inline-flex items-center">Otvaranje (gledano spreda)<Tip k="editor.hinge" align="left" /></span>

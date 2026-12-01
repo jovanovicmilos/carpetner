@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { project as fixtureProject, expected as fixtureExpected } from './fixtureProject';
-import { ceilingOver, firstFreeOffset, fitUnderCeiling, heightToCeiling, installationHost, layoutWarnings, nextId, outletIssues, splitWall, wallGeoms, wallHeightAt, type Project } from '../src';
+import { ceilingOver, firstFreeOffset, stackAbove, generateParts, hardware, fitUnderCeiling, heightToCeiling, installationHost, layoutWarnings, nextId, outletIssues, splitWall, wallGeoms, wallHeightAt, type Project } from '../src';
 
 const project = fixtureProject;
 const MSP = 'Utičnica za MSP (h 300) je u zoni mašine — preporuka: pomeriti u susedni D4 ili ostaviti iza poleđine sa izrezom.';
@@ -10,6 +10,19 @@ const move = (id: string, offset: number): Project =>
   ({ ...project, elements: project.elements.map(e => (e.id === id ? { ...e, offset } : e)) });
 
 describe('edit helpers', () => {
+  it('stackAbove: a second wall unit on top up to the ceiling, lift-up front; stacked units are not an overlap', () => {
+    const g1 = project.elements.find(e => e.id === 'G1')!, d1 = project.elements.find(e => e.kind !== 'wall')!;
+    const top = stackAbove(project, g1, 'G9')!;
+    expect(top).toMatchObject({ id: 'G9', label: 'G9', kind: 'wall', wallId: g1.wallId, offset: g1.offset, width: g1.width, depth: g1.depth,
+      elevation: g1.elevation! + g1.height, height: ceilingOver(project, g1)! - g1.elevation! - g1.height, front: [{ type: 'lift', height: null }] });
+    const stacked = { ...project, elements: [...project.elements, top] };
+    expect(layoutWarnings(stacked)).toEqual(layoutWarnings(project)); // one above the other: no "se preklapaju"
+    expect(layoutWarnings({ ...project, elements: [...project.elements, { ...top, elevation: g1.elevation! + 100 }] }).some(w => w.includes('G1 i G9 se preklapaju'))).toBe(true);
+    expect(generateParts(stacked).some(p => p.elementId === 'G9' && p.name === 'Fronta kip')).toBe(true);
+    expect(hardware(stacked).find(h => h.sku === 'kip-mehanizam')?.qty).toBe((hardware(project).find(h => h.sku === 'kip-mehanizam')?.qty ?? 0) + 1);
+    expect(stackAbove(project, d1, 'X')).toBeNull(); // only on wall units
+    expect(stackAbove(stacked, top, 'X')).toBeNull(); // nothing left under the ceiling
+  });
   it('fixture: only the outlet behind the dishwasher (S1 h300 behind D3)', () => {
     expect(layoutWarnings(project)).toEqual([]);
     expect(outletIssues(project).map(i => i.text)).toEqual([MSP]);

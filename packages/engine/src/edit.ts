@@ -70,7 +70,7 @@ export function layoutIssues(p: Project): LayoutIssue[] {
       add(`${e.label} ne staje ${isSloped(p.room, g.wall) ? 'ispod kosine' : 'ispod plafona'} (zid ${e.wallId}): vrh ${top}, plafon ${c} — fali ${top - c} mm.`, e.id);
   }
   boxes.forEach((A, i) => boxes.slice(i + 1).forEach(B => {
-    if (A.box && B.box && layersMeet(A.layer, B.layer) && boxesOverlap(A.box, B.box)) add(`${A.e.label} i ${B.e.label} se preklapaju.`, A.e.id, B.e.id);
+    if (A.box && B.box && layersMeet(A.layer, B.layer) && boxesOverlap(A.box, B.box) && overlaps(...verticalRange(A.e), ...verticalRange(B.e))) add(`${A.e.label} i ${B.e.label} se preklapaju.`, A.e.id, B.e.id);
   }));
 
   // Hood too close to the hob under it (user 2026-11-26): base units with a hob on the same wall, overlapping along the wall.
@@ -156,6 +156,18 @@ export function fitUnderCeiling(p: Project, e: Element): Partial<Element> | null
   if (c === null || top <= c) return null;
   const height = c - (top - e.height); // carcass bottom: elevation (wall) or legs (tall)
   return (e.kind === 'wall' || e.kind === 'tall') && height >= 200 ? { height } : null;
+}
+
+/**
+ * A second wall unit stacked on top of `lower` up to the ceiling / slope (user 2026-12-01: "element na element, do plafona"):
+ * its own carcass (mounted on the one below), same width / depth / materials, one lift-up front (klapna, kip mechanism).
+ * Null when `lower` is not a wall unit, its wall is missing, or less than 200 mm is left under the ceiling.
+ */
+export function stackAbove(p: Project, lower: Element, id: string): Element | null {
+  const c = ceilingOver(p, lower), top = verticalRange(lower)[1];
+  if (lower.kind !== 'wall' || c === null || c - top < 200) return null;
+  const { front: _f, interior: _i, blindWidth: _b, hinge: _h, overrides: _o, confirmedAt: _c, catalogKey: _k, name: _n, note: _t, ...rest } = lower;
+  return { ...rest, id, label: id, elevation: top, height: c - top, shelves: 0, doors: 1, front: [{ type: 'lift', height: null }] };
 }
 
 /** Carcass height that takes a wall or tall unit up to the ceiling / slope over it, same bottom (user 2026-11-22: "do plafona").

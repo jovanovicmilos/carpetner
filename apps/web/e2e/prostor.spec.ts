@@ -1,7 +1,7 @@
 // Prostor (2D editor): replacing the room asks first and can be undone; Esc cancels placing; double click opens the Konfigurator
 // and its back returns here; the library hover shows the unit in 3D.
 import { expect, test } from '@playwright/test';
-import { open } from './util';
+import { go, open } from './util';
 
 const menu = async (page: import('@playwright/test').Page, item: string) => {
   await page.getByRole('button', { name: 'Projekat' }).click();
@@ -76,4 +76,33 @@ test('2D plan: Realni + Kote by default, Tehnički and Kote off are remembered',
   await page.goBack();
   await expect(page.getByRole('tab', { name: 'Tehnički', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('button', { name: 'Kote i prolazi' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('element iznad: a wall unit gets a second one on top up to the ceiling (klapna), no overlap warning', async ({ page }) => {
+  await open(page, '/projekat');
+  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click();
+  await page.waitForTimeout(500);
+  const b = (await page.locator('svg text', { hasText: /^G1/ }).first().boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height + 8);
+  const bar = page.getByRole('toolbar', { name: 'Akcije za izabrano' });
+  await expect(bar).toContainText('G1');
+  await bar.getByRole('button', { name: 'Dodaj element iznad (do plafona, klapna)' }).click();
+  await expect(bar).toContainText('G5');
+  await page.screenshot({ path: 'test-results/stack-plan.png' });
+  // the new unit: on top of G1, up to the ceiling, one lift-up front
+  await expect(page.getByText('Sve je u redu')).toBeVisible(); // stacked is not "G1 i G5 se preklapaju"
+  await expect(page.getByRole('group', { name: 'Strana otvaranja' })).toHaveCount(0); // a klapna has no Levo / Desno
+  // G1 stays selectable on the plan: its front half (G5 is the strip at the wall)
+  await page.keyboard.press('Escape');
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height + 40);
+  await expect(bar).toContainText('G1');
+  await go(page, '/element/G5');
+  await expect(page.getByText('Fronta kip').first()).toBeVisible();
+  await page.screenshot({ path: 'test-results/stack-element.png', fullPage: true });
+  await go(page, '/zid/A');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/stack-wall.png' });
+  await go(page, '/3d');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/stack-3d.png' });
 });

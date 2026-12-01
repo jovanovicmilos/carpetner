@@ -84,7 +84,7 @@ Kontejner plana ima `tabindex="0"` i dobija fokus na klik po planu; prečice se 
 - Slojevi: donji, gornji i visoki. Donji i gornji se ne sudaraju; visoki se sudara sa oba.
 
 ## Provere (upozorenja, nikad ne blokiraju)
-- elementi se preklapaju (AABB, isti sloj);
+- elementi se preklapaju (AABB, isti sloj, i po visini — element iznad drugog nije preklapanje);
 - stub, kanal, ostalo ili dimnjak se preklapa sa elementom (gornji se ne proveravaju ako je prepreka niža od 1450);
 - element zaklanja vrata; gornji/visoki element ide preko prozora; donji element je ispred radijatora;
 - voda/odvod nemaju element ispred ili nisu iza sudopere.
@@ -101,3 +101,6 @@ Kontejner plana ima `tabindex="0"` i dobija fokus na klik po planu; prečice se 
 ## Izmene 2026-11-30
 - **Bez „Druga strana zida“** (dugme u traci akcija, stavka menija, prečica F) — korisnik: „nepotrebno je“. Element i dalje ima `side`; podrazumevano je strana ka prostoriji.
 - **Neravni zidovi u planu** (`apps/web/src/FitLayer.tsx`, referenca `design/screens/ProstorZidovi`): narandžaste trake uz zid gde je zazor, numerisana mesta (deo zida / ugao / pod) — klik otvara panel gore desno (grafikon ravnosti, izbor rešenja po pojasu, čuva se u `project.fit`); Provera dobija grupu „Montaža“, spisak „Za montažu“ i dugme „Montažni list (PDF)“. Detalji: `docs/NERAVNI_ZIDOVI.md`.
+
+## Izmene 2026-12-01
+- **Element iznad (do plafona)** — na izabranom gornjem elementu: dugme u traci akcija (ikonica „do plafona“, natpis „Dodaj element iznad (do plafona, klapna)“) i stavka menija „Dodaj element iznad (do plafona)“; pravi novi gornji (G…) sa klapnom na vrhu izabranog (`docs/KONSTRUKCIJA.md`). Na planu element iznad je traka pola dubine uz zid, donji zadržava prednju polovinu za oznaku i klik (oba se biraju). Element samo sa klapnom nema izbor strane otvaranja ni luk vrata na planu (`hasHingedDoors`). Nema reference u `design/` — za Claude Design.

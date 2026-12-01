@@ -1,7 +1,7 @@
 // SVG plan renderer (viewBox in mm). Used read-only by Quick start and interactively by the editor,
 // which passes the view box, selection and pointer handlers.
 import {
-  hingeOf, interiorSide, planDimensions, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
+  hasHingedDoors, hingeOf, interiorSide, planDimensions, verticalRange, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
 } from 'engine';
 import { forwardRef, type SVGProps } from 'react';
 import type { Underlay } from './underlay';
@@ -89,28 +89,34 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
   /** Group in wall coordinates: x along the axis from `a`, y along the normal. */
   const onWall = (g: WallGeom) => `translate(${g.ax} ${g.ay}) rotate(${(Math.atan2(g.uy, g.ux) * 180) / Math.PI})`;
 
+  const wallUnits = project.elements.filter(e => e.kind === 'wall');
   const unitRect = (e: Element) => {
     const g = geoms[e.wallId];
     if (!g) return null;
     const side = sideOf(geoms, e), up = e.kind === 'wall';
     const selected = isSel('el', e.id), wrong = bad?.has(e.id), theirs = remote?.ids.includes(e.id);
-    const x = g.offA + e.offset, y = side > 0 ? g.th / 2 : -(g.th / 2 + e.depth);
+    // Stacked wall units (engine stackAbove): the one on top is drawn as the strip of half the depth at the wall, the one under
+    // it keeps the front half for its label and clicks — both stay selectable on the plan.
+    const onTop = up && wallUnits.some(o => o !== e && o.wallId === e.wallId && sideOf(geoms, o) === side && o.offset < e.offset + e.width && e.offset < o.offset + o.width && verticalRange(o)[1] <= (e.elevation ?? 0));
+    const under = up && wallUnits.some(o => o !== e && o.wallId === e.wallId && sideOf(geoms, o) === side && o.offset < e.offset + e.width && e.offset < o.offset + o.width && (o.elevation ?? 0) >= verticalRange(e)[1]);
+    const d = onTop ? e.depth / 2 : e.depth;
+    const x = g.offA + e.offset, y = side > 0 ? g.th / 2 : -(g.th / 2 + d);
     // Label along the wall, centred; wall units put it at the wall edge (design: align-self flex-start for side +1, padding 2px).
-    const ly = up ? (side > 0 ? y + 9.5 * P : y + e.depth - 9.5 * P) : y + e.depth / 2;
+    const ly = under ? (side > 0 ? y + e.depth / 2 + 9.5 * P : y + e.depth / 2 - 9.5 * P) : up ? (side > 0 ? y + 9.5 * P : y + d - 9.5 * P) : y + e.depth / 2;
     return (
       <g key={e.id} {...on({ kind: 'el', id: e.id })} className={cls}>
         <title>{`${e.label} · ${KIND_NAME[e.kind]} ${e.width}${ownName(e)}`}</title>
         <g transform={onWall(g)}>
-          <rect x={x} y={y} width={e.width} height={e.depth}
+          <rect x={x} y={y} width={e.width} height={d}
             fill={real ? (selected ? 'rgba(46,107,78,0.12)' : wrong ? 'rgba(192,38,45,0.16)' : 'transparent')
               : wrong ? (up ? 'rgba(192,38,45,0.12)' : '#F6D5D3') : selected && !up ? '#E2EFE6' : KIND_FILL[e.kind]}
             stroke={theirs ? remote!.color : selected ? ACCENT : wrong ? BAD : real ? 'transparent' : up ? ACCENT : INK} strokeWidth={(theirs ? 3 : selected ? 2.5 : wrong ? 2 : up ? 1.5 : 1.2) * P}
             strokeDasharray={up && !selected && !wrong && !theirs ? `${4 * P} ${3 * P}` : undefined} />
-          {theirs && <rect x={x} y={y} width={e.width} height={e.depth} fill="none" stroke={remote!.color} vectorEffect="non-scaling-stroke" pointerEvents="none" className="remote-pulse" />}
+          {theirs && <rect x={x} y={y} width={e.width} height={d} fill="none" stroke={remote!.color} vectorEffect="non-scaling-stroke" pointerEvents="none" className="remote-pulse" />}
           {!real && <text x={x + e.width / 2} y={ly} {...LABEL} fontSize={fs}
             fill={e.kind === 'oven' && !selected && !wrong ? '#FFFFFF' : up ? '#1D4632' : INK}>{e.label}{e.width >= 300 ? ` · ${fmt(e.width, unit)}` : ''}</text>}
         </g>
-        {!real && swing(e, g, side, up)}
+        {!real && hasHingedDoors(e) && swing(e, g, side, up)}
       </g>
     );
   };
@@ -232,7 +238,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
       {/* design order: lower, tall, then upper units */}
       {project.elements.filter(e => e.kind !== 'wall' && e.kind !== 'tall').map(unitRect)}
       {project.elements.filter(e => e.kind === 'tall').map(unitRect)}
-      {(showWallUnits ? project.elements.filter(e => e.kind === 'wall') : []).map(unitRect)}
+      {(showWallUnits ? [...wallUnits].sort((a, b) => (a.elevation ?? 0) - (b.elevation ?? 0)) : []).map(unitRect)}
 
       {kote && <KoteLayer project={project} dims={planDimensions(project)} P={P} real={!!real} unit={unit} />}
 

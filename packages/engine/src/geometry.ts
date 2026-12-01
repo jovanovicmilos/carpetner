@@ -204,6 +204,9 @@ export function nextWallId(room: Room) {
 
 
 export const DOOR_KINDS: ElementKind[] = ['base', 'sink', 'corner-blind', 'wall', 'tall'];
+/** A unit whose opening side (Levo / Desno / 2 krila) means something: a door kind with hinged doors — not one whose front rows
+ *  are only lift-up fronts, drawers, niches or open (e.g. the klapna unit stacked on a wall unit). */
+export const hasHingedDoors = (e: Element) => DOOR_KINDS.includes(e.kind) && (!e.front?.length || e.front.some(r => r.type === 'door' || r.type === 'door2' || r.type === 'doorBlind' || r.type === 'glass'));
 
 /** Effective hinge side. Tall units have stacked single doors, so only L/R; other door kinds follow `doors` when no hinge is set. */
 export function hingeOf(e: Element): Hinge {

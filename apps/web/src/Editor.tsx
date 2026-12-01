@@ -2,7 +2,7 @@
 // move them along or across walls, edit properties, see checks. Every change goes through the engine model.
 import {
   asRows, hoodFit, firstFreeOffset, fitUnderCeiling, heightToCeiling, frontRows, verticalRange, type OpeningKind,
-  autoLayout, snapToSegments, DEFAULT_ELEMENT_MATERIALS, DOOR_KINDS, elementBox, fromDataModel, hingePatch, obstacleBox, type DataModelProject, DEFAULT_MATERIALS, DEFAULT_RULES, generateParts, hingeOf, labelPrefix, layerOf, layoutIssues,
+  autoLayout, snapToSegments, stackAbove, DEFAULT_ELEMENT_MATERIALS, hasHingedDoors, elementBox, fromDataModel, hingePatch, obstacleBox, type DataModelProject, DEFAULT_MATERIALS, DEFAULT_RULES, generateParts, hingeOf, labelPrefix, layerOf, layoutIssues,
   makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
   wallGeoms, wallPoint, worktops, wallFit, fitPlaces, fitMaterials, type Element, type ElementKind, type Installation, type Obstacle, type Opening, type Placement,
   type Hinge, type Point, type Project, type Room, type Unit,
@@ -297,6 +297,13 @@ function EditorScreen() {
     if (g && offset + e.width > g.inner) offset = Math.max(0, e.offset - e.width);
     const id = nextId(project!.elements.map(x => x.id), labelPrefix(e.kind));
     change(p => ({ ...p, elements: [...p.elements, { ...e, id, label: id, offset }] }));
+    setSel({ kind: 'el', id });
+  }
+  /** "Element iznad": a wall unit with a lift-up front on top of `e`, up to the ceiling (engine stackAbove). */
+  function stackOn(e: Element) {
+    const id = nextId(project!.elements.map(x => x.id), labelPrefix('wall')), top = stackAbove(project!, e, id);
+    if (!top) return;
+    change(p => ({ ...p, elements: [...p.elements, top] }));
     setSel({ kind: 'el', id });
   }
   // An empty room starts zoomed out to 8 m (design: view -1000,-1000, 8000 wide).
@@ -668,7 +675,7 @@ function EditorScreen() {
     : armed ? { title: `Postavljanje: ${armed.name}`, text: 'Klikni na zid (ili u prostor za stub, kanal, ostalo).' } : null;
   const dragging = !!drag.current?.moved;
   const title = selTitle(project, sel, unit);
-  const hasDoors = sel?.kind === 'el' && item && 'kind' in item && DOOR_KINDS.includes((item as Element).kind);
+  const hasDoors = sel?.kind === 'el' && item && 'kind' in item && hasHingedDoors(item as Element);
   const elSel = sel?.kind === 'el' ? (item as Element | undefined) : undefined;
   const nW = issues.length + places.length;
   const box = selBox(project, sel);
@@ -686,7 +693,7 @@ function EditorScreen() {
   const menuTarget = menu?.target ?? null;
   const menuEl = menuTarget?.kind === 'el' ? findEl(menuTarget.id) : undefined;
   const menuBody = !menu ? null : menuEl ? [
-    DOOR_KINDS.includes(menuEl.kind) && (
+    hasHingedDoors(menuEl) && (
       <div key="seg" className={MSEG}>
         <span className="text-[12px] text-muted-foreground">Otvaranje (gledano spreda)</span>
         <div role="group" aria-label="Otvaranje (gledano spreda)" className={MSEG_ROW}>
@@ -709,6 +716,7 @@ function EditorScreen() {
     ),
     mItem('Mere i vrsta', I.ruler, () => setInspOpen(true), { kbd: 'Enter' }),
     mItem('Dupliraj pored', I.dup, duplicateSel, { kbd: 'Ctrl+D' }),
+    ...(stackAbove(project, menuEl, '_') ? [mItem('Dodaj element iznad (do plafona)', I.ceil, () => stackOn(menuEl))] : []),
     // any unit opens in the Konfigurator: rows, size, shelves (user 2026-11-25)
     ...(asRows(menuEl) ? [mLink('Uredi u konfiguratoru', I.edit, `${customer ? '/kupac' : ''}/prilagodjeni?element=${menuEl.id}&iz=prostor`)] : []),
     ...(customer ? [] : [mLink('Konstrukcija i krojna lista', I.cab, `/element/${menuEl.id}`)]),
@@ -958,6 +966,7 @@ function EditorScreen() {
                     {sel.kind === 'el' && elSel && <>
                       {hasDoors && <DkBtn tip={`Otvaranje: ${HINGE_NAME[curH]} — klik menja`} d={I.hinge} text={HINGE_SHORT[curH]} onClick={() => patchSel(sel, hingePatch(elSel, CYC[curH] ?? 'L'))} />}
                       <DkBtn tip="Dupliraj pored (Ctrl+D)" d={I.dup} onClick={duplicateSel} />
+                      {stackAbove(project, elSel, '_') && <DkBtn tip="Dodaj element iznad (do plafona, klapna)" d={I.ceil} onClick={() => stackOn(elSel)} />}
                       <span className={BAR_SEP} />
                       <DkBtn tip="Mere i vrsta (Enter)" d={I.ruler} active={inspOpen} onClick={() => setInspOpen(!inspOpen)} />
                       {asRows(elSel) && <DkBtn tip="Uredi u konfiguratoru (redovi, mere, fahovi)" d={I.edit} to={`${customer ? '/kupac' : ''}/prilagodjeni?element=${elSel.id}&iz=prostor`} />}
