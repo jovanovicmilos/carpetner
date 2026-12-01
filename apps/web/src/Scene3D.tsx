@@ -46,7 +46,7 @@ const UNDER_WORKTOP = new Set<Element['kind']>(['base', 'sink', 'drawer', 'oven'
 type P3 = [number, number, number];
 type Layers = { walls: boolean; carcass: boolean; fronts: boolean; tops: boolean; dims: boolean };
 
-type Shot = { cam: 'cur' | 'front' | 'corner'; q: 'std' | 'hi'; size: 'fhd' | 'big'; toOffer: boolean };
+type Shot = { cam: 'cur' | 'front' | 'corner'; size: 'fhd' | 'big'; toOffer: boolean };
 // Tailwind classes of design/screens/Pogled3D.html (docs/UI_KOMPONENTE.md). Toggles stay buttons with aria-pressed.
 // Under md the 3D and the panel stack and the page scrolls (customer Izgled on a phone).
 const SIDE = 'box-content flex min-h-0 flex-[0_0_320px] flex-col gap-[18px] overflow-y-auto border-0 border-l border-solid border-border bg-white p-5 max-md:flex-none max-md:overflow-visible max-md:border-l-0 max-md:border-t';
@@ -87,7 +87,6 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const [camN, setCamN] = useState(0); // a view button puts the camera back even when that view is already chosen
   const [shot, setShot] = useState<Shot | null>(null);
   const [shotState, setShotState] = useState<'' | 'busy' | 'done' | 'error'>('');
-  const [shotPct, setShotPct] = useState<number | null>(null); // Visoko: path-tracing progress
   const svgRef = useRef<SVGSVGElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   // Same palette object while the project is the same: a new one rebuilds the WebGL scene (and its materials) on every click.
@@ -105,18 +104,14 @@ export function Scene3D({ customer }: { customer?: boolean }) {
     const svg = svgRef.current;
     if (svg) download(await svgPng(svg, svg.viewBox.baseVal.width * 2, svg.viewBox.baseVal.height * 2, night));
   };
-  // Standardno = the WebGL view as it is; Visoko = the same scene path traced off screen (SceneGL renderPhoto, docs/3D.md phase 5).
+  // The WebGL view as it is, at the chosen size (path-traced „Visoko“ removed 2026-12-01: it froze the browser).
   const makeShot = async () => {
     if (!shot) return;
     setShotState('busy');
     try {
       const [w, h] = shot.size === 'big' ? [3000, 2000] : [1920, 1080];
       let png: string;
-      if (shot.q === 'hi' && realPal) {
-        const { renderPhoto, liveView } = await import('./SceneGL');
-        setShotPct(0);
-        png = await renderPhoto(project, realPal, w, h, shot.cam === 'cur' ? liveView() ?? 'iso' : shot.cam === 'front' ? 'front' : 'iso', 256, k => setShotPct(Math.round(k * 100)), 25_000); // + ~15 s to build the scene: about the "~40 s" the dialog promises
-      } else if (shot.cam !== 'cur' || cam || real) {
+      if (shot.cam !== 'cur' || cam || real) {
         if (shot.cam !== 'cur') setCam(shot.cam === 'front' ? 'front' : 'iso');
         await new Promise(r => setTimeout(r, 400)); // let the scene render with the camera
         const gl = stageRef.current?.querySelector('canvas');
@@ -130,7 +125,6 @@ export function Scene3D({ customer }: { customer?: boolean }) {
       if (shot.toOffer) putImage(project.id, png); else download(png, 'slika-za-ponudu.png');
       setShotState('done');
     } catch { setShotState('error'); }
-    setShotPct(null);
   };
   const mats = project.elements[0]?.materials;
   const matName = (id?: string) => (id ? project.materials[id]?.name ?? id : '—');
@@ -192,7 +186,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
                 </TabsList>
               </Tabs>
               <LockedButton feature="quote.image" label="Slika za ponudu">
-                <Button onClick={() => { setReal(true); setShot({ cam: 'cur', q: 'std', size: 'fhd', toOffer: true }); setShotState(''); }}><ImageIcon />Slika za ponudu</Button>
+                <Button onClick={() => { setReal(true); setShot({ cam: 'cur', size: 'fhd', toOffer: true }); setShotState(''); }}><ImageIcon />Slika za ponudu</Button>
               </LockedButton>
             </div>
           </div>
@@ -306,7 +300,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
               <DialogTitle>Slika za ponudu</DialogTitle>
               <DialogDescription>Foto-kvalitetan snimak trenutnog kadra u realnom prikazu (materijali, svetlo, senke). Ide na prvu stranu ponude kupcu.</DialogDescription>
             </DialogHeader>
-            {([['Kadar', 'cam', [['cur', 'Trenutni'], ['front', 'Spreda'], ['corner', 'Iz ugla']]], ['Kvalitet', 'q', [['std', 'Standardno (~5 s)'], ['hi', 'Visoko (~40 s)']]], ['Veličina', 'size', [['fhd', '1920 × 1080'], ['big', '3000 × 2000']]]] as const).map(([label, key, opts]) => (
+            {([['Kadar', 'cam', [['cur', 'Trenutni'], ['front', 'Spreda'], ['corner', 'Iz ugla']]], ['Veličina', 'size', [['fhd', '1920 × 1080'], ['big', '3000 × 2000']]]] as const).map(([label, key, opts]) => (
               <div key={key} className="flex flex-col gap-2 text-sm font-medium">{label}
                 <Tabs value={shot[key] as string} onValueChange={v => { setShot({ ...shot, [key]: v }); setShotState(''); }}>
                   <TabsList aria-label={label}>{opts.map(([v, t]) => <TabsTrigger key={v} value={v} className="px-3 font-normal">{t}</TabsTrigger>)}</TabsList>
@@ -314,7 +308,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
               </div>
             ))}
             <Label className={SWITCH}><Checkbox checked={shot.toOffer} onCheckedChange={() => setShot({ ...shot, toOffer: !shot.toOffer })} />Ubaci u ponudu (6 Ponuda)</Label>
-            {shotState === 'busy' && <div role="status" className="text-sm text-muted-foreground">Renderujem…{shotPct !== null && ` ${shotPct} %`}</div>}
+            {shotState === 'busy' && <div role="status" className="text-sm text-muted-foreground">Renderujem…</div>}
             {shotState === 'done' && <Alert role="status" className="border-ok-strong bg-ok-soft"><AlertDescription className="text-ok"><p>Slika je napravljena{shot.toOffer ? ' i dodata u ponudu.' : ' i preuzeta.'} <Link to="/ponuda">Otvori ponudu →</Link></p></AlertDescription></Alert>}
             {shotState === 'error' && <Alert role="alert" className="border-warn-line bg-warn-soft"><AlertDescription className="text-warn-ink">Slika nije napravljena (pregledač nije dozvolio ili je memorija puna). Probaj „Snimak PNG“.</AlertDescription></Alert>}
             <DialogFooter>
