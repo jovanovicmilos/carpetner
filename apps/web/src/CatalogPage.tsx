@@ -185,7 +185,7 @@ export function CatalogPage() {
       {isRules ? <PriceRules onSaved={text => setToast({ text })} /> : !session || (loaded && !org) ? (
         <Alert><AlertDescription>Katalog i cene se čuvaju na nalogu radionice. {session ? 'Napravi radionicu u Profilu radionice.' : 'Prijavi se da ih vidiš i menjaš.'}</AlertDescription></Alert>
       ) : error ? (
-        <Alert variant="destructive"><AlertDescription>Katalog nije učitan — proveri vezu. <Button variant="link" className="h-auto p-0" onClick={() => void loadCatalog()}>Pokušaj ponovo</Button></AlertDescription></Alert>
+        <Alert variant="destructive"><AlertDescription><p>Katalog nije učitan — proveri vezu. <Button variant="link" className="h-auto p-0" onClick={() => void loadCatalog()}>Pokušaj ponovo</Button></p></AlertDescription></Alert>
       ) : isSup ? <>
         {notice && <Alert variant="destructive" role="alert"><AlertDescription>{notice}</AlertDescription></Alert>}
         <InputGroup className="w-[340px] max-w-full bg-white">

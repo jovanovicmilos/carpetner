@@ -51,3 +51,7 @@
 
 ## Provera
 Posle svakog ekrana: snimak pri 1440 × 920 sa `design/screens/fonts-test.css` i poređenje sa `design/screens/*.png` (npm run test:visual). Razlika u bojama, razmacima ili radijusima = greška, ne „stilska sloboda“.
+
+## Alert sa linkom u tekstu (2026-12-01)
+
+`AlertDescription` (stock shadcn) je grid: svaki element u golom tekstu (link, dugme) pada u svoj red. Rečenicu sa linkom ili dugmetom umotaj u `<p>`: `<AlertDescription><p>… <Link>…</Link>.</p></AlertDescription>`. Test: `apps/web/e2e/alerts.spec.ts`.

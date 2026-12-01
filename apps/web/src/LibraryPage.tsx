@@ -139,7 +139,7 @@ export function LibraryPage() {
         {tab === 'cat' && <CatalogTab ws={ws} put={putWs} items={catalog} opening={ws.opening} />}
 
         {tab === 'mat' && moved > 0 && (
-          <Alert role="note"><AlertDescription>Ploče iz kataloga ({moved}): njihov izgled (slika, veličina, površina) uređuješ u <Link to="/admin/katalog/ploce">Katalog i cene → Ploče</Link>. Ovde su radne ploče, podovi i dekori kojih nema u katalogu.</AlertDescription></Alert>
+          <Alert role="note"><AlertDescription><p>Ploče iz kataloga ({moved}): njihov izgled (slika, veličina, površina) uređuješ u <Link to="/admin/katalog/ploce">Katalog i cene → Ploče</Link>. Ovde su radne ploče, podovi i dekori kojih nema u katalogu.</p></AlertDescription></Alert>
         )}
         {tab === 'mat' && (
         <div className="flex flex-wrap gap-[20px] items-start">

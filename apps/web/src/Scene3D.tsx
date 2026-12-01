@@ -315,7 +315,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
             ))}
             <Label className={SWITCH}><Checkbox checked={shot.toOffer} onCheckedChange={() => setShot({ ...shot, toOffer: !shot.toOffer })} />Ubaci u ponudu (6 Ponuda)</Label>
             {shotState === 'busy' && <div role="status" className="text-sm text-muted-foreground">Renderujem…{shotPct !== null && ` ${shotPct} %`}</div>}
-            {shotState === 'done' && <Alert role="status" className="border-ok-strong bg-ok-soft"><AlertDescription className="text-ok">Slika je napravljena{shot.toOffer ? ' i dodata u ponudu.' : ' i preuzeta.'} <Link to="/ponuda">Otvori ponudu →</Link></AlertDescription></Alert>}
+            {shotState === 'done' && <Alert role="status" className="border-ok-strong bg-ok-soft"><AlertDescription className="text-ok"><p>Slika je napravljena{shot.toOffer ? ' i dodata u ponudu.' : ' i preuzeta.'} <Link to="/ponuda">Otvori ponudu →</Link></p></AlertDescription></Alert>}
             {shotState === 'error' && <Alert role="alert" className="border-warn-line bg-warn-soft"><AlertDescription className="text-warn-ink">Slika nije napravljena (pregledač nije dozvolio ili je memorija puna). Probaj „Snimak PNG“.</AlertDescription></Alert>}
             <DialogFooter>
               <Button variant="outline" onClick={() => setShot(null)}>Zatvori</Button>

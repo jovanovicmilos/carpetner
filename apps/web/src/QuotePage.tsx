@@ -103,7 +103,7 @@ export function QuotePage() {
             <span className={STATE(project.marks?.offerSent)}>{project.marks?.offerSent ? <Check className="size-4" /> : <Circle className="size-3.5" />}{project.marks?.offerSent ? 'Ponuda poslata kupcu' : 'Ponuda poslata kupcu — napravi PDF ponudu ili je pošalji (desno), ili gore desno „Označi kao poslatu”'}</span>
           </div>
           {q.unpriced.length > 0 && (
-            <Alert role="alert" className="border-warn-line bg-warn-soft text-warn-ink"><AlertTriangle /><AlertDescription className="text-warn-ink">Nema cene u cenovniku za: {q.unpriced.join(', ')} — ove ploče su računate 0 RSD. Dodaj cenu u <Link to="/admin/katalog/ploce">Katalog i cene</Link>.</AlertDescription></Alert>
+            <Alert role="alert" className="border-warn-line bg-warn-soft text-warn-ink"><AlertTriangle /><AlertDescription className="text-warn-ink"><p>Nema cene u cenovniku za: {q.unpriced.join(', ')} — ove ploče su računate 0 RSD. Dodaj cenu u <Link to="/admin/katalog/ploce">Katalog i cene</Link>.</p></AlertDescription></Alert>
           )}
           {issued && (
             <div role="status" className={cn('flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-lg border px-4 py-3 text-sm',
