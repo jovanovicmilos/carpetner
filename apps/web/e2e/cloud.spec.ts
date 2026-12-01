@@ -105,3 +105,25 @@ test('the session is a cookie the page cannot read: it survives a reload, nothin
   await expect.poll(async () => (await page.context().cookies()).some(c => c.name === 'kroj_refresh')).toBe(false);
   expect(await page.evaluate(() => fetch('/api/v1/auth/token', { method: 'POST' }).then(r => r.status))).toBe(401);
 });
+
+test('guard (migration step 11): after a session of use nothing of ours stays in localStorage, sessionStorage or IndexedDB', async ({ browser }) => {
+  const session = await workshopOwner();
+  // An old browser: its copies are taken in, sent and removed (kroj-cloud / kroj-plan were the last ones the app wrote).
+  const page = await browserWith(browser, session, {
+    'kroj-project': { state: { project: example() }, version: 0 },
+    'kroj-cloud': { state: { owner: 'x|y', keys: [] }, version: 0 },
+    'kroj-plan': { state: { grants: [{ product: 'start', from: '2026-11-01' }] }, version: 0 },
+    'kroj.help': 'off',
+  }, '/projekat');
+  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click({ timeout: 15_000 }); // a preference
+  await page.getByRole('button', { name: 'Kote i prolazi' }).click();
+  for (const path of ['/3d', '/krojna-lista', '/ponuda', '/admin/katalog/ploce', '/projekti']) {
+    await page.getByRole('link').first().waitFor();
+    await page.evaluate(p => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path); // in-app navigation: memory stays
+  }
+  const ours = () => page.evaluate(async () => [
+    ...Object.keys(localStorage), ...Object.keys(sessionStorage).map(k => `session:${k}`),
+    ...(await indexedDB.databases()).map(d => `idb:${d.name}`),
+  ].filter(k => /kroj/i.test(k)));
+  await expect.poll(ours, { timeout: 15_000 }).toEqual([]);
+});

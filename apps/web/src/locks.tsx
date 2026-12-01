@@ -6,7 +6,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { can, entitlements, workshopSignup, type Feature, type Grant } from 'engine';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -18,17 +17,22 @@ export const PRICE = '[CENA]';
 export const today = () => new Date().toISOString().slice(0, 10);
 
 export type PlanId = 'start' | 'pro' | 'premium';
-export const usePlan = create<{ grants: Grant[]; setPlan: (p: PlanId) => void; addAddon: (id: string) => void; removeAddon: (id: string) => void }>()(persist(
+/** Grants kept by a browser from before step 11 (also how the visual tests seed a trial day): taken once, then removed. */
+function legacyGrants(): Grant[] | undefined {
+  try { const g = JSON.parse(localStorage.getItem('kroj-plan') ?? 'null')?.state?.grants; localStorage.removeItem('kroj-plan'); return Array.isArray(g) ? g : undefined; }
+  catch { return undefined; }
+}
+// In memory: signed in, the workshop's grants replace it (session.ts); signed out it is this tab's trial.
+export const usePlan = create<{ grants: Grant[]; setPlan: (p: PlanId) => void; addAddon: (id: string) => void; removeAddon: (id: string) => void }>()(
   set => ({
-    grants: workshopSignup(today()),
+    grants: legacyGrants() ?? workshopSignup(today()),
     // Keeps add-ons, replaces the plan (Start is always there as the base).
     setPlan: p => set(s => ({ grants: [{ product: 'start', from: today() }, ...(p === 'start' ? [] : [{ product: p, from: today() }]),
       ...s.grants.filter(g => g.product.startsWith('addon.'))] })),
     addAddon: id => set(s => ({ grants: [...s.grants, { product: id, from: today() }] })),
     removeAddon: id => set(s => ({ grants: s.grants.filter(g => g.product !== id) })),
   }),
-  { name: 'kroj-plan' },
-));
+);
 
 export const useCan = (f: Feature) => can(entitlements(usePlan(s => s.grants), today()), f);
 

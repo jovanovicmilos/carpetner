@@ -11,7 +11,6 @@
 import { EXAMPLE_PRICES, merge3 } from 'engine';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { usePlan } from './locks';
 import { useLooks } from './materialLooks';
 import { useOfferImage } from './offerImage';
@@ -91,7 +90,7 @@ const baseOf = (b: Binding) => (b.scope === 'me' ? (useSession.getState().sessio
 const url = (base: string, k: string) => `${base}/${encodeURIComponent(k)}`;
 
 /** Whose data this browser holds and which keys the account had at the last load (to tell "deleted there" from "new here"). */
-const useOwner = create<{ owner: string; keys: string[] }>()(persist(() => ({ owner: '', keys: [] as string[] }), { name: 'kroj-cloud' }));
+const useOwner = create<{ owner: string; keys: string[] }>()(() => ({ owner: '', keys: [] as string[] })); // memory only (step 11)
 
 export type SaveState = 'saved' | 'saving' | 'error';
 /** What the header shows (Sačuvano / Čuva se / Nije sačuvano). */
@@ -150,7 +149,7 @@ function adoptLegacy() {
   adoptLegacyPrefs();
 }
 function dropLegacy() {
-  try { for (const k of [...BINDINGS.flatMap(b => (b.legacy ? [b.legacy] : [])), ...legacyPrefs()]) localStorage.removeItem(k); } catch { /* private mode */ }
+  try { for (const k of [...BINDINGS.flatMap(b => (b.legacy ? [b.legacy] : [])), ...legacyPrefs(), 'kroj-cloud']) localStorage.removeItem(k); } catch { /* private mode */ }
 }
 
 /** Sends what differs from the server's value: new keys with base 0, changed with their version; removed keys are deleted. */

@@ -1,6 +1,6 @@
 # Backend migration — everything on the server, nothing in the browser
 
-Status: **steps 1–5 done (2026-11-30)**, steps 6–11 open — see "Implementation" below.
+Status: **steps 1–7, 9 and 11 done (2026-12-01)**; 8 and 10 wait for a design — see "Implementation" below.
 is the only place user data lives. The browser keeps only what it needs while the tab is open (memory) and the
 sign-in itself. Reloading, another computer or a cleared browser show exactly the same state.
 
@@ -86,9 +86,9 @@ Order: 1 → 2 → 3 → 4 (biggest) → 5 → 6 → 7 → 9 → 10 → 11; 8 wh
 | 8 Signed-out bar | open | signed out works as an in-memory demo; the "Prijavi se da sačuvaš" bar is not drawn yet (needs a design) |
 | 9 Move old browser data | done for steps 3–5 stores and projects | prefs / session not needed (6 / 7 replace them) |
 | 10 Errors / offline UI | open | `useSaveState` exists; the header indicator needs a design |
-| 11 Guard + cleanup | open | e2e "nothing of ours in storage" once 6–7 are done; `kroj-cloud` (owner + keys) and `kroj-plan` (visual tests seed the trial with it) remain |
+| 11 Guard + cleanup | done (2026-12-01) | e2e `cloud.spec` guard: after a signed-in session of use no `kroj` key in localStorage / sessionStorage / IndexedDB. `kroj-cloud` (owner + known keys) is memory only, the old key removed with the other legacy copies; `kroj-plan` is memory only (signed in = the workshop's grants, signed out = this tab's trial), an old copy is taken once and removed (the visual tests still seed a trial day that way). No `persist` left in the web app. |
 
-What is still in the browser: `kroj-cloud`, `kroj-plan` (step 11), and the httpOnly refresh cookie. Everything else is in memory and on the server.
+What is still in the browser: only the httpOnly refresh cookie. Everything else is in memory and on the server; the step 9 code that reads old copies stays for a few releases.
 
 Tests: api `versions` (stale base, create race, legacy write, /me), pictures (/me/files owner-only); e2e `cloud.spec.ts` (old copies sent and removed, account wins, old preference keys fill gaps and leave the browser, underlay is a file on the server, project reopens after a reload, signed-out reload starts again), `catalog.spec.ts` (catalogue against the API).
 
