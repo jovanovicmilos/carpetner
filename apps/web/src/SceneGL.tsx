@@ -185,12 +185,76 @@ function applyLooks(mats: Record<Mat3, THREE.MeshStandardMaterial>, project: Pro
 /** Camera offset of a preset view for a scene of size `r` (m). */
 const camOffset = (cam: Cam, r: number) => (cam === 'top' ? [0, r * 1.3, 0.001] : cam === 'front' ? [0, r * 0.15, r * 1.1] : [r * 0.75, r * 0.6, r * 0.75]);
 
+/** A camera pose in scene metres (the live view's, for "Slika za ponudu" → Trenutni kadar). */
+export interface View { position: number[]; target: number[]; fov: number }
+/** The live 3D view's camera and orbit target (set while a SceneGL with orbit controls is on screen). */
+let live: { camera: THREE.PerspectiveCamera; target?: THREE.Vector3 } | null = null;
+export const liveView = (): View | null => live && {
+  position: live.camera.position.toArray(), fov: live.camera.fov,
+  target: (live.target ?? live.camera.getWorldDirection(new THREE.Vector3()).add(live.camera.position)).toArray(),
+};
+function LiveTap() {
+  const { camera, controls } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls?: { target: THREE.Vector3 } };
+  useEffect(() => { live = { camera, target: controls?.target }; return () => { if (live?.camera === camera) live = null; }; }, [camera, controls]);
+  return null;
+}
+
 /**
- * Still picture of the realistic view (iso camera, daylight, shadows, walls facing the camera hidden), drawn off screen —
- * for the PDF quote when no "Slika za ponudu" was taken. PNG data URL.
+ * Still picture of the realistic view (daylight, shadows, walls facing the camera hidden), drawn off screen —
+ * for the PDF quote when no "Slika za ponudu" was taken. PNG data URL. `view`: a preset (default iso) or the live camera.
  * Same light as the view (studio HDRI, sun, Neutral tone mapping). shortcut: no ambient occlusion or soft shadows; close to the view, not identical.
  */
-export async function renderStill(project: Project, pal: Palette, width = 1600, height = 1000): Promise<string> {
+export async function renderStill(project: Project, pal: Palette, width = 1600, height = 1000, view: Cam | View = 'iso'): Promise<string> {
+  const s = await stillScene(project, pal, width, height, view);
+  s.renderer.render(s.scene, s.camera);
+  const png = s.renderer.domElement.toDataURL('image/png');
+  s.dispose();
+  return png;
+}
+
+/**
+ * "Slika za ponudu", Visoko (docs/3D.md phase 5): the same scene path traced (three-gpu-pathtracer) — light bounces between
+ * walls and units, soft shadows and reflections like a photo. Samples until `samples` or `maxMs`; `onProgress` 0…1.
+ * shortcut: bump maps (wood relief) are not traced; night light (LED strips) is the day light.
+ */
+export async function renderPhoto(project: Project, pal: Palette, width: number, height: number, view: Cam | View, samples = 256,
+  onProgress?: (k: number) => void, maxMs = 90_000): Promise<string> {
+  const { WebGLPathTracer, DenoiseMaterial } = await import('three-gpu-pathtracer');
+  const { FullScreenQuad } = await import('three/examples/jsm/postprocessing/Pass.js');
+  const s = await stillScene(project, pal, width, height, view, true);
+  const pt = new WebGLPathTracer(s.renderer);
+  Object.assign(pt, { renderDelay: 0, fadeDuration: 0, minSamples: 1, bounces: 6, filterGlossyFactor: 0.5 });
+  pt.tiles.set(2, 2);
+  try {
+    // What the tracer reads differently from the raster view (checked 2026-12-01, three-gpu-pathtracer 0.0.28 / three r187):
+    // a pure white background traces black; the walls' vertex colours (raster shading of the cut faces) trace black — the
+    // tracer lights them itself; the worktop's clear coat traces black.
+    s.scene.background = new THREE.Color('#FEFEFE');
+    s.scene.traverse(o => {
+      const m = (o as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
+      if (!(o as THREE.Mesh).isMesh || !m) return;
+      if (m.vertexColors) (o as THREE.Mesh).material = Object.assign(m.clone(), { vertexColors: false });
+      if (m.clearcoat) m.clearcoat = 0;
+    });
+    pt.setScene(s.scene, s.camera); // small scene: the BVH is built at once (async needs a BVH worker)
+    const t0 = performance.now();
+    while (pt.samples < samples && performance.now() - t0 < maxMs) {
+      pt.renderSample();
+      onProgress?.(Math.min(1, pt.samples / samples));
+      await new Promise(r => setTimeout(r, 0)); // keep the page responsive
+    }
+    // Last frame through the library's edge-keeping denoise filter: the grain left after a few hundred samples goes, edges stay.
+    const dq = new FullScreenQuad(new DenoiseMaterial());
+    pt.renderToCanvasCallback = (target, renderer) => { (dq.material as THREE.ShaderMaterial).uniforms.map.value = target.texture; dq.render(renderer); };
+    pt.renderSample();
+    const png = s.renderer.domElement.toDataURL('image/png');
+    dq.dispose(); dq.material.dispose();
+    return png;
+  } finally { pt.dispose(); s.dispose(); }
+}
+
+/** `photo`: the path tracer takes the HDRI as it is (equirect); it cannot read three's PMREM in r187 (missing shader chunk). */
+async function stillScene(project: Project, pal: Palette, width: number, height: number, view: Cam | View, photo = false) {
   const { HDRLoader } = await import('three/examples/jsm/loaders/HDRLoader.js');
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(width, height, false);
@@ -198,8 +262,10 @@ export async function renderStill(project: Project, pal: Palette, width = 1600, 
   renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(), pmrem = new THREE.PMREMGenerator(renderer);
   scene.background = new THREE.Color('#FFFFFF');
-  const hdr = await new HDRLoader().loadAsync(HDRI);
-  scene.environment = pmrem.fromEquirectangular(hdr).texture; hdr.dispose();
+  // the path tracer reads a half-float HDRI as black: it gets float data
+  const hdr = await (photo ? new HDRLoader().setDataType(THREE.FloatType) : new HDRLoader()).loadAsync(HDRI);
+  if (photo) { hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = hdr; }
+  else { scene.environment = pmrem.fromEquirectangular(hdr).texture; hdr.dispose(); }
   scene.environmentIntensity = 0.35;
   scene.add(new THREE.AmbientLight('#FFFFFF', 0.05));
   const sun = new THREE.DirectionalLight('#FFF6EA', 2.4);
@@ -221,9 +287,11 @@ export async function renderStill(project: Project, pal: Palette, width = 1600, 
   if (slab) { const m = new THREE.Mesh(slab, mats.pod); m.receiveShadow = true; scene.add(m); }
   const box = new THREE.Box3();
   for (const p of parts) if (p.b.mat !== 'zid' && p.b.mat !== 'pod' && p.b.mat !== 'prepreka') box.expandByObject(p.mesh);
-  const c = box.getCenter(new THREE.Vector3()), off = camOffset('iso', box.getSize(new THREE.Vector3()).length() * 1.15);
-  const camera = new THREE.PerspectiveCamera(35, width / height, 0.05, 200);
-  camera.position.set(c.x + off[0], c.y + off[1], c.z + off[2]); camera.lookAt(c);
+  const camera = new THREE.PerspectiveCamera(typeof view === 'string' ? 35 : view.fov, width / height, 0.05, 200);
+  if (typeof view === 'string') {
+    const c = box.getCenter(new THREE.Vector3()), off = camOffset(view, box.getSize(new THREE.Vector3()).length() * 1.15);
+    camera.position.set(c.x + off[0], c.y + off[1], c.z + off[2]); camera.lookAt(c);
+  } else { camera.position.fromArray(view.position); camera.lookAt(new THREE.Vector3().fromArray(view.target)); }
   // Doll house: walls whose room side faces away from the camera are left out.
   const geoms = wallGeoms(project.room), v = new THREE.Vector3();
   for (const g of Object.values(geoms)) {
@@ -232,12 +300,12 @@ export async function renderStill(project: Project, pal: Palette, width = 1600, 
     const show = v.copy(camera.position).sub(wc).dot(n) > 0;
     for (const p of parts) if (p.b.node === `Zid_${g.wall.id}`) p.mesh.visible = show;
   }
-  renderer.render(scene, camera);
-  const png = renderer.domElement.toDataURL('image/png');
-  parts.forEach(p => p.mesh.geometry.dispose()); slab?.dispose(); apps.forEach(disposeObject);
-  Object.values(mats).forEach(m => { m.map?.dispose(); m.dispose(); });
-  scene.environment.dispose(); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss();
-  return png;
+  const dispose = () => {
+    parts.forEach(p => p.mesh.geometry.dispose()); slab?.dispose(); apps.forEach(disposeObject);
+    Object.values(mats).forEach(m => { m.map?.dispose(); m.dispose(); });
+    scene.environment?.dispose(); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss();
+  };
+  return { renderer, scene, camera, dispose };
 }
 
 /** Puts the camera at the chosen view; only when the view (or the controls) change, so clicks and edits keep the user's orbit. */
@@ -653,6 +721,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
         <Bloom luminanceThreshold={1} mipmapBlur intensity={night ? 0.8 : 0} />
       </EffectComposer>}
       {!still && <OrbitControls makeDefault />}
+      {!still && <LiveTap />}
       <Rig cam={cam} camKey={camKey} box={bounds} target={focus?.a} far={still?.far ?? far ?? (explodable ? 1.3 : real ? 1.2 : 1)} /* realistic: the whole model with its slab */ />
       {still?.onCamera && <CamReport bounds={bounds} on={still.onCamera} />}
     </Canvas>

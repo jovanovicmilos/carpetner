@@ -87,6 +87,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const [camN, setCamN] = useState(0); // a view button puts the camera back even when that view is already chosen
   const [shot, setShot] = useState<Shot | null>(null);
   const [shotState, setShotState] = useState<'' | 'busy' | 'done' | 'error'>('');
+  const [shotPct, setShotPct] = useState<number | null>(null); // Visoko: path-tracing progress
   const svgRef = useRef<SVGSVGElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   // Same palette object while the project is the same: a new one rebuilds the WebGL scene (and its materials) on every click.
@@ -104,14 +105,18 @@ export function Scene3D({ customer }: { customer?: boolean }) {
     const svg = svgRef.current;
     if (svg) download(await svgPng(svg, svg.viewBox.baseVal.width * 2, svg.viewBox.baseVal.height * 2, night));
   };
-  // shortcut: "Visoko" is a sharper raster of the same view, not path tracing (docs/3D.md phase 5); Spreda / Iz ugla use the WebGL camera.
+  // Standardno = the WebGL view as it is; Visoko = the same scene path traced off screen (SceneGL renderPhoto, docs/3D.md phase 5).
   const makeShot = async () => {
     if (!shot) return;
     setShotState('busy');
     try {
       const [w, h] = shot.size === 'big' ? [3000, 2000] : [1920, 1080];
       let png: string;
-      if (shot.cam !== 'cur' || cam || real) {
+      if (shot.q === 'hi' && realPal) {
+        const { renderPhoto, liveView } = await import('./SceneGL');
+        setShotPct(0);
+        png = await renderPhoto(project, realPal, w, h, shot.cam === 'cur' ? liveView() ?? 'iso' : shot.cam === 'front' ? 'front' : 'iso', 256, k => setShotPct(Math.round(k * 100)), 25_000); // + ~15 s to build the scene: about the "~40 s" the dialog promises
+      } else if (shot.cam !== 'cur' || cam || real) {
         if (shot.cam !== 'cur') setCam(shot.cam === 'front' ? 'front' : 'iso');
         await new Promise(r => setTimeout(r, 400)); // let the scene render with the camera
         const gl = stageRef.current?.querySelector('canvas');
@@ -125,6 +130,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
       if (shot.toOffer) putImage(project.id, png); else download(png, 'slika-za-ponudu.png');
       setShotState('done');
     } catch { setShotState('error'); }
+    setShotPct(null);
   };
   const mats = project.elements[0]?.materials;
   const matName = (id?: string) => (id ? project.materials[id]?.name ?? id : '—');
@@ -308,7 +314,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
               </div>
             ))}
             <Label className={SWITCH}><Checkbox checked={shot.toOffer} onCheckedChange={() => setShot({ ...shot, toOffer: !shot.toOffer })} />Ubaci u ponudu (6 Ponuda)</Label>
-            {shotState === 'busy' && <div role="status" className="text-sm text-muted-foreground">Renderujem…</div>}
+            {shotState === 'busy' && <div role="status" className="text-sm text-muted-foreground">Renderujem…{shotPct !== null && ` ${shotPct} %`}</div>}
             {shotState === 'done' && <Alert role="status" className="border-ok-strong bg-ok-soft"><AlertDescription className="text-ok">Slika je napravljena{shot.toOffer ? ' i dodata u ponudu.' : ' i preuzeta.'} <Link to="/ponuda">Otvori ponudu →</Link></AlertDescription></Alert>}
             {shotState === 'error' && <Alert role="alert" className="border-warn-line bg-warn-soft"><AlertDescription className="text-warn-ink">Slika nije napravljena (pregledač nije dozvolio ili je memorija puna). Probaj „Snimak PNG“.</AlertDescription></Alert>}
             <DialogFooter>
