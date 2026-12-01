@@ -1,6 +1,6 @@
 # Brief: 2D plan redesign (Prostor)
 
-Status: **waiting for the next design session** (user 2026-11-30 22:00: "redizajnirao bi malo 2D prikaz, ovu sliku bi
+Status: **designed 2026-12-01** — references `Main` (Realni + Kote) and `MainTehnicki` (Tehnički + Kote). Earlier status: waiting for the next design session (user 2026-11-30 22:00: "redizajnirao bi malo 2D prikaz, ovu sliku bi
 uzeo kao primer … hoću sledeće u dizajnu da odradim"). Example the user gave: `design/ref/2d-plan-primer.png`
 (an AI-made illustration of a kitchen plan, French labels). It is a **style reference only**: we copy the way the plan
 reads, not the picture, its texts or its layout.
@@ -50,3 +50,36 @@ Decorations (plants) are not needed; at most an optional "Ukrasi" layer later.
 3. A small spec of the symbols (sizes, colours, line widths at 1:50 / 1:20 zoom) in this file, for Claude Code.
 4. Update `Pocetna` Prostor section and `KupacEditor` if they show the plan.
 Then the usual export / screenshot / commit and a PROGRESS task for Claude Code.
+
+## Spec of the drawing (as designed 2026-12-01, `design/Main.dc.html`, block "2D plan art")
+
+All in world mm; line widths and text sizes are given in screen px and converted with `mm per px = view width / plan width px`
+(so they stay the same size when zooming). One SVG layer under the interactive boxes; the boxes stay for clicks and
+selection, transparent in Realni.
+
+| Thing | Realni | Tehnički |
+|---|---|---|
+| Floor | room polygon `#EFE9DF` + tile grid 300 mm `#E2D9CA` (1 px) | grid only (today) |
+| Walls | stroke = wall thickness, `#4A4743`, square caps | today's black boxes |
+| Window | wall cut white, two frame lines `#4A4743` 10 px on both faces, glass line `#7FA8CC` 2.2 px, jamb lines | today's blue box |
+| Door | wall cut in floor colour, leaf `#6B4A33` 3 px from the hinge, dashed arc `#8A8378` 1.3 px (5 / 4) | today's box + arc |
+| Low units | worktop 600 deep `#E9E3D7`, outline `#D3CABA` 1.2 px, soft shadow under; label (D1…) mono 10 px `#8A8378` at the front | today's boxes |
+| Sink | two bowls `#C9CED3` / inner `#B4BBC2` with drain dots, ribbed drainer `#D7DBDF`, tap circle + spout at the back | — |
+| Hob (on the oven unit) | black glass `#1E1F21` 25 mm inset, four rings `#5C6066` (Ø 220 / 170) | — |
+| MSP | small caps "MSP" `#8A8378` | — |
+| Tall units | front decor `#B98E5F` (later: the project's front decor), grain lines, outline `#8E6A43`, dark front strip, shadow 20 mm; text white caps "VISOKI · V1" + kind (OSTAVA, FRIŽIDER, RERNA…) | today's boxes |
+| Upper units | dashed outline `#6B4A33` 1.2 px (6 / 4) when "Gornji" is on | today's dashed green |
+| Selection / problem | green tint + green border / red tint + red border on top | today |
+
+Kote (both views, toggle in the toolbar, default on):
+- Outside every wall (side away from the room): row 1 = chain of unit widths on that wall (low + tall), or the
+  openings chain (door / window positions) when the wall has no units; row 2 = inner length. Extension lines `#A59D90`
+  0.8 px, dimension line 1 px, 45° ticks 1.4 px, values mono 10.5 / 11.5 px (bold for the overall), readable from
+  below or from the right; segments under 140 mm get no text. While Kote is on, the old wall length labels are hidden.
+- Clearances: from the middle of each run's front (worktop 600 / tall depth) straight across to the nearest wall face
+  or other run front; arrow both ends, value in a white box at 30 % of the arrow; below 1000 mm orange `#C2410C` on
+  `#FBE3D3` with "· uzak prolaz" (later from the preset, and the same warning in Provera, never blocking).
+- Toolbar: after the legend button a separator, a segmented control **Tehnički | Realni** (168 px, small) and a
+  **Kote** icon toggle. The view is remembered (`kroj.plan2d` today → user prefs on the server).
+- Legend: in Realni the legend lists the realistic symbols (wall, floor, worktop, tall in decor, sink, hob, upper,
+  door, window, clearance, installation letters).

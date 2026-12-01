@@ -60,7 +60,7 @@
       "expand": "fill",
       "h": 920,
       "is_interactive": true,
-      "title": "1 · Prostor — 2D editor (zidovi, prepreke, drag & drop)",
+      "title": "1 · Prostor — 2D editor, prikaz Realni + Kote (zidovi, prepreke, drag & drop)",
       "w": 1440,
       "x": 0,
       "y": 0
@@ -483,6 +483,15 @@
       "w": 1440,
       "x": 9120,
       "y": 15200
+    },
+    "MainTehnicki.dc.html": {
+      "expand": "fill",
+      "h": 920,
+      "is_interactive": true,
+      "title": "1b · Prostor — prikaz Tehnički + Kote",
+      "w": 1440,
+      "x": 0,
+      "y": -1260
     }
   },
   "createdOnFiles": {
@@ -571,6 +580,7 @@
     "Projekti.dc.html",
     "BrziStart.dc.html",
     "Main.dc.html",
+    "MainTehnicki.dc.html",
     "Zid.dc.html",
     "Pogled3D.dc.html",
     "Element.dc.html",

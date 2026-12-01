@@ -1,0 +1,1762 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prostor — 2D editor (Tehnički, kote)</title>
+</head>
+<body>
+<div id="dc-root"></div>
+<script type="text/x-dc-template" id="dc-template">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F1EC;overflow:hidden}
+.k-body{flex-direction:row}
+@media (max-width: 900px){
+.k-body{flex-direction:column}
+.k-lib{flex:0 0 auto !important;max-height:150px;border-right:0 !important;border-bottom:1px solid #DDD8CE}
+.k-props{left:8px !important;width:auto !important;top:auto !important;bottom:60px;max-height:48% !important}
+}
+a{color:#2E6B4E}a:hover{color:#1D4632}
+/* ---- shadcn/ui (new-york, v4) u Kroj temi — iste mere kao ui.shadcn.com, boje iz kroj-theme.css ---- */
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;height:36px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:500 14px/1 'IBM Plex Sans',sans-serif;cursor:pointer;text-decoration:none;box-sizing:border-box;transition:background-color .15s,color .15s,box-shadow .15s;flex:none}
+.ui-btn:has(>svg){padding:0 12px}
+.ui-btn svg{flex:none;width:16px;height:16px}
+.ui-btn:focus-visible,.ui-input:focus-visible,.ui-select:focus-visible,.ui-tab:focus-visible,.ui-tog:focus-visible,.ui-tile:focus-visible{outline:none;border-color:#2E6B4E;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.ui-btn:disabled{opacity:.5;pointer-events:none}
+.ui-default{background:#2E6B4E;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-default:hover{background:rgba(46,107,78,0.90);color:#FFFFFF}
+.ui-outline{background:#FFFFFF;color:#1C1B19;border-color:#DDD8CE;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-outline:hover{background:#F3F1EC;color:#1C1B19}
+.ui-secondary{background:#F3F1EC;color:#1C1B19;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-secondary:hover{background:#EAE6DE}
+.ui-ghost{background:transparent;color:#1C1B19}
+.ui-ghost:hover{background:#F3F1EC}
+.ui-dark{background:#1F2B24;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-dark:hover{background:#2A3A31;color:#FFFFFF}
+.ui-sm{height:32px;padding:0 12px;gap:6px;font-size:13px}
+.ui-sm:has(>svg){padding:0 10px}
+.ui-lg{height:40px;padding:0 24px}
+.ui-icon{width:36px;padding:0 !important}
+.ui-icon.ui-sm{width:32px}
+.ui-w{width:100%}
+.ui-label{flex:none;display:flex;flex-direction:column;gap:8px;font:500 14px/1 'IBM Plex Sans',sans-serif;color:#1C1B19}
+.ui-label>span:first-child{display:flex;align-items:center;min-height:18px}
+.ui-input{flex:none;width:100%;min-width:0;height:36px;padding:4px 12px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.ui-input::placeholder{color:#8A8378}
+.ui-input.ui-num{font-family:'IBM Plex Mono',monospace;font-size:15px}
+.ui-input[aria-invalid="true"]{border-color:#C0262D;box-shadow:0 0 0 3px rgba(192,38,45,0.18)}
+.ui-search{flex:none;position:relative;display:flex;align-items:center}
+.ui-search>svg{position:absolute;left:10px;pointer-events:none}
+.ui-search>.ui-input{padding-left:34px}
+.ui-select{flex:none;appearance:none;-webkit-appearance:none;width:100%;height:36px;padding:0 34px 0 12px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231C1B19' stroke-opacity='0.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);cursor:pointer;box-sizing:border-box}
+.ui-trigger{display:flex;align-items:center;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-trigger[aria-expanded="true"]{border-color:#2E6B4E;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.ui-listbox{position:fixed;z-index:200;max-height:280px;overflow-y:auto;padding:4px;background:#FFFFFF;border:1px solid #DDD8CE;border-radius:6px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.10),0 2px 4px -2px rgba(0,0,0,0.10);box-sizing:border-box;display:flex;flex-direction:column}
+.ui-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:6px 8px;border:0;border-radius:4px;background:transparent;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;text-align:left;cursor:pointer;flex:none}
+.ui-option:hover,.ui-option:focus-visible{background:#F3F1EC;outline:none}
+.ui-option svg{flex:none;width:16px;height:16px}
+.ui-tabs{flex:none;display:flex;align-items:center;height:36px;padding:3px;border-radius:8px;background:#F3F1EC;color:#5F5A52;box-sizing:border-box}
+.ui-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:100%;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#5F5A52;font:500 14px/1 'IBM Plex Sans',sans-serif;white-space:nowrap;cursor:pointer;box-sizing:border-box}
+.ui-tab:hover{color:#1C1B19}
+.ui-tab[aria-selected="true"],.ui-tab[aria-checked="true"],.ui-tab[aria-pressed="true"]{background:#FFFFFF;color:#1C1B19;box-shadow:0 1px 3px rgba(0,0,0,0.10),0 1px 2px -1px rgba(0,0,0,0.10)}
+.ui-tabs.ui-sm{height:32px}.ui-tabs.ui-sm .ui-tab{min-width:0;padding:0 4px;font-size:12.5px}
+.ui-tog{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:32px;padding:0 10px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF;color:#1C1B19;font:500 13px/1 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.ui-tog:hover{background:#F3F1EC}
+.ui-tog[aria-pressed="true"]{background:#E2EFE6;border-color:#8CC5A2;color:#1D4632}
+.ui-tog.ui-mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.ui-tg{display:flex;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-tg>.ui-tog{flex:1;border-radius:0;box-shadow:none;margin-left:-1px}
+.ui-tg>.ui-tog:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.ui-tg>.ui-tog:last-child{border-radius:0 6px 6px 0}
+.ui-tg>.ui-tog[aria-pressed="true"]{position:relative;z-index:1}
+.ui-card{background:#FFFFFF;border:1px solid #DDD8CE;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px -1px rgba(0,0,0,0.08);box-sizing:border-box}
+.ui-pop{background:#FFFFFF;border:1px solid #DDD8CE;border-radius:8px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.10),0 2px 4px -2px rgba(0,0,0,0.10);box-sizing:border-box}
+.ui-sep{width:auto;height:1px;background:#DDD8CE;margin:4px -4px}
+.ui-vsep{width:1px;height:20px;background:#DDD8CE;margin:0 4px;flex:none}
+.ui-mlabel{padding:6px 8px;font:500 13px 'IBM Plex Sans',sans-serif;color:#1C1B19}
+.ui-kbd{display:inline-flex;align-items:center;height:20px;padding:0 5px;border-radius:4px;background:#F3F1EC;color:#5F5A52;font:500 11.5px 'IBM Plex Sans',sans-serif;margin-left:auto}
+.ui-tile{flex:none;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:96px;padding:8px 4px 7px;border:1px solid #DDD8CE;border-radius:8px;background:#FFFFFF;color:#1C1B19;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.ui-tile:hover{border-color:#BDB5A6;background:#FAF8F4}
+.ui-tile .k-ic svg{transition:transform .15s ease}
+.ui-tile:hover .k-ic svg{transform:translateY(-2px)}
+.ui-tile:active{cursor:grabbing}
+.ui-tile[aria-pressed="true"] .k-ic svg{transform:translateY(-2px)}
+.ui-tile[aria-pressed="true"]{border-color:#2E6B4E;background:#F2F8F4;box-shadow:0 0 0 3px rgba(46,107,78,0.25)}
+.ui-alert{display:block;width:100%;text-align:left;font:400 13px/1.45 'IBM Plex Sans',sans-serif;border:1px solid;border-radius:8px;padding:8px 12px;box-sizing:border-box}
+.ui-alert.ui-warn{background:#FBE3D3;border-color:#F0B08C;color:#7C2D0A}
+.ui-alert.ui-okay{background:#E4F1E6;border-color:#B9D8BF;color:#1F5A2A}
+
+.k-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;margin-left:6px;padding:0;border-radius:50%;border:1px solid #8A8378;background:#FFFFFF;color:#5F5A52;font:600 11px 'IBM Plex Sans',sans-serif;cursor:help;vertical-align:middle;flex:none;text-transform:none;letter-spacing:0}
+.k-tip:hover,.k-tip:focus-visible{background:#1F2B24;color:#FFFFFF;border-color:#1C1B19;outline:none}
+.k-tip .k-pop{display:none;position:absolute;z-index:60;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:240px;background:#1F2B24;color:#F3F1EC;font:400 12.5px/1.45 'IBM Plex Sans',sans-serif;text-align:left;padding:6px 12px;border-radius:6px;white-space:normal;pointer-events:none}
+.k-tip:hover .k-pop,.k-tip:focus .k-pop{display:block}
+.k-tip.k-up .k-pop{top:auto;bottom:calc(100% + 8px)}
+.k-tip.k-l .k-pop{left:auto;right:-6px;transform:none}
+.k-tip.k-r .k-pop{left:-6px;transform:none}
+.k-helpoff .k-tip{display:none}
+.k-ib{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:36px;height:36px;padding:0;border:0;border-radius:6px;background:transparent;color:#1C1B19;cursor:pointer;font:500 12px 'IBM Plex Mono',monospace;text-decoration:none;box-sizing:border-box;flex:none}
+.k-ib:hover{background:#F3F1EC}
+.k-ib:disabled{color:#BDB6AA;cursor:default;background:transparent}
+.k-ib:focus-visible,.k-mi:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.k-ib[aria-pressed="true"]{background:#E2EFE6;color:#1D4632}
+.k-ib[data-tip]:hover::after,.k-ib[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);background:#1C1B19;color:#FAF8F4;font:400 12px/1.3 'IBM Plex Sans',sans-serif;padding:6px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:90}
+.k-dk{color:#F3F1EC}
+.k-dk:hover{background:#3D3A35}
+.k-dk[data-tip]:hover::after,.k-dk[data-tip]:focus-visible::after{background:#FFFFFF;color:#1C1B19;border:1px solid #DDD8CE}
+.k-mi{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:6px 8px;border:0;border-radius:4px;background:transparent;color:#1C1B19;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.k-mi svg{color:#5F5A52}
+.k-mi:hover{background:#F3F1EC}
+.k-mi:disabled{color:#BDB6AA;cursor:default;background:transparent}
+
+.k-step{position:relative;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:16px;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap;color:#F3F1EC}
+.k-step:hover{background:#2A3A31;color:#FFFFFF}
+.k-step[aria-current="step"],.k-step[aria-current="step"]:hover{background:#F3F1EC;color:#1C1B19}
+.k-step:focus-visible{outline:2px solid #8CC5A2;outline-offset:2px}
+.k-steppop{display:none;position:absolute;z-index:80;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:230px;background:#FFFFFF;color:#1C1B19;border:1px solid #DDD8CE;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.22);padding:10px 12px;font:400 12.5px/1.45 'IBM Plex Sans',sans-serif;white-space:normal;text-align:left;pointer-events:none}
+.k-step:hover .k-steppop,.k-step:focus-visible .k-steppop{display:block}
+.k-stepline{width:14px;height:2px;flex:none;border-radius:1px}
+@media (max-width: 900px){
+.k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
+.k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
+}
+</style>
+</helmet>
+<div class="{{helpClass}} k-shell" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; height: 100vh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column">
+
+<header class="k-hdr" style="position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px 16px; padding: 10px 20px; background: #1F2B24; color: #F3F1EC">
+  <div style="display: flex; align-items: center; gap: 16px; min-width: 0">
+  <a href="Projekti.html" aria-label="Kroj — svi projekti" style="display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; flex: none">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M11.2 25.4c1.3-.5 2-1.8 2.1-3.8l.1-4.3h1.2l.1 4.3c.1 2 .8 3.3 2.1 3.8z" fill="#C49A6C"></path><path d="M13.9 18.4 10.6 16M14 18v-2.4M14.4 18.3l3.4-2.5" fill="none" stroke="#C49A6C" stroke-width="1.1" stroke-linecap="round"></path><path d="M9.6 25.4h8.8" stroke="#C49A6C" stroke-width="1.2" stroke-linecap="round"></path><path d="M3.6 15.2a2.6 2.6 0 0 1 .6-4.6a3 3 0 0 1 3.4-4.2a3.4 3.4 0 0 1 5-2.6a3.4 3.4 0 0 1 5.2.6a3 3 0 0 1 4 3.4a2.8 2.8 0 0 1 2.4 4a2.4 2.4 0 0 1-.4 4.2a2.6 2.6 0 0 1-4 .8a2.4 2.4 0 0 1-3.4.4a2.4 2.4 0 0 1-3.6 0a2.4 2.4 0 0 1-3.4-.4a2.6 2.6 0 0 1-4-.8a1.8 1.8 0 0 1-1.8-.8z" fill="#5E9B74"></path><path d="M3.9 12.9a2.6 2.6 0 0 1 .3-2.3a3 3 0 0 1 3.4-4.2a3.4 3.4 0 0 1 5-2.6a3.4 3.4 0 0 1 5.2.6a3 3 0 0 1 4 3.4a2.8 2.8 0 0 1 2.4 4a2.2 2.2 0 0 1-.3 1.4c-1-.7-2.3-.6-3.1.2c-.9-.8-2.4-.8-3.3 0c-1-.9-2.6-.9-3.6 0c-.9-.8-2.4-.8-3.3 0c-.8-.8-2.1-.9-3.1-.2c-.8-.4-1.4-.4-1.9-.2z" fill="#8CC5A2"></path><path d="M7.2 9.2a2.2 2.2 0 0 1 2.4-2.4a2.6 2.6 0 0 1 4.2-1.4a2.4 2.4 0 0 1 2.6.2c-1.6.2-2.6 1-3 2.2c-1.4-.6-3 0-3.6 1.4c-1-.4-2-.4-2.6 0z" fill="#B5DCC2"></path></svg>
+    <span style="font-weight: 700; font-size: 18px; letter-spacing: 0.02em">Kroj</span>
+  </a>
+    <div style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3">
+      <span style="font-size: 14px; color: #D8D3C9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Projekat: <strong style="color: #FFFFFF; font-weight: 600">Kuhinja Petrović — ugaona (L)</strong></span>
+      <span style="font-size: 12px; color: #BDB6AA; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><strong style="color: #8CC5A2; font-weight: 600">59 % urađeno</strong> · sledeće: potvrdi 4 elementa</span>
+    </div>
+  </div>
+  <nav aria-label="Koraci projekta" style="display: flex; align-items: center; justify-content: center; gap: 2px">
+    <a href="Main.html" class="k-step" aria-current="step" aria-label="Korak 1 od 6: Prostor — završeno"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #8CC5A2; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#1C1B19" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span>Prostor</span><span class="k-steppop" aria-hidden="true"><span style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px"><strong>1 · Prostor</strong><span style="color: #1F5A2A">završeno</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #2F7A3E; font-weight: 700; width: 10px">✓</span><span>Zidovi zatvoreni (4)</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #2F7A3E; font-weight: 700; width: 10px">✓</span><span>Elementi postavljeni (13)</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #2F7A3E; font-weight: 700; width: 10px">✓</span><span>Instalacije unete (11)</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #2F7A3E; font-weight: 700; width: 10px">✓</span><span>Bez upozorenja</span></span><span style="display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid #EEEAE2; color: #5F5A52">Udeo u projektu: 25 %</span></span></a>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style="flex: none; margin: 0 2px"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="#8CC5A2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    <a href="Nacrti.html" class="k-step" aria-label="Korak 2 od 6: Nacrti — završeno"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #8CC5A2; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#1C1B19" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span>Nacrti</span><span class="k-steppop" aria-hidden="true"><span style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px"><strong>2 · Nacrti</strong><span style="color: #1F5A2A">završeno</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #2F7A3E; font-weight: 700; width: 10px">✓</span><span>Pregledani spreda i odozgo</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #2F7A3E; font-weight: 700; width: 10px">✓</span><span>Strane otvaranja proverene</span></span><span style="display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid #EEEAE2; color: #5F5A52">Udeo u projektu: 10 %</span></span></a>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style="flex: none; margin: 0 2px"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="#8CC5A2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    <a href="Pogled3D.html" class="k-step" aria-label="Korak 3 od 6: 3D — završeno"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #8CC5A2; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#1C1B19" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span>3D</span><span class="k-steppop" aria-hidden="true"><span style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px"><strong>3 · 3D</strong><span style="color: #1F5A2A">završeno</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #2F7A3E; font-weight: 700; width: 10px">✓</span><span>Fronte i radna ploča izabrane</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #2F7A3E; font-weight: 700; width: 10px">✓</span><span>Ručke izabrane</span></span><span style="display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid #EEEAE2; color: #5F5A52">Udeo u projektu: 10 %</span></span></a>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style="flex: none; margin: 0 2px"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="#8CC5A2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    <a href="Element.html" class="k-step" aria-label="Korak 4 od 6: Elementi — u toku · 69 %"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(#8CC5A2 0 69%, #5A6E62 69% 100%); display: inline-flex; align-items: center; justify-content: center; flex: none"><span style="width: 16px; height: 16px; border-radius: 50%; background: #1F2B24; color: #F3F1EC; font: 600 11px 'IBM Plex Mono', monospace; display: inline-flex; align-items: center; justify-content: center">4</span></span><span>Elementi</span><span class="k-steppop" aria-hidden="true"><span style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px"><strong>4 · Elementi</strong><span style="color: #1D4632">u toku · 69 %</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #2F7A3E; font-weight: 700; width: 10px">✓</span><span>Potvrđeno 9 od 13 elemenata</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #8A8378; font-weight: 700; width: 10px">○</span><span>Čekaju potvrdu: D5, G3, G4, V1</span></span><span style="display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid #EEEAE2; color: #5F5A52">Udeo u projektu: 20 %</span></span></a>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style="flex: none; margin: 0 2px"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="#7E9086" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    <a href="KrojnaLista.html" class="k-step" aria-label="Korak 5 od 6: Krojna lista — nije započeto"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #8A8378; color: #BDB6AA; font: 600 11px 'IBM Plex Mono', monospace; display: inline-flex; align-items: center; justify-content: center; flex: none">5</span><span>Krojna lista</span><span class="k-steppop" aria-hidden="true"><span style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px"><strong>5 · Krojna lista</strong><span style="color: #5F5A52">nije započeto</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #8A8378; font-weight: 700; width: 10px">○</span><span>Krojna lista proverena</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #8A8378; font-weight: 700; width: 10px">○</span><span>Poslata pilani</span></span><span style="display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid #EEEAE2; color: #5F5A52">Udeo u projektu: 20 %</span></span></a>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style="flex: none; margin: 0 2px"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="#7E9086" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    <a href="Obracun.html" class="k-step" aria-label="Korak 6 od 6: Ponuda — nije započeto"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #8A8378; color: #BDB6AA; font: 600 11px 'IBM Plex Mono', monospace; display: inline-flex; align-items: center; justify-content: center; flex: none">6</span><span>Ponuda</span><span class="k-steppop" aria-hidden="true"><span style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px"><strong>6 · Ponuda</strong><span style="color: #5F5A52">nije započeto</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #8A8378; font-weight: 700; width: 10px">○</span><span>Cene obračunate</span></span><span style="display: flex; gap: 6px; align-items: baseline"><span aria-hidden="true" style="color: #8A8378; font-weight: 700; width: 10px">○</span><span>Ponuda poslata kupcu</span></span><span style="display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid #EEEAE2; color: #5F5A52">Udeo u projektu: 15 %</span></span></a>
+  </nav>
+  <div style="justify-self: end; display: flex; align-items: center; gap: 12px">
+    <div role="group" aria-label="Jedinice mere (važi za ceo projekat)" style="display: flex; height: 36px; padding: 3px; border-radius: 8px; background: #26352C; box-sizing: border-box">
+      <button type="button" aria-pressed="{{mmPressed}}" onClick="{{setMm}}" style="{{mmStyle}}">mm</button>
+      <button type="button" aria-pressed="{{cmPressed}}" onClick="{{setCm}}" style="{{cmStyle}}">cm</button>
+    </div>
+    <button type="button" aria-pressed="{{helpPressed}}" onClick="{{toggleHelp}}" style="{{helpStyle}}" title="Uključi ili isključi objašnjenja (oznake i) na svim ekranima"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 7v4.5M8 4.6v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Pomoć</button>
+  </div>
+  <div role="progressbar" aria-label="Projekat urađen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="59" style="position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #34463B"><div style="width: 59%; height: 100%; background: #8CC5A2"></div></div>
+</header>
+
+<div class="k-body" style="display: flex; flex: 1; min-height: 0">
+
+  <sc-if value="{{libOpen}}" hint-placeholder-val="{{ true }}">
+  <aside aria-label="Biblioteka" class="k-lib" onPointerDown="{{shellDown}}" style="flex: 0 0 240px; min-height: 0; overflow-y: auto; background: #FFFFFF; border-right: 1px solid #DDD8CE; padding: 14px 12px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Biblioteka</h2><button type="button" class="k-ib" data-tip="Sakrij biblioteku" aria-label="Sakrij biblioteku" onClick="{{toggleLib}}" style="width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+    <div role="tablist" aria-label="Biblioteka" class="ui-tabs">
+      <button type="button" role="tab" class="ui-tab" aria-selected="{{tabElSel}}" onClick="{{tabEl}}" style="{{tabElStyle}}">Elementi</button>
+      <button type="button" role="tab" class="ui-tab" aria-selected="{{tabObSel}}" onClick="{{tabOb}}" style="{{tabObStyle}}">Prepreke</button>
+    </div>
+    <label class="ui-search"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.5 10.5L14 14" fill="none" stroke="#5F5A52" stroke-width="1.6" stroke-linecap="round"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Traži u biblioteci</span><input type="search" value="{{libQ}}" onInput="{{setLibQ}}" placeholder="Traži (npr. fioke, frižider)" class="ui-input"></label>
+    <sc-if value="{{tabElOn}}" hint-placeholder-val="{{ true }}">
+      <a href="Konfigurator.html" class="ui-btn ui-outline ui-w" style="border-style: dashed; border-color: #8CC5A2; color: #1D4632"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Prilagođeni element</a>
+      <div class="ui-label"><span>Ručke u projektu<button type="button" class="k-tip k-r" aria-label="Podrazumevano otvaranje za sve elemente u projektu. Pojedinačni element može da ima drugačije (desni klik ili panel mera). Menja i krojnu listu i okov: profil skraćuje frontu, na pritisak dodaje potiskivače i šarke bez opruge."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Podrazumevano otvaranje za sve elemente u projektu. Pojedinačni element može da ima drugačije (desni klik ili panel mera). Menja i krojnu listu i okov: profil skraćuje frontu, na pritisak dodaje potiskivače i šarke bez opruge.</span></button></span>
+        <div data-pop="sOpen" style="position: relative"><button type="button" role="combobox" aria-haspopup="listbox" aria-expanded="{{openSel.open}}" onClick="{{openSel.toggle}}" onKeyDown="{{openSel.key}}" class="ui-select ui-trigger">{{openSel.label}}</button><sc-if value="{{openSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{openSel.box}}"><sc-for list="{{openSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #5F5A52; line-height: 1.45">{{libHint}}</p>
+    </sc-if>
+    <sc-if value="{{tabObOn}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; font-size: 12px; color: #5F5A52; line-height: 1.45">Klikni stavku pa klikni na zid (ili u prostor za stub, kanal, ostalo). Može i prevlačenje.</p>
+    </sc-if>
+    <sc-for list="{{libGroups}}" as="grp" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: center; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5A52">{{grp.title}}<span style="margin-left: 6px; font: 500 11px 'IBM Plex Mono', monospace; letter-spacing: 0; color: #8A8378">{{grp.count}}</span><button type="button" class="k-tip k-r" aria-label="{{grp.help}}"><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">{{grp.help}}</span></button></div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{grp.items}}" as="it" hint-placeholder-count="4">
+            <button type="button" draggable="true" onDragStart="{{it.dragStart}}" onDragEnd="{{it.dragEnd}}" onClick="{{it.arm}}" aria-pressed="{{it.pressed}}" title="{{it.title}}" class="ui-tile" style="{{it.style}}">
+              <sc-if value="{{it.isEl}}" hint-placeholder-val="{{ true }}">
+                <span class="k-ic" style="{{it.icBox}}"><svg viewBox="{{it.ic.vb}}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="{{it.svgStyle}}"><sc-for list="{{it.ic.p}}" as="q" hint-placeholder-count="6"><path d="{{q.d}}" fill="{{q.f}}" stroke="{{q.s}}" stroke-width="{{q.w}}" stroke-dasharray="{{q.da}}" opacity="{{q.o}}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></sc-for></svg></span>
+              </sc-if>
+              <sc-if value="{{it.isObs}}" hint-placeholder-val="{{ false }}">
+                <span class="k-ic" style="height: 50px; width: 100%; display: flex; align-items: flex-end; justify-content: center"><svg viewBox="0 0 48 48" aria-hidden="true" style="width: 46px; height: 46px"><sc-for list="{{it.oic}}" as="q" hint-placeholder-count="4"><path d="{{q.d}}" fill="{{q.f}}" stroke="{{q.s}}" stroke-width="{{q.w}}" stroke-dasharray="{{q.da}}" stroke-linejoin="round" stroke-linecap="round"></path></sc-for></svg></span>
+              </sc-if>
+              <span style="font-size: 12px; line-height: 1.2; text-align: center">{{it.name}}</span>
+              <sc-if value="{{it.isEl}}" hint-placeholder-val="{{ true }}"><span style="font: 11px 'IBM Plex Mono', monospace; color: #5F5A52">{{it.sub}}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{libEmpty}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; font-size: 13px; color: #5F5A52">Nema stavke za „{{libQ}}". Probaj drugu reč ili napravi <a href="Konfigurator.html">prilagođeni element</a>.</p>
+    </sc-if>
+  </aside>
+  </sc-if>
+
+  <main style="flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column">
+    <div style="flex: 1; min-height: 0; display: flex">
+      <div data-kbd="1" tabindex="0" aria-label="Plan prostora. Prečice: Delete briše izabrano, Ctrl+Z poništava, Ctrl+D duplira, F prebacuje na drugu stranu zida, strelice pomeraju, Esc otkazuje." onKeyDown="{{planKey}}" onPointerDown="{{shellDown}}" style="flex: 1; min-width: 0; position: relative; container-type: size; display: flex; align-items: center; justify-content: center; outline: none">
+      <div data-plan="1" onPointerDown="{{planDown}}" onWheel="{{planWheel}}" onClick="{{planClick}}" onDoubleClick="{{planDbl}}" onPointerMove="{{planMove}}" onPointerUp="{{planUp}}" onPointerLeave="{{planLeave}}" onDragOver="{{planDragOver}}" onDragLeave="{{planDragLeave}}" onDrop="{{planDrop}}" onContextMenu="{{planCtx}}" style="{{planStyle}}">
+        <svg viewBox="{{gridVB}}" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"><defs><pattern id="kgrid" width="500" height="500" patternUnits="userSpaceOnUse"><path d="M500 0H0V500" fill="none" stroke="#E4DFD5" stroke-width="{{gridSW}}"></path></pattern></defs><rect x="-60000" y="-60000" width="120000" height="120000" fill="url(#kgrid)"></rect></svg>
+        <svg viewBox="{{gridVB}}" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"><defs><pattern id="ktile" width="300" height="300" patternUnits="userSpaceOnUse"><path d="M300 0H0V300" fill="none" stroke="#E2D9CA" stroke-width="{{tileSW}}"></path></pattern></defs><sc-for list="{{rp}}" as="q" hint-placeholder-count="12"><path d="{{q.d}}" fill="{{q.f}}" stroke="{{q.s}}" stroke-width="{{q.w}}" stroke-dasharray="{{q.da}}" opacity="{{q.op}}" stroke-linecap="{{q.lc}}" stroke-linejoin="round" fill-rule="nonzero"></path></sc-for><sc-for list="{{rt}}" as="t" hint-placeholder-count="6"><text x="{{t.x}}" y="{{t.y}}" font-size="{{t.fs}}" fill="{{t.f}}" text-anchor="{{t.a}}" font-weight="{{t.fw}}" font-family="{{t.ff}}" letter-spacing="{{t.ls}}" transform="{{t.tr}}">{{t.t}}</text></sc-for></svg>
+        <sc-for list="{{wallBoxes}}" as="wb" hint-placeholder-count="4">
+          <div onClick="{{wb.click}}" onContextMenu="{{wb.ctx}}" onPointerEnter="{{wb.enter}}" onPointerLeave="{{wb.leave}}" style="{{wb.style}}"></div>
+        </sc-for>
+        <sc-for list="{{obsBoxes}}" as="ob" hint-placeholder-count="4">
+          <div onClick="{{ob.click}}" onContextMenu="{{ob.ctx}}" onPointerDown="{{ob.down}}" onPointerEnter="{{ob.enter}}" onPointerLeave="{{ob.leave}}" style="{{ob.style}}">{{ob.label}}</div>
+        </sc-for>
+        <sc-for list="{{elBoxes}}" as="eb" hint-placeholder-count="9">
+          <div onPointerDown="{{eb.down}}" onContextMenu="{{eb.ctx}}" onClick="{{eb.click}}" onPointerEnter="{{eb.enter}}" onPointerLeave="{{eb.leave}}" style="{{eb.style}}"><span style="{{eb.labelStyle}}">{{eb.label}}</span><svg viewBox="{{eb.swVB}}" preserveAspectRatio="none" aria-hidden="true" style="{{eb.swStyle}}"><path d="{{eb.swD}}" fill="none" stroke="{{eb.swColor}}" stroke-width="{{eb.swW}}" vector-effect="non-scaling-stroke"></path></svg></div>
+        </sc-for>
+        <sc-for list="{{marks}}" as="mk" hint-placeholder-count="5">
+          <div onClick="{{mk.click}}" onContextMenu="{{mk.ctx}}" onPointerDown="{{mk.down}}" onPointerEnter="{{mk.enter}}" onPointerLeave="{{mk.leave}}" style="{{mk.style}}">{{mk.label}}</div>
+        </sc-for>
+        <sc-for list="{{dims}}" as="dm" hint-placeholder-count="4">
+          <div style="{{dm.style}}">{{dm.text}}</div>
+        </sc-for>
+        <sc-for list="{{verts}}" as="vx" hint-placeholder-count="4">
+          <div style="{{vx.style}}"></div>
+        </sc-for>
+        <sc-if value="{{hasHover}}" hint-placeholder-val="{{ false }}">
+          <div role="tooltip" style="{{hoverStyle}}">
+            <div style="font-weight: 600; font-size: 13px">{{hoverTitle}}</div>
+            <sc-for list="{{hoverLines}}" as="hl" hint-placeholder-count="2">
+              <div style="font-size: 12px; color: #D8D3C9">{{hl.t}}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{hasGhost}}" hint-placeholder-val="{{ false }}">
+          <div style="{{ghostStyle}}">{{ghostLabel}}</div>
+        </sc-if>
+        <sc-if value="{{hasPreview}}" hint-placeholder-val="{{ false }}">
+          <div style="{{previewStyle}}"></div>
+          <div style="{{previewLabelStyle}}">{{previewLabel}}</div>
+        </sc-if>
+        <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none">
+            <div style="pointer-events: auto; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 12px; padding: 24px; max-width: 420px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 30px rgba(28,27,25,0.08)">
+              <h2 style="margin: 0; font-size: 20px">Prazan prostor</h2>
+              <ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; color: #3D3A35">
+                <li>Crtaj zidove: klikni uglove prostorije redom. Klik na prvi ugao zatvara prostoriju, dupli klik završava.</li>
+                <li>Dodaj prozore, vrata, stubove, kanale i instalacije iz biblioteke.</li>
+                <li>Prevuci elemente kuhinje na zidove.</li>
+              </ol>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <button type="button" onClick="{{modeWall}}" class="ui-btn ui-default ui-lg">Počni crtanje zidova</button>
+                <button type="button" onClick="{{loadExample}}" class="ui-btn ui-outline ui-lg">Učitaj primer</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{hasBar}}" hint-placeholder-val="{{ false }}">
+          <div data-menu="1" role="toolbar" aria-label="Akcije za izabrano" onPointerDown="{{stopEv}}" onClick="{{stopEv}}" onDoubleClick="{{stopEv}}" onContextMenu="{{stopCtx}}" style="{{barStyle}}">
+            <span style="font: 600 12px 'IBM Plex Mono', monospace; padding: 0 8px 0 6px; white-space: nowrap; color: #F3F1EC">{{barLabel}}</span>
+            <sc-for list="{{barBtns}}" as="bb" hint-placeholder-count="5">
+              <sc-if value="{{bb.isSep}}" hint-placeholder-val="{{ false }}"><span style="width: 1px; height: 22px; background: #5F5A52; margin: 0 2px"></span></sc-if>
+              <sc-if value="{{bb.isLink}}" hint-placeholder-val="{{ false }}"><a href="{{bb.href}}" class="k-ib k-dk" data-tip="{{bb.tip}}" aria-label="{{bb.tip}}" style="{{bb.style}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{bb.d}}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></sc-if>
+              <sc-if value="{{bb.isBtn}}" hint-placeholder-val="{{ true }}"><button type="button" class="k-ib k-dk" data-tip="{{bb.tip}}" aria-label="{{bb.tip}}" onClick="{{bb.act}}" style="{{bb.style}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{bb.d}}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{bb.text}}</button></sc-if>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{hasMenu}}" hint-placeholder-val="{{ false }}">
+          <div data-menu="1" role="menu" aria-label="{{menuTitle}}" onPointerDown="{{stopEv}}" onClick="{{stopEv}}" onDoubleClick="{{stopEv}}" onContextMenu="{{stopCtx}}" onWheel="{{stopEv}}" style="{{menuStyle}}">
+            <div class="ui-mlabel">{{menuTitle}}</div>
+            <sc-for list="{{menuItems}}" as="mi" hint-placeholder-count="6">
+              <sc-if value="{{mi.isSep}}" hint-placeholder-val="{{ false }}"><div role="separator" class="ui-sep"></div></sc-if>
+              <sc-if value="{{mi.isSeg}}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 4px 10px 6px; display: flex; flex-direction: column; gap: 4px">
+                  <span style="font-size: 12.5px; color: #5F5A52">{{mi.text}}</span>
+                  <div role="group" aria-label="{{mi.text}}" class="ui-tabs ui-sm">
+                    <sc-for list="{{mi.segs}}" as="sg" hint-placeholder-count="4">
+                      <button type="button" role="menuitemradio" aria-checked="{{sg.sel}}" onClick="{{sg.pick}}" class="ui-tab" style="{{sg.style}}">{{sg.text}}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{mi.isLink}}" hint-placeholder-val="{{ false }}"><a href="{{mi.href}}" role="menuitem" class="k-mi" style="{{mi.style}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{mi.d}}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1">{{mi.text}}</span><span style="font: 11px 'IBM Plex Mono', monospace; color: #8A8378">{{mi.kbd}}</span></a></sc-if>
+              <sc-if value="{{mi.isBtn}}" hint-placeholder-val="{{ true }}"><button type="button" role="menuitem" class="k-mi" disabled="{{mi.disabled}}" onClick="{{mi.act}}" style="{{mi.style}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{mi.d}}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1; text-align: left">{{mi.text}}</span><span style="font: 11px 'IBM Plex Mono', monospace; color: #8A8378">{{mi.kbd}}</span></button></sc-if>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <div data-pop="tb" role="toolbar" aria-label="Alati za crtanje" style="position: absolute; left: 8px; top: 8px; z-index: 30; display: flex; align-items: center; gap: 2px; padding: 4px; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px -1px rgba(0,0,0,0.08)">
+        <sc-if value="{{libClosed}}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="k-ib" data-tip="Biblioteka elemenata" aria-label="Prikaži biblioteku elemenata" onClick="{{toggleLib}}" style="{{ibOff}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v10h-11zM6.5 3v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+          <span class="ui-vsep"></span>
+        </sc-if>
+        <button type="button" class="k-ib" data-tip="Izaberi i pomeri (V)" aria-label="Izaberi i pomeri" aria-pressed="{{selPressed}}" onClick="{{modeSelect}}" style="{{selStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1.2L6.5 13z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" class="k-ib" data-tip="Crtaj zidove (W)" aria-label="Crtaj zidove" aria-pressed="{{wallPressed}}" onClick="{{modeWall}}" style="{{wallStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V3h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <span class="ui-vsep"></span>
+        <button type="button" class="k-ib" data-tip="Poništi (Ctrl+Z)" aria-label="Poništi" onClick="{{undo}}" disabled="{{noUndo}}" style="{{ibOff}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5l-3 3 3 3M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <span class="ui-vsep"></span>
+        <button type="button" class="k-ib" data-tip="Mreža 50 mm" aria-label="Mreža 50 mm" aria-pressed="{{snapPressed}}" onClick="{{toggleSnap}}" style="{{snapStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" class="k-ib" data-tip="Pravi uglovi (0° / 90°)" aria-label="Pravi uglovi" aria-pressed="{{orthoPressed}}" onClick="{{toggleOrtho}}" style="{{orthoStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5V13h10.5M3 9.5h3.5V13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" class="k-ib" data-tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" aria-pressed="{{upPressed}}" onClick="{{toggleUp}}" style="{{upStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6l6-3 6 3-6 3zM2 10l6 3 6-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" class="k-ib" data-pop="leg" data-tip="Legenda plana" aria-label="Legenda plana" aria-pressed="{{legPressed}}" onClick="{{toggleLegend}}" style="{{legStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h1.5M6 4h8M2 8h1.5M6 8h8M2 12h1.5M6 12h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <span class="ui-vsep"></span>
+        <div role="radiogroup" aria-label="Prikaz plana" class="ui-tabs ui-sm" style="width: 168px; flex: none"><button type="button" role="radio" class="ui-tab" aria-checked="{{viewTeh}}" onClick="{{setTeh}}" title="Tehnički plan: linije, za crtanje i proveru">Tehnički</button><button type="button" role="radio" class="ui-tab" aria-checked="{{viewReal}}" onClick="{{setReal}}" title="Realni plan: materijali, aparati, pod — kako ga vidi kupac">Realni</button></div>
+        <button type="button" class="k-ib" data-tip="Kote i prolazi" aria-label="Kote i prolazi" aria-pressed="{{kotePressed}}" onClick="{{toggleKote}}" style="{{koteStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5v6M14 5v6M2 8h12M4.5 6.5 2 8l2.5 1.5M11.5 6.5 14 8l-2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" class="k-tip" aria-label="Ikonice: izaberi i pomeri (V), crtaj zidove (W), poništi, mreža 50 mm, pravi uglovi, gornji elementi, legenda. Desni klik (ili dug dodir) na zid, element ili prepreku otvara meni sa svim opcijama. Izabrani element ima traku sa akcijama iznad sebe."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Ikonice: izaberi i pomeri (V), crtaj zidove (W), poništi, mreža 50 mm, pravi uglovi, gornji elementi, legenda. Desni klik (ili dug dodir) na zid, element ili prepreku otvara meni sa svim opcijama. Izabrani element ima traku sa akcijama iznad sebe.</span></button>
+      </div>
+      <sc-if value="{{legOpen}}" hint-placeholder-val="{{ false }}">
+        <div data-pop="leg" style="position: absolute; left: 8px; top: 60px; z-index: 31; width: 280px; max-height: calc(100% - 130px); overflow-y: auto; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); padding: 16px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box">
+          <div style="display: flex; align-items: center; justify-content: space-between"><h3 style="margin: 0; font-size: 14px">Legenda plana</h3><button type="button" class="k-ib" data-tip="Zatvori" aria-label="Zatvori legendu" onClick="{{toggleLegend}}" style="width: 28px; height: 28px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+          <sc-for list="{{legend}}" as="lg" hint-placeholder-count="8">
+            <div style="display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.4"><span style="{{lg.sw}}">{{lg.t}}</span><span>{{lg.text}}</span></div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{hasHint}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 29; max-width: min(560px, calc(100% - 660px)); min-width: 260px; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; background: #FFFFFF; color: #1C1B19; border: 1px solid #DDD8CE; border-left: 3px solid #2E6B4E; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); font-size: 13.5px; line-height: 1.35; box-sizing: border-box">
+          <span style="flex: 1"><strong>{{hintTitle}}</strong> · {{hintText}}</span>
+          <sc-if value="{{drafting}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{finishWall}}" class="ui-btn ui-default ui-sm">Završi zid</button>
+          </sc-if>
+          <button type="button" onClick="{{cancelMode}}" class="ui-btn ui-outline ui-sm">{{cancelText}} <span style="font: 11px 'IBM Plex Mono', monospace; opacity: 0.7">Esc</span></button>
+        </div>
+      </sc-if>
+      <div data-pop="proj" style="position: absolute; right: 8px; top: 8px; z-index: 30">
+        <button type="button" aria-haspopup="menu" aria-expanded="{{projPressed}}" onClick="{{toggleProj}}" class="ui-btn ui-outline" style="{{projStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h.01M8 8h.01M13 8h.01" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Projekat</span></button>
+        <sc-if value="{{projOpen}}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="Projekat" style="position: absolute; right: 0; top: calc(100% + 6px); width: 240px; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); padding: 4px; display: flex; flex-direction: column">
+            <button type="button" role="menuitem" class="k-mi" onClick="{{fitAndClose}}" style="{{miStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1; text-align: left">Uklopi prikaz</span></button>
+            <a href="BrziStart.html" role="menuitem" class="k-mi" style="{{miStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5L3.5 9h4L6.5 14.5 12.5 7h-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1">Brzi start</span></a>
+            <button type="button" role="menuitem" class="k-mi" onClick="{{loadExample}}" style="{{miStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2h6l3 3v9h-9zM9.5 2v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1; text-align: left">Učitaj primer</span></button>
+            <div role="separator" class="ui-sep"></div>
+            <button type="button" role="menuitem" class="k-mi" onClick="{{clearAll}}" style="{{miStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1; text-align: left">Novi prazan prostor</span></button>
+          </div>
+        </sc-if>
+      </div>
+      <sc-if value="{{showInsp}}" hint-placeholder-val="{{ false }}">
+        <aside aria-label="Svojstva izabranog" class="k-props" data-pop="insp" style="position: absolute; right: 8px; top: 60px; z-index: 28; width: 300px; max-height: calc(100% - 124px); overflow-y: auto; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); padding: 16px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+          <div style="display: flex; align-items: flex-start; gap: 8px">
+            <div style="flex: 1; min-width: 0"><div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #2E6B4E">{{inspKind}}</div><h2 style="margin: 2px 0 0; font-size: 18px">{{selTitle}}</h2></div>
+            <button type="button" class="k-ib" data-tip="Sakrij panel (Enter ga vraća)" aria-label="Sakrij panel sa merama" onClick="{{closeInsp}}" style="width: 32px; height: 32px; flex: none"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+          </div>
+          <sc-if value="{{selIsWall}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <label class="ui-label"><span>Dužina ({{unit}})<button type="button" class="k-tip k-r" aria-label="Unutrašnja mera zida, kako se meri metrom od ugla do ugla. Promena pomera susedni zid paralelno, pa uglovi ostaju pravi."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Unutrašnja mera zida, kako se meri metrom od ugla do ugla. Promena pomera susedni zid paralelno, pa uglovi ostaju pravi.</span></button></span><input type="text" inputMode="decimal" value="{{fWallLen}}" onChange="{{eWallLen}}" onBlur="{{cWallLen}}" onKeyDown="{{kWallLen}}" class="ui-input ui-num"></label>
+              <label class="ui-label"><span>Debljina ({{unit}})<button type="button" class="k-tip k-r" aria-label="Debljina zida. Utiče na položaj lica zida na koje se lepe elementi."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Debljina zida. Utiče na položaj lica zida na koje se lepe elementi.</span></button></span><input type="text" inputMode="decimal" value="{{fWallTh}}" onChange="{{eWallTh}}" onBlur="{{cWallTh}}" onKeyDown="{{kWallTh}}" class="ui-input ui-num"></label>
+              <p style="margin: 0; font-size: 13px; color: #5F5A52; line-height: 1.5">Promena dužine pomera susedni zid paralelno — uglovi ostaju pravi.</p>
+              <a href="Zid.html" class="ui-btn ui-outline ui-w">Pogled na zid i instalacije<span aria-hidden="true">→</span></a>
+            </div>
+          </sc-if>
+          <sc-if value="{{selIsEl}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                <label class="ui-label"><span>Širina ({{unit}})<button type="button" class="k-tip k-r" aria-label="Širina korpusa. Krojna lista, fronte i okov se preračunavaju odmah. Dugmad ispod su najčešće širine."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Širina korpusa. Krojna lista, fronte i okov se preračunavaju odmah. Dugmad ispod su najčešće širine.</span></button></span><input type="text" inputMode="decimal" value="{{fElW}}" onChange="{{eElW}}" onBlur="{{cElW}}" onKeyDown="{{kElW}}" class="ui-input ui-num"></label>
+                <label class="ui-label"><span>Od početka zida<button type="button" class="k-tip k-l" aria-label="Rastojanje od unutrašnjeg ugla na početku zida (gde je zid počet crtanjem) do početka elementa."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Rastojanje od unutrašnjeg ugla na početku zida (gde je zid počet crtanjem) do početka elementa.</span></button></span><input type="text" inputMode="decimal" value="{{fElT}}" onChange="{{eElT}}" onBlur="{{cElT}}" onKeyDown="{{kElT}}" class="ui-input ui-num"></label>
+              </div>
+              <div style="background: #F7F4EE; border-radius: 8px; padding: 10px; display: flex; justify-content: center"><svg viewBox="{{selThumb.ic.vb}}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Izgled elementa sa izabranim ručkama" style="{{selThumb.style}}"><sc-for list="{{selThumb.ic.p}}" as="q" hint-placeholder-count="6"><path d="{{q.d}}" fill="{{q.f}}" stroke="{{q.s}}" stroke-width="{{q.w}}" stroke-dasharray="{{q.da}}" opacity="{{q.o}}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></sc-for></svg></div>
+              <div class="ui-label"><span>Vrsta<button type="button" class="k-tip k-r" aria-label="Menja vrstu elementa na istom mestu i iste širine (npr. 1 krilo → fiokar 3 fioke). Delovi, fronte i okov se preračunavaju. Sve ostale mere: Konstrukcija ili Prilagođeni element."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Menja vrstu elementa na istom mestu i iste širine (npr. 1 krilo → fiokar 3 fioke). Delovi, fronte i okov se preračunavaju. Sve ostale mere: Konstrukcija ili Prilagođeni element.</span></button></span>
+                <div data-pop="sType" style="position: relative"><button type="button" role="combobox" aria-haspopup="listbox" aria-expanded="{{typeSel.open}}" onClick="{{typeSel.toggle}}" onKeyDown="{{typeSel.key}}" class="ui-select ui-trigger">{{typeSel.label}}</button><sc-if value="{{typeSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{typeSel.box}}"><sc-for list="{{typeSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div>
+              </div>
+              <sc-if value="{{hasFronts}}" hint-placeholder-val="{{ true }}">
+                <div class="ui-label"><span>Ručke i otvaranje<button type="button" class="k-tip k-r" aria-label="Kao projekat = podešavanje iz biblioteke levo. Profil na vrhu skraćuje frontu za visinu profila; na pritisak menja šarke (bez opruge) i dodaje potiskivač."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Kao projekat = podešavanje iz biblioteke levo. Profil na vrhu skraćuje frontu za visinu profila; na pritisak menja šarke (bez opruge) i dodaje potiskivač.</span></button></span>
+                  <div data-pop="sElOpen" style="position: relative"><button type="button" role="combobox" aria-haspopup="listbox" aria-expanded="{{elOpenSel.open}}" onClick="{{elOpenSel.toggle}}" onKeyDown="{{elOpenSel.key}}" class="ui-select ui-trigger">{{elOpenSel.label}}</button><sc-if value="{{elOpenSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{elOpenSel.box}}"><sc-for list="{{elOpenSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div>
+                </div>
+              </sc-if>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{widthChips}}" as="wc" hint-placeholder-count="6">
+                  <button type="button" onClick="{{wc.pick}}" aria-pressed="{{wc.sel}}" class="ui-tog ui-mono" style="{{wc.style}}">{{wc.text}}</button>
+                </sc-for>
+              </div>
+              <sc-if value="{{hasDoors}}" hint-placeholder-val="{{ true }}">
+                <div role="group" aria-label="Strana otvaranja" style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="font: 500 14px 'IBM Plex Sans', sans-serif; color: #1C1B19; display: flex; align-items: center">Otvaranje (gledano spreda)<button type="button" class="k-tip k-l" aria-label="Strana šarki kad stojiš ispred elementa. Na planu se crta otvoreno krilo pod 45°. Isti podatak koriste nacrti, bušenje za šarke i okov."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Strana šarki kad stojiš ispred elementa. Na planu se crta otvoreno krilo pod 45°. Isti podatak koriste nacrti, bušenje za šarke i okov.</span></button></span>
+                  <div class="ui-tg">
+                    <sc-for list="{{hingeBtns}}" as="hb" hint-placeholder-count="4">
+                      <button type="button" aria-pressed="{{hb.sel}}" onClick="{{hb.pick}}" class="ui-tog" style="{{hb.style}}">{{hb.text}}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <div style="font-size: 13px; color: #5F5A52">{{selDepthText}}</div>
+              <sc-for list="{{selInst}}" as="si" hint-placeholder-count="2">
+                <div style="display: flex; gap: 8px; align-items: center; font-size: 13px"><span style="{{si.dot}}"></span>{{si.text}}</div>
+              </sc-for>
+              <a href="Element.html" class="ui-btn ui-default ui-w">Konstrukcija i krojna lista</a>
+            </div>
+          </sc-if>
+          <sc-if value="{{selIsObs}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <sc-if value="{{obsOnWall}}" hint-placeholder-val="{{ true }}">
+                <label class="ui-label"><span>Od početka zida ({{unit}})</span><input type="text" inputMode="decimal" value="{{fObT}}" onChange="{{eObT}}" onBlur="{{cObT}}" onKeyDown="{{kObT}}" class="ui-input ui-num"></label>
+              </sc-if>
+              <sc-if value="{{obsHasW}}" hint-placeholder-val="{{ true }}">
+                <label class="ui-label"><span>Širina ({{unit}})</span><input type="text" inputMode="decimal" value="{{fObW}}" onChange="{{eObW}}" onBlur="{{cObW}}" onKeyDown="{{kObW}}" class="ui-input ui-num"></label>
+              </sc-if>
+              <sc-if value="{{obsHasD}}" hint-placeholder-val="{{ false }}">
+                <label class="ui-label"><span>Dubina ({{unit}})</span><input type="text" inputMode="decimal" value="{{fObD}}" onChange="{{eObD}}" onBlur="{{cObD}}" onKeyDown="{{kObD}}" class="ui-input ui-num"></label>
+              </sc-if>
+              <sc-if value="{{obsNamed}}" hint-placeholder-val="{{ false }}">
+                <label class="ui-label"><span>Naziv</span><input type="text" value="{{fObName}}" onChange="{{eObName}}" class="ui-input"></label>
+              </sc-if>
+              <sc-if value="{{obsCeil}}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{obsToCeil}}" class="ui-btn ui-outline ui-sm">Do plafona (2600)</button>
+              </sc-if>
+              <label class="ui-label"><span>{{obsHLabel}} ({{unit}})</span><input type="text" inputMode="decimal" value="{{fObH}}" onChange="{{eObH}}" onBlur="{{cObH}}" onKeyDown="{{kObH}}" class="ui-input ui-num"></label>
+            </div>
+          </sc-if>
+        </aside>
+      </sc-if>
+      <div data-pop="chk" style="position: absolute; left: 8px; bottom: 8px; z-index: 30">
+        <sc-if value="{{chkOpen}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: 0; bottom: calc(100% + 6px); width: 320px; max-height: 420px; overflow-y: auto; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); padding: 16px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box">
+            <h3 style="margin: 0; font-size: 14px; display: flex; align-items: center">Provera ({{warnCount}})<button type="button" class="k-tip k-r" aria-label="Upozorenja ne blokiraju rad: preklapanja elemenata, stub ili kanal u elementu, zaklonjena vrata, gornji preko prozora, element ispred radijatora, voda ili odvod koji nisu iza sudopere. Klik na upozorenje bira element."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Upozorenja ne blokiraju rad: preklapanja elemenata, stub ili kanal u elementu, zaklonjena vrata, gornji preko prozora, element ispred radijatora, voda ili odvod koji nisu iza sudopere. Klik na upozorenje bira element.</span></button></h3>
+            <sc-for list="{{warnings}}" as="w" hint-placeholder-count="2">
+              <button type="button" onClick="{{w.pick}}" class="{{w.cls}}" style="{{w.style}}">{{w.text}}</button>
+            </sc-for>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{stats}}" as="st" hint-placeholder-count="4">
+                <div style="background: #F3F1EC; border-radius: 6px; padding: 6px 8px"><div style="font-size: 11px; color: #5F5A52">{{st.label}}</div><div style="font: 600 14px 'IBM Plex Mono', monospace">{{st.value}}</div></div>
+              </sc-for>
+            </div>
+            <div style="font-size: 12px; color: #5F5A52">{{countText}}</div>
+          </div>
+        </sc-if>
+        <button type="button" aria-expanded="{{chkPressed}}" onClick="{{toggleChk}}" class="ui-btn ui-outline" style="{{chkStyle}}"><span style="{{chkDot}}">{{chkGlyph}}</span><span>{{chkText}}</span></button>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 20; max-width: calc(100% - 560px); display: flex; gap: 14px; align-items: center; font-size: 12px; color: #5F5A52; background: rgba(250,248,244,0.92); border-radius: 6px; padding: 4px 10px; white-space: nowrap; overflow: hidden; pointer-events: none">
+        <span style="font-family: 'IBM Plex Mono', monospace">{{cursorText}}</span>
+        <sc-if value="{{showKeys}}" hint-placeholder-val="{{ true }}"><span>Desni klik: opcije · Del: obriši · Ctrl+Z: poništi · Esc: otkaži</span></sc-if>
+      </div>
+      <div role="group" aria-label="Zum" style="position: absolute; right: 8px; bottom: 8px; z-index: 30; display: flex; align-items: center; gap: 2px; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 10px; padding: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px -1px rgba(0,0,0,0.08)">
+        <button type="button" aria-label="Umanji" onClick="{{zoomOut}}" class="ui-btn ui-ghost ui-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+        <span style="font: 12px 'IBM Plex Mono', monospace; min-width: 44px; text-align: center">{{zoomText}}</span>
+        <button type="button" aria-label="Uvećaj" onClick="{{zoomIn}}" class="ui-btn ui-ghost ui-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+        <button type="button" onClick="{{zoomFit}}" class="ui-btn ui-secondary ui-sm" style="margin-left: 2px">Uklopi</button><button type="button" class="k-tip k-up k-l" aria-label="Točkić miša zumira oko kursora, − i + zumiraju sredinu, Uklopi stavlja celu prostoriju u kadar. Prevuci prazan deo plana da pomeriš pogled."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Točkić miša zumira oko kursora, − i + zumiraju sredinu, Uklopi stavlja celu prostoriju u kadar. Prevuci prazan deo plana da pomeriš pogled.</span></button>
+      </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+</script>
+<script type="text/x-dc-logic" id="dc-logic">
+var X0 = -700, Y0 = -700, WW = 4800, WH = 3600, ASP = 0.75, PW = 900; // ASP = plan height / width, measured: the grid fills all free space right of the library (user 2026-11-30)
+function measurePlan(self) {
+  var el = document.querySelector('[data-plan="1"]'); if (!el) return;
+  var r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+  var a = r.height / r.width, pw = PW;
+  PW = r.width;
+  if (Math.abs(a - ASP) > 0.004 || Math.abs(pw - r.width) > 2) { ASP = a; self.setState({ asp: a, pw: r.width }); }
+}
+var LOWC = '#EADBC4', UPC = 'rgba(46,107,78,0.10)', TALLC = '#D6BE98';
+// Katalog gotovih elemenata: svaki je samo podrazumevana konfiguracija istog parametarskog elementa.
+// front = raspored fronti (vidi FRONTS), h = visina fronte za sličicu (mm)
+var CATALOG = [
+  ['tplSink', 'Moji šabloni', 'Sudopera 800 (moja)', 'sink', 'low', 800, 560, 'LR', 'DD'],
+  ['base600', 'Donji', 'Donji 1 krilo', 'base', 'low', 600, 560, 'L', 'D'],
+  ['base800d', 'Donji', 'Donji 2 krila', 'base', 'low', 800, 560, 'LR', 'DD'],
+  ['baseFD', 'Donji', 'Fioka + krilo', 'base', 'low', 600, 560, 'L', 'FD'],
+  ['drawer2', 'Donji', 'Fiokar 2 fioke', 'drawer', 'low', 600, 560, 'none', 'F2'],
+  ['drawer600', 'Donji', 'Fiokar 3 fioke', 'drawer', 'low', 600, 560, 'none', 'F3'],
+  ['drawer4', 'Donji', 'Fiokar 4 fioke', 'drawer', 'low', 600, 560, 'none', 'F4'],
+  ['sink800', 'Donji', 'Sudopera', 'sink', 'low', 800, 560, 'LR', 'DD'],
+  ['oven600', 'Donji', 'Rerna + fioka', 'oven', 'low', 600, 560, 'none', 'OV'],
+  ['dw600', 'Donji', 'MSP ugradna', 'dw', 'low', 600, 560, 'none', 'P'],
+  ['corner1000', 'Donji', 'Ugaoni slepi', 'corner', 'low', 1000, 560, 'R', 'CB'],
+  ['cornerMech', 'Donji', 'Ugaoni izvlačni', 'corner', 'low', 1000, 560, 'R', 'CM'],
+  ['bottle200', 'Donji', 'Uski izvlačni', 'drawer', 'low', 200, 560, 'none', 'P'],
+  ['openEnd', 'Donji', 'Završni otvoreni', 'open', 'low', 300, 560, 'none', 'O'],
+  ['up600', 'Gornji', 'Gornji 1 krilo', 'upper', 'up', 600, 320, 'L', 'D'],
+  ['up800', 'Gornji', 'Gornji 2 krila', 'upper', 'up', 800, 320, 'LR', 'DD'],
+  ['upLift', 'Gornji', 'Kipovanje (klapna)', 'lift', 'up', 800, 320, 'none', 'L'],
+  ['upHood', 'Gornji', 'Iznad aspiratora', 'lift', 'up', 600, 320, 'none', 'HL'],
+  ['upGlass', 'Gornji', 'Vitrina staklo', 'upper', 'up', 600, 320, 'L', 'G'],
+  ['upOpen', 'Gornji', 'Otvorene police', 'open', 'up', 600, 320, 'none', 'O'],
+  ['upCorner', 'Gornji', 'Ugaoni gornji', 'upper', 'up', 600, 320, 'L', 'D'],
+  ['tallFr', 'Visoki', 'Ugradni frižider', 'tall', 'tall', 600, 560, 'L', 'FR'],
+  ['tallOM', 'Visoki', 'Rerna + mikrotalasna', 'tall', 'tall', 600, 560, 'L', 'OM'],
+  ['tallOF', 'Visoki', 'Rerna + fioke', 'tall', 'tall', 600, 560, 'L', 'OF'],
+  ['tall600', 'Visoki', 'Ostava sa policama', 'tall', 'tall', 600, 560, 'L', 'TD'],
+  ['tallIF', 'Visoki', 'Ostava, unutr. fioke', 'tall', 'tall', 600, 560, 'L', 'TI'],
+  ['tallCargo', 'Visoki', 'Visoki izvlačni', 'tall', 'tall', 300, 560, 'none', 'TP'],
+  ['tallBroom', 'Visoki', 'Metlara', 'tall', 'tall', 450, 560, 'L', 'T1'],
+  ['tallNiche', 'Visoki', 'Niša za frižider', 'tall', 'tall', 700, 560, 'none', 'NI'],
+  ['tallHalf', 'Visoki', 'Polovični visoki', 'tall', 'tall', 600, 560, 'L', 'TH'],
+  ['mask', 'Završni', 'Bočna maska', 'filler', 'low', 19, 580, 'none', 'M'],
+  ['filler', 'Završni', 'Filer', 'filler', 'low', 100, 560, 'none', 'P']
+];
+var KCOL = { base: LOWC, drawer: LOWC, dw: LOWC, corner: LOWC, open: '#F1EDE5', sink: '#C9DAF2', oven: '#3A3936', filler: '#E0CCAD', upper: UPC, lift: UPC, tall: TALLC };
+var TYPES = {};
+CATALOG.forEach(function (c) {
+  TYPES[c[0]] = { group: c[1], name: c[2], kind: c[3], layer: c[4], w: c[5], d: c[6], hinge: c[7], front: c[8], col: c[4] === 'up' ? UPC : KCOL[c[3]], dark: c[3] === 'oven', h: c[8] === 'TH' ? 1400 : c[4] === 'tall' ? 2100 : 720 };
+});
+var OPENINGS = [['bar', 'Ručka – šipka'], ['knob', 'Ručka – dugme'], ['profile', 'Profil na vrhu fronte'], ['push', 'Na pritisak (bez ručke)']];
+var OPEN_SHORT = { bar: 'Šipka', knob: 'Dugme', profile: 'Profil', push: 'Pritisak' };
+// Raspored fronti: [x, y, w, h] u delovima širine/visine, t = door|drawer|panel|app|glass|blind|open
+function frontRects(code) {
+  var R = function (x, y, w, h, t) { return { x: x, y: y, w: w, h: h, t: t }; };
+  switch (code) {
+    case 'D': case 'T1': return [R(0, 0, 1, 1, 'door')];
+    case 'DD': return [R(0, 0, 0.5, 1, 'doorL'), R(0.5, 0, 0.5, 1, 'doorR')];
+    case 'FD': return [R(0, 0, 1, 0.2, 'drawer'), R(0, 0.2, 1, 0.8, 'door')];
+    case 'F2': return [R(0, 0, 1, 0.5, 'drawer'), R(0, 0.5, 1, 0.5, 'drawer')];
+    case 'F3': return [R(0, 0, 1, 0.25, 'drawer'), R(0, 0.25, 1, 0.375, 'drawer'), R(0, 0.625, 1, 0.375, 'drawer')];
+    case 'F4': return [0, 1, 2, 3].map(function (k) { return R(0, k * 0.25, 1, 0.25, 'drawer'); });
+    case 'OV': return [R(0, 0, 1, 0.78, 'app'), R(0, 0.78, 1, 0.22, 'drawer')];
+    case 'P': case 'TP': return [R(0, 0, 1, 1, 'panel')];
+    case 'CB': return [R(0, 0, 0.55, 1, 'door'), R(0.55, 0, 0.45, 1, 'blind')];
+    case 'CM': return [R(0, 0, 0.5, 1, 'door'), R(0.5, 0, 0.5, 1, 'blind')];
+    case 'O': return [R(0, 0, 1, 1, 'open')];
+    case 'L': return [R(0, 0, 1, 1, 'lift')];
+    case 'HL': return [R(0, 0, 1, 0.5, 'lift'), R(0.15, 0.5, 0.7, 0.5, 'hood')];
+    case 'G': return [R(0, 0, 1, 1, 'glass')];
+    case 'FR': return [R(0, 0, 1, 0.22, 'door'), R(0, 0.22, 1, 0.78, 'door')];
+    case 'OM': return [R(0, 0, 1, 0.25, 'door'), R(0, 0.25, 1, 0.17, 'app'), R(0, 0.42, 1, 0.28, 'app'), R(0, 0.7, 1, 0.15, 'drawer'), R(0, 0.85, 1, 0.15, 'drawer')];
+    case 'OF': return [R(0, 0, 1, 0.3, 'door'), R(0, 0.3, 1, 0.28, 'app'), R(0, 0.58, 1, 0.21, 'drawer'), R(0, 0.79, 1, 0.21, 'drawer')];
+    case 'TD': case 'TI': case 'TH': return [R(0, 0, 1, 0.4, 'door'), R(0, 0.4, 1, 0.6, 'door')];
+    case 'NI': return [R(0, 0, 1, 0.2, 'lift'), R(0, 0.2, 1, 0.8, 'open')];
+    case 'M': return [R(0, 0, 1, 1, 'panel')];
+  }
+  return [R(0, 0, 1, 1, 'door')];
+}
+// Sličica fronte u mm (viewBox W×H) sa ručkama po izabranom načinu otvaranja
+function frontThumb(T, opening, w) {
+  var W = w || T.w, H = T.h, up = T.layer === 'up', tall = T.layer === 'tall';
+  var box = '', app = '', glass = '', lines = '', hand = '', g = 3;
+  var rect = function (x, y, ww, hh) { return 'M' + x + ' ' + y + 'h' + ww + 'v' + hh + 'h' + (-ww) + 'Z'; };
+  frontRects(T.front).forEach(function (r) {
+    var x = r.x * W + g / 2, y = r.y * H + g / 2, ww = r.w * W - g, hh = r.h * H - g;
+    if (r.t === 'hood') { app += 'M' + x + ' ' + (y + hh) + 'L' + (x + ww * 0.3) + ' ' + y + 'h' + (ww * 0.4) + 'L' + (x + ww) + ' ' + (y + hh) + 'Z'; return; }
+    box += rect(x, y, ww, hh);
+    if (r.t === 'app') { var m = Math.min(ww, hh) * 0.12; app += rect(x + m, y + m * 1.6, ww - 2 * m, hh - m * 2.4); }
+    if (r.t === 'glass') { var m2 = Math.min(ww, hh) * 0.1; glass += rect(x + m2, y + m2, ww - 2 * m2, hh - 2 * m2); }
+    if (r.t === 'open') { lines += 'M' + x + ' ' + (y + hh / 3) + 'h' + ww + 'M' + x + ' ' + (y + hh * 2 / 3) + 'h' + ww; }
+    if (T.front === 'TI' && r.y > 0) { lines += 'M' + (x + ww * 0.1) + ' ' + (y + hh * 0.35) + 'h' + (ww * 0.8) + 'M' + (x + ww * 0.1) + ' ' + (y + hh * 0.6) + 'h' + (ww * 0.8); }
+    if (r.t === 'blind' || r.t === 'open' || T.front === 'M') return;
+    var horiz = r.t === 'drawer' || r.t === 'panel' || r.t === 'lift' || r.t === 'app';
+    if (opening === 'push') return;
+    if (opening === 'profile') { var py = (up && !horiz) || r.t === 'lift' ? y + hh - 6 : y + 6; hand += 'M' + x + ' ' + py + 'h' + ww; return; }
+    var hx, hy, len = Math.min(ww * 0.45, 260);
+    if (horiz) {
+      hx = x + ww / 2; hy = r.t === 'lift' ? y + hh - 40 : y + Math.min(60, hh * 0.3);
+      hand += opening === 'knob' ? 'M' + hx + ' ' + hy + 'h0.01' : 'M' + (hx - len / 2) + ' ' + hy + 'h' + len;
+    } else {
+      var right = r.t === 'doorL' || (r.t === 'door' && T.hinge !== 'R');
+      hx = right ? x + ww - 45 : x + 45; if (r.t === 'doorR') hx = x + 45; if (r.t === 'doorL') hx = x + ww - 45;
+      var vlen = Math.min(hh * 0.3, 220), cy = tall ? (r.y < 0.3 ? y + hh - vlen / 2 - 50 : y + vlen / 2 + 50) : up ? y + hh - vlen / 2 - 40 : y + vlen / 2 + 40;
+      hand += opening === 'knob' ? 'M' + hx + ' ' + cy + 'h0.01' : 'M' + hx + ' ' + (cy - vlen / 2) + 'v' + vlen;
+    }
+  });
+  return { vb: '0 0 ' + W + ' ' + H, box: box || 'M0 0', app: app || 'M0 0', glass: glass || 'M0 0', lines: lines || 'M0 0', hand: hand || 'M0 0', handW: opening === 'knob' ? '5' : opening === 'profile' ? '3' : '2.2', ratio: W / H };
+}
+
+// Ikonica elementa u 3/4 pogledu (2026-11-26, BRIEF_LIBRARY_ICONS opcija 1): ista raspodela fronti i ručke kao frontThumb,
+// plus gornja i desna strana korpusa, sokla, senka, sudopera na vrhu, oznake šarki. Mere u mm, projekcija kosa (dubina → desno-gore).
+var IC = { front: '#FBF8F2', edge: '#4A4640', side: '#E2D5BF', top: '#EFE7D8', plinth: '#4A4743', inner: '#E4D8C5', app: '#3B3E40', appWin: '#69747C', steel: '#B9BEC1', glass: '#D7E5F1', hinge: '#9A9184' };
+function unitIcon(T, opening, w) {
+  var W = w || T.w, Dd = Math.min(T.d, 600), up = T.layer === 'up', tall = T.layer === 'tall', pl = up || T.front === 'M' ? 0 : 100;
+  var H = tall ? T.h - 100 : T.h, kx = 0.42, ky = 0.26, ox = 0, top = 0, pad = 30;
+  var dX = Dd * kx, dY = Dd * ky, yTop = dY + (T.kind === 'sink' ? 150 : pad);               // screen y of the carcass top-front edge
+  var P = function (x, y, z) { return [x + z * kx, yTop + (H - y) - z * ky]; };   // y measured up from the carcass bottom
+  var poly = function (pts) { return 'M' + pts.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'Z'; };
+  var out = [], add = function (d, f, s, sw, da, o) { out.push({ d: d, f: f || 'none', s: s || 'none', w: sw == null ? 1 : sw, da: da || 'none', o: o == null ? 1 : o }); };
+  var floorY = yTop + H + pl;
+  // senka
+  if (!up) add(poly([[-18, floorY + 6], [W + 10, floorY + 6], [W + dX + 26, floorY - dY + 2], [dX - 6, floorY - dY + 2]]), '#1C1B19', 'none', 0, 'none', 0.08);
+  else add(poly([[W * 0.08, floorY + 34], [W * 0.98, floorY + 34], [W + dX * 0.7, floorY + 22], [dX * 0.6, floorY + 22]]), '#1C1B19', 'none', 0, 'none', 0.05);
+  // sokla (uvučena 50 mm)
+  if (pl) { var a = P(0, -pl, 50), b = P(W, -pl, 50), c = P(W, 0, 50), d0 = P(0, 0, 50); add(poly([a, b, c, d0]), IC.plinth, IC.edge, 0.8);
+    add(poly([P(W, -pl, 50), P(W, -pl, Dd - 20), P(W, 0, Dd - 20), P(W, 0, 50)]), '#3A3835', IC.edge, 0.8); }
+  // korpus: desna strana i vrh
+  add(poly([P(W, 0, 0), P(W, 0, Dd), P(W, H, Dd), P(W, H, 0)]), IC.side, IC.edge, 0.9);
+  add(poly([P(0, H, 0), P(W, H, 0), P(W, H, Dd), P(0, H, Dd)]), IC.top, IC.edge, 0.9);
+  if (T.kind === 'sink') { add(poly([P(W * 0.16, H, 70), P(W * 0.84, H, 70), P(W * 0.84, H, Dd - 150), P(W * 0.16, H, Dd - 150)]), '#CDD7E0', '#8A97AA', 0.8);
+    var f1 = P(W * 0.5, H, Dd - 80), f2 = P(W * 0.5, H + 190, Dd - 80), f3 = P(W * 0.5, H + 190, Dd - 230), f4 = P(W * 0.5, H + 150, Dd - 260);
+    add('M' + f1[0] + ' ' + f1[1] + 'L' + f2[0] + ' ' + f2[1] + 'L' + f3[0] + ' ' + f3[1] + 'L' + f4[0] + ' ' + f4[1], 'none', '#7E858A', 2.2); }
+  // front ravan: frontThumb u istim mm, pomeren na lice korpusa
+  var th = frontThumb(Object.assign({}, T, { h: H }), opening, W);
+  var shift = function (dd) { return dd.replace(/([ML])(-?[\d.]+) (-?[\d.]+)/g, function (m, c, x, y) { return c + x + ' ' + (+y + yTop).toFixed(1); }); };
+  var open = T.kind === 'open';
+  add(shift(th.box), open ? IC.inner : IC.front, IC.edge, 1);
+  if (open) { add(shift(th.lines), 'none', '#B9AC97', 1.2); add(poly([P(0, H, 0), P(W, H, 0), P(W - 40, H - 40, 0), P(40, H - 40, 0)]), '#CDBFA8', 'none', 0); }
+  if (th.app !== 'M0 0') { add(shift(th.app), IC.app, 'none', 0); }
+  if (th.glass !== 'M0 0') add(shift(th.glass), IC.glass, '#8A97AA', 0.8);
+  if (T.front === 'HL') add(shift(th.app), IC.steel, IC.edge, 0.8);
+  if (T.kind === 'dw') { var dl = P(W * 0.1, H - 50, 0); add('M' + dl[0] + ' ' + dl[1] + 'h' + (W * 0.8), 'none', '#B9BEC1', 2); }
+  frontRects(T.front).forEach(function (r) { if (r.t !== 'blind') return; var bx = r.x * W + 1.5, by = r.y * H + 1.5, bw = r.w * W - 3, bh = r.h * H - 3, hatch = '';
+    for (var k = -bh; k < bw; k += 70) { var t0 = Math.max(0, -k), t1 = Math.min(bh, bw - k); if (t1 > t0) hatch += 'M' + (bx + k + t0).toFixed(1) + ' ' + (yTop + by + t0).toFixed(1) + 'L' + (bx + k + t1).toFixed(1) + ' ' + (yTop + by + t1).toFixed(1); }
+    add('M' + bx + ' ' + (yTop + by) + 'h' + bw + 'v' + bh + 'h' + (-bw) + 'Z', '#ECE5D8', IC.edge, 1); add(hatch, 'none', '#CFC5B4', 0.8); });
+  // šarke: dve crtice na ivici na kojoj je krilo okačeno
+  frontRects(T.front).forEach(function (r) {
+    var x0 = r.x * W, x1 = (r.x + r.w) * W, y0 = H - r.y * H, y1 = H - (r.y + r.h) * H, ticks = [];
+    if (r.t === 'door' || r.t === 'doorL' || r.t === 'doorR' || r.t === 'glass') {
+      var left = r.t === 'doorL' || ((r.t === 'door' || r.t === 'glass') && T.hinge !== 'R'), hx = left ? x0 + 4 : x1 - 4, hl = left ? 26 : -26;
+      [0.14, 0.86].forEach(function (k) { var q = P(hx, y1 + (y0 - y1) * k, 0); ticks.push('M' + q[0] + ' ' + q[1] + 'h' + hl); });
+    }
+    if (r.t === 'lift') [0.2, 0.8].forEach(function (k) { var q = P(x0 + (x1 - x0) * k, y0 - 4, 0); ticks.push('M' + q[0] + ' ' + q[1] + 'v26'); });
+    if (ticks.length) add(ticks.join(''), 'none', IC.hinge, 1.4);
+  });
+  add(shift(th.hand), 'none', '#1C1B19', opening === 'knob' ? 5 : opening === 'profile' ? 2.6 : 2.4);
+  var vbW = W + dX + pad * 2, vbH = yTop + H + pl + (up ? 50 : 20);
+  return { vb: (-pad) + ' 0 ' + vbW.toFixed(0) + ' ' + vbH.toFixed(0), p: out, ratio: vbW / vbH };
+}
+
+// Ikonice prepreka i instalacija (2026-11-26): isti mirni stil kao unitIcon; instalacije zadržavaju boju sa plana (V/O/S/T/G).
+var OBSICON = (function () {
+  var I = '#3D3A35', P = function (d, f, s, w, da) { return { d: d, f: f || 'none', s: s || 'none', w: w || 0, da: da || 'none', o: 1 }; };
+  var floor = P('M4 43h40', 'none', '#8A8378', 1.4);
+  var badge = function (bg) { return P('M8 4h32a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z', bg); };
+  var c = function (cx, cy, r) { return 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0z'; };
+  var fins = ''; for (var x = 9; x <= 36; x += 4.5) fins += 'M' + x + ' 15h3v19h-3z';
+  var bricks = 'M14 15h18M14 20h18M14 25h18M14 30h18M14 35h18M14 40h18M20 10v5M26 15v5M20 20v5M26 25v5M20 30v5M26 35v5M20 40v2';
+  return {
+    window: [P('M8 7h32v29H8z', '#FBF8F2', I, 1.5), P('M11 10h12v23H11zM25 10h12v23H25z', '#D7E5F1', I, 1.1), P('M5 36h38v3H5z', '#E2D5BF', I, 1.2), P('M22 20v4M26 20v4', 'none', I, 1.6), P('M13 12l6 6', 'none', '#FFFFFF', 1.6)],
+    door: [floor, P('M12 6h24v37H12z', '#EFE7D8', I, 1.4), P('M14 8h20v35H14z', '#FBF8F2', I, 1.2), P('M17 12h14v12H17zM17 27h14v12H17z', 'none', '#B9AC97', 1), P('M30 25h3', 'none', I, 2.2), P('M14 43 34 30', 'none', '#8A8378', 1, '3 2')],
+    radiator: [floor, P('M6 13h36M6 35h36', 'none', '#8A8378', 1.6), P(fins, '#FFFFFF', I, 1.1), P('M6 35v8M42 35v8', 'none', '#8A8378', 1.6), P(c(6, 37, 2.2), '#B4440E', I, 0.8)],
+    chimney: [floor, P('M32 10l6-4v33l-6 4z', '#C4AA8B', I, 1.2), P('M14 10l6-4h18l-6 4z', '#E2CFB6', I, 1.2), P('M14 10h18v33H14z', '#D9C3A8', I, 1.3), P(bricks, 'none', '#B5987A', 0.9)],
+    column: [floor, P('M28 8l6-4v35l-6 4z', '#C2BDB3', I, 1.2), P('M16 8l6-4h12l-6 4z', '#E6E2DA', I, 1.2), P('M16 8h12v35H16z', '#D8D4CC', I, 1.3), P('M19 14l2 1M24 22l1 2M20 31l2-1', 'none', '#A8A298', 1)],
+    duct: [floor, P('M31 12l5-3v31l-5 3z', '#B7BEC4', I, 1.2), P('M15 12l5-3h16l-5 3z', '#DCE1E5', I, 1.2), P('M15 12h16v31H15z', '#CDD3D8', I, 1.3), P('M18 18h10M18 22h10M18 26h10M18 30h10', 'none', '#8E979E', 1.2), P('M19 7c1.5-2 3 0 4.5-2M24 7c1.5-2 3 0 4.5-2', 'none', '#7FA7D9', 1.3)],
+    other: [floor, P('M14 13l6-5h16l-6 5zM30 13l6-5v30l-6 5zM14 13h16v30H14z', '#F3F1EC', I, 1.3, '3 2'), P('M19.5 23a2.8 2.8 0 1 1 4 2.5c-1 .5-1.2 1.2-1.2 2.3M22.3 31.5v.4', 'none', I, 1.8)],
+    water: [badge('#1E50C8'), P('M11 17h14a5 5 0 0 1 5 5v3', 'none', '#FFFFFF', 3), P('M15 13h6', 'none', '#FFFFFF', 3), P('M30 29c-2 3-3 4.5-3 6a3 3 0 0 0 6 0c0-1.5-1-3-3-6z', '#FFFFFF')],
+    drain: [badge('#57534E'), P(c(24, 24, 12), 'none', '#FFFFFF', 2.2), P('M17 20h14M15 24h18M17 28h14', 'none', '#FFFFFF', 2)],
+    power: [badge('#F2B630'), P(c(24, 24, 12), '#FCE6A6', '#1C1B19', 2), P(c(19.5, 24, 2.2) + c(28.5, 24, 2.2), '#1C1B19'), P('M22 12.5h4M22 35.5h4', 'none', '#1C1B19', 2.2)],
+    power400: [badge('#A15C00'), P(c(24, 24, 12.5), 'none', '#FFFFFF', 2), P(c(24, 16.5, 1.8) + c(31, 21.5, 1.8) + c(28.4, 30, 1.8) + c(19.6, 30, 1.8) + c(17, 21.5, 1.8), '#FFFFFF'), P('M24 24.5v2', 'none', '#FFFFFF', 2.4)],
+    gas: [badge('#B4440E'), P('M24 9c4 6 10 9 10 17a10 10 0 0 1-20 0c0-4.5 2.5-7 4.5-9 0 3.5 1.5 5.5 3.5 5.5 0-5.5-1.5-9 2-13.5z', '#FFFFFF'), P('M24 33c-2.5 0-4-1.8-4-4 0-2.2 2-3.5 3-5.5 1 3 5 4 5 6.5 0 1.8-1.6 3-4 3z', '#F6B48A')]
+  };
+})();
+var OBS = {
+  window: { group: 'Otvori i prepreke', name: 'Prozor', onWall: true, w: 1000, h: 1000, hLabel: 'Parapet' },
+  door: { group: 'Otvori i prepreke', name: 'Vrata', onWall: true, w: 900, h: 2050, hLabel: 'Visina' },
+  radiator: { group: 'Otvori i prepreke', name: 'Radijator', onWall: true, w: 800, d: 100, h: 600, hLabel: 'Visina' },
+  chimney: { group: 'Otvori i prepreke', name: 'Dimnjak', onWall: true, wallBox: true, w: 500, d: 400, h: 2600, hLabel: 'Visina od poda' },
+  column: { group: 'Otvori i prepreke', name: 'Stub', free: true, w: 300, d: 300, h: 2600, hLabel: 'Visina' },
+  duct: { group: 'Otvori i prepreke', name: 'Kanal', free: true, w: 250, d: 250, h: 2600, hLabel: 'Visina' },
+  other: { group: 'Otvori i prepreke', name: 'Ostalo', free: true, w: 400, d: 400, h: 900, hLabel: 'Visina od poda', named: true },
+  water: { group: 'Instalacije', name: 'Voda', point: true, h: 500, letter: 'V', bg: '#1E50C8', fg: '#FFFFFF', hLabel: 'Visina od poda' },
+  drain: { group: 'Instalacije', name: 'Odvod', point: true, h: 450, letter: 'O', bg: '#57534E', fg: '#FFFFFF', hLabel: 'Visina od poda' },
+  power: { group: 'Instalacije', name: 'Struja', point: true, h: 1100, letter: 'S', bg: '#F2B630', fg: '#1C1B19', hLabel: 'Visina od poda' },
+  power400: { group: 'Instalacije', name: 'Trofazna 400 V', point: true, h: 600, letter: 'T', bg: '#A15C00', fg: '#FFFFFF', hLabel: 'Visina od poda' },
+  gas: { group: 'Instalacije', name: 'Gas', point: true, h: 600, letter: 'G', bg: '#B4440E', fg: '#FFFFFF', hLabel: 'Visina od poda' }
+};
+function example() {
+  // Isti primer kao fixtures/kuhinja-petrovic.json (t = offset od unutrašnjeg lica + 60 mm, pola debljine zida)
+  return {"walls": [{"id": "B", "a": {"x": -60, "y": 2460}, "b": {"x": -60, "y": -60}, "th": 120, "name": "Zid B"}, {"id": "A", "a": {"x": -60, "y": -60}, "b": {"x": 3260, "y": -60}, "th": 120, "name": "Zid A"}, {"id": "C", "a": {"x": 3260, "y": -60}, "b": {"x": 3260, "y": 2460}, "th": 120, "name": "Zid C"}, {"id": "D", "a": {"x": 3260, "y": 2460}, "b": {"x": -60, "y": 2460}, "th": 120, "name": "Zid D"}], "els": [{"id": "D1", "type": "corner1000", "wall": "A", "t": 60, "side": 1, "w": 1000, "hinge": "R"}, {"id": "D2", "type": "sink800", "wall": "A", "t": 1060, "side": 1, "w": 800, "hinge": "LR"}, {"id": "D3", "type": "dw600", "wall": "A", "t": 1860, "side": 1, "w": 600}, {"id": "D4", "type": "drawer600", "wall": "A", "t": 2460, "side": 1, "w": 600}, {"id": "F", "type": "filler", "wall": "A", "t": 3060, "side": 1, "w": 200}, {"id": "D5", "type": "oven600", "wall": "B", "t": 1260, "side": 1, "w": 600}, {"id": "D6", "type": "base600", "wall": "B", "t": 660, "side": 1, "w": 600, "hinge": "L"}, {"id": "V1", "type": "tall600", "wall": "B", "t": 60, "side": 1, "w": 600, "hinge": "L"}, {"id": "G1", "type": "up600", "wall": "A", "t": 60, "side": 1, "w": 600, "hinge": "L"}, {"id": "G2", "type": "up600", "wall": "A", "t": 660, "side": 1, "w": 400, "hinge": "R"}, {"id": "G3", "type": "up600", "wall": "A", "t": 2260, "side": 1, "w": 600, "hinge": "L"}, {"id": "G4", "type": "up600", "wall": "A", "t": 2860, "side": 1, "w": 400, "hinge": "R"}], "obs": [{"id": "W1", "type": "window", "wall": "A", "t": 1160, "side": 1, "w": 1000, "h": 1000}, {"id": "V1D", "type": "door", "wall": "D", "t": 460, "side": 1, "w": 900, "h": 2050}, {"id": "RAD", "type": "radiator", "wall": "C", "t": 860, "side": 1, "w": 800, "d": 100, "h": 600}, {"id": "KAN", "type": "duct", "x": 2950, "y": 2150, "w": 250, "d": 250, "h": 2600}, {"id": "V", "type": "water", "wall": "A", "t": 1560, "side": 1, "h": 500}, {"id": "O", "type": "drain", "wall": "A", "t": 1710, "side": 1, "h": 450}, {"id": "S1", "type": "power", "wall": "A", "t": 2160, "side": 1, "h": 300}, {"id": "S2", "type": "power", "wall": "A", "t": 2760, "side": 1, "h": 1100}, {"id": "S3", "type": "power400", "wall": "B", "t": 1560, "side": 1, "h": 600}, {"id": "S4", "type": "power", "wall": "B", "t": 360, "side": 1, "h": 1950}]};
+}
+function geom(w) {
+  var dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy) || 1;
+  var ux = dx / L, uy = dy / L;
+  return { ax: w.a.x, ay: w.a.y, L: L, ux: ux, uy: uy, nx: -uy, ny: ux, ang: Math.atan2(uy, ux) * 180 / Math.PI, th: w.th };
+}
+function pX(x) { return ((x - X0) / WW * 100).toFixed(3) + '%'; }
+function pY(y) { return ((y - Y0) / WH * 100).toFixed(3) + '%'; }
+function lW(v) { return (v / WW * 100).toFixed(3) + '%'; }
+function lH(v) { return (v / WH * 100).toFixed(3) + '%'; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function layersMeet(a, b) { if (a === 'tall' || b === 'tall') return true; return a === b; }
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    var me = this, first = true;
+    var tick = function () { measurePlan(me); if (first && document.querySelector('[data-plan="1"]')) { first = false; me.fit(); } };
+    setTimeout(tick, 0); setTimeout(tick, 300);
+    try { window.addEventListener('resize', tick); } catch (x) {}
+    var ex = example();
+    this.hist = [];
+    this.nid = 100;
+    this.drag = null;
+    this.dragType = null;
+    this.state = { walls: ex.walls, els: ex.els, obs: ex.obs, mode: 'select', armed: null, sel: null, draft: null, chainStart: null, cursor: null, ghost: null, snap: true, ortho: true, showUp: true, planView: 'teh', kote: true, unit: (function () { try { return window.localStorage.getItem('kroj.unit') === 'cm' ? 'cm' : 'mm'; } catch (x) { return 'mm'; } })(), edit: {}, hover: null, histLen: 0, libOpen: true, inspOpen: true, menu: null, pop: null, libTab: 'el', libQ: '', opening: 'profile', armMsg: '', view: { x: -700, y: -700, w: 4800 } };
+  }
+  snapV(v) { return this.state.snap ? Math.round(v / 50) * 50 : Math.round(v); }
+  hov(kind, id) {
+    var self = this;
+    return {
+      enter: function () { if (self.drag || self.pan) return; self.setState({ hover: { kind: kind, id: id } }); },
+      leave: function () { var h = self.state.hover; if (h && h.id === id) self.setState({ hover: null }); },
+      ctx: function (e) { e.preventDefault(); e.stopPropagation(); var st = self.state; if (st.mode !== 'select' || st.armed) { self.ctxCancel(); return; } self.openMenuAt(e.currentTarget.closest('[data-plan]'), e.clientX, e.clientY, kind, id); }
+    };
+  }
+  syncView() { var v = this.state.view; X0 = v.x; Y0 = v.y; WW = v.w; WH = v.w * ASP; }
+  zoomBy(f, p) {
+    var v = this.state.view, w = clamp(v.w * f, 1200, 40000), k = w / v.w;
+    var c = p || { x: v.x + v.w / 2, y: v.y + v.w * ASP / 2 };
+    this.setState({ view: { x: c.x - (c.x - v.x) * k, y: c.y - (c.y - v.y) * k, w: w } });
+  }
+  fit() {
+    var s = this.state, xs = [], ys = [];
+    s.walls.forEach(function (w) { xs.push(w.a.x, w.b.x); ys.push(w.a.y, w.b.y); });
+    s.obs.forEach(function (o) { if (o.x !== undefined) { xs.push(o.x, o.x + o.w); ys.push(o.y, o.y + o.d); } });
+    if (!xs.length) { this.setState({ view: { x: -700, y: -700, w: 4800 } }); return; }
+    var x0 = Math.min.apply(null, xs) - 700, x1 = Math.max.apply(null, xs) + 700, y0 = Math.min.apply(null, ys) - 700, y1 = Math.max.apply(null, ys) + 700;
+    var w = Math.max(x1 - x0, (y1 - y0) / ASP, 1200);
+    this.setState({ view: { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * ASP / 2, w: w } });
+  }
+  panStart(e) {
+    var s = this.state;
+    if (!(e.button === 1 || (e.button === 0 && s.mode === 'select' && !s.armed))) return;
+    var host = e.currentTarget, r = host.getBoundingClientRect();
+    this.pan = { cx: e.clientX, cy: e.clientY, v: Object.assign({}, s.view), rw: r.width, moved: false };
+  }
+  world(e) {
+    this.syncView();
+    var host = e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[data-plan]') : null;
+    if (!host) return null;
+    var r = host.getBoundingClientRect();
+    return { x: X0 + (e.clientX - r.left) / r.width * WW, y: Y0 + (e.clientY - r.top) / r.height * WH };
+  }
+  push() {
+    var s = this.state;
+    this.hist.push(JSON.stringify({ walls: s.walls, els: s.els, obs: s.obs }));
+    if (this.hist.length > 60) this.hist.shift();
+  }
+  commit(patch) { this.push(); this.setState(Object.assign({ histLen: this.hist.length }, patch)); }
+  nextId(p) { this.nid += 1; return p + this.nid; }
+  wallInfo(w) {
+    var g = geom(w), walls = this.state.walls;
+    var conn = function (p) { return walls.some(function (o) { return o.id !== w.id && (Math.hypot(o.a.x - p.x, o.a.y - p.y) < 1 || Math.hypot(o.b.x - p.x, o.b.y - p.y) < 1); }); };
+    var offA = conn(w.a) ? w.th / 2 : 0, offB = conn(w.b) ? w.th / 2 : 0;
+    return { g: g, offA: offA, offB: offB, inner: g.L - offA - offB };
+  }
+  nearestWall(p, maxDist) {
+    var best = null;
+    this.state.walls.forEach(function (w) {
+      var g = geom(w), rx = p.x - g.ax, ry = p.y - g.ay;
+      var tp = rx * g.ux + ry * g.uy, dp = rx * g.nx + ry * g.ny;
+      var tc = clamp(tp, 0, g.L);
+      var dist = Math.hypot(p.x - (g.ax + g.ux * tc), p.y - (g.ay + g.uy * tc));
+      if (dist <= maxDist && (!best || dist < best.dist)) best = { w: w, g: g, tp: tp, dp: dp, dist: dist };
+    });
+    return best;
+  }
+  placeEl(type, p, excludeId, wOverride) {
+    var T = TYPES[type]; var w = wOverride || T.w;
+    var nw = this.nearestWall(p, 1500); if (!nw) return null;
+    var side = nw.dp >= 0 ? 1 : -1, wi = this.wallInfo(nw.w), lo = wi.offA, hi = Math.max(lo, nw.g.L - wi.offB - w);
+    var t = clamp(lo + this.snapV(nw.tp - w / 2 - lo), lo, hi);
+    this.state.els.forEach(function (o) {
+      if (o.id === excludeId || o.wall !== nw.w.id || o.side !== side) return;
+      if (!layersMeet(T.layer, TYPES[o.type].layer)) return;
+      if (Math.abs(t - (o.t + o.w)) < 150) t = o.t + o.w;
+      else if (Math.abs(t + w - o.t) < 150) t = o.t - w;
+    });
+    t = clamp(t, lo, hi);
+    return { wall: nw.w.id, t: t, side: side, w: w };
+  }
+  placeObs(type, p) {
+    var O = OBS[type];
+    if (O.free) return { type: type, x: this.snapV(p.x - O.w / 2), y: this.snapV(p.y - O.d / 2), w: O.w, d: O.d, h: O.h, label: O.named ? O.name : undefined };
+    var nw = this.nearestWall(p, 1000); if (!nw) return null;
+    var w = O.point ? 0 : O.w;
+    var wi = this.wallInfo(nw.w), lo = wi.offA, hi = Math.max(lo, nw.g.L - wi.offB - w);
+    var t = clamp(lo + this.snapV(nw.tp - w / 2 - lo), lo, hi);
+    return { type: type, wall: nw.w.id, t: t, side: nw.dp >= 0 ? 1 : -1, w: O.point ? undefined : O.w, d: O.d, h: O.h };
+  }
+  obsAABB(o) {
+    var w = this.state.walls.find(function (x) { return x.id === o.wall; }); if (!w) return null;
+    var g = geom(w), d = o.d || OBS[o.type].d || 100, p0 = o.side > 0 ? g.th / 2 : -(g.th / 2 + d), p1 = p0 + d, xs = [], ys = [];
+    [o.t, o.t + o.w].forEach(function (al) { [p0, p1].forEach(function (pp) { xs.push(g.ax + g.ux * al + g.nx * pp); ys.push(g.ay + g.uy * al + g.ny * pp); }); });
+    return { x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs), y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys) };
+  }
+  elAABB(e) {
+    var w = this.state.walls.find(function (x) { return x.id === e.wall; }); if (!w) return null;
+    var g = geom(w), d = TYPES[e.type].d, p0 = e.side > 0 ? g.th / 2 : -(g.th / 2 + d), p1 = p0 + d;
+    var xs = [], ys = [];
+    [e.t, e.t + e.w].forEach(function (al) { [p0, p1].forEach(function (pp) { xs.push(g.ax + g.ux * al + g.nx * pp); ys.push(g.ay + g.uy * al + g.ny * pp); }); });
+    return { x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs), y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys) };
+  }
+  fmt(v) { return this.state.unit === 'cm' ? (v / 10).toFixed(1).replace('.', ',') : String(Math.round(v)); }
+  parse(str) { var n = parseFloat(String(str).replace(',', '.')); if (isNaN(n)) return null; return this.state.unit === 'cm' ? Math.round(n * 10) : Math.round(n); }
+
+  setWallLength(id, inner) {
+    var walls = this.state.walls.map(function (w) { return { id: w.id, a: { x: w.a.x, y: w.a.y }, b: { x: w.b.x, y: w.b.y }, th: w.th, name: w.name }; });
+    var w = walls.find(function (x) { return x.id === id; }); if (!w || inner < 100) return;
+    var wi = this.wallInfo(w), L = inner + wi.offA + wi.offB, g = wi.g, oldB = { x: w.b.x, y: w.b.y };
+    var nb = { x: Math.round(g.ax + g.ux * L), y: Math.round(g.ay + g.uy * L) };
+    var dx = nb.x - oldB.x, dy = nb.y - oldB.y;
+    var same = function (p, q) { return Math.abs(p.x - q.x) < 1 && Math.abs(p.y - q.y) < 1; };
+    var next = walls.find(function (x) { return x.id !== id && same(x.a, oldB); });
+    w.b = nb;
+    if (next) {
+      var oldNb = { x: next.b.x, y: next.b.y };
+      next.a = { x: next.a.x + dx, y: next.a.y + dy };
+      next.b = { x: next.b.x + dx, y: next.b.y + dy };
+      var after = walls.find(function (x) { return x.id !== next.id && x.id !== id && same(x.a, oldNb); });
+      if (after) after.a = { x: after.a.x + dx, y: after.a.y + dy };
+    }
+    this.commit({ walls: walls });
+  }
+
+  renderVals0() {
+    this.syncView();
+    var self = this, s = this.state;
+    var wallById = {}; s.walls.forEach(function (w) { wallById[w.id] = w; });
+    var els = s.els.filter(function (e) { return wallById[e.wall]; });
+    var obs = s.obs.filter(function (o) { return o.x !== undefined || wallById[o.wall]; });
+    // labels
+    var cnt = { D: 0, G: 0, V: 0, F: 0 }, labels = {};
+    els.forEach(function (e) {
+      var lT = TYPES[e.type], k = lT.kind, pre = lT.layer === 'up' ? 'G' : lT.layer === 'tall' ? 'V' : k === 'filler' ? 'F' : 'D';
+      cnt[pre] += 1; labels[e.id] = pre === 'F' ? 'F' + (cnt[pre] > 1 ? cnt[pre] : '') : pre + cnt[pre];
+    });
+    // collisions + warnings
+    var bad = {}, warnings = [], warnT = [];
+    var W = function (t, tg) { warnings.push(t); warnT.push(tg || null); };
+    var boxes = els.map(function (e) { return { e: e, bb: self.elAABB(e) }; });
+    for (var i = 0; i < boxes.length; i++) for (var j = i + 1; j < boxes.length; j++) {
+      var A = boxes[i], B = boxes[j];
+      if (!A.bb || !B.bb || !layersMeet(TYPES[A.e.type].layer, TYPES[B.e.type].layer)) continue;
+      var ox = Math.min(A.bb.x1, B.bb.x1) - Math.max(A.bb.x0, B.bb.x0), oy = Math.min(A.bb.y1, B.bb.y1) - Math.max(A.bb.y0, B.bb.y0);
+      if (ox > 2 && oy > 2) { bad[A.e.id] = bad[B.e.id] = true; W(labels[A.e.id] + ' i ' + labels[B.e.id] + ' se preklapaju.', { kind: 'el', id: A.e.id }); }
+    }
+    obs.forEach(function (o) {
+      var O = OBS[o.type];
+      if (O.free) {
+        boxes.forEach(function (B) {
+          if (!B.bb || TYPES[B.e.type].layer === 'up' && false) return;
+          var ox = Math.min(B.bb.x1, o.x + o.w) - Math.max(B.bb.x0, o.x), oy = Math.min(B.bb.y1, o.y + o.d) - Math.max(B.bb.y0, o.y);
+          if (ox > 2 && oy > 2 && !(TYPES[B.e.type].layer === 'up' && o.h < 1450)) { bad[B.e.id] = true; W((o.label || O.name) + ' se preklapa sa ' + labels[B.e.id] + '.', { kind: 'el', id: B.e.id }); }
+        });
+        return;
+      }
+      if (O.wallBox) {
+        var cb = self.obsAABB(o);
+        boxes.forEach(function (B) {
+          if (!B.bb || !cb || (TYPES[B.e.type].layer === 'up' && o.h < 1450)) return;
+          var ox = Math.min(B.bb.x1, cb.x1) - Math.max(B.bb.x0, cb.x0), oy = Math.min(B.bb.y1, cb.y1) - Math.max(B.bb.y0, cb.y0);
+          if (ox > 2 && oy > 2) { bad[B.e.id] = true; W(O.name + ' se preklapa sa ' + labels[B.e.id] + '.', { kind: 'el', id: B.e.id }); }
+        });
+        return;
+      }
+      var onSame = els.filter(function (e) { return e.wall === o.wall; });
+      if (o.type === 'door') onSame.forEach(function (e) { if (e.t < o.t + o.w && e.t + e.w > o.t) { bad[e.id] = true; W(labels[e.id] + ' zaklanja vrata.', { kind: 'el', id: e.id }); } });
+      if (o.type === 'window') onSame.forEach(function (e) { if (TYPES[e.type].layer !== 'low' && e.t < o.t + o.w && e.t + e.w > o.t) { bad[e.id] = true; W(labels[e.id] + ' ide preko prozora.', { kind: 'el', id: e.id }); } });
+      if (o.type === 'radiator') onSame.forEach(function (e) { if (e.side === o.side && TYPES[e.type].layer !== 'up' && e.t < o.t + o.w && e.t + e.w > o.t) { bad[e.id] = true; W(labels[e.id] + ' je ispred radijatora.', { kind: 'el', id: e.id }); } });
+      if (o.type === 'water' || o.type === 'drain') {
+        var cover = onSame.filter(function (e) { return e.side === o.side && TYPES[e.type].layer === 'low' && o.t >= e.t && o.t <= e.t + e.w; })[0];
+        if (!cover) W(OBS[o.type].name + ' (' + self.fmt(o.t - self.wallInfo(wallById[o.wall]).offA) + ' od početka zida) nema element ispred.', { kind: 'obs', id: o.id });
+        else if (TYPES[cover.type].kind !== 'sink') W(OBS[o.type].name + ' je iza ' + labels[cover.id] + ', a ne iza sudopere.', { kind: 'el', id: cover.id });
+      }
+    });
+    var sel = s.sel;
+    // walls
+    var wallBoxes = [], dims = [], verts = [], marks = [];
+    s.walls.forEach(function (w) {
+      var g = geom(w), isSel = sel && sel.kind === 'wall' && sel.id === w.id;
+      var hw = self.hov('wall', w.id);
+      wallBoxes.push({
+        enter: hw.enter, leave: hw.leave, ctx: hw.ctx,
+        title: (w.name || 'Zid') + ' · ' + self.fmt(self.wallInfo(w).inner),
+        click: function (e) { if (self.state.mode !== 'select') return; e.stopPropagation(); self.setState({ sel: { kind: 'wall', id: w.id }, edit: {} }); },
+        style: 'position: absolute; left: ' + pX(g.ax - g.ux * g.th / 2) + '; top: ' + pY(g.ay - g.uy * g.th / 2) + '; width: ' + lW(g.L + g.th) + '; height: ' + lH(g.th) + '; transform-origin: 0 0; transform: rotate(' + g.ang + 'deg) translateY(-50%); background: ' + (isSel ? '#2E6B4E' : '#1C1B19') + '; cursor: ' + (s.mode === 'select' ? 'pointer' : 'crosshair')
+      });
+      var mx = g.ax + g.ux * g.L / 2 - g.nx * (g.th / 2 + 170), my = g.ay + g.uy * g.L / 2 - g.ny * (g.th / 2 + 170);
+      var wiD = self.wallInfo(w);
+      dims.push({ text: self.fmt(wiD.inner), style: 'position: absolute; left: ' + pX(mx) + '; top: ' + pY(my) + '; transform: translate(-50%, -50%); font: 600 12px \'IBM Plex Mono\', monospace; color: ' + (isSel ? '#2E6B4E' : '#1C1B19') + '; background: rgba(243,241,236,0.9); padding: 1px 4px; border-radius: 3px; pointer-events: none; white-space: nowrap' });
+      [w.a, w.b].forEach(function (p) { verts.push({ style: 'position: absolute; left: ' + pX(p.x) + '; top: ' + pY(p.y) + '; width: 8px; height: 8px; transform: translate(-50%, -50%); background: #FFFFFF; border: 1.5px solid #1C1B19; pointer-events: none' }); });
+    });
+    // obstacles
+    var obsBoxes = [];
+    obs.forEach(function (o) {
+      var O = OBS[o.type], isSel = sel && sel.kind === 'obs' && sel.id === o.id;
+      var click = function (e) { if (self.state.mode !== 'select') return; e.stopPropagation(); self.setState({ sel: { kind: 'obs', id: o.id }, edit: {} }); };
+      var down = function (e) { if (self.state.mode !== 'select' || e.button === 2) return; e.stopPropagation(); self.touchShell(e); self.lpStart(e, 'obs', o.id); self.startDrag(e, 'obs', o.id); };
+      var ho = self.hov('obs', o.id);
+      if (O.free) {
+        obsBoxes.push({ enter: ho.enter, leave: ho.leave, ctx: ho.ctx, click: click, down: down, label: o.label || O.name, title: o.label || O.name, style: 'position: absolute; left: ' + pX(o.x) + '; top: ' + pY(o.y) + '; width: ' + lW(o.w) + '; height: ' + lH(o.d) + '; box-sizing: border-box; border: ' + (isSel ? '2px solid #2E6B4E' : '1.5px solid #1C1B19') + '; background: repeating-linear-gradient(45deg, #CFC8BB 0 4px, #EDE9E1 4px 8px); font: 600 10px \'IBM Plex Sans\', sans-serif; display: flex; align-items: center; justify-content: center; cursor: move; overflow: hidden' });
+        return;
+      }
+      if (O.point) {
+        var g0 = geom(wallById[o.wall]), off = g0.th / 2 + 90;
+        var px = g0.ax + g0.ux * o.t + g0.nx * o.side * off, py = g0.ay + g0.uy * o.t + g0.ny * o.side * off;
+        marks.push({ enter: ho.enter, leave: ho.leave, ctx: ho.ctx, click: click, down: down, label: O.letter, title: O.name + ' · h ' + o.h, style: 'position: absolute; left: ' + pX(px) + '; top: ' + pY(py) + '; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; background: ' + O.bg + '; color: ' + O.fg + '; border: 2px solid ' + (isSel ? '#2E6B4E' : '#FFFFFF') + '; font: 700 11px \'IBM Plex Mono\', monospace; display: flex; align-items: center; justify-content: center; cursor: move; box-shadow: 0 1px 3px rgba(0,0,0,0.25)' });
+        return;
+      }
+      var g = geom(wallById[o.wall]);
+      var base = 'position: absolute; left: ' + pX(g.ax) + '; top: ' + pY(g.ay) + '; transform-origin: 0 0; box-sizing: border-box; cursor: move; ';
+      if (o.type === 'window') {
+        obsBoxes.push({ enter: ho.enter, leave: ho.leave, ctx: ho.ctx, click: click, down: down, label: '', title: 'Prozor ' + o.w, style: base + 'width: ' + lW(o.w) + '; height: ' + lH(g.th) + '; transform: rotate(' + g.ang + 'deg) translate(' + (o.t / o.w * 100) + '%, -50%); background: #DCE7F7; border: ' + (isSel ? '2px solid #2E6B4E' : '1.5px solid #1C1B19') });
+      } else if (o.type === 'door') {
+        obsBoxes.push({ enter: ho.enter, leave: ho.leave, ctx: ho.ctx, click: click, down: down, label: '', title: 'Vrata ' + o.w, style: base + 'width: ' + lW(o.w) + '; height: ' + lH(g.th) + '; transform: rotate(' + g.ang + 'deg) translate(' + (o.t / o.w * 100) + '%, -50%); background: #FFFFFF; border-left: 2px solid #1C1B19; border-right: 2px solid #1C1B19; outline: ' + (isSel ? '2px solid #2E6B4E' : 'none') });
+        var ty = o.side > 0 ? (g.th / 2) / o.w * 100 : -(g.th / 2 + o.w) / o.w * 100;
+        obsBoxes.push({ enter: ho.enter, leave: ho.leave, ctx: ho.ctx, click: click, down: down, label: '', title: 'Vrata ' + o.w, style: base + 'width: ' + lW(o.w) + '; height: ' + lH(o.w) + '; transform: rotate(' + g.ang + 'deg) translate(' + (o.t / o.w * 100) + '%, ' + ty + '%); border-' + (o.side > 0 ? 'bottom' : 'top') + '-right-radius: 100%; border-right: 1px dashed #5F5A52; border-' + (o.side > 0 ? 'bottom' : 'top') + ': 1px dashed #5F5A52; border-left: 1.5px solid #1C1B19; pointer-events: none' });
+      } else {
+        var d = o.d || OBS[o.type].d, ty2 = o.side > 0 ? (g.th / 2) / d * 100 : -(g.th / 2 + d) / d * 100;
+        var chim = o.type === 'chimney';
+        obsBoxes.push({ enter: ho.enter, leave: ho.leave, ctx: ho.ctx, click: click, down: down, label: chim ? 'Dimnjak' : '', title: OBS[o.type].name + ' ' + o.w, style: base + 'width: ' + lW(o.w) + '; height: ' + lH(d) + '; transform: rotate(' + g.ang + 'deg) translate(' + (o.t / o.w * 100) + '%, ' + ty2 + '%); background: ' + (chim ? 'repeating-linear-gradient(135deg, #B8AFA0 0 4px, #E4DED2 4px 8px)' : 'repeating-linear-gradient(90deg, #8A8F96 0 2px, #D3D6D9 2px 7px)') + '; border: ' + (isSel ? '2px solid #2E6B4E' : (chim ? '1.5px solid #1C1B19' : '1px solid #1C1B19')) + '; font: 600 10px \'IBM Plex Sans\', sans-serif; display: flex; align-items: center; justify-content: center; overflow: hidden' });
+      }
+    });
+    // elements (lower first, then tall, then upper)
+    var order = { low: 0, tall: 1, up: 2 };
+    var elBoxes = els.filter(function (e) { return s.showUp || TYPES[e.type].layer !== 'up'; }).slice().sort(function (a, b) { return order[TYPES[a.type].layer] - order[TYPES[b.type].layer]; }).map(function (e) {
+      var T = TYPES[e.type], g = geom(wallById[e.wall]), d = T.d;
+      var ty = e.side > 0 ? (g.th / 2) / d * 100 : -(g.th / 2 + d) / d * 100;
+      var isSel = sel && sel.kind === 'el' && sel.id === e.id, isBad = bad[e.id], up = T.layer === 'up';
+      var hg = e.hinge || T.hinge, dw = T.kind === 'corner' ? Math.min(600, e.w) : (hg === 'LR' ? e.w / 2 : e.w);
+      var swD = '', sw = e.w, L1 = dw * 0.6;
+      var hingeAtStart = (hg === 'L') === (e.side > 0);
+      var yo = function (v) { return e.side > 0 ? v : sw - v; };
+      if (hg === 'L' || hg === 'R') { var hx = hingeAtStart ? 0 : e.w, dir = hingeAtStart ? 1 : -1; swD = 'M' + hx + ' ' + yo(0) + ' L' + (hx + dir * L1 * 0.7071) + ' ' + yo(L1 * 0.7071); }
+      if (hg === 'LR') { var l2 = (e.w / 2) * 0.6 * 0.7071; swD = 'M0 ' + yo(0) + ' L' + l2 + ' ' + yo(l2) + ' M' + e.w + ' ' + yo(0) + ' L' + (e.w - l2) + ' ' + yo(l2); }
+      var swStyle = 'position: absolute; left: 0; width: 100%; height: ' + (sw / d * 100) + '%; ' + (e.side > 0 ? 'top: 100%' : 'bottom: 100%') + '; overflow: visible; pointer-events: none; display: ' + (swD ? 'block' : 'none');
+      var border = isSel ? '2.5px solid #2E6B4E' : isBad ? '2px solid #C0262D' : up ? '1.5px dashed #2E6B4E' : '1.2px solid #1C1B19';
+      var bg = isBad ? (up ? 'rgba(192,38,45,0.12)' : '#F6D5D3') : (isSel && !up ? '#E2EFE6' : T.col);
+      return {
+        enter: self.hov('el', e.id).enter, leave: self.hov('el', e.id).leave, ctx: self.hov('el', e.id).ctx,
+        label: labels[e.id] + (e.w >= 300 ? ' · ' + self.fmt(e.w) : ''),
+        swVB: '0 0 ' + e.w + ' ' + sw, swD: swD || 'M0 0', swStyle: swStyle, swColor: up ? '#2E6B4E' : '#1C1B19', swW: up ? '1' : '1.4',
+        title: labels[e.id] + ' · ' + T.name.replace(/ \d+$/, '') + ' ' + e.w,
+        labelStyle: 'font: 600 11px \'IBM Plex Mono\', monospace; white-space: nowrap; color: ' + (T.dark && !isBad && !isSel ? '#FFFFFF' : up ? '#1D4632' : '#1C1B19') + '; ' + (up ? 'align-self: ' + (e.side > 0 ? 'flex-start' : 'flex-end') + '; padding: 2px 4px' : ''),
+        down: function (ev) { if (self.state.mode !== 'select' || ev.button === 2) return; ev.stopPropagation(); self.touchShell(ev); self.lpStart(ev, 'el', e.id); self.startDrag(ev, 'el', e.id); },
+        click: function (ev) { if (self.state.mode === 'select') ev.stopPropagation(); },
+        style: 'position: absolute; left: ' + pX(g.ax) + '; top: ' + pY(g.ay) + '; width: ' + lW(e.w) + '; height: ' + lH(d) + '; transform-origin: 0 0; transform: rotate(' + g.ang + 'deg) translate(' + (e.t / e.w * 100) + '%, ' + ty + '%); box-sizing: border-box; border: ' + border + '; background: ' + bg + '; display: flex; align-items: center; justify-content: center; position: absolute; overflow: visible; cursor: ' + (s.mode === 'select' ? 'grab' : 'crosshair') + '; touch-action: none' + (up ? '; pointer-events: ' + (s.mode === 'select' ? 'auto' : 'none') : '')
+      };
+    });
+    // ===== 2D plan art: Realni drawing + Kote layer (design/BRIEF_2D_PLAN.md) =====
+    var real = s.planView === 'real', kote = !!s.kote, MPX = WW / (PW || 900);
+    var rp = [], rt = [];
+    var rpath = function (d, f, st, w, o) { o = o || {}; rp.push({ d: d, f: f || 'none', s: st || 'none', w: w || 0, da: o.da || 'none', op: o.op == null ? 1 : o.op, lc: o.lc || 'round' }); };
+    var rtext = function (x, y, t, o) { o = o || {}; rt.push({ x: x.toFixed(1), y: y.toFixed(1), t: t, fs: ((o.px || 11) * MPX).toFixed(1), f: o.f || '#1C1B19', a: o.a || 'middle', fw: o.fw || 500, ff: o.mono ? "'IBM Plex Mono', monospace" : "'IBM Plex Sans', sans-serif", tr: o.rot != null ? 'rotate(' + o.rot.toFixed(2) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')' : '', ls: o.ls || '0' }); };
+    var M = function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); };
+    var poly = function (pts) { return 'M' + pts.map(M).join('L') + 'Z'; };
+    var at = function (g, side, t, off) { return [g.ax + g.ux * t + g.nx * side * off, g.ay + g.uy * t + g.ny * side * off]; };
+    var rectW = function (g, side, t0, t1, o0, o1) { return poly([at(g, side, t0, o0), at(g, side, t1, o0), at(g, side, t1, o1), at(g, side, t0, o1)]); };
+    var readable = function (ang) { var a = ((ang % 360) + 360) % 360; if (a > 90 && a < 270) a -= 180; else if (a >= 270) a -= 360; return a === 90 ? -90 : a; };
+    var FLOOR = '#EFE9DF', WALLC = '#4A4743', TOP = '#E9E3D7', TOPL = '#D3CABA', WOOD = '#B98E5F', WOODD = '#8E6A43';
+    var cx = 0, cy = 0; s.walls.forEach(function (w) { cx += w.a.x; cy += w.a.y; }); if (s.walls.length) { cx /= s.walls.length; cy /= s.walls.length; }
+    if (real && s.walls.length >= 3) {
+      var fl = s.walls.map(function (w) { return [w.a.x, w.a.y]; });
+      rpath(poly(fl), FLOOR); rpath(poly(fl), 'url(#ktile)');
+      // walls with poché
+      s.walls.forEach(function (w) { var g = geom(w); rpath('M' + M([g.ax, g.ay]) + 'L' + M([g.ax + g.ux * g.L, g.ay + g.uy * g.L]), null, WALLC, g.th, { lc: 'square' }); });
+      // openings cut out of the walls
+      obs.forEach(function (o) {
+        if (!o.wall || (o.type !== 'window' && o.type !== 'door')) return;
+        var g = geom(wallById[o.wall]), a0 = at(g, 1, o.t, 0), a1 = at(g, 1, o.t + o.w, 0);
+        if (o.type === 'window') {
+          rpath('M' + M(a0) + 'L' + M(a1), null, '#FFFFFF', g.th + 2, { lc: 'butt' });
+          [-0.5, 0.5].forEach(function (k) { rpath('M' + M(at(g, 1, o.t, g.th * k)) + 'L' + M(at(g, 1, o.t + o.w, g.th * k)), null, WALLC, 10 * MPX, { lc: 'butt' }); });
+          rpath('M' + M(a0) + 'L' + M(a1), null, '#7FA8CC', 2.2 * MPX, { lc: 'butt' });
+          [o.t, o.t + o.w].forEach(function (t) { rpath('M' + M(at(g, 1, t, -g.th / 2)) + 'L' + M(at(g, 1, t, g.th / 2)), null, WALLC, 1.6 * MPX); });
+        } else {
+          rpath('M' + M(a0) + 'L' + M(a1), null, FLOOR, g.th + 2, { lc: 'butt' });
+          var sd = o.side || 1, h0 = at(g, sd, o.t, g.th / 2), leaf = at(g, sd, o.t, g.th / 2 + o.w), e1 = at(g, sd, o.t + o.w, g.th / 2);
+          rpath('M' + M(h0) + 'L' + M(leaf), null, '#6B4A33', 3 * MPX);
+          var cr = (g.ux * g.ny * sd - g.uy * g.nx * sd) > 0 ? 0 : 1;
+          rpath('M' + M(leaf) + 'A' + o.w + ' ' + o.w + ' 0 0 ' + cr + ' ' + M(e1), null, '#8A8378', 1.3 * MPX, { da: (5 * MPX).toFixed(1) + ' ' + (4 * MPX).toFixed(1) });
+          [o.t, o.t + o.w].forEach(function (t) { rpath('M' + M(at(g, 1, t, -g.th / 2)) + 'L' + M(at(g, 1, t, g.th / 2)), null, WALLC, 1.6 * MPX); });
+        }
+      });
+      // units seen from above
+      var lowTop = '';
+      els.forEach(function (e) {
+        var T = TYPES[e.type]; if (T.layer !== 'low') return;
+        var g = geom(wallById[e.wall]); lowTop += rectW(g, e.side, e.t, e.t + e.w, g.th / 2, g.th / 2 + 600);
+      });
+      if (lowTop) { rpath(lowTop, 'rgba(28,27,25,0.10)', null, 0); }
+      els.forEach(function (e) {
+        var T = TYPES[e.type], g = geom(wallById[e.wall]), sd = e.side, o0 = g.th / 2, isSel = sel && sel.kind === 'el' && sel.id === e.id;
+        var mid = function (dt, doff) { return at(g, sd, e.t + dt, o0 + doff); };
+        var rot = readable(g.ang);
+        if (T.layer === 'low') {
+          rpath(rectW(g, sd, e.t, e.t + e.w, o0, o0 + 600), TOP, TOPL, 1.2 * MPX);
+          if (T.kind === 'sink') {
+            var bw = Math.min(e.w * 0.62, 560), b1 = e.w * 0.06, gap = 30, one = (bw - gap) / 2;
+            [b1, b1 + one + gap].forEach(function (x0) { rpath(rectW(g, sd, e.t + x0, e.t + x0 + one, o0 + 120, o0 + 520), '#C9CED3', '#8E959C', 1.4 * MPX); rpath(rectW(g, sd, e.t + x0 + 18, e.t + x0 + one - 18, o0 + 138, o0 + 502), '#B4BBC2', null, 0); var dc = mid(x0 + one / 2, 320); rpath('M' + (dc[0] - 22) + ' ' + dc[1] + 'a22 22 0 1 0 44 0a22 22 0 1 0 -44 0', '#8E959C'); });
+            var dx0 = b1 + bw + 20, dx1 = e.w - 40;
+            if (dx1 - dx0 > 120) { rpath(rectW(g, sd, e.t + dx0, e.t + dx1, o0 + 120, o0 + 520), '#D7DBDF', '#8E959C', 1.2 * MPX); for (var r = 0; r < 6; r++) { var ro = o0 + 170 + r * 60; rpath('M' + M(at(g, sd, e.t + dx0 + 30, ro)) + 'L' + M(at(g, sd, e.t + dx1 - 30, ro)), null, '#A3AAB1', 1 * MPX); } }
+            var tp = mid(b1 + one + gap / 2, 70); rpath('M' + (tp[0] - 26) + ' ' + tp[1] + 'a26 26 0 1 0 52 0a26 26 0 1 0 -52 0', '#A3AAB1', '#6E757C', 1 * MPX);
+            rpath('M' + M(tp) + 'L' + M(mid(b1 + one + gap / 2, 230)), null, '#6E757C', 3 * MPX);
+          } else if (T.kind === 'oven') {
+            rpath(rectW(g, sd, e.t + 25, e.t + e.w - 25, o0 + 50, o0 + 560), '#1E1F21', '#000000', 1 * MPX);
+            [[0.3, 0.3, 110], [0.7, 0.3, 85], [0.3, 0.72, 85], [0.7, 0.72, 110]].forEach(function (z) { var c = mid(e.w * z[0], 50 + 510 * z[1]); rpath('M' + (c[0] - z[2]) + ' ' + c[1] + 'a' + z[2] + ' ' + z[2] + ' 0 1 0 ' + 2 * z[2] + ' 0a' + z[2] + ' ' + z[2] + ' 0 1 0 ' + (-2 * z[2]) + ' 0', null, '#5C6066', 1.3 * MPX); });
+          } else if (T.kind === 'dw') {
+            var c2 = mid(e.w / 2, 300); rtext(c2[0], c2[1] + 4 * MPX, 'MSP', { px: 10, f: '#8A8378', fw: 600, rot: rot, ls: '0.08em' });
+          }
+          var lc = mid(e.w / 2, 600 - 60); rtext(lc[0], lc[1] + 3.5 * MPX, labels[e.id], { px: 10, f: isSel ? '#1D4632' : '#8A8378', fw: 600, mono: true, rot: rot });
+        } else if (T.layer === 'tall') {
+          rpath(rectW(g, sd, e.t, e.t + e.w, o0, o0 + T.d + 20), 'rgba(28,27,25,0.14)');
+          rpath(rectW(g, sd, e.t, e.t + e.w, o0, o0 + T.d), WOOD, WOODD, 1.4 * MPX);
+          for (var k = 1; k < 7; k++) { var oo = o0 + T.d * k / 7 + (k % 2 ? 9 : -6); rpath('M' + M(at(g, sd, e.t + 12, oo)) + 'C' + M(at(g, sd, e.t + e.w * 0.35, oo - 10)) + ' ' + M(at(g, sd, e.t + e.w * 0.65, oo + 12)) + ' ' + M(at(g, sd, e.t + e.w - 12, oo)), null, WOODD, 0.8 * MPX, { op: 0.45 }); }
+          rpath(rectW(g, sd, e.t + 15, e.t + e.w - 15, o0 + T.d - 22, o0 + T.d - 6), '#2B2A28', null, 0, { op: 0.75 });
+          var name = { FR: 'FRIŽIDER', OM: 'RERNA + MIKRO', OF: 'RERNA', TD: 'OSTAVA', TI: 'OSTAVA', TP: 'IZVLAČNI', T1: 'METLARA', NI: 'NIŠA', TH: 'POLOVIČNI' }[T.front] || 'VISOKI';
+          var c3 = mid(e.w / 2, T.d / 2);
+          rtext(c3[0], c3[1] - 3 * MPX, 'VISOKI · ' + labels[e.id], { px: 9.5, f: '#FFFFFF', fw: 600, ls: '0.08em' });
+          rtext(c3[0], c3[1] + 10 * MPX, name, { px: 10, f: '#FFFFFF', fw: 700, ls: '0.06em' });
+        } else if (s.showUp) {
+          rpath(rectW(g, sd, e.t + 6, e.t + e.w - 6, o0 + 6, o0 + T.d), null, '#6B4A33', 1.2 * MPX, { da: (6 * MPX).toFixed(1) + ' ' + (4 * MPX).toFixed(1), op: 0.8 });
+        }
+      });
+    }
+    // Kote: dimension chains outside the walls + clearances inside (both views)
+    var clear = [];
+    if (kote && s.walls.length) {
+      var DIMC = real ? '#3D3A35' : '#1C1B19', EXT = '#A59D90';
+      var tick = function (p, g) { var k2 = 7 * MPX; rpath('M' + (p[0] - (g.ux - g.nx) * k2) + ' ' + (p[1] - (g.uy - g.ny) * k2) + 'L' + (p[0] + (g.ux - g.nx) * k2) + ' ' + (p[1] + (g.uy - g.ny) * k2), null, DIMC, 1.4 * MPX); };
+      s.walls.forEach(function (w) {
+        var g = geom(w), wi = self.wallInfo(w), mx = g.ax + g.ux * g.L / 2, my = g.ay + g.uy * g.L / 2;
+        var out = ((cx - mx) * g.nx + (cy - my) * g.ny) > 0 ? -1 : 1;  // side away from the room
+        var t0 = wi.offA, t1 = wi.offA + wi.inner, pts = [t0, t1], hasU = false;
+        els.forEach(function (e) { if (e.wall === w.id && TYPES[e.type].layer !== 'up') { hasU = true; pts.push(e.t, e.t + e.w); } });
+        // units chain where the wall has units, otherwise the openings (doors, windows) chain
+        if (!hasU) obs.forEach(function (o) { if (o.wall === w.id && (o.type === 'window' || o.type === 'door')) pts.push(o.t, o.t + o.w); });
+        pts = pts.filter(function (v) { return v >= t0 - 1 && v <= t1 + 1; }).sort(function (a, b) { return a - b; }).filter(function (v, i, a) { return i === 0 || v - a[i - 1] > 5; });
+        var rot = readable(g.ang);
+        var rows = pts.length > 2 ? [[pts, g.th / 2 + 34 * MPX], [[t0, t1], g.th / 2 + 64 * MPX]] : [[[t0, t1], g.th / 2 + 34 * MPX]];
+        rows.forEach(function (row, ri) {
+          var P2 = row[0], off = row[1];
+          rpath('M' + M(at(g, out, P2[0], off)) + 'L' + M(at(g, out, P2[P2.length - 1], off)), null, DIMC, 1 * MPX);
+          P2.forEach(function (t) { rpath('M' + M(at(g, out, t, g.th / 2 + 4 * MPX)) + 'L' + M(at(g, out, t, off + 5 * MPX)), null, EXT, 0.8 * MPX); tick(at(g, out, t, off), { ux: g.ux, uy: g.uy, nx: g.nx * out, ny: g.ny * out }); });
+          for (var i = 0; i + 1 < P2.length; i++) {
+            var seg = P2[i + 1] - P2[i]; if (seg < 140) continue;
+            var c4 = at(g, out, (P2[i] + P2[i + 1]) / 2, off + 9 * MPX);
+            rtext(c4[0], c4[1] + 3.5 * MPX, self.fmt(seg), { px: ri ? 11.5 : 10.5, f: DIMC, fw: ri ? 700 : 500, mono: true, rot: rot });
+          }
+        });
+      });
+      // clearances: from the front of each run straight across to the nearest wall face or unit front
+      var faces = [];
+      s.walls.forEach(function (w) { var g = geom(w), mx = g.ax + g.ux * g.L / 2, my = g.ay + g.uy * g.L / 2, inn = ((cx - mx) * g.nx + (cy - my) * g.ny) > 0 ? 1 : -1; faces.push({ a: at(g, inn, 0, g.th / 2), b: at(g, inn, g.L, g.th / 2), wall: w.id }); });
+      var runs = {};
+      els.forEach(function (e) { var T = TYPES[e.type]; if (T.layer === 'up') return; var r = runs[e.wall + ':' + e.side] = runs[e.wall + ':' + e.side] || { wall: e.wall, side: e.side, t0: 1e9, t1: -1e9, d: 0 }; r.t0 = Math.min(r.t0, e.t); r.t1 = Math.max(r.t1, e.t + e.w); r.d = Math.max(r.d, T.layer === 'low' ? 600 : T.d); });
+      Object.keys(runs).forEach(function (k) { var r = runs[k], g = geom(wallById[r.wall]); faces.push({ a: at(g, r.side, r.t0, g.th / 2 + r.d), b: at(g, r.side, r.t1, g.th / 2 + r.d), wall: r.wall, run: k }); });
+      Object.keys(runs).forEach(function (k) {
+        var r = runs[k], g = geom(wallById[r.wall]), tm = (r.t0 + r.t1) / 2, p0 = at(g, r.side, tm, g.th / 2 + r.d), dx = g.nx * r.side, dy = g.ny * r.side, best = null;
+        faces.forEach(function (f) {
+          if (f.run === k || f.wall === r.wall) return;
+          var ex = f.b[0] - f.a[0], ey = f.b[1] - f.a[1], den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) return;
+          var tt = ((f.a[0] - p0[0]) * ey - (f.a[1] - p0[1]) * ex) / den, uu = ((f.a[0] - p0[0]) * dy - (f.a[1] - p0[1]) * dx) / den;
+          if (tt > 1 && uu >= -0.001 && uu <= 1.001 && (!best || tt < best)) best = tt;
+        });
+        if (!best) return;
+        var p1 = [p0[0] + dx * best, p0[1] + dy * best], low = best < 1000, col = low ? '#C2410C' : (real ? '#3D3A35' : '#1C1B19'), ah = 9 * MPX;
+        rpath('M' + M(p0) + 'L' + M(p1), null, col, 1.2 * MPX);
+        [[p0, 1], [p1, -1]].forEach(function (q) { var b0 = q[0], sg = q[1]; rpath('M' + (b0[0] + dx * sg * ah - dy * ah * 0.45) + ' ' + (b0[1] + dy * sg * ah + dx * ah * 0.45) + 'L' + M(b0) + 'L' + (b0[0] + dx * sg * ah + dy * ah * 0.45) + ' ' + (b0[1] + dy * sg * ah - dx * ah * 0.45), null, col, 1.2 * MPX); });
+        var cm2 = [p0[0] + (p1[0] - p0[0]) * 0.3, p0[1] + (p1[1] - p0[1]) * 0.3], txt = self.fmt(Math.round(best)) + (low ? ' · uzak prolaz' : ''), wpx = (txt.length * 7 + 14) * MPX, hpx = 18 * MPX;
+        rpath('M' + (cm2[0] - wpx / 2) + ' ' + (cm2[1] - hpx / 2) + 'h' + wpx + 'v' + hpx + 'h' + (-wpx) + 'Z', low ? '#FBE3D3' : '#FFFFFF', col, 1 * MPX);
+        rtext(cm2[0], cm2[1] + 4 * MPX, txt, { px: 11, f: low ? '#7C2D0A' : '#1C1B19', fw: 600, mono: true });
+        clear.push({ v: Math.round(best), low: low });
+      });
+    }
+    if (real) {
+      wallBoxes.forEach(function (b) { b.style += '; background: ' + (/#2E6B4E/.test(b.style) ? 'rgba(46,107,78,0.55)' : 'transparent'); });
+      obsBoxes.forEach(function (b) { if (/Prozor|Vrata/.test(b.title) && !/2px solid #2E6B4E|outline: 2px/.test(b.style)) b.style += '; opacity: 0'; });
+      elBoxes.forEach(function (b) {
+        var selB = /2\.5px solid #2E6B4E/.test(b.style), badB = /#C0262D/.test(b.style), upB = /dashed #2E6B4E/.test(b.style);
+        b.style += selB ? '; background: rgba(46,107,78,0.12)' : badB ? '; background: rgba(192,38,45,0.16)' : upB ? '; background: transparent; border-color: transparent' : '; background: transparent; border-color: transparent';
+        b.labelStyle += '; display: none'; b.swStyle += '; display: none';
+      });
+    }
+    if (kote) dims = [];
+    // ghost
+    var hasGhost = false, ghostStyle = '', ghostLabel = '';
+    if (s.ghost) {
+      var gh = s.ghost;
+      if (gh.el) {
+        var gT = TYPES[gh.type], gg = geom(wallById[gh.el.wall]), gty = gh.el.side > 0 ? (gg.th / 2) / gT.d * 100 : -(gg.th / 2 + gT.d) / gT.d * 100;
+        hasGhost = true; ghostLabel = gT.name;
+        ghostStyle = 'position: absolute; left: ' + pX(gg.ax) + '; top: ' + pY(gg.ay) + '; width: ' + lW(gh.el.w) + '; height: ' + lH(gT.d) + '; transform-origin: 0 0; transform: rotate(' + gg.ang + 'deg) translate(' + (gh.el.t / gh.el.w * 100) + '%, ' + gty + '%); box-sizing: border-box; border: 2px dashed #2E6B4E; background: rgba(226,128,77,0.25); font: 600 11px \'IBM Plex Sans\', sans-serif; color: #1D4632; display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap; overflow: hidden';
+      } else if (gh.p) {
+        hasGhost = true; ghostLabel = gh.msg || 'Pusti bliže zidu';
+        ghostStyle = 'position: absolute; left: ' + pX(gh.p.x) + '; top: ' + pY(gh.p.y) + '; transform: translate(12px, 12px); background: #1F2B24; color: #FFFFFF; font: 12px \'IBM Plex Sans\', sans-serif; padding: 4px 8px; border-radius: 4px; pointer-events: none; white-space: nowrap';
+      }
+    }
+    // wall drawing preview
+    var hasPreview = false, previewStyle = '', previewLabelStyle = '', previewLabel = '';
+    if (s.mode === 'wall' && s.draft && s.cursor) {
+      var c = this.orthoPt(s.draft, s.cursor), L = Math.hypot(c.x - s.draft.x, c.y - s.draft.y);
+      if (L > 1) {
+        var ang = Math.atan2(c.y - s.draft.y, c.x - s.draft.x) * 180 / Math.PI;
+        hasPreview = true; previewLabel = this.fmt(L);
+        previewStyle = 'position: absolute; left: ' + pX(s.draft.x) + '; top: ' + pY(s.draft.y) + '; width: ' + lW(L) + '; height: ' + lH(120) + '; transform-origin: 0 0; transform: rotate(' + ang + 'deg) translateY(-50%); background: rgba(180,68,14,0.55); pointer-events: none';
+        previewLabelStyle = 'position: absolute; left: ' + pX((s.draft.x + c.x) / 2) + '; top: ' + pY((s.draft.y + c.y) / 2) + '; transform: translate(-50%, -150%); background: #2E6B4E; color: #FFFFFF; font: 600 12px \'IBM Plex Mono\', monospace; padding: 2px 6px; border-radius: 4px; pointer-events: none';
+      }
+    }
+    // library
+    var groups = {};
+    var q = (s.libQ || '').trim().toLowerCase();
+    var tgtWall = this.targetWall();
+    var mkStyle = function (armed) { return 'min-height: 96px'; };
+    var dragFns = function (key, isObs) { return {
+      dragStart: function (ev) { self.dragType = { key: key, isObs: isObs }; try { ev.dataTransfer.setData('text/plain', key); ev.dataTransfer.effectAllowed = 'copy'; } catch (x) {} },
+      dragEnd: function () { self.dragType = null; self.setState({ ghost: null }); } }; };
+    var groups = {}, libOrder = [];
+    if (s.libTab === 'el') {
+      CATALOG.forEach(function (c) {
+        var key = c[0], T = TYPES[key];
+        if (q && (T.name + ' ' + T.group).toLowerCase().indexOf(q) < 0) return;
+        if (!groups[T.group]) { groups[T.group] = []; libOrder.push(T.group); }
+        var th = frontThumb(T, s.opening), armed = s.armed && s.armed.key === key;
+        var ic = unitIcon(T, s.opening), hpx = T.layer === 'tall' ? 92 : 60, wpx = Math.min(84, hpx * ic.ratio);
+        var df = dragFns(key, false);
+        groups[T.group].push({ isEl: true, isObs: false, name: T.name, sub: T.front === 'M' ? '19 mm' : String(T.w), ic: ic, icBox: 'height: ' + hpx + 'px; width: 100%; display: flex; align-items: flex-end; justify-content: center',
+          svgStyle: 'width: ' + wpx.toFixed(1) + 'px; height: ' + hpx + 'px; overflow: visible', pressed: armed ? 'true' : 'false',
+          title: T.name + ' · ' + T.w + ' × ' + T.d + ' — ' + (tgtWall ? 'klik: dodaj na ' + (tgtWall.name || 'zid') + ' (prvo slobodno mesto)' : 'klik pa klikni zid') + ' · prevuci za tačno mesto',
+          style: mkStyle(armed), dragStart: df.dragStart, dragEnd: df.dragEnd,
+          arm: function () { if (self.state.armed && self.state.armed.key === key) { self.setState({ armed: null, armMsg: '' }); return; } self.quickAdd(key); } });
+      });
+    } else {
+      Object.keys(OBS).forEach(function (key) {
+        var def = OBS[key];
+        if (q && (def.name + ' ' + def.group).toLowerCase().indexOf(q) < 0) return;
+        if (!groups[def.group]) { groups[def.group] = []; libOrder.push(def.group); }
+        var armed = s.armed && s.armed.key === key, iconStyle, icon = '';
+        if (def.point) { iconStyle = 'width: 22px; height: 22px; margin-bottom: 8px; border-radius: 50%; background: ' + def.bg + '; color: ' + def.fg + '; font: 700 11px \'IBM Plex Mono\', monospace; display: flex; align-items: center; justify-content: center'; icon = def.letter; }
+        else iconStyle = 'width: 34px; height: 18px; margin-bottom: 10px; box-sizing: border-box; border: ' + (key === 'other' ? '1.5px dashed #1C1B19' : '1.5px solid #1C1B19') + '; background: ' + (key === 'window' ? '#DCE7F7' : key === 'door' ? '#FFFFFF' : key === 'other' ? '#F3F1EC' : key === 'chimney' ? 'repeating-linear-gradient(135deg, #B8AFA0 0 3px, #E4DED2 3px 6px)' : key === 'radiator' ? 'repeating-linear-gradient(90deg, #8A8F96 0 2px, #D3D6D9 2px 6px)' : 'repeating-linear-gradient(45deg, #CFC8BB 0 3px, #EDE9E1 3px 6px)');
+        var df = dragFns(key, true);
+        groups[def.group].push({ isEl: false, isObs: true, name: def.name, sub: '', iconStyle: iconStyle, icon: icon, oic: OBSICON[key] || OBSICON.other, pressed: armed ? 'true' : 'false', title: def.name + ' — klik pa klikni zid, ili prevuci',
+          style: mkStyle(armed).replace('min-height: 96px', 'min-height: 72px'), dragStart: df.dragStart, dragEnd: df.dragEnd,
+          arm: function () { var on = self.state.armed && self.state.armed.key === key; self.setState({ armed: on ? null : { key: key, isObs: true }, armMsg: '', mode: 'select', draft: null, sel: null }); } });
+      });
+    }
+    var GH = { 'Moji šabloni': 'Elementi koje je radionica sačuvala (dugme „Sačuvaj kao šablon" u konfiguratoru ili na ekranu Element): sa merama, frontama, materijalima i pravilima.',
+      'Donji': 'Ispod radne ploče, dubina 560. Klik dodaje na izabrani zid (ili zid poslednjeg elementa) na prvo slobodno mesto; prevlačenjem biraš tačno mesto i stranu zida.',
+      'Gornji': 'Viseći, dubina 320. Crtaju se isprekidano iznad donjih i ne sudaraju se sa njima. Kipovanje i element iznad aspiratora otvaraju se nagore.',
+      'Visoki': 'Od poda do vrha gornjih (2100). Zauzimaju i donji i gornji red. Aparati (frižider, rerna, mikrotalasna) se u 3D prikazuju kao realni generički modeli.',
+      'Završni': 'Bočna maska (19 mm, dubina 580) i filer za zatvaranje razmaka do zida. Sokla, lajsna i radna ploča se računaju same.',
+      'Otvori i prepreke': 'Prozor i vrata se ubacuju u zid. Radijator i dimnjak stoje uz zid (širina × dubina, dimnjak podrazumevano do plafona). Stub, kanal i „Ostalo" (npr. bojler, cev — upiši naziv) postavljaju se slobodno u prostor. Sve se proverava protiv elemenata.',
+      'Instalacije': 'Voda (V), odvod (O), struja 230 V (S), trofazna 400 V (T, za rernu i ploču) i gas (G) se lepe na zid; visinu od poda unosiš desno. Element ispred dobija izrez u leđima.' };
+    var libGroups = libOrder.map(function (t) { return { title: t, help: GH[t] || '', count: String(groups[t].length), items: groups[t] }; });
+    // selection panel
+    var selObj = null, selWall = null;
+    if (sel && sel.kind === 'wall') selWall = wallById[sel.id];
+    if (sel && sel.kind === 'el') selObj = els.find(function (e) { return e.id === sel.id; });
+    if (sel && sel.kind === 'obs') selObj = obs.find(function (o) { return o.id === sel.id; });
+    var selIsWall = !!selWall, selIsEl = !!(sel && sel.kind === 'el' && selObj), selIsObs = !!(sel && sel.kind === 'obs' && selObj);
+    var ed = s.edit;
+    var field = function (key, val) { return ed[key] !== undefined ? ed[key] : self.fmt(val); };
+    var editFn = function (key) { return function (ev) { var o = {}; o[key] = ev.target.value; self.setState({ edit: Object.assign({}, self.state.edit, o) }); }; };
+    var commitFn = function (key, apply) { return function () { var v = self.state.edit[key]; if (v === undefined) return; var n = self.parse(v); var e2 = Object.assign({}, self.state.edit); delete e2[key]; self.setState({ edit: e2 }); if (n !== null) apply(n); }; };
+    var keyFn = function (key, apply) { var c = commitFn(key, apply); return function (ev) { if (ev.key === 'Enter') { c(); if (ev.target && ev.target.blur) ev.target.blur(); } }; };
+    var updEl = function (id, patch) { self.commit({ els: self.state.els.map(function (e) { return e.id === id ? Object.assign({}, e, patch) : e; }) }); };
+    var updObs = function (id, patch) { self.commit({ obs: self.state.obs.map(function (o) { return o.id === id ? Object.assign({}, o, patch) : o; }) }); };
+    var vals = {};
+    if (selIsWall) {
+      var gw = geom(selWall);
+      vals.selTitle = selWall.name || 'Zid';
+      vals.fWallLen = field('wl', self.wallInfo(selWall).inner); vals.fWallTh = field('wt', selWall.th);
+      var applyLen = function (n) { self.setWallLength(selWall.id, n); };
+      var applyTh = function (n) { self.commit({ walls: self.state.walls.map(function (w) { return w.id === selWall.id ? Object.assign({}, w, { th: clamp(n, 50, 500) }) : w; }) }); };
+      vals.eWallLen = editFn('wl'); vals.cWallLen = commitFn('wl', applyLen); vals.kWallLen = keyFn('wl', applyLen);
+      vals.eWallTh = editFn('wt'); vals.cWallTh = commitFn('wt', applyTh); vals.kWallTh = keyFn('wt', applyTh);
+    }
+    if (selIsEl) {
+      var T = TYPES[selObj.type], wl = wallById[selObj.wall], wiE = self.wallInfo(wl), L2 = geom(wl).L;
+      vals.selTitle = labels[selObj.id] + ' · ' + T.name.replace(/ \d+$/, '');
+      vals.selKind = T.layer === 'up' ? 'gornji element' : T.layer === 'tall' ? 'visoki element' : 'donji element';
+      vals.fElW = field('ew', selObj.w); vals.fElT = field('et', selObj.t - wiE.offA);
+      var applyW = function (n) { updEl(selObj.id, { w: clamp(n, 100, 1200) }); };
+      var applyT = function (n) { updEl(selObj.id, { t: clamp(n + wiE.offA, wiE.offA, Math.max(wiE.offA, L2 - wiE.offB - selObj.w)) }); };
+      vals.eElW = editFn('ew'); vals.cElW = commitFn('ew', applyW); vals.kElW = keyFn('ew', applyW);
+      vals.eElT = editFn('et'); vals.cElT = commitFn('et', applyT); vals.kElT = keyFn('et', applyT);
+      vals.widthChips = (T.kind === 'filler' ? [50, 100, 150, 200] : [300, 400, 450, 500, 600, 800, 900, 1000]).map(function (wv) {
+        return { text: self.fmt(wv), pick: function () { applyW(wv); }, sel: selObj.w === wv ? 'true' : 'false', style: '' };
+      });
+      vals.selDepthText = 'Dubina ' + self.fmt(T.d) + ' · ' + (wl.name || 'zid') + ' · ' + self.fmt(selObj.t - wiE.offA) + '–' + self.fmt(selObj.t - wiE.offA + selObj.w) + ' od početka zida';
+      vals.typeOpts = CATALOG.filter(function (c) { return c[4] === T.layer; }).map(function (c) { return { v: c[0], t: c[2] + (c[1] === 'Moji šabloni' ? ' (šablon)' : ''), sel: c[0] === selObj.type }; });
+      vals.pickType = function (ev) { var k = ev.target.value; if (TYPES[k]) updEl(selObj.id, { type: k, hinge: undefined }); };
+      var effO = selObj.open || s.opening;
+      vals.hasFronts = ['open', 'filler'].indexOf(T.kind) < 0;
+      vals.elOpenOpts = [{ v: '', t: 'Kao projekat (' + OPEN_SHORT[s.opening] + ')', sel: !selObj.open }].concat(OPENINGS.map(function (o) { return { v: o[0], t: o[1], sel: selObj.open === o[0] }; }));
+      vals.pickElOpen = function (ev) { var v = ev.target.value; updEl(selObj.id, { open: v || undefined }); };
+      var thS = frontThumb(T, effO, selObj.w);
+      vals.selThumb = { ic: unitIcon(T, effO, selObj.w), style: 'width: 100%; height: ' + (T.layer === 'tall' ? 170 : 110) + 'px' };
+      var curH = selObj.hinge || T.hinge;
+      vals.hasDoors = ['base', 'sink', 'corner', 'upper', 'tall'].indexOf(T.kind) >= 0 && T.hinge !== 'none';
+      vals.hingeBtns = [['L', 'Levo'], ['R', 'Desno'], ['LR', '2 krila'], ['none', 'Bez']].map(function (h) {
+        return { text: h[1], sel: curH === h[0] ? 'true' : 'false', pick: function () { updEl(selObj.id, { hinge: h[0] }); }, style: 'height: 36px' };
+      });
+      vals.selInst = obs.filter(function (o) { return OBS[o.type].point && o.wall === selObj.wall && o.side === selObj.side && o.t >= selObj.t && o.t <= selObj.t + selObj.w; }).map(function (o) {
+        var O = OBS[o.type]; return { text: O.name + ' iza elementa · h ' + self.fmt(o.h), dot: 'width: 12px; height: 12px; border-radius: 50%; flex: none; background: ' + O.bg };
+      });
+    }
+    if (selIsObs) {
+      var O2 = OBS[selObj.type];
+      vals.selTitle = selObj.label || O2.name; vals.obsOnWall = !O2.free; vals.obsHasW = !O2.point; vals.obsHLabel = O2.hLabel;
+      vals.obsHasD = !!(O2.free || O2.wallBox || selObj.type === 'radiator'); vals.obsNamed = !!O2.named; vals.obsCeil = !!(O2.wallBox || O2.free);
+      vals.fObD = field('od', selObj.d || O2.d || 0); vals.fObName = selObj.label || O2.name;
+      var aD = function (n) { updObs(selObj.id, { d: clamp(n, 20, 3000) }); };
+      vals.eObD = editFn('od'); vals.cObD = commitFn('od', aD); vals.kObD = keyFn('od', aD);
+      vals.eObName = function (ev) { var v = ev.target.value; self.setState({ obs: self.state.obs.map(function (o) { return o.id === selObj.id ? Object.assign({}, o, { label: v }) : o; }) }); };
+      vals.obsToCeil = function () { updObs(selObj.id, { h: 2600 }); };
+      var offO = O2.free ? 0 : self.wallInfo(wallById[selObj.wall]).offA;
+      vals.fObT = field('ot', (selObj.t || 0) - offO); vals.fObW = field('ow', selObj.w || 0); vals.fObH = field('oh', selObj.h || 0);
+      var aT = function (n) { updObs(selObj.id, { t: Math.max(offO, n + offO) }); }, aW = function (n) { updObs(selObj.id, { w: clamp(n, 50, 4000) }); }, aH = function (n) { updObs(selObj.id, { h: clamp(n, 0, 3000) }); };
+      vals.eObT = editFn('ot'); vals.cObT = commitFn('ot', aT); vals.kObT = keyFn('ot', aT);
+      vals.eObW = editFn('ow'); vals.cObW = commitFn('ow', aW); vals.kObW = keyFn('ow', aW);
+      vals.eObH = editFn('oh'); vals.cObH = commitFn('oh', aH); vals.kObH = keyFn('oh', aH);
+    }
+    // hint bar
+    var hintTitle, hintText, hintBg = '#F3F1EC', hintFg = '#1C1B19';
+    if (s.mode === 'wall') { hintTitle = 'Crtanje zidova'; hintText = s.draft ? 'Klikni sledeći ugao. Klik na prvi ugao zatvara prostoriju; dupli ili desni klik prekida.' : 'Klikni prvi ugao prostorije.'; hintBg = '#E2EFE6'; hintFg = '#1D4632'; }
+    else if (s.armed) { hintTitle = 'Postavljanje: ' + (s.armed.isObs ? OBS[s.armed.key].name : TYPES[s.armed.key].name); hintText = s.armMsg || 'Klikni na zid (ili u prostor za stub, kanal, ostalo).'; hintBg = '#E2EFE6'; hintFg = '#1D4632'; }
+    else { hintTitle = 'Izaberi i pomeri'; hintText = 'Prevuci element iz biblioteke na zid. Postojeće elemente pomeraj prevlačenjem.'; }
+    var hasHover = false, hoverTitle = '', hoverLines = [], hoverStyle = '';
+    var hv = s.hover;
+    if (this.helpOn() && hv && s.cursor && !this.drag && !this.pan && !s.ghost) {
+      var HN = { L: 'levo', R: 'desno', LR: '2 krila', none: 'bez vrata' };
+      if (hv.kind === 'el') {
+        var he = els.find(function (e) { return e.id === hv.id; });
+        if (he) {
+          var hT = TYPES[he.type], hwi = self.wallInfo(wallById[he.wall]);
+          hoverTitle = labels[he.id] + ' · ' + hT.name.replace(/ \d+$/, '');
+          hoverLines = [
+            'Širina ' + self.fmt(he.w) + ' · dubina ' + self.fmt(hT.d) + ' ' + s.unit,
+            (hT.layer === 'up' ? 'Gornji element' : hT.layer === 'tall' ? 'Visoki element' : 'Donji element') + ' · otvaranje: ' + (HN[he.hinge || hT.hinge] || '—'),
+            (wallById[he.wall].name || 'Zid') + ', ' + self.fmt(he.t - hwi.offA) + '–' + self.fmt(he.t - hwi.offA + he.w) + ' od početka'
+          ];
+          var hins = obs.filter(function (o) { return OBS[o.type].point && o.wall === he.wall && o.side === he.side && o.t >= he.t && o.t <= he.t + he.w; }).map(function (o) { return OBS[o.type].name; });
+          if (hins.length) hoverLines.push('Iza: ' + hins.join(', ') + ' (izrez u leđima)');
+          if (bad[he.id]) hoverLines.push('Upozorenje: vidi Proveru dole levo');
+          hoverLines.push('Prevuci da pomeriš · desni klik za opcije');
+        }
+      } else if (hv.kind === 'wall' && wallById[hv.id]) {
+        var hw2 = wallById[hv.id], hwi2 = self.wallInfo(hw2);
+        hoverTitle = hw2.name || 'Zid';
+        hoverLines = ['Unutrašnja dužina ' + self.fmt(hwi2.inner) + ' · debljina ' + self.fmt(hw2.th) + ' ' + s.unit, 'Elemenata na zidu: ' + els.filter(function (e) { return e.wall === hw2.id; }).length, 'Klik za izmenu dužine · desni klik za opcije'];
+      } else if (hv.kind === 'obs') {
+        var ho2 = obs.find(function (o) { return o.id === hv.id; });
+        if (ho2) {
+          var O3 = OBS[ho2.type]; hoverTitle = O3.name;
+          if (O3.point) hoverLines = ['Visina od poda ' + self.fmt(ho2.h) + ' ' + s.unit, 'Element ispred dobija izrez u leđima'];
+          else if (O3.free || O3.wallBox) { hoverTitle = ho2.label || O3.name; hoverLines = [self.fmt(ho2.w) + ' × ' + self.fmt(ho2.d || O3.d) + ' ' + s.unit + ', visina ' + self.fmt(ho2.h) + (ho2.h >= 2600 ? ' (do plafona)' : ''), 'Elementi ne smeju da ga preklapaju']; }
+          else hoverLines = ['Širina ' + self.fmt(ho2.w) + ' · ' + O3.hLabel.toLowerCase() + ' ' + self.fmt(ho2.h) + ' ' + s.unit];
+          hoverLines.push('Prevuci da pomeriš');
+        }
+      }
+      if (hoverTitle) {
+        hasHover = true;
+        var fx = s.cursor.x > X0 + WW * 0.6, fy = s.cursor.y > Y0 + WH * 0.6;
+        hoverStyle = 'position: absolute; left: ' + pX(s.cursor.x) + '; top: ' + pY(s.cursor.y) + '; transform: translate(' + (fx ? 'calc(-100% - 14px)' : '14px') + ', ' + (fy ? 'calc(-100% - 14px)' : '14px') + '); background: #1F2B24; color: #FFFFFF; border-radius: 6px; padding: 8px 10px; font-family: \'IBM Plex Sans\', sans-serif; pointer-events: none; z-index: 40; max-width: 260px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 2px';
+        hoverLines = hoverLines.map(function (t) { return { t: t }; });
+      }
+    }
+    var sw = function (css) { return 'flex: none; width: 30px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font: 700 10px \'IBM Plex Mono\', monospace; ' + css; };
+    var legend = [
+      { sw: sw('background: #1F2B24'), t: '', text: 'Zid (kota = unutrašnja mera)' },
+      { sw: sw('background: #EADBC4; border: 1.2px solid #1C1B19'), t: '', text: 'Donji element' },
+      { sw: sw('background: #C9DAF2; border: 1.2px solid #1C1B19'), t: '', text: 'Sudopera' },
+      { sw: sw('background: #3A3936; border: 1.2px solid #1C1B19'), t: '', text: 'Rerna' },
+      { sw: sw('background: #D6BE98; border: 1.2px solid #1C1B19'), t: '', text: 'Visoki element' },
+      { sw: sw('background: rgba(46,107,78,0.10); border: 1.5px dashed #2E6B4E'), t: '', text: 'Gornji element (iznad donjih)' },
+      { sw: sw('background: #E0CCAD; border: 1.2px solid #1C1B19'), t: '', text: 'Filer' },
+      { sw: sw('background: #F6D5D3; border: 2px solid #C0262D'), t: '', text: 'Problem — vidi Proveru' },
+      { sw: sw('border-top: 1.5px solid #1C1B19; height: 0; transform: rotate(-35deg)'), t: '', text: 'Otvoreno krilo, počinje od šarki' },
+      { sw: sw('background: #DCE7F7; border: 1.5px solid #1C1B19'), t: '', text: 'Prozor u zidu' },
+      { sw: sw('background: repeating-linear-gradient(45deg, #CFC8BB 0 4px, #EDE9E1 4px 8px); border: 1.5px solid #1C1B19'), t: '', text: 'Stub ili kanal' },
+      { sw: sw('background: repeating-linear-gradient(135deg, #B8AFA0 0 4px, #E4DED2 4px 8px); border: 1.5px solid #1C1B19'), t: '', text: 'Dimnjak (uz zid)' },
+      { sw: sw('background: #F3F1EC; border: 1.5px dashed #1C1B19'), t: '', text: 'Ostalo — prepreka sa nazivom' },
+      { sw: sw('background: #1E50C8; color: #FFFFFF; border-radius: 50%; width: 20px; height: 20px'), t: 'V', text: 'Voda · O odvod · S struja · G gas' },
+      { sw: sw('background: #A15C00; color: #FFFFFF; border-radius: 50%; width: 20px; height: 20px'), t: 'T', text: 'Trofazna 400 V (rerna, ploča)' }
+    ];
+    if (s.planView === 'real') legend = [
+      { sw: sw('background: #4A4743'), t: '', text: 'Zid (puna debljina)' },
+      { sw: sw('background: #EFE9DF; border: 1px solid #D3CABA'), t: '', text: 'Pod' },
+      { sw: sw('background: #E9E3D7; border: 1.2px solid #D3CABA'), t: '', text: 'Radna ploča (donji elementi)' },
+      { sw: sw('background: #B98E5F; border: 1.2px solid #8E6A43'), t: '', text: 'Visoki element (dekor fronte)' },
+      { sw: sw('background: #C9CED3; border: 1.2px solid #8E959C'), t: '', text: 'Sudopera i ceđaljka' },
+      { sw: sw('background: #1E1F21'), t: '', text: 'Ploča za kuvanje' },
+      { sw: sw('border: 1.2px dashed #6B4A33'), t: '', text: 'Gornji element (iznad radne ploče)' },
+      { sw: sw('border-top: 1.5px solid #6B4A33; height: 0; transform: rotate(-35deg)'), t: '', text: 'Vrata i luk otvaranja' },
+      { sw: sw('background: #FFFFFF; border: 1.5px solid #4A4743; border-left: 0; border-right: 0'), t: '', text: 'Prozor u zidu' },
+      { sw: sw('background: #FFFFFF; border: 1px solid #1C1B19'), t: '↔', text: 'Prolaz (Kote) · narandžasto ispod 1000' },
+      { sw: sw('background: #1E50C8; color: #FFFFFF; border-radius: 50%; width: 20px; height: 20px'), t: 'V', text: 'Voda · O odvod · S struja · G gas' }
+    ];
+    var low = els.filter(function (e) { return TYPES[e.type].layer === 'low'; });
+    var on = 'background: #1F2B24; color: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.05)';
+    var off = '';
+    var tOn = '';
+    var uOn = 'font: 500 13px/1 \'IBM Plex Sans\', sans-serif; height: 100%; padding: 0 12px; border: 0; border-radius: 6px; background: #8CC5A2; color: #1C1B19; box-shadow: 0 1px 2px rgba(0,0,0,0.2)';
+    var uOff = 'font: 500 13px/1 \'IBM Plex Sans\', sans-serif; height: 100%; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #D8D3C9';
+    var cm = s.unit === 'cm';
+    return Object.assign({
+      hasHover: hasHover, hoverTitle: hoverTitle, hoverLines: hoverLines, hoverStyle: hoverStyle, legend: legend,
+      wallBoxes: wallBoxes, obsBoxes: obsBoxes, elBoxes: elBoxes, marks: marks, dims: dims, verts: verts,
+      hasGhost: hasGhost, ghostStyle: ghostStyle, ghostLabel: ghostLabel,
+      hasPreview: hasPreview, previewStyle: previewStyle, previewLabelStyle: previewLabelStyle, previewLabel: previewLabel,
+      isEmpty: s.walls.length === 0 && s.mode !== 'wall',
+      drafting: s.mode === 'wall' && !!s.draft,
+      planStyle: 'position: absolute; inset: 0; background-color: #FAF8F4; overflow: hidden; touch-action: none; user-select: none; cursor: ' + (s.mode === 'wall' || s.armed ? 'crosshair' : (this.pan ? 'grabbing' : 'grab')),
+      gridVB: X0 + ' ' + Y0 + ' ' + WW + ' ' + WH, gridSW: String(WW / 900),
+      rp: rp, rt: rt, tileSW: String(WW / (PW || 900)),
+      viewTeh: s.planView === 'teh' ? 'true' : 'false', viewReal: s.planView === 'real' ? 'true' : 'false',
+      setTeh: function () { try { window.localStorage.setItem('kroj.plan2d', 'teh'); } catch (x) {} self.setState({ planView: 'teh' }); },
+      setReal: function () { try { window.localStorage.setItem('kroj.plan2d', 'real'); } catch (x) {} self.setState({ planView: 'real' }); },
+      kotePressed: s.kote ? 'true' : 'false', toggleKote: function () { self.setState({ kote: !self.state.kote }); },
+      zoomText: Math.round(4800 / WW * 100) + '%',
+      zoomIn: function () { self.zoomBy(1 / 1.25); }, zoomOut: function () { self.zoomBy(1.25); }, zoomFit: function () { self.fit(); },
+      planDown: function (e) { self.touchShell(e); if (e.button === 0) self.lpStart(e, 'empty', null); self.panStart(e); },
+      planWheel: function (e) { var p = self.world(e); if (!p) return; if (self.state.menu) self.setState({ menu: null }); self.zoomBy(e.deltaY > 0 ? 1.15 : 1 / 1.15, p); },
+      libGroups: libGroups, libEmpty: libGroups.length === 0,
+      selIsNone: !selIsWall && !selIsEl && !selIsObs, selIsWall: selIsWall, selIsEl: selIsEl, selIsObs: selIsObs,
+      stats: [
+        { label: 'Zidova', value: String(s.walls.length) },
+        { label: 'Donjih', value: String(low.length) },
+        { label: 'Gornjih', value: String(els.filter(function (e) { return TYPES[e.type].layer === 'up'; }).length) },
+        { label: 'Radna ploča', value: self.fmt(low.reduce(function (a, e) { return a + e.w; }, 0)) }
+      ],
+      warnings: (warnings.length ? warnings : ['Sve je u redu.']).map(function (t, i) { var tg = warnT[i]; return { text: t, pick: function () { if (tg) self.setState({ sel: tg, pop: null, edit: {}, inspOpen: true, menu: null }); }, cls: 'ui-alert ' + (warnings.length ? 'ui-warn' : 'ui-okay'), style: 'cursor: ' + (tg ? 'pointer' : 'default') }; }),
+      warnCount: String(warnings.length),
+      countText: s.walls.length + ' zidova · ' + els.length + ' elemenata · ' + obs.length + ' prepreka/instalacija',
+      cursorText: s.cursor ? 'X ' + self.fmt(s.cursor.x) + ' · Y ' + self.fmt(s.cursor.y) + ' ' + s.unit : '',
+      hintTitle: hintTitle, hintText: hintText, hintBg: hintBg, hintFg: hintFg,
+      unit: s.unit, snap: s.snap, ortho: s.ortho, showUp: s.showUp,
+      selPressed: s.mode === 'select' ? 'true' : 'false', wallPressed: s.mode === 'wall' ? 'true' : 'false',
+      selStyle: s.mode === 'select' ? on : off, wallStyle: s.mode === 'wall' ? on : off,
+      mmStyle: cm ? uOff : uOn, cmStyle: cm ? uOn : uOff, mmPressed: cm ? 'false' : 'true', cmPressed: cm ? 'true' : 'false',
+      setMm: function () { try { window.localStorage.setItem('kroj.unit', 'mm'); } catch (x) {} self.setState({ unit: 'mm', edit: {} }); }, setCm: function () { try { window.localStorage.setItem('kroj.unit', 'cm'); } catch (x) {} self.setState({ unit: 'cm', edit: {} }); },
+      noUndo: this.hist.length === 0,
+      modeSelect: function () { self.setState({ mode: 'select', draft: null, armed: null }); },
+      modeWall: function () { self.setState({ mode: 'wall', armed: null, sel: null, draft: null }); },
+      toggleSnap: function () { self.setState({ snap: !self.state.snap }); },
+      toggleOrtho: function () { self.setState({ ortho: !self.state.ortho }); },
+      toggleUp: function () { self.setState({ showUp: !self.state.showUp }); },
+      undo: function () { self.undo(); },
+      clearAll: function () { self.commit({ pop: null, menu: null, walls: [], els: [], obs: [], sel: null, draft: null, armed: null, mode: 'wall', view: { x: -1000, y: -1000, w: 8000 } }); },
+      loadExample: function () { var ex = example(); self.commit({ pop: null, menu: null, walls: ex.walls, els: ex.els, obs: ex.obs, sel: null, draft: null, armed: null, mode: 'select', view: { x: -700, y: -700, w: 4800 } }); },
+      finishWall: function () { self.setState({ draft: null, chainStart: null }); },
+      deleteSel: function () { self.deleteSel(); },
+      duplicateSel: function () { self.duplicateSel(); },
+      flipSel: function () { self.flipSel(); },
+      planClick: function (e) { self.planClick(e); },
+      planDbl: function () { if (self.state.mode === 'wall') self.setState({ draft: null, chainStart: null }); else if (self.state.sel) self.setState({ inspOpen: true }); },
+      planMove: function (e) { self.planMove(e); },
+      planUp: function () { self.lpCancel(); self.endDrag(); },
+      planLeave: function () { if (!self.drag) self.setState({ cursor: null, ghost: self.state.armed ? null : self.state.ghost }); },
+      planDragOver: function (e) { e.preventDefault(); self.dragOver(e); },
+      planDragLeave: function () { self.setState({ ghost: null }); },
+      planDrop: function (e) { e.preventDefault(); self.drop(e); }
+    }, this.floatVals({ els: els, obs: obs, labels: labels, wallById: wallById, selWall: selWall, selObj: selObj, selIsWall: selIsWall, selIsEl: selIsEl, selIsObs: selIsObs, updEl: updEl, updObs: updObs, warnings: warnings, on: on, off: off, tOn: tOn }), vals);
+  }
+  orthoPt(from, p) {
+    var q = { x: this.snapV(p.x), y: this.snapV(p.y) };
+    if (this.state.ortho && from) { if (Math.abs(q.x - from.x) >= Math.abs(q.y - from.y)) q.y = from.y; else q.x = from.x; }
+    return q;
+  }
+  planClick(e) {
+    if (this.justDragged && Date.now() - this.justDragged < 400) { this.justDragged = 0; return; }
+    this.justDragged = 0;
+    var s = this.state, p = this.world(e); if (!p) return;
+    if (s.mode === 'wall') {
+      var allPts = [];
+      s.walls.forEach(function (w) { allPts.push(w.a, w.b); });
+      var near = function (q) { var best = null; allPts.forEach(function (v) { var d = Math.hypot(v.x - q.x, v.y - q.y); if (d < 200 && (!best || d < best.d)) best = { v: v, d: d }; }); return best ? { x: best.v.x, y: best.v.y } : null; };
+      if (!s.draft) { var st = near(p) || { x: this.snapV(p.x), y: this.snapV(p.y) }; this.setState({ draft: st, chainStart: st }); return; }
+      var q = this.orthoPt(s.draft, p);
+      if (s.chainStart && Math.hypot(p.x - s.chainStart.x, p.y - s.chainStart.y) < 200) q = { x: s.chainStart.x, y: s.chainStart.y };
+      else { var nv = near(q); if (nv) q = nv; }
+      if (Math.hypot(q.x - s.draft.x, q.y - s.draft.y) < 100) return;
+      var names = 'ABCDEFGHIJKLMNOP', nm = 'Zid ' + names[s.walls.length % names.length];
+      var wall = { id: this.nextId('w'), a: { x: s.draft.x, y: s.draft.y }, b: q, th: 120, name: nm };
+      var closed = s.chainStart && q.x === s.chainStart.x && q.y === s.chainStart.y;
+      this.commit({ walls: s.walls.concat([wall]), draft: closed ? null : q, chainStart: closed ? null : s.chainStart });
+      return;
+    }
+    if (s.armed) { this.placeArmed(s.armed, p); return; }
+    if (s.sel) this.setState({ sel: null, edit: {} });
+  }
+  placeArmed(spec, p) {
+    if (spec.isObs) {
+      var o = this.placeObs(spec.key, p); if (!o) { this.setState({ ghost: { p: p, msg: 'Klikni bliže zidu' } }); return; }
+      o.id = this.nextId('o');
+      this.commit({ obs: this.state.obs.concat([o]), sel: { kind: 'obs', id: o.id }, armed: null, ghost: null, edit: {} });
+    } else {
+      var pl = this.placeEl(spec.key, p, null); if (!pl) { this.setState({ ghost: { p: p, msg: 'Klikni bliže zidu' } }); return; }
+      var el = Object.assign({ id: this.nextId('e'), type: spec.key }, pl); this.lastWall = pl.wall;
+      this.commit({ els: this.state.els.concat([el]), sel: { kind: 'el', id: el.id }, armed: null, armMsg: '', ghost: null, edit: {} });
+    }
+  }
+  planMove(e) {
+    if (this.lp && Math.hypot(e.clientX - this.lp.x, e.clientY - this.lp.y) > 10) this.lpCancel();
+    if (this.pan) {
+      var pn = this.pan, dx = e.clientX - pn.cx, dy = e.clientY - pn.cy;
+      if (!pn.moved && Math.hypot(dx, dy) < 4) return;
+      if (!pn.moved) { pn.moved = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} }
+      var k = pn.v.w / pn.rw;
+      this.setState({ view: { x: pn.v.x - dx * k, y: pn.v.y - dy * k, w: pn.v.w } });
+      return;
+    }
+    var s = this.state, p = this.world(e); if (!p) return;
+    if (this.drag) {
+      var dg = this.drag;
+      if (!dg.moved && Math.hypot(p.x - dg.start.x, p.y - dg.start.y) > 40) { dg.moved = true; this.push(); this.lpCancel(); try { dg.host.setPointerCapture(dg.pid); } catch (x) {} }
+      if (!dg.moved) return;
+      if (dg.kind === 'el') {
+        var el = s.els.find(function (x) { return x.id === dg.id; }); if (!el) return;
+        var pl = this.placeEl(el.type, { x: p.x - dg.off.x, y: p.y - dg.off.y }, el.id, el.w);
+        if (pl) this.setState({ els: s.els.map(function (x) { return x.id === el.id ? Object.assign({}, x, pl) : x; }), cursor: p, histLen: this.hist.length });
+      } else {
+        var ob = s.obs.find(function (x) { return x.id === dg.id; }); if (!ob) return;
+        var np;
+        if (OBS[ob.type].free) np = { x: this.snapV(p.x - dg.off.x), y: this.snapV(p.y - dg.off.y) };
+        else { np = this.placeObs(ob.type, p); if (np) { delete np.type; np.w = ob.w; np.h = ob.h; np.d = ob.d; } }
+        if (np) this.setState({ obs: s.obs.map(function (x) { return x.id === ob.id ? Object.assign({}, x, np) : x; }), cursor: p, histLen: this.hist.length });
+      }
+      return;
+    }
+    if (s.armed) {
+      if (s.armed.isObs) this.setState({ cursor: p, ghost: null });
+      else { var g = this.placeEl(s.armed.key, p, null); this.setState({ cursor: p, ghost: g ? { type: s.armed.key, el: g } : { p: p } }); }
+      return;
+    }
+    this.setState({ cursor: p });
+  }
+  startDrag(e, kind, id) {
+    var p = this.world(e); if (!p) return;
+    var off = { x: 0, y: 0 };
+    if (kind === 'el') {
+      var el = this.state.els.find(function (x) { return x.id === id; }), w = this.state.walls.find(function (x) { return x.id === el.wall; }), g = geom(w);
+      var cx = g.ax + g.ux * (el.t + el.w / 2), cy = g.ay + g.uy * (el.t + el.w / 2);
+      off = { x: p.x - cx, y: p.y - cy };
+    } else {
+      var ob = this.state.obs.find(function (x) { return x.id === id; });
+      if (OBS[ob.type].free) off = { x: p.x - (ob.x + ob.w / 2) + ob.w / 2, y: p.y - (ob.y + ob.d / 2) + ob.d / 2 };
+    }
+    this.drag = { kind: kind, id: id, start: p, off: off, moved: false, host: e.currentTarget.closest('[data-plan]'), pid: e.pointerId };
+    this.setState({ sel: { kind: kind, id: id }, edit: {} });
+  }
+  endDrag() {
+    this.lpCancel();
+    if (this.drag) { var mv = this.drag.moved; if (mv) this.justDragged = Date.now(); this.drag = null; if (mv) { if (this.forceUpdate) this.forceUpdate(); else this.setState({}); } }
+    if (this.pan) { if (this.pan.moved) this.justDragged = Date.now(); this.pan = null; this.forceUpdate ? this.forceUpdate() : this.setState({}); }
+  }
+  dragOver(e) {
+    var dt = this.dragType; if (!dt) return;
+    var p = this.world(e); if (!p) return;
+    if (dt.isObs) { this.setState({ ghost: { p: p, msg: OBS[dt.key].name + ' — pusti' } }); return; }
+    var g = this.placeEl(dt.key, p, null);
+    var gh = g ? { type: dt.key, el: g } : { p: p };
+    var cur = this.state.ghost;
+    if (cur && cur.el && g && cur.el.wall === g.wall && cur.el.t === g.t && cur.el.side === g.side) return;
+    this.setState({ ghost: gh });
+  }
+  drop(e) {
+    var dt = this.dragType; var p = this.world(e);
+    if (!dt) { var key = ''; try { key = e.dataTransfer.getData('text/plain'); } catch (x) {} if (TYPES[key]) dt = { key: key, isObs: false }; else if (OBS[key]) dt = { key: key, isObs: true }; }
+    this.dragType = null;
+    if (!dt || !p) { this.setState({ ghost: null }); return; }
+    this.placeArmed(dt, p);
+    if (this.state.ghost) this.setState({ ghost: null });
+  }
+  deleteSel() {
+    var s = this.state, sl = s.sel; if (!sl) return;
+    if (sl.kind === 'wall') this.commit({ walls: s.walls.filter(function (w) { return w.id !== sl.id; }), els: s.els.filter(function (e) { return e.wall !== sl.id; }), obs: s.obs.filter(function (o) { return o.wall !== sl.id; }), sel: null });
+    if (sl.kind === 'el') this.commit({ els: s.els.filter(function (e) { return e.id !== sl.id; }), sel: null });
+    if (sl.kind === 'obs') this.commit({ obs: s.obs.filter(function (o) { return o.id !== sl.id; }), sel: null });
+  }
+  duplicateSel() {
+    var s = this.state, sl = s.sel; if (!sl || sl.kind !== 'el') return;
+    var el = s.els.find(function (e) { return e.id === sl.id; }), w = s.walls.find(function (x) { return x.id === el.wall; }), wi = this.wallInfo(w), L = wi.g.L - wi.offB;
+    var t = el.t + el.w; if (t + el.w > L) t = Math.max(wi.offA, el.t - el.w);
+    var c = Object.assign({}, el, { id: this.nextId('e'), t: t });
+    this.commit({ els: s.els.concat([c]), sel: { kind: 'el', id: c.id } });
+  }
+  // ---------- plutajući UI: traka akcija, meni na desni klik, popoveri, tastatura
+  floatVals(c) {
+    var self = this, s = this.state, sel = s.sel;
+    var I = {
+      hinge: 'M3 14V2M3 14l9-7', flip: 'M8 2v12M5 5L2 8l3 3M11 5l3 3-3 3', dup: 'M5.5 5.5h8v8h-8zM2.5 10.5v-8h8',
+      ruler: 'M2.5 10.5l8-8 3 3-8 8zM5 8l1.5 1.5M7 6l1.5 1.5M9 4l1.5 1.5', cab: 'M3 2h10v12H3zM3 6.5h10M8 6.5V14',
+      more: 'M3 8h.01M8 8h.01M13 8h.01', trash: 'M2.5 4.5h11M6.5 4.5V2.5h3v2M4 4.5l.8 9.5h6.4l.8-9.5', wallv: 'M2 3h12v10H2zM5.5 13V9.5h3V13',
+      ceil: 'M2 2.5h12M8 14V5M5 8l3-3 3 3', wall: 'M2 13V3h12', fit: 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4', undo: 'M5.5 3.5l-3 3 3 3M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7',
+      eye: 'M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8zM8 6.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z', leg: 'M2 4h1.5M6 4h8M2 8h1.5M6 8h8M2 12h1.5M6 12h8', plus: 'M8 3v10M3 8h10'
+    };
+    var selIs = c.selIsWall || c.selIsEl || c.selIsObs;
+    var dragging = (this.drag && this.drag.moved) || (this.pan && this.pan.moved);
+    var T = c.selIsEl ? TYPES[c.selObj.type] : null, O = c.selIsObs ? OBS[c.selObj.type] : null;
+    var hasDoors = !!(T && ['base', 'sink', 'corner', 'upper', 'tall'].indexOf(T.kind) >= 0 && T.hinge !== 'none');
+    var curH = T ? (c.selObj.hinge || T.hinge) : 'none';
+    var HL = { L: 'levo', R: 'desno', LR: '2 krila', none: 'bez vrata' }, HS = { L: 'L', R: 'D', LR: '2', none: '–' }, CYC = { L: 'R', R: 'LR', LR: 'none', none: 'L' };
+    var title = c.selIsWall ? (c.selWall.name || 'Zid') + ' · ' + this.fmt(this.wallInfo(c.selWall).inner) : c.selIsEl ? c.labels[c.selObj.id] + ' · ' + T.name.replace(/ \d+$/, '') + ' ' + this.fmt(c.selObj.w) : c.selIsObs ? (c.selObj.label || O.name) : '';
+    var openInsp = function () { self.setState({ inspOpen: !self.state.inspOpen || !self.state.sel ? true : false, menu: null }); };
+    // ---- traka akcija iznad izabranog
+    var barBtns = [], b = function (tip, d, act, o) { o = o || {}; barBtns.push({ isBtn: !o.href, isLink: !!o.href, isSep: false, href: o.href || '', tip: tip, d: d, act: act || function () {}, text: o.text || '', style: (o.text ? 'width: auto; padding: 0 9px 0 7px; ' : '') + (o.active ? 'background: #3D3A35; ' : '') + (o.danger ? 'color: #FF9B85; ' : '') }); };
+    var sep = function () { barBtns.push({ isSep: true, isBtn: false, isLink: false, d: '', tip: '', style: '', text: '', href: '' }); };
+    var moreBtn = function (ev) { var r = ev.currentTarget.getBoundingClientRect(); self.openMenuAt(ev.currentTarget.closest('[data-plan]'), r.left, r.bottom + 4, sel.kind, sel.id); };
+    if (c.selIsEl) {
+      if (hasDoors) b('Otvaranje: ' + HL[curH] + ' — klik menja', I.hinge, function () { c.updEl(c.selObj.id, { hinge: CYC[curH] || 'L' }); }, { text: HS[curH] });
+      b('Druga strana zida (F)', I.flip, function () { self.flipSel(); });
+      b('Dupliraj pored (Ctrl+D)', I.dup, function () { self.duplicateSel(); });
+      sep();
+      b('Mere i vrsta (Enter)', I.ruler, openInsp, { active: s.inspOpen });
+      b('Konstrukcija i krojna lista', I.cab, null, { href: 'Element.dc.html' });
+      b('Još opcija', I.more, moreBtn);
+      sep();
+      b('Obriši (Del)', I.trash, function () { self.deleteSel(); }, { danger: true });
+    } else if (c.selIsWall) {
+      b('Dužina i debljina (Enter)', I.ruler, openInsp, { active: s.inspOpen });
+      b('Pogled na zid i instalacije', I.wallv, null, { href: 'Zid.dc.html' });
+      b('Još opcija', I.more, moreBtn);
+      sep();
+      b('Obriši zid i sve na njemu (Del)', I.trash, function () { self.deleteSel(); }, { danger: true });
+    } else if (c.selIsObs) {
+      b('Mere i položaj (Enter)', I.ruler, openInsp, { active: s.inspOpen });
+      if (O.wallBox || O.free) b('Do plafona (2600)', I.ceil, function () { c.updObs(c.selObj.id, { h: 2600 }); }, { active: c.selObj.h >= 2600 });
+      b('Još opcija', I.more, moreBtn);
+      sep();
+      b('Obriši (Del)', I.trash, function () { self.deleteSel(); }, { danger: true });
+    }
+    var hasBar = !!selIs && s.mode === 'select' && !s.armed && !s.menu && !dragging, barStyle = '';
+    if (hasBar) {
+      var bb = null, o = c.selObj;
+      if (c.selIsEl) bb = this.elAABB(o);
+      else if (c.selIsWall) { var gw = geom(c.selWall); bb = { x0: Math.min(c.selWall.a.x, c.selWall.b.x), x1: Math.max(c.selWall.a.x, c.selWall.b.x), y0: Math.min(c.selWall.a.y, c.selWall.b.y) - gw.th / 2, y1: Math.max(c.selWall.a.y, c.selWall.b.y) + gw.th / 2 }; }
+      else if (O.free) bb = { x0: o.x, x1: o.x + o.w, y0: o.y, y1: o.y + o.d };
+      else if (O.point) { var g0 = geom(c.wallById[o.wall]), off = g0.th / 2 + 90, px = g0.ax + g0.ux * o.t + g0.nx * o.side * off, py = g0.ay + g0.uy * o.t + g0.ny * o.side * off; bb = { x0: px - 120, x1: px + 120, y0: py - 120, y1: py + 120 }; }
+      else bb = this.obsAABB(o);
+      if (!bb) hasBar = false;
+      else {
+        var cxp = clamp(((bb.x0 + bb.x1) / 2 - X0) / WW * 100, 14, 86), topP = (bb.y0 - Y0) / WH * 100, botP = (bb.y1 - Y0) / WH * 100;
+        var below = topP < 11;
+        if (below && botP > 88) { below = false; topP = 11; }
+        barStyle = 'position: absolute; left: ' + cxp.toFixed(2) + '%; top: ' + (below ? clamp(botP, 0, 90) : clamp(topP, 9, 100)).toFixed(2) + '%; transform: translate(-50%, ' + (below ? '10px' : 'calc(-100% - 10px)') + '); z-index: 35; display: flex; align-items: center; gap: 2px; padding: 4px; background: #1F2B24; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); white-space: nowrap; cursor: default';
+      }
+    }
+    // ---- meni na desni klik
+    var m = s.menu, menuItems = [], menuTitle = '', menuStyle = '', hasMenu = false;
+    var item = function (text, d, act, o) { o = o || {}; menuItems.push({ isBtn: !o.href, isLink: !!o.href, isSep: false, isSeg: false, segs: [], href: o.href || '', text: text, d: d, kbd: o.kbd || '', disabled: !!o.disabled, act: function () { if (act) act(); self.setState({ menu: null }); }, style: o.danger ? 'color: #A3261F' : '' }); };
+    var msep = function () { menuItems.push({ isSep: true, isBtn: false, isLink: false, isSeg: false, segs: [], text: '', d: '', kbd: '', href: '', style: '', disabled: false }); };
+    if (m) {
+      var mEl = m.kind === 'el' ? c.els.find(function (e) { return e.id === m.id; }) : null;
+      var mOb = m.kind === 'obs' ? c.obs.find(function (x) { return x.id === m.id; }) : null;
+      var mW = m.kind === 'wall' ? c.wallById[m.id] : null;
+      if (mEl) {
+        var mT = TYPES[mEl.type], mH = mEl.hinge || mT.hinge;
+        menuTitle = c.labels[mEl.id] + ' · ' + mT.name.replace(/ \d+$/, '') + ' ' + this.fmt(mEl.w);
+        if (['base', 'sink', 'corner', 'upper', 'tall'].indexOf(mT.kind) >= 0 && mT.hinge !== 'none') menuItems.push({ isSeg: true, isBtn: false, isLink: false, isSep: false, text: 'Otvaranje (gledano spreda)', d: '', kbd: '', href: '', style: '', disabled: false, segs: [['L', 'Levo'], ['R', 'Desno'], ['LR', '2 krila'], ['none', 'Bez']].map(function (h) { var on = mH === h[0]; return { text: h[1], sel: on ? 'true' : 'false', pick: function () { c.updEl(mEl.id, { hinge: h[0] }); }, style: '' }; }) });
+        if (['open', 'filler'].indexOf(mT.kind) < 0) { var mO2 = mEl.open || s.opening; menuItems.push({ isSeg: true, isBtn: false, isLink: false, isSep: false, text: 'Ručke' + (mEl.open ? '' : ' (kao projekat)'), d: '', kbd: '', href: '', style: '', disabled: false, segs: OPENINGS.map(function (o) { var on = mO2 === o[0]; return { text: OPEN_SHORT[o[0]], sel: on ? 'true' : 'false', pick: function () { c.updEl(mEl.id, { open: o[0] === s.opening ? undefined : o[0] }); }, style: '' }; }) }); }
+        item('Mere i vrsta', I.ruler, function () { self.setState({ inspOpen: true }); }, { kbd: 'Enter' });
+        item('Dupliraj pored', I.dup, function () { self.duplicateSel(); }, { kbd: 'Ctrl+D' });
+        item('Druga strana zida', I.flip, function () { self.flipSel(); }, { kbd: 'F' });
+        item('Konstrukcija i krojna lista', I.cab, null, { href: 'Element.dc.html' });
+        msep();
+        item('Obriši element', I.trash, function () { self.deleteSel(); }, { kbd: 'Del', danger: true });
+      } else if (mW) {
+        menuTitle = (mW.name || 'Zid') + ' · ' + this.fmt(this.wallInfo(mW).inner);
+        item('Dužina i debljina', I.ruler, function () { self.setState({ inspOpen: true }); }, { kbd: 'Enter' });
+        item('Pogled na zid i instalacije', I.wallv, null, { href: 'Zid.dc.html' });
+        item('Nastavi zid od ovog ugla', I.wall, function () { var p = mW.b; self.setState({ mode: 'wall', sel: null, armed: null, draft: { x: p.x, y: p.y }, chainStart: { x: p.x, y: p.y } }); }, { kbd: 'W' });
+        msep();
+        item('Obriši zid i sve na njemu', I.trash, function () { self.deleteSel(); }, { kbd: 'Del', danger: true });
+      } else if (mOb) {
+        var mO = OBS[mOb.type];
+        menuTitle = mOb.label || mO.name;
+        item(mO.point ? 'Visina od poda' : 'Mere i položaj', I.ruler, function () { self.setState({ inspOpen: true }); }, { kbd: 'Enter' });
+        if (mO.wallBox || mO.free) item('Do plafona (2600)', I.ceil, function () { c.updObs(mOb.id, { h: 2600 }); });
+        if (!mO.point) item('Pogled na zid i instalacije', I.wallv, null, { href: 'Zid.dc.html' });
+        msep();
+        item('Obriši', I.trash, function () { self.deleteSel(); }, { kbd: 'Del', danger: true });
+      } else if (m.kind === 'empty') {
+        menuTitle = 'Prostor';
+        item('Crtaj zid odavde', I.wall, function () { var q = { x: self.snapV(m.p.x), y: self.snapV(m.p.y) }; self.setState({ mode: 'wall', sel: null, armed: null, draft: q, chainStart: q }); }, { kbd: 'W' });
+        item('Uklopi prikaz', I.fit, function () { self.fit(); });
+        item('Poništi', I.undo, function () { self.undo(); }, { kbd: 'Ctrl+Z', disabled: this.hist.length === 0 });
+        msep();
+        item(s.showUp ? 'Sakrij gornje elemente' : 'Prikaži gornje elemente', I.eye, function () { self.setState({ showUp: !self.state.showUp }); });
+        item('Legenda plana', I.leg, function () { self.setState({ pop: 'leg' }); });
+      }
+      if (menuItems.length) {
+        hasMenu = true;
+        var H = 34 + menuItems.reduce(function (a, x) { return a + (x.isSep ? 9 : x.isSeg ? 64 : 36); }, 0), MW = 256;
+        var left = m.x + MW > m.w - 6 ? Math.max(6, m.x - MW) : m.x, top = m.y + H > m.h - 6 ? Math.max(6, m.y - H) : m.y;
+        menuStyle = 'position: absolute; left: ' + Math.round(left) + 'px; top: ' + Math.round(top) + 'px; z-index: 50; width: ' + MW + 'px; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); padding: 4px; display: flex; flex-direction: column; box-sizing: border-box; cursor: default; font-family: \'IBM Plex Sans\', sans-serif';
+      }
+    }
+    var nW = c.warnings.length, tw = this.targetWall();
+    var tabSt = function (on) { return ''; };
+    var tg = function (key) { return function () { self.setState({ pop: self.state.pop === key ? null : key, menu: null }); }; };
+    return {
+      hasBar: hasBar, barStyle: barStyle, barLabel: title, barBtns: barBtns,
+      hasMenu: hasMenu, menuStyle: menuStyle, menuTitle: menuTitle, menuItems: menuItems,
+      stopEv: function (e) { e.stopPropagation(); }, stopCtx: function (e) { e.preventDefault(); e.stopPropagation(); },
+      planCtx: function (e) { e.preventDefault(); var st = self.state; if (st.mode !== 'select' || st.armed) { self.ctxCancel(); return; } self.openMenuAt(e.currentTarget, e.clientX, e.clientY, 'empty', null); },
+      planKey: function (e) { self.planKey(e); },
+      shellDown: function (e) { self.shellDown(e); },
+      showInsp: !!selIs && s.inspOpen && s.mode === 'select',
+      inspKind: c.selIsWall ? 'Izabrano · zid' : c.selIsEl ? 'Izabrano · ' + (T.layer === 'up' ? 'gornji element' : T.layer === 'tall' ? 'visoki element' : 'donji element') : c.selIsObs ? 'Izabrano · ' + (O.point ? 'instalacija' : 'prepreka') : '',
+      closeInsp: function () { self.setState({ inspOpen: false }); },
+      libOpen: s.libOpen, libClosed: !s.libOpen, toggleLib: function () { self.setState({ libOpen: !self.state.libOpen }); },
+      legOpen: s.pop === 'leg', legPressed: s.pop === 'leg' ? 'true' : 'false', legStyle: s.pop === 'leg' ? c.tOn : '', toggleLegend: tg('leg'),
+      projOpen: s.pop === 'proj', projPressed: s.pop === 'proj' ? 'true' : 'false', toggleProj: tg('proj'),
+      projStyle: 'height: 46px; padding: 0 14px 0 12px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px -1px rgba(0,0,0,0.08); ' + (s.pop === 'proj' ? 'background: #F3F1EC' : ''),
+      miStyle: '', fitAndClose: function () { self.fit(); self.setState({ pop: null }); },
+      chkOpen: s.pop === 'chk', chkPressed: s.pop === 'chk' ? 'true' : 'false', toggleChk: tg('chk'),
+      chkText: nW ? nW + (nW === 1 ? ' upozorenje' : nW < 5 ? ' upozorenja' : ' upozorenja') : 'Sve je u redu',
+      chkGlyph: nW ? '!' : '✓',
+      chkDot: 'width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 12px \'IBM Plex Sans\', sans-serif; color: #FFFFFF; background: ' + (nW ? '#B4440E' : '#2F7A3E'),
+      chkStyle: 'height: 46px; padding: 0 14px 0 10px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px -1px rgba(0,0,0,0.08); ' + (nW ? 'border-color: #F0B08C; background: #FBE3D3; color: #7C2D0A' : 'color: #1F5A2A'),
+      hasHint: s.mode === 'wall' || !!s.armed,
+      cancelText: s.mode === 'wall' ? 'Gotovo' : 'Otkaži',
+      cancelMode: function () { self.setState({ mode: 'select', armed: null, draft: null, chainStart: null, ghost: null }); },
+      showKeys: this.helpOn() && s.mode === 'select' && !s.armed,
+      ibOff: '',
+      snapPressed: s.snap ? 'true' : 'false', snapStyle: s.snap ? c.tOn : '',
+      orthoPressed: s.ortho ? 'true' : 'false', orthoStyle: s.ortho ? c.tOn : '',
+      upPressed: s.showUp ? 'true' : 'false', upStyle: s.showUp ? c.tOn : '', koteStyle: s.kote ? c.tOn : '',
+      tabElOn: s.libTab === 'el', tabObOn: s.libTab !== 'el', tabElSel: s.libTab === 'el' ? 'true' : 'false', tabObSel: s.libTab !== 'el' ? 'true' : 'false',
+      tabElStyle: tabSt(s.libTab === 'el'), tabObStyle: tabSt(s.libTab !== 'el'),
+      tabEl: function () { self.setState({ libTab: 'el', armed: null }); }, tabOb: function () { self.setState({ libTab: 'obs', armed: null }); },
+      libQ: s.libQ, setLibQ: function (ev) { self.setState({ libQ: ev.target.value }); },
+      openOpts: OPENINGS.map(function (o) { return { v: o[0], t: o[1], sel: s.opening === o[0] }; }),
+      setOpening: function (ev) { self.setState({ opening: ev.target.value }); },
+      libHint: tw ? 'Klik dodaje element na ' + (tw.name || 'izabrani zid') + ' na prvo slobodno mesto. Prevuci za tačno mesto i stranu zida.' : 'Izaberi zid (klik na plan) pa klikni element — doda se na prvo slobodno mesto. Ili prevuci na zid.'
+    };
+  }
+  targetWall() {
+    var s = this.state, wid = null;
+    if (s.sel && s.sel.kind === 'wall') wid = s.sel.id;
+    else if (s.sel && (s.sel.kind === 'el' || s.sel.kind === 'obs')) { var o = (s.sel.kind === 'el' ? s.els : s.obs).find(function (x) { return x.id === s.sel.id; }); if (o && o.wall) wid = o.wall; }
+    if (!wid) wid = this.lastWall;
+    return wid ? s.walls.find(function (w) { return w.id === wid; }) || null : null;
+  }
+  quickAdd(key) {
+    var s = this.state, T = TYPES[key], wall = this.targetWall();
+    if (!wall) { this.setState({ armed: { key: key, isObs: false }, armMsg: 'Klikni na zid na koji ide ' + T.name.toLowerCase() + '.', mode: 'select', draft: null }); return; }
+    var wi = this.wallInfo(wall), lo = wi.offA, hi = wi.g.L - wi.offB, w = T.w;
+    var same = s.els.filter(function (e) { return e.wall === wall.id && layersMeet(T.layer, TYPES[e.type].layer); });
+    var side = same.length ? same[0].side : 1;
+    var iv = same.filter(function (e) { return e.side === side; }).map(function (e) { return [e.t, e.t + e.w]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var t = lo;
+    for (var i = 0; i < iv.length; i++) { if (t + w <= iv[i][0] + 0.5) break; t = Math.max(t, iv[i][1]); }
+    if (t + w > hi + 0.5) { this.setState({ armed: { key: key, isObs: false }, armMsg: 'Na zidu ' + (wall.name || '') + ' nema ' + w + ' mm slobodno — klikni na drugi zid ili smanji susedni element.', mode: 'select', draft: null }); return; }
+    var el = { id: this.nextId('e'), type: key, wall: wall.id, t: t, side: side, w: w };
+    this.lastWall = wall.id;
+    this.commit({ els: s.els.concat([el]), sel: { kind: 'el', id: el.id }, armed: null, armMsg: '', ghost: null, edit: {}, menu: null });
+  }
+  openMenuAt(host, cx, cy, kind, id) {
+    if (!host) return;
+    this.lpCancel();
+    var r = host.getBoundingClientRect();
+    this.syncView();
+    var p = { x: X0 + (cx - r.left) / r.width * WW, y: Y0 + (cy - r.top) / r.height * WH };
+    var patch = { menu: { kind: kind, id: id, x: cx - r.left, y: cy - r.top, w: r.width, h: r.height, p: p }, hover: null, pop: null };
+    if (kind !== 'empty') { patch.sel = { kind: kind, id: id }; patch.edit = {}; }
+    this.setState(patch);
+  }
+  ctxCancel() {
+    var s = this.state;
+    if (s.mode === 'wall' && s.draft) this.setState({ draft: null, chainStart: null });
+    else this.setState({ mode: 'select', armed: null, draft: null, chainStart: null, ghost: null });
+  }
+  lpStart(e, kind, id) {
+    if (e.pointerType !== 'touch' || this.state.mode !== 'select' || this.state.armed) return;
+    var host = e.currentTarget.closest ? e.currentTarget.closest('[data-plan]') : null, self = this, cx = e.clientX, cy = e.clientY;
+    this.lpCancel();
+    this.lp = { x: cx, y: cy, tm: setTimeout(function () { self.lp = null; self.drag = null; self.pan = null; self.justDragged = Date.now(); self.openMenuAt(host, cx, cy, kind, id); }, 550) };
+  }
+  lpCancel() { if (this.lp) { clearTimeout(this.lp.tm); this.lp = null; } }
+  touchShell(e) {
+    var s = this.state;
+    if (s.menu || s.pop) this.setState({ menu: null, pop: null });
+    var k = e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[data-kbd]') : null;
+    if (k && k.focus) { try { k.focus({ preventScroll: true }); } catch (x) {} }
+  }
+  shellDown(e) {
+    var t = e.target, s = this.state, patch = null;
+    if (!t || !t.closest || t.closest('[data-menu]')) return;
+    if (s.menu) patch = { menu: null };
+    if (s.pop && !t.closest('[data-pop="' + s.pop + '"]')) patch = Object.assign(patch || {}, { pop: null });
+    if (patch) this.setState(patch);
+    if (!t.closest('input, textarea, select, button, a, [data-pop]')) { try { e.currentTarget.focus({ preventScroll: true }); } catch (x) {} }
+  }
+  undo() {
+    var h = this.hist.pop(); if (!h) return;
+    var o = JSON.parse(h);
+    this.setState({ walls: o.walls, els: o.els, obs: o.obs, sel: null, edit: {}, menu: null, histLen: this.hist.length });
+  }
+  flipSel() {
+    var s = this.state, sl = s.sel; if (!sl || sl.kind !== 'el') return;
+    this.commit({ els: s.els.map(function (e) { return e.id === sl.id ? Object.assign({}, e, { side: -e.side }) : e; }) });
+  }
+  nudge(dx, dy, step) {
+    var s = this.state, sl = s.sel; if (!sl) return;
+    var self = this;
+    var along = function (o, wid, w) {
+      var wl = s.walls.find(function (x) { return x.id === wid; }); if (!wl) return null;
+      var wi = self.wallInfo(wl), dot = dx * wi.g.ux + dy * wi.g.uy;
+      if (Math.abs(dot) < 0.5) return null;
+      return clamp(o.t + (dot > 0 ? step : -step), wi.offA, Math.max(wi.offA, wi.g.L - wi.offB - (w || 0)));
+    };
+    if (sl.kind === 'el') {
+      var el = s.els.find(function (e) { return e.id === sl.id; }); if (!el) return;
+      var t = along(el, el.wall, el.w); if (t === null || t === el.t) return;
+      this.commit({ els: s.els.map(function (e) { return e.id === el.id ? Object.assign({}, e, { t: t }) : e; }) });
+    } else if (sl.kind === 'obs') {
+      var ob = s.obs.find(function (o) { return o.id === sl.id; }); if (!ob) return;
+      var patch;
+      if (OBS[ob.type].free) patch = { x: ob.x + dx * step, y: ob.y + dy * step };
+      else { var t2 = along(ob, ob.wall, ob.w); if (t2 === null || t2 === ob.t) return; patch = { t: t2 }; }
+      this.commit({ obs: s.obs.map(function (o) { return o.id === ob.id ? Object.assign({}, o, patch) : o; }) });
+    }
+  }
+  planKey(e) {
+    var t = e.target, tg = t && t.tagName ? t.tagName.toLowerCase() : '';
+    if (tg === 'input' || tg === 'textarea' || tg === 'select') return;
+    var k = e.key, mod = e.ctrlKey || e.metaKey, s = this.state, done = true;
+    if (k === 'Escape') {
+      if (s.menu || s.pop) this.setState({ menu: null, pop: null });
+      else if (s.mode === 'wall' && s.draft) this.setState({ draft: null, chainStart: null });
+      else if (s.mode === 'wall' || s.armed) this.setState({ mode: 'select', armed: null, draft: null, chainStart: null, ghost: null });
+      else if (s.sel) this.setState({ sel: null, edit: {} });
+    } else if (mod && (k === 'z' || k === 'Z')) this.undo();
+    else if (mod && (k === 'd' || k === 'D')) this.duplicateSel();
+    else if (mod) done = false;
+    else if (k === 'Delete' || k === 'Backspace') { if (s.sel) this.setState({ menu: null }), this.deleteSel(); }
+    else if (k === 'f' || k === 'F') this.flipSel();
+    else if (k === 'v' || k === 'V') this.setState({ mode: 'select', draft: null, armed: null });
+    else if (k === 'w' || k === 'W') this.setState({ mode: 'wall', armed: null, sel: null, draft: null, menu: null });
+    else if (k === 'Enter') { if (s.sel) this.setState({ inspOpen: true }); else done = false; }
+    else if (k === 'ArrowLeft') this.nudge(-1, 0, e.shiftKey ? 50 : 10);
+    else if (k === 'ArrowRight') this.nudge(1, 0, e.shiftKey ? 50 : 10);
+    else if (k === 'ArrowUp') this.nudge(0, -1, e.shiftKey ? 50 : 10);
+    else if (k === 'ArrowDown') this.nudge(0, 1, e.shiftKey ? 50 : 10);
+    else done = false;
+    if (done && e.preventDefault) e.preventDefault();
+  }
+  unitVals() {
+    var self = this, cm = false;
+    if (this.state && this.state.unit) cm = this.state.unit === 'cm';
+    else { try { cm = window.localStorage.getItem('kroj.unit') === 'cm'; } catch (x) {} }
+    var setU = function (u) { try { window.localStorage.setItem('kroj.unit', u); } catch (x) {} if (self.state && self.state.unit !== undefined) self.setState({ unit: u, edit: {} }); else if (self.forceUpdate) self.forceUpdate(); else self.setState({}); };
+    var uOn = 'font: 500 13px/1 \'IBM Plex Sans\', sans-serif; height: 100%; padding: 0 12px; border: 0; border-radius: 6px; background: #8CC5A2; color: #1C1B19; box-shadow: 0 1px 2px rgba(0,0,0,0.2); cursor: pointer';
+    var uOff = 'font: 500 13px/1 \'IBM Plex Sans\', sans-serif; height: 100%; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #D8D3C9; cursor: pointer';
+    return { mmStyle: cm ? uOff : uOn, cmStyle: cm ? uOn : uOff, mmPressed: cm ? 'false' : 'true', cmPressed: cm ? 'true' : 'false', setMm: function () { setU('mm'); }, setCm: function () { setU('cm'); } };
+  }
+  helpOn() {
+    if (this._help === undefined) { var h = null; try { h = window.localStorage.getItem('kroj.help'); } catch (x) {} this._help = h !== 'off'; }
+    return this._help;
+  }
+  renderVals() {
+    var self = this, on = this.helpOn();
+    var base = 'font: 500 14px/1 \'IBM Plex Sans\', sans-serif; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 6px; cursor: pointer; box-sizing: border-box; ';
+    var v0 = this.renderVals0(), st = this.state;
+    var mkSel = function (key, opts, pick) {
+      opts = opts || []; var isOpen = st.pop === key, cur = opts.filter(function (o) { return o.sel; })[0] || opts[0] || { t: '' };
+      var r = st.selRect || { left: 0, top: 0, bottom: 0, width: 200 }, n = Math.min(opts.length, 8) * 32 + 10, up = r.bottom + n + 8 > window.innerHeight;
+      return { open: isOpen ? 'true' : 'false', isOpen: isOpen, label: cur.t,
+        box: 'left: ' + r.left + 'px; width: ' + r.width + 'px; ' + (up ? 'top: ' + Math.max(8, r.top - n - 4) + 'px' : 'top: ' + (r.bottom + 4) + 'px'),
+        toggle: function (e) { var b = e.currentTarget.getBoundingClientRect(); self.setState({ pop: isOpen ? null : key, menu: null, selRect: { left: b.left, top: b.top, bottom: b.bottom, width: b.width } }); },
+        key: function (e) { if (e.key === 'Escape' && isOpen) { e.stopPropagation(); self.setState({ pop: null }); } },
+        opts: opts.map(function (o) { return { t: o.t, sel: o.sel ? 'true' : 'false', on: !!o.sel, pick: function () { self.setState({ pop: null }); pick({ target: { value: o.v } }); } }; }) };
+    };
+    v0.openSel = mkSel('sOpen', v0.openOpts, v0.setOpening || function () {});
+    v0.typeSel = mkSel('sType', v0.typeOpts, v0.pickType || function () {});
+    v0.elOpenSel = mkSel('sElOpen', v0.elOpenOpts, v0.pickElOpen || function () {});
+    return Object.assign(v0, {
+      helpClass: on ? 'k-helpon' : 'k-helpoff', hasHelp: on, helpPressed: on ? 'true' : 'false',
+      helpStyle: base + (on ? 'border: 1px solid #8CC5A2; background: #8CC5A2; color: #1C1B19; box-shadow: 0 1px 2px rgba(0,0,0,0.2)' : 'border: 1px solid #3E5045; background: #26352C; color: #F3F1EC'),
+      toggleHelp: function () { self._help = !self.helpOn(); try { window.localStorage.setItem('kroj.help', self._help ? 'on' : 'off'); } catch (x) {} if (self.forceUpdate) self.forceUpdate(); else self.setState({}); }
+    });
+  }
+}
+</script>
+<script>window.DC_PROPS = {};</script>
+<script src="dc-lite.js"></script>
+</body>
+</html>
