@@ -83,3 +83,15 @@ Kote (both views, toggle in the toolbar, default on):
   **Kote** icon toggle. The view is remembered (`kroj.plan2d` today → user prefs on the server).
 - Legend: in Realni the legend lists the realistic symbols (wall, floor, worktop, tall in decor, sink, hob, upper,
   door, window, clearance, installation letters).
+
+### Revision 2026-12-01 08:30 — closer to the example (user: "nisi uzeo primer slike")
+These values replace the table above where they differ:
+- Paper around the room `#F6F3EC`, editor grid at 35 % in Realni; floor `#EEE8DE` with 600 mm tiles `#E3DBCD`.
+- Walls `#5A5652`. Soft shadows under everything standing on the floor (3 layers, 45 / 28 / 14 mm, 5–8 % brown-black).
+- Worktop `#F5F1EA` / outline `#D8CFC0` with a front edge line `#E2DACB`; stainless sink (`#C3C7CA` deck, bowls `#9DA3A8`); hob `#1C1D1F` with double rings.
+- Tall units wood `#B8874F` / `#8A6034`, lighter inset panel, grain; front shows the appliance: black panel with knobs for oven / oven + microwave, grey panel for the fridge, otherwise a handle line. Labels **dark** caps on the wood (e.g. "VISOKI / OSTAVA" + "V1"), not white.
+- Door leaf = wooden board 40 mm `#B8874F`, opened 90°, dashed arc; window frame lines in wood.
+- Kote in Realni: **filled arrowheads** (not ticks), lengths written for customers — under 1 m in cm ("60 cm"), from 1 m in metres ("1,10 m"); under each chain value the **name of the unit** in small caps (UGAONI, SUDOPERA, MSP, FIOKE, RERNA, DONJI, VISOKI; VRATA / PROZOR on walls without units); the overall row reads "ZID A · 3,20 m". Tehnički keeps ticks and the mm / cm setting.
+- Clearances: line broken around the value (no box), arrowheads at both ends; orange box only when too narrow.
+- Legend strip at the bottom centre in Realni (VISOKI · RADNA PLOČA · SUDOPERA · PLOČA · GORNJI · PROLAZ).
+- "Uklopi" leaves 950 mm around the room when Kote is on (room for two dimension rows).
