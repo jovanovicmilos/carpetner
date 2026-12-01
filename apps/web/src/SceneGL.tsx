@@ -617,8 +617,10 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
     return { mesh, n, c };
   }), [geoms, parts]);
 
+  // One unit without its room (Konfigurator, Element, library card): no shadows or AO — they look odd on a lone unit (user 2026-12-01).
+  const solo = !layers.walls && project.elements.length <= 1;
   return (
-    <Canvas className="absolute inset-0 touch-none" shadows={!!real && !LOW} gl={{ preserveDrawingBuffer: true, antialias: true, alpha: still?.bg === null, toneMapping: THREE.NeutralToneMapping }} dpr={[1, 1.5]} frameloop="demand" /* draws only when something changes (user 2026-12-01: "3D da bude normalan"); retina at 1.5× */
+    <Canvas className="absolute inset-0 touch-none" shadows={!!real && !LOW && !solo} gl={{ preserveDrawingBuffer: true, antialias: true, alpha: still?.bg === null, toneMapping: THREE.NeutralToneMapping }} dpr={[1, 1.5]} frameloop="demand" /* draws only when something changes (user 2026-12-01: "3D da bude normalan"); retina at 1.5× */
       camera={{ fov: real || still ? 35 : 40, near: 0.05, far: 200 }} onPointerMissed={() => { onSel(null); onPart?.(null); setWallSel(null); setTopSel(null); }}>
       {still?.bg !== null && <color attach="background" args={[still?.bg ?? (night ? '#2B2A30' : real ? '#F4F2EE' : '#E9E6DF')]} />}
       {real ? <>
@@ -630,9 +632,9 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
         {/* A photographed studio (Poly Haven, CC0) lights and reflects in everything: soft light from all sides, like the
             visualisation renders joiners show; the sun above adds the shadows. */}
         <Environment files={HDRI} environmentIntensity={night ? 0.15 : 0.35} />
-        {!LOW && <SoftShadows size={22} samples={12} focus={0.4} />}
+        {!LOW && !solo && <SoftShadows size={22} samples={12} focus={0.4} />}
         {night && <Leds project={project} />}
-        {!LOW && <ContactShadows position={[bounds.getCenter(new THREE.Vector3()).x, 0.001, bounds.getCenter(new THREE.Vector3()).z]} scale={10} opacity={0.35} blur={2.5} far={1.2} />}
+        {!LOW && !solo && <ContactShadows position={[bounds.getCenter(new THREE.Vector3()).x, 0.001, bounds.getCenter(new THREE.Vector3()).z]} scale={10} opacity={0.35} blur={2.5} far={1.2} />}
       </> : <>
         <ambientLight intensity={1.6} />
         <directionalLight position={[4, 8, 6]} intensity={1.6} />
@@ -718,7 +720,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
           </div>
         </Html>
       )}
-      {real && !LOW && <EffectComposer multisampling={4}>
+      {real && !LOW && !solo && <EffectComposer multisampling={4}>
         <N8AO aoRadius={0.35} intensity={2.2} distanceFalloff={0.6} quality="medium" />
         {/* Veče: the LED strips glow (only what is brighter than white blooms). */}
         <Bloom luminanceThreshold={1} mipmapBlur intensity={night ? 0.8 : 0} />
