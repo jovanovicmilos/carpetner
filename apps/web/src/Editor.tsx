@@ -2,7 +2,7 @@
 // move them along or across walls, edit properties, see checks. Every change goes through the engine model.
 import {
   asRows, hoodFit, firstFreeOffset, fitUnderCeiling, heightToCeiling, frontRows, verticalRange, type OpeningKind,
-  autoLayout, snapToSegments, stackAbove, DEFAULT_ELEMENT_MATERIALS, hasHingedDoors, elementBox, fromDataModel, hingePatch, obstacleBox, type DataModelProject, DEFAULT_MATERIALS, DEFAULT_RULES, generateParts, hingeOf, labelPrefix, layerOf, layoutIssues,
+  autoLayout, snapToSegments, stackAbove, stackOnto, stackTarget, DEFAULT_ELEMENT_MATERIALS, hasHingedDoors, elementBox, fromDataModel, hingePatch, obstacleBox, type DataModelProject, DEFAULT_MATERIALS, DEFAULT_RULES, generateParts, hingeOf, labelPrefix, layerOf, layoutIssues,
   makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
   wallGeoms, wallPoint, worktops, wallFit, fitPlaces, fitMaterials, type Element, type ElementKind, type Installation, type Obstacle, type Opening, type Placement,
   type Hinge, type Point, type Project, type Room, type Unit,
@@ -434,7 +434,9 @@ function EditorScreen() {
       const { placement } = elementPlacement(item, p);
       if (!placement) { setNotice('Klikni bliže zidu.'); return; }
       const id = nextId(project!.elements.map(e => e.id), labelPrefix(item.kind));
-      const el = { ...newElement(item, placement.wallId, placement.offset, id), side: placement.side };
+      const at = { ...newElement(item, placement.wallId, placement.offset, id), side: placement.side };
+      // a wall unit dropped where a wall unit already hangs goes on top of it, cut to the ceiling (engine stackOnto)
+      const under = stackTarget(project!, at), el = (under && stackOnto(project!, under, at)) || at;
       change(pr => ({ ...pr, elements: [...pr.elements, el] }));
       lastWall.current = placement.wallId;
       setSel({ kind: 'el', id });

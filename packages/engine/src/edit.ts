@@ -164,10 +164,30 @@ export function fitUnderCeiling(p: Project, e: Element): Partial<Element> | null
  * Null when `lower` is not a wall unit, its wall is missing, or less than 200 mm is left under the ceiling.
  */
 export function stackAbove(p: Project, lower: Element, id: string): Element | null {
+  const { front: _f, interior: _i, blindWidth: _b, hinge: _h, overrides: _o, confirmedAt: _c, catalogKey: _k, name: _n, note: _t, on: _on, ...rest } = lower;
+  return stackOnto(p, lower, { ...rest, id, label: id, shelves: 0, doors: 1, front: [{ type: 'lift', height: null }] });
+}
+
+/**
+ * Puts wall unit `e` on top of wall unit `lower` (user 2026-12-01: "kad dodam viseći gde već postoji viseći … smanji ga da se
+ * uklopi do plafona"): bottom on its top, height up to the ceiling / slope, width at most the lower's and within it. Null when
+ * either is not a wall unit or less than 200 mm is left.
+ */
+export function stackOnto(p: Project, lower: Element, e: Element): Element | null {
   const c = ceilingOver(p, lower), top = verticalRange(lower)[1];
-  if (lower.kind !== 'wall' || c === null || c - top < 200) return null;
-  const { front: _f, interior: _i, blindWidth: _b, hinge: _h, overrides: _o, confirmedAt: _c, catalogKey: _k, name: _n, note: _t, ...rest } = lower;
-  return { ...rest, id, label: id, on: lower.id, elevation: top, height: c - top, shelves: 0, doors: 1, front: [{ type: 'lift', height: null }] };
+  if (lower.kind !== 'wall' || e.kind !== 'wall' || c === null || c - top < 200) return null;
+  const width = Math.min(e.width, lower.width), offset = Math.max(lower.offset, Math.min(lower.offset + lower.width - width, e.offset));
+  return { ...e, wallId: lower.wallId, ...(lower.side ? { side: lower.side } : {}), on: lower.id, offset, width, elevation: top, height: c - top };
+}
+
+/** The wall unit a wall unit placed at `e` would stand on: the highest wall unit on the same wall and side overlapping it along the wall. */
+export function stackTarget(p: Project, e: Element): Element | undefined {
+  if (e.kind !== 'wall') return undefined;
+  const geoms = wallGeoms(p.room);
+  if (!geoms[e.wallId]) return undefined;
+  const side = sideOf(geoms, e);
+  return p.elements.filter(o => o.id !== e.id && o.kind === 'wall' && o.wallId === e.wallId && sideOf(geoms, o) === side && o.offset < e.offset + e.width && e.offset < o.offset + o.width)
+    .sort((a, b) => verticalRange(b)[1] - verticalRange(a)[1])[0];
 }
 
 /**

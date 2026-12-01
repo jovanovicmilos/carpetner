@@ -116,3 +116,18 @@ test('element iznad: a wall unit gets a second one on top up to the ceiling (kla
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'test-results/stack-3d.png' });
 });
+
+test('a wall unit dropped from the library where a wall unit hangs goes on top of it, cut to the ceiling', async ({ page }) => {
+  await open(page, '/projekat');
+  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click();
+  await page.waitForTimeout(500);
+  const g3 = (await page.locator('svg text', { hasText: /^G3/ }).first().boundingBox())!;
+  const plan = page.locator('svg').filter({ has: page.locator('text', { hasText: /^G3/ }) }).first(), box = (await plan.boundingBox())!;
+  const card = page.getByText('Gornji 1 krilo', { exact: true }).first();
+  await card.scrollIntoViewIfNeeded();
+  await card.dragTo(plan, { targetPosition: { x: g3.x + g3.width / 2 - box.x, y: g3.y + g3.height + 6 - box.y } });
+  const bar = page.getByRole('toolbar', { name: 'Akcije za izabrano' });
+  await expect(bar).toContainText('G5');
+  await expect(page.getByText(/Stoji na G3 \(od njegovog vrha do plafona\)/)).toBeVisible();
+  await expect(page.getByText('Sve je u redu')).toBeVisible(); // stacked, not "G3 i G5 se preklapaju"
+});
