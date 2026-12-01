@@ -1011,7 +1011,7 @@ function EditorScreen() {
               </div>
               {pop === 'leg' && <Legend real={real} onClose={() => setPop(null)} />}
               {real && (
-                <div aria-label="Legenda plana" className="pointer-events-none absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-lg border bg-white/95 px-3.5 py-1.5 text-[11.5px] font-medium tracking-[0.04em] whitespace-nowrap text-[#3D3A35]">
+                <div aria-label="Legenda plana" className="pointer-events-none absolute bottom-2 left-1/2 z-20 box-border flex h-[46px] -translate-x-1/2 items-center gap-3 rounded-lg border bg-white/95 px-3.5 shadow-md text-[11.5px] font-medium tracking-[0.04em] whitespace-nowrap text-[#3D3A35]">
                   {REAL_STRIP.map(([st, t]) => <span key={t} className="inline-flex items-center gap-1.5">{st ? <span style={st} /> : <b>←→</b>}{t}</span>)}
                 </div>
               )}
@@ -1121,10 +1121,11 @@ function EditorScreen() {
                   </PopoverContent>
                 </Popover>
               </div>
+              {/* cursor position and the shortcut line top-right under "Projekat" (user 2026-12-01: the bottom row is the legend's) */}
               {(cursor || (help && mode === 'select' && !armed)) && (
-                <div aria-hidden="true" className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex max-w-[calc(100%-560px)] -translate-x-1/2 items-center gap-3.5 overflow-hidden rounded-md bg-[rgba(250,248,244,0.92)] px-2.5 py-1 text-[12px] whitespace-nowrap text-muted-foreground">
-                  <span className="font-mono">{cursor ? `X ${fmt(cursor.x, unit)} · Y ${fmt(cursor.y, unit)} ${unit}` : ''}</span>
-                  {help && mode === 'select' && !armed && <span>Desni klik: opcije · Del: obriši · Ctrl+Z: poništi · Esc: otkaži</span>}
+                <div aria-hidden="true" className="pointer-events-none absolute top-[52px] right-2 z-20 flex flex-col items-end gap-1 text-[12px] whitespace-nowrap text-muted-foreground">
+                  {cursor && <span className="rounded-md bg-[rgba(250,248,244,0.92)] px-2.5 py-1 font-mono">{`X ${fmt(cursor.x, unit)} · Y ${fmt(cursor.y, unit)} ${unit}`}</span>}
+                  {help && mode === 'select' && !armed && <span className="rounded-md bg-[rgba(250,248,244,0.92)] px-2.5 py-1">Desni klik: opcije · Del: obriši · Ctrl+Z: poništi · Esc: otkaži</span>}
                 </div>
               )}
               <div className="absolute right-2 bottom-2 z-30 flex items-center gap-1 rounded-lg border bg-white p-1 shadow-md" role="group" aria-label="Zum">
