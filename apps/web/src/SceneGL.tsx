@@ -7,7 +7,7 @@
 // rounded 1.5 mm, wood relief from its picture (bump), worktop clear coat, LED bloom at night.
 // shortcut: no separate normal / roughness maps (the colour picture doubles as the bump).
 import { ContactShadows, Edges, Environment, Html, OrbitControls, SoftShadows } from '@react-three/drei';
-import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, invalidate, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO } from '@react-three/postprocessing';
 import { applianceSpots, ceilingOver, interiorSide, MAT_COLORS, sceneBoxes, verticalRange, sideOf, wallGeoms, wallPoint, worktops, type Box3, type Mat3, type Project, type Worktop } from 'engine';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -321,6 +321,7 @@ function Rig({ cam, camKey, box, target, far = 1 }: { cam: Cam; camKey: number; 
     camera.up.set(0, 1, 0);
     camera.lookAt(c);
     if (controls) { controls.target.copy(c); controls.update(); }
+    invalidate(); // frameloop "demand": draw the new camera
   }, [cam, camKey, camera, controls, far]);
   return null;
 }
@@ -451,6 +452,7 @@ function Motions({ explode, open, instant, parts, refs, focus }: {
     const e = ease(te.current), o = ease(to.current), key = `${e} ${o}`;
     if (key === last.current) return;
     last.current = key;
+    invalidate(); // still moving: ask for the next frame (frameloop "demand")
     if (focus && e !== followed.current) {
       const step = focus.d.clone().multiplyScalar(e - followed.current);
       camera.position.add(step); controls?.target.add(step); controls?.update();
@@ -469,7 +471,8 @@ function Motions({ explode, open, instant, parts, refs, focus }: {
       if (m.pull) g.position.addScaledVector(m.pull, o);
     });
   });
-  useEffect(() => { last.current = ''; }, [parts]); // new boards: place them on the next frame
+  useEffect(() => { last.current = ''; invalidate(); }, [parts]); // new boards: place them on the next frame
+  useEffect(() => { invalidate(); }, [explode, open]); // start the animation
   return null;
 }
 
@@ -596,7 +599,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
   useEffect(() => {
     if (!mats) return;
     let live = true;
-    applyLooks(mats, project, looks, () => live);
+    applyLooks(mats, project, looks, () => live).then(() => invalidate()); // textures arrived: draw them
     return () => { live = false; };
   }, [mats, looks, catalog, project]);
 
@@ -615,7 +618,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
   }), [geoms, parts]);
 
   return (
-    <Canvas className="absolute inset-0 touch-none" shadows={!!real && !LOW} gl={{ preserveDrawingBuffer: true, antialias: true, alpha: still?.bg === null, toneMapping: THREE.NeutralToneMapping }} dpr={LOW ? [1, 1.5] : [1, 2]}
+    <Canvas className="absolute inset-0 touch-none" shadows={!!real && !LOW} gl={{ preserveDrawingBuffer: true, antialias: true, alpha: still?.bg === null, toneMapping: THREE.NeutralToneMapping }} dpr={[1, 1.5]} frameloop="demand" /* draws only when something changes (user 2026-12-01: "3D da bude normalan"); retina at 1.5× */
       camera={{ fov: real || still ? 35 : 40, near: 0.05, far: 200 }} onPointerMissed={() => { onSel(null); onPart?.(null); setWallSel(null); setTopSel(null); }}>
       {still?.bg !== null && <color attach="background" args={[still?.bg ?? (night ? '#2B2A30' : real ? '#F4F2EE' : '#E9E6DF')]} />}
       {real ? <>
