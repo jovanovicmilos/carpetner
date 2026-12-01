@@ -77,7 +77,7 @@ test('projects live on the account: an old browser copy is sent and removed, the
   expect(await stored(page, 'kroj-projects')).toBeNull();
   await page.goto('/ponuda'); // a reload: nothing of the project in the browser, it comes from the account
   await expect(page.getByText('Kuhinja na nalogu').first()).toBeVisible({ timeout: 15_000 });
-  await expect(page).toHaveURL(/\/ponuda$/);
+  await expect(page).toHaveURL(/\/ponuda\?p=\w+$/); // the address names the project now
 });
 
 test('signed out, a project is this tab only: a reload starts again', async ({ page }) => {
@@ -126,4 +126,26 @@ test('guard (migration step 11): after a session of use nothing of ours stays in
     ...(await indexedDB.databases()).map(d => `idb:${d.name}`),
   ].filter(k => /kroj/i.test(k)));
   await expect.poll(ours, { timeout: 15_000 }).toEqual([]);
+});
+
+test('project screens carry the project id (?p=): a reload or a copied link opens that project, not the last one opened elsewhere', async ({ browser }) => {
+  const session = await workshopOwner();
+  const auth = { Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' };
+  const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id;
+  const post = (name: string) => { const data = { ...example(), id: `p-${name}`, name }; return fetch(`${API}/organizations/${org}/projects`, { method: 'POST', headers: auth, body: JSON.stringify({ data, name, customer: '' }) }).then(r => r.json()) as Promise<{ id: string }>; };
+  const a = await post('Kuhinja Prva'), b = await post('Kuhinja Druga');
+
+  const page = await browserWith(browser, session, {}, `/projekat?p=${a.id}`);
+  await expect(page.getByText('Kuhinja Prva').first()).toBeVisible({ timeout: 15_000 });
+  // Another tab opens B (the account's "last opened" is B now); this tab's reload still shows A.
+  const other = await page.context().newPage();
+  await other.goto(`/nacrti?p=${b.id}`);
+  await expect(other.getByText('Kuhinja Druga').first()).toBeVisible({ timeout: 15_000 });
+  await expect(other).toHaveURL(new RegExp(`/nacrti\\?p=${b.id}$`));
+  await page.reload();
+  await expect(page.getByText('Kuhinja Prva').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(new RegExp(`/projekat\\?p=${a.id}$`));
+  // In-app links keep the id on the address.
+  await page.getByRole('link', { name: /3D/ }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/3d\\?p=${a.id}$`));
 });

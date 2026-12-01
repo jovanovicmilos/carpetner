@@ -36,6 +36,11 @@ useProject.subscribe((s, prev) => { if (s.project && s.project !== prev.project)
 const open = useProject.getState().project;
 if (open && useProjects.getState().list[open.id]?.project !== open) store(open);
 
+/** Query parameter of project screens with the open project's server id (main.tsx ResumeTracker, sync.ts reopen). */
+export const PROJECT_PARAM = 'p';
+/** A screen that shows the open project (workshop steps and the customer's planner). */
+export const isProjectPath = (path: string) => resumeLabel(path) !== null || /^\/kupac\/(prostor|zid|prilagodjeni|izgled|pregled|posalji)\b/.test(path);
+
 /** Screen of a project route, as the resume button names it ("Elementi · D2"). Null = not a project screen. */
 export function resumeLabel(path: string): string | null {
   const [, a, b] = path.split('?')[0].split('/');

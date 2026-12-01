@@ -9,7 +9,7 @@
 import { merge3, type Project } from 'engine';
 import { create } from 'zustand';
 import { api, ApiError, loadWorkshops, useSession } from './session';
-import { LEGACY_PROJECTS, useProjects, type StoredProject } from './projects';
+import { LEGACY_PROJECTS, PROJECT_PARAM, useProjects, type StoredProject } from './projects';
 import { LEGACY_PROJECT, loadedProject, useProject } from './store';
 import { getPref, setPref } from './prefs';
 import { firstLoad } from './remote';
@@ -76,6 +76,10 @@ export const useProjectsReady = create<{ ready: boolean }>()(() => ({ ready: !us
 /** The open project's id, a preference (on the account through remote.ts): after a reload the same project opens again. */
 const OPEN = 'kroj.open';
 function reopen() {
+  // The address names the project (a reload of this tab, a copied link); else the last one opened on this account.
+  const fromUrl = new URLSearchParams(location.search).get(PROJECT_PARAM);
+  const linked = fromUrl ? Object.values(useProjects.getState().list).find(e => e.serverId === fromUrl) : undefined;
+  if (linked && useProject.getState().project?.id !== linked.project.id) return useProject.getState().setProject(loadedProject(linked.project));
   if (useProject.getState().project) return;
   const id = getPref(OPEN);
   const e = id ? useProjects.getState().list[id] : undefined;

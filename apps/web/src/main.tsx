@@ -1,7 +1,7 @@
 import { lazy, StrictMode, Suspense, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { Drawings } from './Drawings';
 import { Scene3D } from './Scene3D';
 import { Ponude } from './Ponude';
@@ -35,7 +35,8 @@ import { Posalji } from './Posalji';
 import { Pregled } from './Pregled';
 import { GalleryPage, KitchenPage, WorkshopsPage } from './Site';
 import { HomePage } from './SiteHome';
-import { saveResume } from './projects';
+import { isProjectPath, PROJECT_PARAM, saveResume, useProjects } from './projects';
+import { useProject } from './store';
 import { startSync, useProjectsReady } from './sync';
 import { startRemote } from './remote';
 import { restoreSession } from './session';
@@ -54,7 +55,16 @@ import './index.css'; // Tailwind v4 + shadcn theme (docs/UI_KOMPONENTE.md), the
 /** "Nastavi gde si stao": every project screen the user opens is remembered for the open project (projects.ts). */
 function ResumeTracker() {
   const { pathname, search } = useLocation();
-  useEffect(() => saveResume(pathname + search), [pathname, search]);
+  const navigate = useNavigate();
+  const id = useProject(s => s.project?.id);
+  const serverId = useProjects(s => (id ? s.list[id]?.serverId : undefined));
+  useEffect(() => {
+    const q = new URLSearchParams(search), shown = q.get(PROJECT_PARAM);
+    // Project screens carry the open project's server id (docs/BACKEND_MIGRATION.md step 4): a reload or a copied link opens it.
+    if (serverId && isProjectPath(pathname) && shown !== serverId) { q.set(PROJECT_PARAM, serverId); navigate({ pathname, search: `?${q}` }, { replace: true }); return; }
+    q.delete(PROJECT_PARAM);
+    saveResume(pathname + (q.size ? `?${q}` : ''));
+  }, [pathname, search, serverId, navigate]);
   return null;
 }
 
