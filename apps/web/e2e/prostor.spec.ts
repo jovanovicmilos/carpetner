@@ -92,6 +92,11 @@ test('element iznad: a wall unit gets a second one on top up to the ceiling (kla
   // the new unit: on top of G1, up to the ceiling, one lift-up front
   await expect(page.getByText('Sve je u redu')).toBeVisible(); // stacked is not "G1 i G5 se preklapaju"
   await expect(page.getByRole('group', { name: 'Strana otvaranja' })).toHaveCount(0); // a klapna has no Levo / Desno
+  // it stands on G1 (no "Od poda" of its own) and may be narrower than G1
+  await expect(page.getByText(/Stoji na G1/)).toBeVisible();
+  await expect(page.getByLabel('Od poda (donja ivica)')).toHaveCount(0);
+  await page.getByRole('radiogroup', { name: 'Brzi izbor širine' }).getByRole('radio', { name: '400' }).click();
+  await expect(page.getByText(/Stoji na G1.*0–400 od početka zida/)).toBeVisible();
   // its own unit: deeper than G1, it stands out in front (user: "da može da izađe 20 cm napred")
   const dub = page.getByLabel('Dubina (mm)');
   await dub.fill('520'); await dub.press('Enter');

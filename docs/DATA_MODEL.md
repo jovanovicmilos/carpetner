@@ -65,6 +65,7 @@ interface Element {
   width: Mm; height: Mm; depth: Mm; // korpus
   legs?: Mm;                       // donji/visoki: visina nogica = donja ivica korpusa od poda
   elevation?: Mm;                  // gornji: donja ivica od poda
+  on?: string;                     // element iznad: id gornjeg na kome stoji (followStacks drži dno na njegovom vrhu)
   shelves?: number;
   doors?: 0 | 1 | 2; hinge?: Hinge;
   drawerFronts?: Mm[];             // visine fronti fioka odozgo

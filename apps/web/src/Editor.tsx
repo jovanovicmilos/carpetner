@@ -1418,7 +1418,7 @@ function ElementPanel({ el, unit, inner, fit, toCeiling, installations, types, p
         {/* wall units: depth and height from the floor here too — a unit stacked on another may stand out in front (user 2026-12-01) */}
         {layer === 'up' && <>
           <LenField label={`Dubina (${unit})`} value={el.depth} unit={unit} onCommit={v => onChange({ depth: Math.max(100, Math.min(900, v)) })} />
-          <LenField label="Od poda (donja ivica)" value={el.elevation} unit={unit} onCommit={v => onChange({ elevation: Math.max(0, v) })} />
+          {!el.on && <LenField label="Od poda (donja ivica)" value={el.elevation} unit={unit} onCommit={v => onChange({ elevation: Math.max(0, v) })} />}
         </>}
       </div>
       {fit?.height && (
@@ -1450,7 +1450,7 @@ function ElementPanel({ el, unit, inner, fit, toCeiling, installations, types, p
         itemClass="font-mono font-normal" value={el.width} onChange={setWidth}
         options={(el.kind === 'filler' ? FILLER_CHIPS : WIDTH_CHIPS).map(w => [w, fmt(w, unit)] as const)} />
       <HingeField el={el} onChange={onChange} />
-      <div className={NOTE}>Dubina {fmt(el.depth, unit)} · Zid {el.wallId} · {fmt(el.offset, unit)}–{fmt(el.offset + el.width, unit)} od početka zida</div>
+      <div className={NOTE}>{el.on && `Stoji na ${el.on} (od njegovog vrha do plafona) · `}Dubina {fmt(el.depth, unit)} · Zid {el.wallId} · {fmt(el.offset, unit)}–{fmt(el.offset + el.width, unit)} od početka zida</div>
       {installations.map(i => (
         <div key={i.id} className="flex items-center gap-2 text-[13px]"><span className="size-3 flex-none rounded-full" style={{ background: INSTALLATION_MARK[i.kind][1] }} />{INSTALLATION_NAME[i.kind]} iza elementa · h {fmt(i.height, unit)}</div>
       ))}

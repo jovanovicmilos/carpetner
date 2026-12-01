@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { project as fixtureProject, expected as fixtureExpected } from './fixtureProject';
-import { ceilingOver, firstFreeOffset, stackAbove, generateParts, hardware, fitUnderCeiling, heightToCeiling, installationHost, layoutWarnings, nextId, outletIssues, splitWall, wallGeoms, wallHeightAt, type Project } from '../src';
+import { ceilingOver, firstFreeOffset, stackAbove, followStacks, generateParts, hardware, fitUnderCeiling, heightToCeiling, installationHost, layoutWarnings, nextId, outletIssues, splitWall, wallGeoms, wallHeightAt, type Project } from '../src';
 
 const project = fixtureProject;
 const MSP = 'Utičnica za MSP (h 300) je u zoni mašine — preporuka: pomeriti u susedni D4 ili ostaviti iza poleđine sa izrezom.';
@@ -10,6 +10,27 @@ const move = (id: string, offset: number): Project =>
   ({ ...project, elements: project.elements.map(e => (e.id === id ? { ...e, offset } : e)) });
 
 describe('edit helpers', () => {
+  it('followStacks: the unit on top stays on the one under it (height from its top to the ceiling, along the wall, within its width)', () => {
+    const g3 = project.elements.find(e => e.id === 'G3')!, top = stackAbove(project, g3, 'G9')!;
+    const p0 = { ...project, elements: [...project.elements, top] };
+    const edit = (f: (e: typeof g3) => Partial<typeof g3>, id = 'G3') => followStacks(p0, { ...p0, elements: p0.elements.map(e => (e.id === id ? { ...e, ...f(e) } : e)) });
+    const g9 = (p: typeof p0) => p.elements.find(e => e.id === 'G9')!;
+    const ceiling = ceilingOver(p0, top)!;
+    // the unit under it grows: the top one starts higher and still reaches the ceiling
+    const taller = g9(edit(e => ({ height: e.height + 100 })));
+    expect([taller.elevation, taller.elevation! + taller.height]).toEqual([g3.elevation! + g3.height + 100, ceiling]);
+    // moved along the wall: it follows
+    expect(g9(edit(e => ({ offset: e.offset - 200 }))).offset).toBe(top.offset - 200);
+    // narrower is fine; wider than the unit under it is cut to its width; its bottom can't leave the top of G3
+    expect(g9(edit(() => ({ width: 400 }), 'G9'))).toMatchObject({ width: 400, offset: top.offset, on: 'G3' });
+    expect(g9(edit(() => ({ width: 900 }), 'G9')).width).toBe(g3.width);
+    expect(g9(edit(() => ({ elevation: 1500 }), 'G9')).elevation).toBe(g3.elevation! + g3.height);
+    // its own height edit wins over "to the ceiling"
+    expect(g9(edit(() => ({ height: 300 }), 'G9')).height).toBe(300);
+    // dragged off G3 or G3 deleted: free, stays where it is
+    expect(g9(edit(() => ({ offset: 0 }), 'G9')).on).toBeUndefined();
+    expect(g9(followStacks(p0, { ...p0, elements: p0.elements.filter(e => e.id !== 'G3') })).on).toBeUndefined();
+  });
   it('stackAbove: a second wall unit on top up to the ceiling, lift-up front; stacked units are not an overlap', () => {
     const g1 = project.elements.find(e => e.id === 'G1')!, d1 = project.elements.find(e => e.kind !== 'wall')!;
     const top = stackAbove(project, g1, 'G9')!;

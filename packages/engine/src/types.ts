@@ -88,6 +88,9 @@ export interface Element {
   width: Mm; height: Mm; depth: Mm;
   legs?: Mm;
   elevation?: Mm;
+  /** Wall unit stacked on another wall unit ("element iznad", edit.ts stackAbove): its id. The engine keeps it on that unit's top,
+   *  within its width and following it along the wall (followStacks); unset when it is moved off or the unit is gone. */
+  on?: string;
   shelves?: number;
   doors?: 0 | 1 | 2;
   drawerFronts?: Mm[];

@@ -167,7 +167,39 @@ export function stackAbove(p: Project, lower: Element, id: string): Element | nu
   const c = ceilingOver(p, lower), top = verticalRange(lower)[1];
   if (lower.kind !== 'wall' || c === null || c - top < 200) return null;
   const { front: _f, interior: _i, blindWidth: _b, hinge: _h, overrides: _o, confirmedAt: _c, catalogKey: _k, name: _n, note: _t, ...rest } = lower;
-  return { ...rest, id, label: id, elevation: top, height: c - top, shelves: 0, doors: 1, front: [{ type: 'lift', height: null }] };
+  return { ...rest, id, label: id, on: lower.id, elevation: top, height: c - top, shelves: 0, doors: 1, front: [{ type: 'lift', height: null }] };
+}
+
+/**
+ * Keeps stacked units on the unit under them after an edit (user 2026-12-01: "visina treba da krene od elementa na koji se
+ * stavlja … da mu se smanji dužina"): bottom = that unit's top; a unit that reached the ceiling keeps reaching it (its own
+ * height edit wins); it moves along with the unit under it and stays within its width (narrower is fine). Moved off it (no
+ * overlap along the wall, other wall) or the unit under it gone → `on` is dropped and it stays where it is.
+ */
+export function followStacks(prev: Project, next: Project): Project {
+  if (!next.elements.some(e => e.on)) return next;
+  const before = new Map(prev.elements.map(e => [e.id, e]));
+  const byId = new Map(next.elements.map(e => [e.id, e]));
+  let changed = false;
+  const elements = next.elements.map(e => {
+    if (!e.on) return e;
+    const L = byId.get(e.on), L0 = before.get(e.on), e0 = before.get(e.id);
+    let x: Element = { ...e };
+    if (L && L0 && e0 && L.wallId !== L0.wallId && e.wallId === e0.wallId) x = { ...x, wallId: L.wallId, offset: x.offset + L.offset - L0.offset, ...(L.side ? { side: L.side } : {}) };
+    else if (L && L0 && e0 && L.offset !== L0.offset && e.offset === e0.offset) x.offset += L.offset - L0.offset; // the unit under it moved
+    if (!L || L.kind !== 'wall' || L.wallId !== x.wallId || x.offset >= L.offset + L.width || L.offset >= x.offset + x.width) {
+      const { on: _o, ...free } = x; changed = true; return free;
+    }
+    const width = Math.min(x.width, L.width), offset = Math.max(L.offset, Math.min(L.offset + L.width - width, x.offset));
+    const top = verticalRange(L)[1], c = ceilingOver(next, x);
+    const wasAtCeiling = !!e0 && verticalRange(e0)[1] >= (ceilingOver(prev, e0) ?? Infinity);
+    const ownHeight = !!e0 && e.height !== e0.height;
+    const height = c !== null && (wasAtCeiling || !e0) && !ownHeight ? c - top : x.height;
+    x = { ...x, width, offset, elevation: top, height: Math.max(100, height) };
+    if (JSON.stringify(x) !== JSON.stringify(e)) changed = true;
+    return x;
+  });
+  return changed ? { ...next, elements } : next;
 }
 
 /** Carcass height that takes a wall or tall unit up to the ceiling / slope over it, same bottom (user 2026-11-22: "do plafona").

@@ -2,7 +2,7 @@
 // server (sync.ts) and the open one comes back after a reload through the preference `kroj.open`; signed out it is this
 // tab's demo. A project kept by a browser from before step 4 (`kroj-project`) is taken in once (removed by sync.ts after
 // it reached the account).
-import { fromDataModel, keepConfirmations, type DataModelProject, type Project, type ProjectMarks } from 'engine';
+import { followStacks, fromDataModel, keepConfirmations, type DataModelProject, type Project, type ProjectMarks } from 'engine';
 import { create } from 'zustand';
 
 const HISTORY = 60; // docs/EDITOR_2D.md
@@ -47,7 +47,8 @@ export const useProject = create<ProjectState>()((set, get) => ({
     const { project, past, future } = get();
     if (!project) return;
     // Edits that change an element (or the rules / materials) take back its confirmation (docs/TOK_PROJEKTA.md).
-    set({ project: keepConfirmations(project, recipe(project)), past: record ? [...past, project].slice(-HISTORY) : past, future: record ? [] : future });
+    set({ project: keepConfirmations(project, followStacks(project, recipe(project))), // stacked units stay on the unit under them
+      past: record ? [...past, project].slice(-HISTORY) : past, future: record ? [] : future });
   },
   undo: () => {
     const { past, project, future } = get();
