@@ -16,8 +16,8 @@ const deg = (g: WallGeom) => (Math.atan2(g.uy, g.ux) * 180) / Math.PI;
 /** Text angle along a wall that never reads upside down. */
 const readable = (ang: number) => { let a = ((ang % 360) + 360) % 360; if (a > 90 && a < 270) a -= 180; else if (a >= 270) a -= 360; return a === 90 ? -90 : a; };
 const onWall = (g: WallGeom) => `translate(${g.ax} ${g.ay}) rotate(${deg(g)})`;
-/** Customer lengths in Realni: under 1 m in cm ("60 cm"), from 1 m in metres ("1,10 m"); Tehnički keeps the mm / cm setting. */
-const lenText = (v: number, real: boolean, unit: Unit) => (real ? (v < 1000 ? `${Math.round(v / 10)} cm` : `${(v / 1000).toFixed(2).replace('.', ',')} m`) : fmt(v, unit));
+/** Lengths follow the mm / cm setting in both views (user 2026-12-01); Realni writes the unit after the number. */
+const lenText = (v: number, real: boolean, unit: Unit) => (real ? `${fmt(v, unit)} ${unit}` : fmt(v, unit));
 const TXT = { dominantBaseline: 'central', textAnchor: 'middle' } as const;
 
 /** Tall unit front: oven / microwave, fridge or a plain door (from its front rows). */

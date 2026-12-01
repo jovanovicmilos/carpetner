@@ -60,8 +60,12 @@ test('library: hover a unit → its 3D card', async ({ page }) => {
 test('2D plan: Realni + Kote by default, Tehnički and Kote off are remembered', async ({ page }) => {
   await open(page, '/projekat');
   const plan = page.locator('[data-plan="1"] svg').first();
-  await expect(plan.getByText('ZID A · 3,20 m')).toBeVisible();
-  await expect(plan.getByText('1,80 m', { exact: true })).toBeVisible(); // passage in front of wall A
+  await expect(plan.getByText('ZID A · 3200 mm')).toBeVisible();
+  await expect(plan.getByText('1800 mm', { exact: true })).toBeVisible(); // passage in front of wall A
+  await page.getByRole('button', { name: 'cm', exact: true }).click(); // the mm / cm setting applies to Realni too
+  await expect(plan.getByText('ZID A · 320,0 cm')).toBeVisible();
+  await expect(plan.getByText('180,0 cm', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'mm', exact: true }).click();
   await expect(page.getByText('RADNA PLOČA', { exact: true })).toBeVisible(); // legend strip
   await page.getByRole('tab', { name: 'Tehnički', exact: true }).click();
   await expect(plan.getByText('1800', { exact: true })).toBeVisible();
