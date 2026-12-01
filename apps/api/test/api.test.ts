@@ -524,6 +524,40 @@ describe('Saradnja (messages)', () => {
   });
 });
 
+describe('one conversation per customer + workshop', () => {
+  it('two kitchens with the same workshop share one chat and its read marks; another workshop has its own', async () => {
+    const shop = await signUp('vlasnik.par1@radionica.rs'), rival = await signUp('vlasnik.par2@radionica.rs');
+    const org = (await call('POST', '/organizations', { name: 'Radionica P' }, shop.accessToken)).body;
+    const org2 = (await call('POST', '/organizations', { name: 'Radionica Q' }, rival.accessToken)).body;
+    for (const [o, t] of [[org, shop], [org2, rival]] as const) await call('PUT', `/organizations/${o.id}/profile`, { city: 'Beograd' }, t.accessToken);
+    const ana = await linkIn('ana.par@primer.rs');
+    const send = async (name: string, shops: string[]) => {
+      const k = (await call('POST', '/me/projects', { name, data: { id: name, elements: [] } }, ana.accessToken)).body;
+      await call('POST', '/me/requests', { projectId: k.id, workshops: shops }, ana.accessToken);
+    };
+    await send('Kuhinja', [org.id, org2.id]);
+    await send('Plakar', [org.id]);
+    const mine = (await call('GET', '/me/requests', undefined, ana.accessToken)).body as { id: string; name: string; workshopId: string }[];
+    const kuhinja = mine.find(r => r.name === 'Kuhinja' && r.workshopId === org.id)!.id, plakar = mine.find(r => r.name === 'Plakar')!.id;
+    const kuhinjaQ = mine.find(r => r.name === 'Kuhinja' && r.workshopId === org2.id)!.id;
+
+    await call('POST', `/requests/${kuhinja}/messages`, { text: 'Za kuhinju.' }, ana.accessToken);
+    await call('POST', `/requests/${plakar}/messages`, { text: 'Za plakar.' }, ana.accessToken);
+    await call('POST', `/requests/${kuhinjaQ}/messages`, { text: 'Drugoj radionici.' }, ana.accessToken);
+    const msgs = async (id: string, t: string) => ((await call('GET', `/requests/${id}/thread?read=0`, undefined, t)).body.messages as { text: string; kitchen?: string }[]).map(m => `${m.text}${m.kitchen ? ` (${m.kitchen})` : ''}`);
+    expect(await msgs(kuhinja, shop.accessToken)).toEqual(['Za kuhinju.', 'Za plakar. (Plakar)']);
+    expect(await msgs(plakar, shop.accessToken)).toEqual(['Za kuhinju. (Kuhinja)', 'Za plakar.']);
+    expect(await msgs(kuhinjaQ, rival.accessToken)).toEqual(['Drugoj radionici.']);
+
+    // unread: the pair's 2 counted once in the inbox, cleared for both kitchens by opening either
+    const inbox = async () => ((await call('GET', `/organizations/${org.id}/requests`, undefined, shop.accessToken)).body as { unread: number }[]).map(r => r.unread);
+    expect(await inbox()).toEqual([2, 0]);
+    await call('GET', `/requests/${plakar}/thread`, undefined, shop.accessToken);
+    expect(await inbox()).toEqual([0, 0]);
+    expect(((await call('GET', `/organizations/${org2.id}/requests`, undefined, rival.accessToken)).body as { unread: number }[])[0].unread).toBe(1);
+  });
+});
+
 describe('store (workshop and user data beside the projects)', () => {
   it('members share the workshop keys; another workshop reads and writes none of them; /me is per user', async () => {
     const a = await signUp('vlasnik.store@radionica.rs');

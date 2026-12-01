@@ -54,10 +54,23 @@ const latest = (requestId: mongoose.Types.ObjectId) => OfferModel.findOne({ requ
 
 type Req = InstanceType<typeof RequestModel>;
 /** Messages of the other side that `side` has not seen (after its read mark). */
-const unread = (x: Req, side: 'shop' | 'cust') =>
-  MessageModel.countDocuments({ requestId: x._id, side: side === 'shop' ? 'cust' : 'shop', kind: { $ne: 'edit' }, createdAt: { $gt: x[side === 'shop' ? 'shopReadAt' : 'custReadAt'] ?? new Date(0) } });
-/** Read mark without touching updatedAt (it stands for "taken at"). */
-const markRead = (x: Req, side: 'shop' | 'cust') => RequestModel.updateOne({ _id: x._id }, { $set: { [`${side}ReadAt`]: new Date() } }, { timestamps: false });
+/** One conversation per customer + workshop, like two phone numbers (user 2026-12-01): every request between them shares
+ * the messages and the read marks; edit entries stay with their own kitchen. */
+const pairOf = (x: Req) => RequestModel.distinct('_id', { organizationId: x.organizationId, customerUserId: x.customerUserId }) as Promise<mongoose.Types.ObjectId[]>;
+const unread = async (x: Req, side: 'shop' | 'cust') =>
+  MessageModel.countDocuments({ requestId: { $in: await pairOf(x) }, side: side === 'shop' ? 'cust' : 'shop', kind: { $ne: 'edit' }, createdAt: { $gt: x[side === 'shop' ? 'shopReadAt' : 'custReadAt'] ?? new Date(0) } });
+/** Read mark on the whole conversation, without touching updatedAt (it stands for "taken at"). */
+const markRead = (x: Req, side: 'shop' | 'cust') =>
+  RequestModel.updateMany({ organizationId: x.organizationId, customerUserId: x.customerUserId }, { $set: { [`${side}ReadAt`]: new Date() } }, { timestamps: false });
+
+/** Lists (newest first): the conversation's unread count shows once, on the pair's newest request, so totals count it once. */
+function onePerPair<T extends { unread: number }>(list: { organizationId: unknown; customerUserId: unknown }[], out: T[]) {
+  const seen = new Set<string>();
+  return out.map((o, i) => {
+    const org = list[i].organizationId as { _id?: unknown } | null, k = `${String(org?._id ?? org)}:${String(list[i].customerUserId)}`;
+    return seen.has(k) ? { ...o, unread: 0 } : (seen.add(k), o);
+  });
+}
 
 /** What a workshop sees: no customer e-mail before taking the project; how many other workshops got the same kitchen. */
 async function forShop(r: InstanceType<typeof RequestModel>, full: boolean) {
@@ -138,7 +151,7 @@ export function requestRouter() {
       id: x.id, name: x.name, status: x.status, declineReason: x.declineReason, workshop: x.organizationId?.name ?? '', workshopId: x.organizationId?.id, projectId: x.projectId?.toString(),
       createdAt: x.get('createdAt'), takenAt: x.status === 'taken' ? x.get('updatedAt') : undefined, offer: offerOut(await latest(x._id)),
       unread: await unread(x as unknown as Req, 'cust'),
-    }))));
+    }))).then(out => onePerPair(list, out)));
   });
 
   // Workshop inbox.
@@ -146,7 +159,8 @@ export function requestRouter() {
     const m = await member(req.user!, req.params.org);
     const list = await RequestModel.find({ organizationId: m.organizationId }, { data: 0 }).sort({ createdAt: -1 });
     // the list leaves `data` out (projection); forShop reads it only for the detail
-    res.send(await Promise.all(list.map(x => forShop(x as unknown as InstanceType<typeof RequestModel>, false))));
+    const out = await Promise.all(list.map(x => forShop(x as unknown as InstanceType<typeof RequestModel>, false)));
+    res.send(onePerPair(list, out));
   });
 
   r.get('/requests/:id', async (req, res) => {
@@ -216,15 +230,17 @@ export function requestRouter() {
     }
     const [org, customer, offers, messages] = await Promise.all([
       Organization.findById(x.organizationId), User.findById(x.customerUserId),
-      OfferModel.find({ requestId: x._id }).sort({ version: 1 }), MessageModel.find({ requestId: x._id }).sort({ createdAt: 1 }),
+      OfferModel.find({ requestId: x._id }).sort({ version: 1 }), pairOf(x).then(ids => MessageModel.find({ $or: [{ requestId: x._id }, { requestId: { $in: ids }, kind: { $ne: 'edit' } }] }).sort({ createdAt: 1 })),
       q.read !== '0' && markRead(x, side), // an open thread stays read
     ]);
+    // Messages written from another kitchen of the same pair carry its name ("o kuhinji …").
+    const kitchens = new Map((await RequestModel.find({ _id: { $in: [...new Set(messages.map(m => String(m.requestId)))].filter(id => id !== x.id) } }, { name: 1 })).map(r => [r.id as string, r.name || 'kuhinja']));
     const authors = new Map((await User.find({ _id: { $in: [...new Set(messages.map(m => String(m.authorUserId)))] } }, { name: 1 })).map(u => [String(u._id), u.name]));
     res.send({
       id: x.id, side, name: x.name, status: x.status, createdAt: x.get('createdAt'), takenAt: x.status === 'taken' ? x.get('updatedAt') : undefined,
       workshop: org?.name ?? '', customer: customer?.name ?? '', workshopProjectId: asShop ? x.workshopProjectId : undefined, kitchenId: asShop ? x.workshopProjectId : x.projectId, sent: x.data, photos: x.photos?.length ?? 0,
       here: x.here?.[asShop ? 'cust' : 'shop'] ?? null, unread: q.read === '0' ? await unread(x, side) : 0,
-      offers: offers.map(offerOut), messages: messages.map(m => ({ id: m.id, side: m.side, kind: m.kind, text: m.text, pin: m.pin, edit: m.edit, by: authors.get(String(m.authorUserId)) ?? '', createdAt: m.get('createdAt'), at: m.get('updatedAt') })),
+      offers: offers.map(offerOut), messages: messages.map(m => ({ id: m.id, side: m.side, kind: m.kind, text: m.text, pin: m.pin, edit: m.edit, by: authors.get(String(m.authorUserId)) ?? '', kitchen: kitchens.get(String(m.requestId)), createdAt: m.get('createdAt'), at: m.get('updatedAt') })),
     });
   });
 

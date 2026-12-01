@@ -90,7 +90,7 @@ Design (2026-11-20): `design/KupacStart`, `KupacEditor`, `KupacPosalji`, `KupacP
 When a customer sends a project and the workshop accepts, the two profiles get a **connection** (Saradnja). It is the shared place for everything about that kitchen; it stays in both profiles until the job is done (and in the archive after).
 
 What the connection contains:
-- **Messages** (chat per project), with notifications by e-mail and in the app; attach photos of the room, sketches, PDFs.
+- **Messages** — **one chat per customer + workshop** (decision 2026-12-01: like two phone numbers on WhatsApp — one history whatever number of kitchens they do together; a message written from another kitchen shows that kitchen's name). The shared-session edit log stays per kitchen. With notifications by e-mail and in the app; attach photos of the room, sketches, PDFs.
 - **Comments pinned to the plan or the 3D view**: click a unit, a wall or a point → write "ovde bih fioke umesto krila". The pin is visible on both sides until it is resolved.
 - **Timeline**: sent → taken over → measured → offer v1 → changes → offer v2 → accepted → in production → mounted. Each step with date and who did it.
 - **Appointments**: proposed dates for measuring on site / showroom visit; the customer confirms one.
@@ -151,7 +151,7 @@ Customer steps in the header (instead of the workshop's six): **Prostor → Kuhi
 - `projects.owner_kind` / `owner_id` (customer user or organization); `projects.origin_project_id` for a workshop copy made from a customer project.
 - `project_requests` (id, project_id, customer_id, organization_id, status, note, photos, created_at, responded_at).
 - `offers` (id, request_id, project_id (workshop copy), version, total, example_total (if the customer saw one), diff_reasons jsonb, valid_until, status, pdf_path).
-- `messages` (id, request_id, author_id, body, anchor jsonb — optional element / wall the comment points to, created_at).
+- `messages` (id, request_id, author_id, body, anchor jsonb — optional element / wall the comment points to, created_at). Stored per request; read as one conversation over all requests of the same customer + workshop (2026-12-01).
 - RLS: a customer reads only own projects, own requests and offers addressed to them; a workshop reads requests addressed to it and the linked customer project (read-only), full access to its own copies.
 
 ## Suppliers: the third side (boards, edging, worktops, hardware)

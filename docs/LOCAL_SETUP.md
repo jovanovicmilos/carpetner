@@ -13,6 +13,7 @@ What the app needs to run on a developer machine, and how to start from a clean 
 - `pnpm i` — once, and after pulling dependency changes.
 - `pnpm dev` — API (`http://localhost:3100/api/v1`, restarts on change) and web (`http://localhost:5173`, proxies `/api` to the API) together.
 - `pnpm -F api dev` / `pnpm -F web dev` — one of them.
+- `RATE_LIMIT=off pnpm dev` — when running e2e tests against it (they sign up many accounts from one address).
 
 ## Seed (clean start)
 `pnpm seed` **wipes the database in `MONGO_URL`** and fills it through the real API (`apps/api/src/seed.ts`):

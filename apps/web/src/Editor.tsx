@@ -773,7 +773,7 @@ function EditorScreen() {
     const sd = sideOf(geoms, e), x = g.offA + e.offset + (end ? e.width : e.width / 2), y = end ? sd * (g.th / 2) : sd * (g.th / 2 + e.depth);
     return { left: `${((g.ax + g.ux * x - g.uy * y - currentView.x) / currentView.w) * 100}%`, top: `${((g.ay + g.uy * x + g.ux * y - currentView.y) / currentView.h) * 100}%` };
   };
-  const pins = partner && liveThread ? Object.entries(liveThread.messages.filter(m => m.kind === 'msg' && m.pin).reduce<Record<string, number>>((a, m) => { const k = m.pin!.split(' ')[0]; a[k] = (a[k] ?? 0) + 1; return a; }, {})) : [];
+  const pins = partner && liveThread ? Object.entries(liveThread.messages.filter(m => m.kind === 'msg' && m.pin && !m.kitchen).reduce<Record<string, number>>((a, m) => { const k = m.pin!.split(' ')[0]; a[k] = (a[k] ?? 0) + 1; return a; }, {})) : [];
   const showUnit = (x: string) => { const e = project.elements.find(el => el.id === x || el.label === x); if (e) { setMode('select'); setSel({ kind: 'el', id: e.id }); refocus(); } };
 
   return (

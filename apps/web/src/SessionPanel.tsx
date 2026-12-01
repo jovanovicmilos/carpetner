@@ -231,10 +231,12 @@ export function FeedItem({ m, mine, unit, day, onShow, onUndo, chip = false }: {
   }
   return (<>{dayRow}
     <li className={cn('flex max-w-[86%] flex-col gap-[3px]', mine ? 'items-end self-end' : 'self-start')}>
-      {!chip && <span className="text-[11.5px] text-muted-foreground">{who} · {clock(m.createdAt)}</span>}
+      {!chip && <span className="text-[11.5px] text-muted-foreground">{who} · {clock(m.createdAt)}{m.kitchen && ` · ${m.kitchen}`}</span>}
+      {chip && m.kitchen && <span className="text-[11.5px] text-muted-foreground">{m.kitchen}</span>}
       {m.pin && chip && <span className="rounded-[10px] bg-accent-soft px-2 py-px text-[11.5px] text-accent-ink">Komentar na: {m.pin}</span>}
       <span className={cn('px-[11px] py-2 text-[14px] leading-[1.4] whitespace-pre-wrap', chip ? 'rounded-[18px]' : 'rounded-[10px]', mine ? (chip ? 'bg-primary text-white' : 'bg-accent-soft') : 'bg-background')}>{m.text}</span>
-      {m.pin && !chip && <button type="button" onClick={() => onShow?.(m.pin!.split(' ')[0])} className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[11.5px] text-accent-ink underline">Komentar na: {m.pin}</button>}
+      {m.pin && !chip && m.kitchen && <span className="text-[11.5px] text-muted-foreground">Komentar na: {m.pin}</span>}
+      {m.pin && !chip && !m.kitchen && <button type="button" onClick={() => onShow?.(m.pin!.split(' ')[0])} className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[11.5px] text-accent-ink underline">Komentar na: {m.pin}</button>}
     </li>
   </>);
 }

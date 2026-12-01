@@ -10,7 +10,9 @@ import { api } from './session';
 
 export type Side = 'shop' | 'cust';
 export type Edit = { id: string; before?: Element | null; after?: Element | null };
-export type LiveMsg = { id: string; side: Side; kind: 'msg' | 'edit'; text: string; pin?: string; edit?: Edit; by: string; createdAt: string; at: string };
+export type LiveMsg = { id: string; side: Side; kind: 'msg' | 'edit'; text: string; pin?: string; edit?: Edit; by: string;
+  /** Written from another kitchen of the same customer + workshop (one conversation per pair): its name. */
+  kitchen?: string; createdAt: string; at: string };
 export type Here = { at: string; since: string; typing: boolean; screen: string; name: string };
 export type Offer = { id: string; version: number; status: string; total: number; validUntil: string; note: string; hasPdf: boolean; createdAt: string; decidedAt?: string; undoUntil?: string };
 export type Thread = { id: string; side: Side; name: string; status: string; workshop: string; customer: string; kitchenId?: string; here: Here | null; unread: number; messages: LiveMsg[];
