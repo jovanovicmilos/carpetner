@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { ago, clock, editText, firstName, isHere, openChat, revert, sendMessage, SIDE_COLOR, useLive, WIDE, type Edit, type LiveMsg, type Thread } from './live';
+import { ago, clock, editText, firstName, isHere, openChat, revert, sendMessage, SIDE_COLOR, useLive, useLiveSession, WIDE, type Edit, type LiveMsg, type Thread } from './live';
 import type { Partner } from './partner';
 import { Avatar } from './Presence';
 import { setPref, usePref } from './prefs';
@@ -115,6 +115,8 @@ const preview = (t: Thread | undefined) => {
 /** Desktop dock, fixed bottom-right over the lower part of the right aside. */
 export function ChatDock(props: FeedProps & { customer: boolean }) {
   const { partner, customer } = props;
+  // The dock polls the thread itself: the presence chip that used to do it left the project bar (2026-11-24).
+  useLiveSession(partner.requestId);
   const t = useThread(partner), open = useLive(s => s.dock), wide = useWide();
   const uid = useSession(s => s.session?.user._id ?? '');
   const key = `kroj-chat-dock:${uid}`;

@@ -49,7 +49,7 @@ export function wallGeoms(room: Room): Record<string, WallGeom> {
   const solid = walls.filter(w => !w.island), n = solid.length || 1;
   const cx = solid.reduce((s, w) => s + (w.a.x + w.b.x) / 2, 0) / n, cy = solid.reduce((s, w) => s + (w.a.y + w.b.y) / 2, 0) / n;
   /** Inner face shortened (+1) at an inside corner, lengthened (−1) at an outside one (a niche side, a jog round a column), 0 = free end. */
-  const corner = (w: Wall, p: Point): 0 | 1 | -1 => {
+  const corner = (w: (typeof walls)[number], p: Point): 0 | 1 | -1 => {
     const d = dir(w), mx = (w.a.x + w.b.x) / 2, my = (w.a.y + w.b.y) / 2;
     const side = (cx - mx) * -d.y + (cy - my) * d.x >= 0 ? 1 : -1; // room side of w along its normal (-uy, ux)
     for (const o of walls) {
