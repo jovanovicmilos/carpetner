@@ -438,15 +438,19 @@ const LOW = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coar
 function Leds({ project }: { project: Project }) {
   const geoms = wallGeoms(project.room);
   return <>
-    {project.elements.filter(e => e.kind === 'wall' && geoms[e.wallId]).map(e => {
+    {/* not under a unit stacked on another wall unit (its bottom is the lower unit's top) */}
+    {project.elements.filter(e => e.kind === 'wall' && geoms[e.wallId] && !project.elements.some(o => o !== e && o.kind === 'wall' && o.wallId === e.wallId
+      && o.offset < e.offset + e.width && e.offset < o.offset + o.width && (o.elevation ?? 0) + o.height <= (e.elevation ?? 0))).map(e => {
       const g = geoms[e.wallId], side = sideOf(geoms, e);
       // pushed all the way in (user 2026-11-25): 40 mm from the wall, centred on the unit; plan (x, y) → three (x, z), mm → m.
       const c = wallPoint(g, e.offset + e.width / 2, g.th / 2 + 40, side);
       const len = (e.width - 40) / 1000, y = (e.elevation ?? 1450) / 1000 - 0.006, rotY = -Math.atan2(g.uy, g.ux);
       return (
         <group key={e.id} position={[c.x / 1000, y, c.y / 1000]} rotation-y={rotY}>
-          <mesh><boxGeometry args={[len, 0.008, 0.012]} /><meshStandardMaterial color="#FFF1DA" emissive="#FFD9A0" emissiveIntensity={4} toneMapped={false} /></mesh>
-          <rectAreaLight width={len} height={0.06} intensity={40} color="#FFD49A" rotation-x={-Math.PI / 2} position={[0, -0.005, 0]} />
+          {/* softer and sharper (user 2026-12-01: "mnogo jako bije i nekako neodređeno"): a thin strip just over the bloom
+              threshold, warm white (~3000 K) instead of yellow, and less light — the wall under it no longer burns out */}
+          <mesh><boxGeometry args={[len, 0.006, 0.01]} /><meshStandardMaterial color="#FFF4E4" emissive="#FFE6C4" emissiveIntensity={1.6} toneMapped={false} /></mesh>
+          <rectAreaLight width={len} height={0.04} intensity={9} color="#FFE2BC" rotation-x={-Math.PI / 2} position={[0, -0.005, 0]} />
         </group>
       );
     })}
@@ -663,7 +667,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
       {real && !LOW && !solo && <EffectComposer multisampling={4}>
         <N8AO aoRadius={0.35} intensity={2.2} distanceFalloff={0.6} quality="medium" />
         {/* Veče: the LED strips glow (only what is brighter than white blooms). */}
-        <Bloom luminanceThreshold={1} mipmapBlur intensity={night ? 0.8 : 0} />
+        <Bloom luminanceThreshold={1} mipmapBlur radius={0.4} intensity={night ? 0.35 : 0} />
       </EffectComposer>}
       {!still && <OrbitControls makeDefault />}
       <Rig cam={cam} camKey={camKey} box={bounds} target={focus?.a} far={still?.far ?? far ?? (explodable ? 1.3 : real ? 1.2 : 1)} /* realistic: the whole model with its slab */ />
