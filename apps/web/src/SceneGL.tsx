@@ -385,7 +385,10 @@ function Motions({ explode, open, instant, parts, refs, focus }: {
   // a fixed picture (site assets) starts in its final state; a live view animates from assembled / closed
   const te = useRef(instant && explode ? 1 : 0), to = useRef(instant && open ? 1 : 0), last = useRef('');
   const tmp = useMemo(() => new THREE.Vector3(), []);
-  useFrame((_, dt) => {
+  useFrame((_, delta) => {
+    // frameloop "demand": the first frame after a pause gets the whole idle time as its delta, so the first Rasklopi / Otvori
+    // jumped to the end (user 2026-12-01: "ne radi animacija iz prvog puta") — one frame moves at most 1/30 s
+    const dt = Math.min(delta, 1 / 30);
     const step = (t: number, on: boolean) => (on ? Math.min(1, t + dt / 0.7) : Math.max(0, t - dt / 0.7));
     te.current = step(te.current, explode); to.current = step(to.current, open);
     const ease = (t: number) => t * t * (3 - 2 * t); // smoothstep

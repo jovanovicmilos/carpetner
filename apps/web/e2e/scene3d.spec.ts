@@ -23,3 +23,15 @@ test('Realni 3D: once loaded, a still view draws nothing; orbiting draws again',
   await page.mouse.up();
   expect(await drawing).toBeGreaterThan(0);
 });
+
+test('Rasklopi animates the first time too (after the scene sat idle, the first frame used to jump to the end)', async ({ page }) => {
+  await open(page, '/3d');
+  await page.getByRole('tab', { name: 'Realni', exact: true }).click().catch(() => {});
+  await page.waitForTimeout(2500); // idle: frameloop "demand" draws nothing
+  await page.getByRole('button', { name: 'Rasklopi' }).click();
+  await page.waitForTimeout(150);
+  const mid = await page.locator('canvas').first().screenshot();
+  await page.waitForTimeout(1200);
+  const end = await page.locator('canvas').first().screenshot();
+  expect(mid.equals(end)).toBe(false); // still moving 150 ms in (the animation takes 0.7 s)
+});
