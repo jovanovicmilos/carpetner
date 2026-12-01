@@ -1,5 +1,7 @@
 # AI u Kroju
 
+> **Stanje 2026-12-01 (korisnik: „ovo izbaci za sad i dokumentuj“):** „Iz fotografije (AI)“ je **izbačen iz aplikacije za sada** — tab u Novi projekat i link u zaglavlju su uklonjeni, `/ai-predlog` vodi na Brzi start. Stranica je bila samo maketa iz dizajna (primer slike, dugmad nepovezana). Kod `apps/web/src/AiProposalPage.tsx` ostaje za kasnije; vraća se kad krene korak 9 (Proposal + applyProposal, MCP, AI u Kroju). AI podešavanja radionice (`/admin/ai`) nisu dirana.
+
 AI je opcija, ne obaveza. Sve što AI radi mora da može i ručno. AI **uvek pravi predlog** (`Proposal`), a majstor svaku stavku prihvata, menja ili odbija. Ekrani: `design/AIPredlog.dc.html`, `design/AIPodesavanja.dc.html`.
 
 ## Važno: Claude pretplata i tuđe aplikacije

@@ -248,7 +248,7 @@ export function QuickStart() {
         <Tabs value="quick" className="ml-2">
           <TabsList aria-label="Kako počinješ">
             <TabsTrigger value="quick" className="px-3" asChild><Link to="/brzi-start" className="no-underline">Brzi start</Link></TabsTrigger>
-            <TabsTrigger value="ai" className="px-3" asChild><Link to="/ai-predlog" className="no-underline">Iz fotografije (AI)</Link></TabsTrigger>
+            {/* "Iz fotografije (AI)" out for now (user 2026-12-01): the page was only the design's mock — docs/AI.md */}
             <TabsTrigger value="empty" className="px-3" asChild><Link to="/projekat" state={{ newEmpty: true }} className="no-underline">Prazan plan</Link></TabsTrigger>
             <TabsTrigger value="req" className="px-3" asChild><Link to="/upiti" className="no-underline">Iz upita kupca
               {requests > 0 && <span className="box-border inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[9px] bg-accent-on-dark px-[5px] text-[11px] font-semibold text-foreground">{requests}</span>}

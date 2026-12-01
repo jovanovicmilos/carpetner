@@ -18,7 +18,6 @@ export function Header({ kind = 'project' }: { kind?: 'project' | 'new'; units?:
       <span className="text-[14px] font-semibold">Novi projekat</span>
       <nav aria-label="Način pravljenja" className="mx-auto flex items-center gap-1">
         <NavLink to="/brzi-start" className={NEW_STEP}>Brzi start</NavLink>
-        <NavLink to="/ai-predlog" className={NEW_STEP}>Iz fotografije (AI)</NavLink>
         <Link to="/projekat" state={{ newEmpty: true }} className={NEW_STEP}>Prazan projekat</Link>
       </nav>
     </div>

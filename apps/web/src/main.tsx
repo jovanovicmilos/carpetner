@@ -19,7 +19,6 @@ import { StandardsPage } from './StandardsPage';
 import { KorisniciPage } from './KorisniciPage';
 import { AiSettingsPage } from './AiSettingsPage';
 import { LoginPage } from './LoginPage';
-import { AiProposalPage } from './AiProposalPage';
 import { CutList } from './CutList';
 import { Editor } from './Editor';
 import { Configurator } from './Configurator';
@@ -126,7 +125,8 @@ const render = () => createRoot(document.getElementById('root')!).render(
         <Route path="/za-stolare" element={<WorkshopsPage />} />
         <Route path="/pretplata" element={<SubscriptionPage />} />
         <Route path="/prijava" element={<LoginPage />} />
-        <Route path="/ai-predlog" element={<AiProposalPage />} />
+        {/* AI from a photo is out for now (user 2026-12-01: the page was the design's mock); AiProposalPage stays for docs/AI.md */}
+        <Route path="/ai-predlog" element={<Navigate to="/brzi-start" replace />} />
         {SiteAssets && <Route path="/dev/site-assets" element={<Suspense><SiteAssets /></Suspense>} />}
       </Routes>
       </ProjectsGate>

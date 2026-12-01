@@ -114,6 +114,7 @@ for (const s of screens) {
     test.skip(name === 'AdminShell', 'user 2026-11-21: the project bar stays on admin pages too, the reference has none — waits for Claude Design');
     test.skip(OLD_HEADER.has(s.base ?? name), 'reference still draws the old single header; the app has the AppShell menu + project bar (user OK 2026-11-21) — waits for Claude Design to regenerate it');
     test.skip(name === 'Pocetna', "2026-11-24: the reference's 05 Po meri computes its own short part / okov lists; the site shows the engine's (longer okov list, sheet 96 px taller) — waits for Claude Design to redraw it from the live numbers; checked by eye");
+    test.skip(name === 'AIPredlog', 'user 2026-12-01: "Iz fotografije (AI)" is out for now (it was only the mock); /ai-predlog goes to Brzi start');
     test.skip(name === 'Projekti', 'reference lists six example projects that are not real data; checked by eye (one real project here)');
     // DESIGN_SPEC §8: Google Fonts blocked, local test fonts injected, like the reference renders.
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
