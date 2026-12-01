@@ -42,9 +42,9 @@ test('07: the column is an obstacle; loading asks (units go), replaces the room,
   await expect(page.getByRole('alertdialog')).toContainText('Zameniti prostor uvezenim?');
   await page.getByRole('button', { name: 'Da, učitaj u prostor' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Prostor je uvezen iz crteža.' })).toBeVisible();
-  await expect(page.getByText('D5 · 600')).toHaveCount(0);
+  await expect(page.getByRole('img', { name: /\bD5 \S+ 600\b/ })).toHaveCount(0);
   await page.getByRole('status').getByRole('button', { name: 'Poništi' }).click();
-  await expect(page.getByText('D5 · 600')).toBeVisible();
+  await expect(page.getByRole('img', { name: /\bD5 \S+ 600\b/ })).toBeVisible();
 });
 
 test('after loading: numbered places on the plan, the panel picks a solution, Provera → Montaža lists what it needs', async ({ page }) => {
@@ -52,7 +52,7 @@ test('after loading: numbered places on the plan, the panel picks a solution, Pr
   await d.getByLabel('Izmerena dužina zida A u mm').fill('3200'); // the example's wall A: its units stay
   await d.getByRole('button', { name: 'Učitaj u prostor' }).click();
   await page.getByRole('button', { name: 'Da, učitaj u prostor' }).click();
-  await expect(page.getByText('D2 · 800')).toBeVisible();
+  await expect(page.getByRole('img', { name: /\bD2 \S+ 800\b/ })).toBeVisible();
   const first = page.getByRole('button', { name: /^Mesto 1: Zid A/ });
   await first.click();
   const panel = page.getByRole('complementary', { name: 'Izabrano mesto za montažu' });

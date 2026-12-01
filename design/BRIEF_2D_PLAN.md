@@ -1,6 +1,6 @@
 # Brief: 2D plan redesign (Prostor)
 
-Status: **designed 2026-12-01** — references `Main` (Realni + Kote) and `MainTehnicki` (Tehnički + Kote). Earlier status: waiting for the next design session (user 2026-11-30 22:00: "redizajnirao bi malo 2D prikaz, ovu sliku bi
+Status: **built in the app 2026-12-01** (engine `kote.ts`, web `PlanArt.tsx`); **designed 2026-12-01** — references `Main` (Realni + Kote) and `MainTehnicki` (Tehnički + Kote). Earlier status: waiting for the next design session (user 2026-11-30 22:00: "redizajnirao bi malo 2D prikaz, ovu sliku bi
 uzeo kao primer … hoću sledeće u dizajnu da odradim"). Example the user gave: `design/ref/2d-plan-primer.png`
 (an AI-made illustration of a kitchen plan, French labels). It is a **style reference only**: we copy the way the plan
 reads, not the picture, its texts or its layout.

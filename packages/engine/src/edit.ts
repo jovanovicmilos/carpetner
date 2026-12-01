@@ -1,6 +1,7 @@
 // Helpers for editing a project by hand (2D plan editor). Warnings are UI strings (Serbian).
 import { frontLayout } from './fronts';
 import { PRESETS } from './presets';
+import { MIN_PASSAGE, planDimensions } from './kote';
 import { blindFor, boxesOverlap, elementBox, faceBox, isSloped, layerOf, layersMeet, obstacleBox, sideOf, wallGeoms, wallHeightAt, wallPoint, type Box, type WallGeom } from './geometry';
 import type { Element, Installation, Mm, Obstacle, Project } from './types';
 
@@ -125,6 +126,9 @@ export function layoutIssues(p: Project): LayoutIssue[] {
     if (o.kind === 'door') onWall.filter(e => along(e, o.offset, o.offset + o.width)).forEach(e => add(`${e.label} zaklanja vrata.`, e.id, o.id));
     if (o.kind === 'window') onWall.filter(e => layerOf(e) !== 'low' && along(e, o.offset, o.offset + o.width)).forEach(e => add(`${e.label} ide preko prozora.`, e.id, o.id));
   }
+
+  for (const c of planDimensions(p).clearances.filter(c => c.narrow))
+    add(`Uzak prolaz ispred ${c.ids.map(label).join(', ')}: ${c.length} mm — preporuka najmanje ${MIN_PASSAGE}.`, ...c.ids);
 
   for (const i of p.room.installations) {
     if (i.kind !== 'water' && i.kind !== 'drain') continue;

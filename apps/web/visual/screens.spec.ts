@@ -25,11 +25,11 @@ for (const f of readdirSync(APPROVED)) if (f.endsWith('.png')) copyFileSync(new 
 const screens: { file: string; w: number; h: number; base?: string; act?: (page: import('@playwright/test').Page) => Promise<void> }[] = JSON.parse(readFileSync(new URL('../../../design/screens/screens.json', import.meta.url), 'utf8'));
 
 // Navigation shell rolled out (design AppShell / AdminShell, user 2026-11-21): these references still have the old header.
-const OLD_HEADER = new Set(['Main', 'Zid', 'Pogled3D', 'Element', 'KrojnaLista', 'Obracun', 'Poredjenje', 'Cenovnik', 'Standardi', 'AIPredlog', 'AIPodesavanja', 'Nacrti', 'Konfigurator', 'Upiti', 'Saradnja', 'Pretplata', 'ProfilRadionice', 'Biblioteka', 'Dobavljaci']);
+const OLD_HEADER = new Set(['Main', 'MainTehnicki', 'Zid', 'Pogled3D', 'Element', 'KrojnaLista', 'Obracun', 'Poredjenje', 'Cenovnik', 'Standardi', 'AIPredlog', 'AIPodesavanja', 'Nacrti', 'Konfigurator', 'Upiti', 'Saradnja', 'Pretplata', 'ProfilRadionice', 'Biblioteka', 'Dobavljaci']);
 const DOCS = new Set(['KrojnaLista', 'Obracun', 'Poredjenje', 'Cenovnik', 'Standardi', 'AIPodesavanja', 'Prijava', 'Pocetna']); // scrolling pages: whole page
 // Screens that exist in the app so far; the rest are added as they are built.
 const ROUTES: Record<string, string> = {
-  Main: '/projekat', Nacrti: '/nacrti', Pogled3D: '/3d', Obracun: '/ponuda', Poredjenje: '/poredjenje', Cenovnik: '/admin/cenovnik', Standardi: '/admin/standardi', AIPodesavanja: '/admin/ai', Prijava: '/prijava', AIPredlog: '/ai-predlog', Zid: '/zid/A', Element: '/element/D2', KrojnaLista: '/krojna-lista', BrziStart: '/brzi-start', Konfigurator: '/prilagodjeni', Projekti: '/projekti', Pretplata: '/pretplata', KupacStart: '/kupac', KupacEditor: '/kupac/kuhinja', Planer: '/kupac/kuhinja', PlanerStolar: '/planer', Pregled: '/kupac/pregled', KupacPosalji: '/kupac/posalji', KupacPonude: '/kupac/ponude', MojeKuhinje: '/moje-kuhinje', Radionice: '/radionice', Radionica: '/radionice/a', ProfilRadionice: '/podesavanja/profil', Saradnja: '/saradnja', Upiti: '/upiti', AppShell: '/dizajn/glavni-meni', AdminShell: '/dizajn/radionica', Pocetna: '/', Inspiracija: '/inspiracija', Kuhinja: '/kuhinja/2', ZaStolare: '/za-stolare',
+  Main: '/projekat', MainTehnicki: '/projekat', Nacrti: '/nacrti', Pogled3D: '/3d', Obracun: '/ponuda', Poredjenje: '/poredjenje', Cenovnik: '/admin/cenovnik', Standardi: '/admin/standardi', AIPodesavanja: '/admin/ai', Prijava: '/prijava', AIPredlog: '/ai-predlog', Zid: '/zid/A', Element: '/element/D2', KrojnaLista: '/krojna-lista', BrziStart: '/brzi-start', Konfigurator: '/prilagodjeni', Projekti: '/projekti', Pretplata: '/pretplata', KupacStart: '/kupac', KupacEditor: '/kupac/kuhinja', Planer: '/kupac/kuhinja', PlanerStolar: '/planer', Pregled: '/kupac/pregled', KupacPosalji: '/kupac/posalji', KupacPonude: '/kupac/ponude', MojeKuhinje: '/moje-kuhinje', Radionice: '/radionice', Radionica: '/radionice/a', ProfilRadionice: '/podesavanja/profil', Saradnja: '/saradnja', Upiti: '/upiti', AppShell: '/dizajn/glavni-meni', AdminShell: '/dizajn/radionica', Pocetna: '/', Inspiracija: '/inspiracija', Kuhinja: '/kuhinja/2', ZaStolare: '/za-stolare',
 };
 
 // Extra states from tools/screenshot_screens.py: [screen file, base screen, action].
@@ -91,6 +91,7 @@ const PREP: Record<string, (page: import('@playwright/test').Page) => Promise<vo
   },
   // Main shows "Profil na vrhu fronte" as the project's handles (library select, right-click menu).
   Main: projectHandles,
+  MainTehnicki: async page => { await projectHandles(page); await page.getByRole('tab', { name: 'Tehnički', exact: true }).click(); },
   // Konfigurator's references show the same project handles ("Kao projekat (profil)"): set on Prostor, then back.
   Konfigurator: async page => {
     await page.goto('/projekat'); await projectHandles(page);

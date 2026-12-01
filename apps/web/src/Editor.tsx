@@ -33,6 +33,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { realPalette } from './look';
+import { setPref, usePref } from './prefs';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useTemplates } from './templates';
@@ -137,6 +138,8 @@ function EditorScreen() {
   const [snap, setSnap] = useState(true);
   const [ortho, setOrtho] = useState(true);
   const [showUp, setShowUp] = useState(true);
+  // 2D plan Tehnički | Realni (default Realni) and the Kote layer (default on), remembered in the user's prefs (design/BRIEF_2D_PLAN.md).
+  const real = usePref('kroj.plan2d') !== 'teh', kote = usePref('kroj.kote') !== 'off';
   const [view, setView] = useResumed<ViewBox | null>('editor.view', null);
   // Floating UI (docs/EDITOR_2D.md): library shown, measurements panel open, right-click menu, popover (legend / project / checks).
   const [libOpen, setLibOpen] = useState(true);
@@ -176,7 +179,7 @@ function EditorScreen() {
   const fitPlace = places.find(p => p.n === fitPick);
   useEffect(() => { if (sel) setFitPick(null); }, [sel]);
   const bad = useMemo(() => new Set(issues.flatMap(i => i.ids)), [issues]);
-  const fitted = project ? fitAsp(fitView(project), asp) : DEFAULT_VIEW;
+  const fitted = project ? fitAsp(fitView(project, kote ? 950 : 700), asp) : DEFAULT_VIEW; // Kote: room for two dimension rows
   // Opening a project always fits the room to the plan (user 2026-11-30: "prilikom učitavanja uvek uklopi"); empty = the default view.
   const startView = () => (project && roomWalls(project.room).length ? fitted : fitAsp(DEFAULT_VIEW, asp));
   // The view keeps x, y and width; its height always follows the plan box.
@@ -865,7 +868,7 @@ function EditorScreen() {
               }}>
               {/* The action bar and menu may stick out of the plan (near its edges); only the drawing is clipped. */}
               <div className="absolute inset-0 touch-none bg-[#FAF8F4] select-none" data-plan="1" ref={boxRef}>
-                <Plan ref={svgRef} project={project} view={currentView} unit={unit} showWallUnits={showUp} selection={sel} bad={bad}
+                <Plan ref={svgRef} project={project} view={currentView} unit={unit} showWallUnits={showUp} selection={sel} bad={bad} real={real} kote={kote}
                   ghost={ghost} draft={mode === 'wall' && draft && cursor ? { from: draft.from, to: nextPt(draft.from, cursor) } : null}
                   onCornerDown={mode === 'select' && !armed ? (c, ev) => { claimPointer(ev); setView(currentView); /* auto-fit would follow the moving corner */ drag.current = { kind: 'corner', at: c, moved: false }; svgRef.current?.setPointerCapture(ev.pointerId); } : undefined}
                   remote={remote.length ? { ids: remote.map(r => r.id), color: SIDE_COLOR[remote[0].side], was: remote.filter(r => r.was && Date.now() - r.t < 4000).map(r => r.was!) } : null}
@@ -993,11 +996,25 @@ function EditorScreen() {
                 <IconBtn tip="Pravi uglovi (0° / 90°)" aria-label="Pravi uglovi" className={TOG} aria-pressed={ortho} onClick={() => setOrtho(!ortho)}><Ico d="M3 2.5V13h10.5M3 9.5h3.5V13" /></IconBtn>
                 <IconBtn tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" className={TOG} aria-pressed={showUp} onClick={() => setShowUp(!showUp)}><Ico d="M2 6l6-3 6 3-6 3zM2 10l6 3 6-3" /></IconBtn>
                 <IconBtn tip="Legenda plana" className={TOG} data-pop="leg" aria-pressed={pop === 'leg'} onClick={() => toggle('leg')}><Ico d={I.leg} /></IconBtn>
+                <span className={TSEP} />
+                <Tabs value={real ? 'real' : 'teh'} onValueChange={v => setPref('kroj.plan2d', v)}>
+                  <TabsList aria-label="Prikaz plana" className="w-[168px]">
+                    <TabsTrigger value="teh" title="Tehnički plan: linije, za crtanje i proveru">Tehnički</TabsTrigger>
+                    <TabsTrigger value="real" title="Realni plan: materijali, aparati, pod — kako ga vidi kupac">Realni</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+                <IconBtn tip="Kote i prolazi" aria-label="Kote i prolazi" className={TOG} aria-pressed={kote} onClick={() => setPref('kroj.kote', kote ? 'off' : null)}>
+                  <Ico d="M2 5v6M14 5v6M2 8h12M4.5 6.5 2 8l2.5 1.5M11.5 6.5 14 8l-2.5 1.5" /></IconBtn>
                 {room.walls.some(w => w.profile?.length) && <IconBtn tip="Odstupanja zidova ×20" aria-label="Prikaži odstupanja zidova uvećano 20 puta" className={cn(TOG, 'w-auto gap-1.5 px-2.5 text-[13px]')}
                   aria-pressed={fitEx} onClick={() => setFitEx(!fitEx)}><Ico d="M2 10.5c2-3 4 2 6-1s4 1 6-2" />Odstupanja ×20</IconBtn>}
                 <Tip k="editor.tools"><ToolsHelp /></Tip>
               </div>
-              {pop === 'leg' && <Legend onClose={() => setPop(null)} />}
+              {pop === 'leg' && <Legend real={real} onClose={() => setPop(null)} />}
+              {real && (
+                <div aria-label="Legenda plana" className="pointer-events-none absolute bottom-9 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-lg border bg-white/95 px-3.5 py-1.5 text-[11.5px] font-medium tracking-[0.04em] whitespace-nowrap text-[#3D3A35]">
+                  {REAL_STRIP.map(([st, t]) => <span key={t} className="inline-flex items-center gap-1.5">{st ? <span style={st} /> : <b>←→</b>}{t}</span>)}
+                </div>
+              )}
               {hint && (
                 <div role="status" className="absolute top-2 left-1/2 z-[29] box-border flex max-w-[min(560px,calc(100%-660px))] min-w-[260px] -translate-x-1/2 items-center gap-2.5 rounded-[10px] border border-solid border-[#8CC5A2] bg-[#E2EFE6] py-1.5 pr-1.5 pl-3.5 text-[13px] leading-[1.35] text-accent-ink shadow-[0_4px_14px_rgba(28,27,25,0.10)]">
                   <span className="min-w-0 flex-1"><strong>{hint.title}</strong> · {hint.text}</span>
@@ -1311,12 +1328,33 @@ const LEGEND: [React.CSSProperties, string, string?][] = [
   [{ background: '#A15C00', color: '#FFFFFF', borderRadius: '50%', width: 20, height: 20 }, 'Trofazna 400 V (rerna, ploča)', 'T'],
 ];
 
-function Legend({ onClose }: { onClose: () => void }) {
+// Realni plan (design Main "realLegend"): legend card entries and the strip at the bottom of the plan.
+const REAL_LEGEND: [React.CSSProperties, string, string?][] = [
+  [{ background: '#5A5652' }, 'Zid (puna debljina)'],
+  [{ background: '#EEE8DE', border: '1px solid #D3CABA' }, 'Pod'],
+  [{ background: '#F5F1EA', border: '1.2px solid #D8CFC0' }, 'Radna ploča (donji elementi)'],
+  [{ background: '#B8874F', border: '1.2px solid #8A6034' }, 'Visoki element (dekor fronte)'],
+  [{ background: '#C3C7CA', border: '1.2px solid #80868B' }, 'Sudopera i ceđaljka'],
+  [{ background: '#1C1D1F' }, 'Ploča za kuvanje'],
+  [{ border: '1.2px dashed #7A5A3A' }, 'Gornji element (iznad radne ploče)'],
+  [{ borderTop: '1.5px solid #8A6034', height: 0, transform: 'rotate(-35deg)' }, 'Vrata i luk otvaranja'],
+  [{ background: '#FFFFFF', border: '1.5px solid #5A5652', borderLeft: 0, borderRight: 0 }, 'Prozor u zidu'],
+  [{ background: '#FFFFFF', border: '1px solid #1C1B19' }, 'Prolaz (Kote) · narandžasto ispod 1000', '↔'],
+  [{ background: '#1E50C8', color: '#FFFFFF', borderRadius: '50%', width: 20, height: 20 }, 'Voda · O odvod · S struja · G gas', 'V'],
+];
+const SW = { width: 18, height: 12, borderRadius: 2 };
+const REAL_STRIP: [React.CSSProperties | null, string][] = [
+  [{ ...SW, background: '#B8874F', border: '1px solid #8A6034' }, 'VISOKI'], [{ ...SW, background: '#F5F1EA', border: '1px solid #D8CFC0' }, 'RADNA PLOČA'],
+  [{ ...SW, background: '#9DA3A8', border: '1px solid #6F757A' }, 'SUDOPERA'], [{ ...SW, background: '#1C1D1F' }, 'PLOČA'],
+  [{ width: 18, height: 0, borderTop: '1.5px dashed #7A5A3A' }, 'GORNJI'], [null, 'PROLAZ'],
+];
+
+function Legend({ real, onClose }: { real: boolean; onClose: () => void }) {
   return (
     <div data-pop="leg" className="absolute top-[56px] left-2 z-[31] flex max-h-[calc(100%-130px)] w-[280px] flex-col gap-2 overflow-y-auto rounded-md border bg-popover p-4 text-popover-foreground shadow-md">
       <div className="flex items-center justify-between"><h3 className="m-0 text-[14px]">Legenda plana</h3>
         <IconBtn tip="Zatvori" aria-label="Zatvori legendu" className="size-7" onClick={onClose}><Ico d="M4 4l8 8M12 4l-8 8" /></IconBtn></div>
-      {LEGEND.map(([st, text, t]) => <div key={text} className="flex items-center gap-2.5 text-[13px] leading-[1.4]"><span className="box-border inline-flex h-[18px] w-[30px] flex-none items-center justify-center font-mono text-[10px] font-bold" style={st}>{t}</span><span>{text}</span></div>)}
+      {(real ? REAL_LEGEND : LEGEND).map(([st, text, t]) => <div key={text} className="flex items-center gap-2.5 text-[13px] leading-[1.4]"><span className="box-border inline-flex h-[18px] w-[30px] flex-none items-center justify-center font-mono text-[10px] font-bold" style={st}>{t}</span><span>{text}</span></div>)}
     </div>
   );
 }
