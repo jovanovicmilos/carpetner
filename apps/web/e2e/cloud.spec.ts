@@ -149,3 +149,14 @@ test('project screens carry the project id (?p=): a reload or a copied link open
   await page.getByRole('link', { name: /3D/ }).first().click();
   await expect(page).toHaveURL(new RegExp(`/3d\\?p=${a.id}$`));
 });
+
+test('the avatar in the workshop header opens the account menu (the site\'s): name, e-mail, pages, Odjava', async ({ browser }) => {
+  const session = await workshopOwner();
+  const page = await browserWith(browser, session, {}, '/projekti');
+  await page.getByRole('button', { name: /^Nalog: / }).click();
+  const menu = page.getByRole('menu', { name: 'Nalog' });
+  await expect(menu).toContainText(session.user.email);
+  await expect(menu.getByRole('menuitem', { name: 'Profil radionice' })).toBeVisible();
+  await menu.getByRole('menuitem', { name: 'Odjava' }).click();
+  await expect(page).toHaveURL(/\/prijava/);
+});

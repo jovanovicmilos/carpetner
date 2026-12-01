@@ -110,6 +110,7 @@ for (const s of screens) {
     test.skip(!route, 'screen not built yet');
     test.skip(['KupacEditor', 'SesijaKupac', 'SesijaStolar', 'Pregled', 'KupacPosalji'].includes(name), 'reference draws a mock row of units (its own model), the app draws the real project with Plan.tsx; checked by eye');
     test.skip(['SesijaTelefon', 'SesijaStanja', 'Zaglavlja'].includes(name), 'reference is a board of states / phones, not one page; checked by eye with visual/tmp-deljena.spec.ts');
+    test.skip(name === 'AppShell', 'user 2026-12-01: menus are the stock shadcn account-menu look everywhere (AccountMenu.tsx); the reference draws the open Radionica menu in its own style — waits for Claude Design');
     test.skip(name === 'AdminShell', 'user 2026-11-21: the project bar stays on admin pages too, the reference has none — waits for Claude Design');
     test.skip(OLD_HEADER.has(s.base ?? name), 'reference still draws the old single header; the app has the AppShell menu + project bar (user OK 2026-11-21) — waits for Claude Design to regenerate it');
     test.skip(name === 'Pocetna', "2026-11-24: the reference's 05 Po meri computes its own short part / okov lists; the site shows the engine's (longer okov list, sheet 96 px taller) — waits for Claude Design to redraw it from the live numbers; checked by eye");

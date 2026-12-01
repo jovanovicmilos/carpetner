@@ -55,3 +55,6 @@ Posle svakog ekrana: snimak pri 1440 × 920 sa `design/screens/fonts-test.css` i
 ## Alert sa linkom u tekstu (2026-12-01)
 
 `AlertDescription` (stock shadcn) je grid: svaki element u golom tekstu (link, dugme) pada u svoj red. Rečenicu sa linkom ili dugmetom umotaj u `<p>`: `<AlertDescription><p>… <Link>…</Link>.</p></AlertDescription>`. Test: `apps/web/e2e/alerts.spec.ts`.
+
+## Menus (2026-12-01, user: "takav menu želim da bude svuda")
+Every dropdown / context menu looks like the site's account menu: stock shadcn `DropdownMenuContent` with `MENU` (`w-[296px] p-2`, wider when needed) and rows `MENU_ITEM` (`min-h-9 text-[14px]`) from `apps/web/src/AccountMenu.tsx`; groups = `DropdownMenuLabel` + `DropdownMenuSeparator`; Odjava last, muted. No own shadows, colour squares or uppercase group titles. The avatar (initials) everywhere opens `AccountMenu` (name + e-mail, the account's pages, Odjava): site header, workshop AppShell, planner header. Prostor's right-click menu is its own element (opens at a plan point, also from "⋯" and a long press) drawn with the same stock classes. Test: `cloud.spec` "the avatar in the workshop header opens the account menu".

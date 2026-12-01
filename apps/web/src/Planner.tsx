@@ -9,7 +9,8 @@ import { ChevronRight } from 'lucide-react';
 import { BRAND, BrandMark } from './brand';
 import { LIBRARY } from './library';
 import { usePartner } from './partner';
-import { Avatar, PresenceChip } from './Presence';
+import { PresenceChip } from './Presence';
+import { AccountMenu } from './AccountMenu';
 import { ProjectChat } from './SessionPanel';
 import { useSession } from './session';
 
@@ -137,7 +138,7 @@ export function PlannerHeader({ project, role, step, right }: { project: Project
       </nav>
       {right ?? <div className="flex items-center gap-2.5 justify-self-end">
         {!partner && <PresenceChip partner={null} customer={role === 'kupac'} dark />}
-        {me && <Link to="/moje-kuhinje" title={`${me} — moje kuhinje`} className="inline-flex no-underline"><Avatar name={me} side={role === 'kupac' ? 'cust' : 'shop'} size={32} className="border-2 border-solid border-dark-line" /></Link>}
+        {me && <AccountMenu size={32} className="border-2 border-solid border-dark-line" />}
       </div>}
     </header>
   </>);

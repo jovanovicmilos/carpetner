@@ -6,7 +6,8 @@ import { customerKindOf, projectProgress, type StepProgress, type Unit } from 'e
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useMatch, useNavigate } from 'react-router';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AccountMenu, MENU, MENU_ITEM } from './AccountMenu';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
@@ -31,10 +32,11 @@ const GROUPS: [string, [string, string, string?][]][] = [
   ['Katalog i cene', [...SECTIONS.map(([k, t]): [string, string] => [t, `/admin/katalog/${k}`]), ['Dobavljači', '/admin/katalog/dobavljaci'], ['Pravila cene', '/admin/katalog/pravila'], ['Materijali za 3D', '/admin/biblioteka']]],
   ['Podešavanja', [['Podrazumevane mere', '/admin/standardi'], ['Profil radionice', '/podesavanja/profil'], ['Korisnici i uloge', '/podesavanja/korisnici'], ['Paket i dodaci', '/pretplata'], ['AI asistent', '/admin/ai']]],
 ];
-const ICON = 'box-border inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-solid no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-on-dark';
-const TOP = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-[7px] text-[14px] font-medium text-background no-underline hover:bg-[#2A3A31] hover:text-white aria-[current=page]:bg-background aria-[current=page]:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-on-dark';
+// Admin side navigation (AdminLayout); the menus are stock shadcn (AccountMenu MENU / MENU_ITEM).
 const MI = 'flex min-h-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-[14px] text-foreground no-underline hover:bg-[#F2F8F4] hover:text-foreground';
 const GROUP_T = 'px-2.5 pt-2 pb-1 text-[11.5px] font-semibold tracking-[0.06em] text-muted-foreground uppercase';
+const ICON = 'box-border inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-solid no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-on-dark';
+const TOP = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-[7px] text-[14px] font-medium text-background no-underline hover:bg-[#2A3A31] hover:text-white aria-[current=page]:bg-background aria-[current=page]:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-on-dark';
 
 /** "Pomoć na ekranu" switch (oznake i on every screen). */
 function HelpSwitch({ note }: { note: string }) {
@@ -101,25 +103,22 @@ export function MainMenu({ current }: { current?: 'projekti' | 'projekat' | 'upi
               </button>
             </DropdownMenuTrigger>
           </TooltipTrigger><TooltipContent>Radionica — cenovnik, materijali, podešavanja</TooltipContent></Tooltip>
-          <DropdownMenuContent align="end" sideOffset={6} aria-label="Radionica"
-            className="flex w-[338px] flex-col gap-0.5 rounded-[10px] border border-solid border-border bg-white p-2 font-sans shadow-[0_12px_32px_rgba(28,27,25,0.18)]">
-            {GROUPS.map(([g, items]) => <Fragment key={g}>
-              <div className={GROUP_T}>{g}</div>
+          <DropdownMenuContent align="end" sideOffset={8} aria-label="Radionica" className={cn(MENU, 'w-[320px]')}>
+            {GROUPS.map(([g, items], gi) => <Fragment key={g}>
+              {gi > 0 && <DropdownMenuSeparator />}
+              <DropdownMenuLabel className="text-[12.5px] font-medium text-muted-foreground">{g}</DropdownMenuLabel>
               {items.map(([t, to, note]) => (
-                <DropdownMenuItem key={t} asChild className={cn(MI, 'focus:bg-[#F2F8F4]')}>
-                  <Link to={to}><span aria-hidden="true" className="size-2 rounded-[2px] bg-wood-oak" /><span className="flex-1">{t}</span>{note && <span className="text-[12px] text-muted-foreground">{note}</span>}</Link>
-                </DropdownMenuItem>
+                <DropdownMenuItem key={t} asChild><Link to={to} className={MENU_ITEM}>{t}{note && <span className="ml-auto text-[12px] text-muted-foreground">{note}</span>}</Link></DropdownMenuItem>
               ))}
             </Fragment>)}
-            <div className="mx-1 my-1.5 h-px bg-line-soft" />
-            <div className="px-2.5 py-2"><HelpSwitch note="oznake i i saveti na svim ekranima" /></div>
-            <DropdownMenuItem className={cn(MI, 'cursor-pointer text-muted-foreground focus:bg-[#F2F8F4]')} onSelect={() => { signOut(); navigate('/prijava'); }}>Odjava</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <div className="px-2 py-1.5"><HelpSwitch note="oznake i i saveti na svim ekranima" /></div>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="min-h-9 text-[14px] text-muted-foreground" onSelect={() => { signOut(); navigate('/prijava'); }}>Odjava</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span title={`${user?.name ?? 'Marko'} — ${shop ?? '[Radionica A]'}`}
-          className="box-border inline-flex size-8 items-center justify-center rounded-full border-2 border-solid border-[#3E5045] bg-wood-walnut text-[13px] font-bold text-white">
-          {(user?.name ?? 'Marko')[0].toUpperCase()}
-        </span>
+        {user ? <AccountMenu size={32} className="border-2 border-solid border-[#3E5045]" />
+          : <span title={`Marko — ${shop ?? '[Radionica A]'}`} className="box-border inline-flex size-8 items-center justify-center rounded-full border-2 border-solid border-[#3E5045] bg-wood-walnut text-[13px] font-bold text-white">M</span>}
       </div>
     </header>
   );
