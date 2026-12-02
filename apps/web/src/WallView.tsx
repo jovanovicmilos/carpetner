@@ -5,7 +5,7 @@ import {
   type Element, type Installation, type Project,
 } from 'engine';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Navigate, useNavigate, useParams } from 'react-router';
 import { frontLayout } from './fronts';
 import { Header } from './Header';
 import { PlannerHeader } from './Planner';
@@ -13,17 +13,16 @@ import { Tip } from './help';
 import { fmt, INSTALLATION_MARK, INSTALLATION_NAME, OBSTACLE_NAME, parseLength } from './labels';
 import { ID_PREFIX, LIBRARY } from './library';
 import { markProject, useProject } from './store';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Toggle } from '@/components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { AlertTriangle, ArrowLeft, Check, Plus, X as Close } from 'lucide-react';
+import { AlertTriangle, Check, Plus, X as Close } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import { APP_FIXED, STEP_DONE } from './ui';
+import { APP_FIXED, IconBtn, RAIL, RAIL_SEP, RAIL_TOG, RailIcon, STEP_DONE } from './ui';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
@@ -150,13 +149,29 @@ export function WallView({ customer }: { customer?: boolean }) {
   const dx = x0 + Wp + 30;
   const ticks = [x0, ...chain.flatMap(e => [X(e.offset, e.width), X(e.offset, e.width) + e.width * k]), x0 + Wp];
 
+  // a new installation on this wall, in the middle, at its usual height (rail buttons and the Dodaj menu)
+  const addInst = (it: (typeof INST_ITEMS)[number]) => change(p => ({ ...p, room: { ...p.room, installations: [...p.room.installations,
+    { id: nextId(p.room.installations.map(o => o.id), ID_PREFIX[it.kind]), kind: it.kind, wallId: wall.id, side, offset: Math.round(inner / 2), height: it.height }] } }));
+
   return (
     <div className={APP_FIXED}>
       {customer ? <PlannerHeader project={project} role="kupac" step={1} /> : <Header units />}
       <div className="flex min-h-0 flex-1 max-[900px]:flex-col">
+        {/* tool rail (design Zid, EDITOR_LAYOUT.md): back to the plan · Fronte, Instalacije kroz korpus · add water / power / gas */}
+        <nav aria-label="Alati pogleda na zid" className={RAIL}>
+          <IconBtn side="right" tip="Nazad na plan (Prostor)" aria-label="Nazad na plan" className="size-10 rounded-lg" to={customer ? '/kupac/prostor' : '/projekat'}><RailIcon d="M15 18l-6-6 6-6" /></IconBtn>
+          <span className={RAIL_SEP} />
+          <IconBtn side="right" aria-pressed={showFronts} tip={`Fronte: ${showFronts ? 'sakrij' : 'prikaži'}`} aria-label="Fronte" className={RAIL_TOG} onClick={() => setShowFronts(!showFronts)}><RailIcon d="M4 4h16v16H4zM12 4v16M10 12h.01M14 12h.01" /></IconBtn>
+          <IconBtn side="right" aria-pressed={instOnTop} tip="Instalacije kroz korpus (providno)" aria-label="Instalacije kroz korpus" className={RAIL_TOG} onClick={() => setInstOnTop(!instOnTop)}><RailIcon d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" /></IconBtn>
+          <span className={RAIL_SEP} />
+          {([['water', 'Dodaj vodu', 'voda (V)', 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z'], ['power', 'Dodaj struju', 'struja (S)', 'M13 2 5 14h6l-1 8 8-12h-6z'],
+            ['gas', 'Dodaj gas', 'gas (G)', 'M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-8z']] as const).map(([kind, t, tip, d]) => {
+            const it = INST_ITEMS.find(x => x.kind === kind);
+            return it && <IconBtn key={kind} side="right" tip={`Dodaj instalaciju: ${tip}`} aria-label={t} className="size-10 rounded-lg" onClick={() => addInst(it)}><RailIcon d={d} /></IconBtn>;
+          })}
+        </nav>
         <main className="flex min-h-0 min-w-0 flex-[1_1_auto] flex-col overflow-auto">
           <div className="flex flex-wrap items-center gap-3 border-0 border-b border-solid border-border px-5 py-3">
-            <Link to={customer ? '/kupac/prostor' : '/projekat'} className={cn(buttonVariants({ variant: 'outline' }), 'no-underline')}><ArrowLeft aria-hidden="true" />Prostor</Link>
             <h1 className="m-0 flex items-center text-[18px] font-semibold">Pogled na zid<Tip k="wall.view" align="right" /></h1>
             <Tabs value={wall.id} onValueChange={id => navigate(`${base}/${id}`)}><TabsList aria-label="Zid">
               {/* design: tabs only for walls with units, by name; the opened wall always has a tab */}
@@ -164,10 +179,6 @@ export function WallView({ customer }: { customer?: boolean }) {
                 <TabsTrigger key={w.id} value={w.id}>{w.island ? 'Ostrvo' : `Zid ${w.id}`} · {f(geoms[w.id].inner)}</TabsTrigger>
               ))}
             </TabsList></Tabs>
-            <div className="ml-auto flex flex-wrap gap-2">
-              <Toggle variant="outline" className="px-3" pressed={showFronts} onPressedChange={setShowFronts}>Fronte: {showFronts ? 'prikazane' : 'sakrivene'}</Toggle>
-              <Toggle variant="outline" className="px-3" pressed={instOnTop} onPressedChange={setInstOnTop}>Instalacije kroz korpus</Toggle>
-            </div>
           </div>
           <div className="flex min-h-0 flex-1 items-center justify-center p-5">
             <svg viewBox={`0 0 ${vbW} ${vbH}`} role="img" className="size-full max-w-[900px] font-mono" onClick={() => setSelInst(null)}
@@ -230,8 +241,7 @@ export function WallView({ customer }: { customer?: boolean }) {
                 <Button variant="dark"><Plus aria-hidden="true" />Dodaj</Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {INST_ITEMS.map(it => <DropdownMenuItem key={it.key} onSelect={() => change(p => ({ ...p, room: { ...p.room, installations: [...p.room.installations,
-                  { id: nextId(p.room.installations.map(o => o.id), ID_PREFIX[it.kind]), kind: it.kind, wallId: wall.id, side, offset: Math.round(inner / 2), height: it.height }] } }))}>
+                {INST_ITEMS.map(it => <DropdownMenuItem key={it.key} onSelect={() => addInst(it)}>
                   <span className="size-2.5 flex-none rounded-full" style={{ background: INSTALLATION_MARK[it.kind][1] }} />{it.name} na zid {wall.id}</DropdownMenuItem>)}
               </DropdownMenuContent>
             </DropdownMenu>
