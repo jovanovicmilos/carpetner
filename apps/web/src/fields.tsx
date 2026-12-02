@@ -1,11 +1,13 @@
 // Shared form fields: length input (mm/cm at the UI edge) and the element construction fields.
-import { hasHingedDoors, hingeOf, hingePatch, type Element, type Hinge, type Unit } from 'engine';
+import { hasHingedDoors, hingeOf, hingePatch, type Element, type Hinge, type Project, type Unit } from 'engine';
 
 const HINGES: [Hinge, string][] = [['L', 'Levo'], ['R', 'Desno'], ['LR', '2 krila'], ['none', 'Bez']];
 import { useEffect, useId, useState } from 'react';
 import { Tip, type HelpKey } from './help';
-import { SegmentedControl } from './ui';
-import { fmt, parseLength } from './labels';
+import { Choice, SegmentedControl } from './ui';
+import { groupFront } from './look';
+import { Badge } from '@/components/ui/badge';
+import { fmt, LAYER_NAME, parseLength } from './labels';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 
@@ -52,3 +54,26 @@ export function NameField({ el, onChange, inputClass }: { el: Element; onChange:
     </label>
   );
 }
+
+/**
+ * Dekor fronte of one unit (user 2026-12-02, design FronteDekori): „Kao grupa · Donji — <decor>“ follows the group picked in
+ * 3D → Izgled za kupca, any other board is the unit's own decor (◆). `onChange` gets the unit patch.
+ */
+export function FrontDecorField({ project, el, onChange, className }: { project: Project; el: Element; onChange: (p: Partial<Element>) => void; className?: string }) {
+  const group = LAYER_NAME[el.kind], label = group[0].toUpperCase() + group.slice(1);
+  const groupId = groupFront({ ...project, elements: project.elements.filter(e => e.id !== el.id || !e.ownFront) }, group) ?? el.materials.front;
+  const name = (id: string) => project.materials[id]?.name ?? id;
+  const boards = Object.values(project.materials).filter(m => m.kind !== 'hdf');
+  return (
+    <div className={FIELD}>
+      <span className="inline-flex items-center gap-2">Dekor fronte{el.ownFront && <Badge variant="secondary" className="font-normal">◆ sopstveni dekor</Badge>}</span>
+      <Choice label="Dekor fronte" className={className ?? 'w-full font-normal'} value={el.ownFront ? el.materials.front : GROUP}
+        onChange={v => onChange(v === GROUP ? { materials: { ...el.materials, front: groupId }, ownFront: undefined } : { materials: { ...el.materials, front: v }, ownFront: true })}
+        options={[[GROUP, `Kao grupa · ${label} — ${name(groupId)}`] as const, ...boards.map(m => [m.id, m.name] as const)]} />
+      <span className="text-xs leading-snug font-normal text-muted-foreground">{el.ownFront
+        ? 'Ovaj element ima svoj dekor; promena grupe ga ne menja. Ide u krojnu listu i ponudu posebno.'
+        : `Prati dekor grupe ${label}. Promena grupe (3D → Izgled za kupca → Fronte) menja i ovaj element.`}</span>
+    </div>
+  );
+}
+const GROUP = '__group';

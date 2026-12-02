@@ -99,7 +99,7 @@ export function RealArt({ project, P, showWallUnits, labels = true, swings = tru
               </g>
               <text x={c.x} y={c.y - 8 * P} {...TXT} fontSize={9.5 * P} fontWeight={700} letterSpacing="0.05em" fill="#3A2814">VISOKI</text>
               <text x={c.x} y={c.y + 3 * P} {...TXT} fontSize={9.5 * P} fontWeight={700} letterSpacing="0.05em" fill="#3A2814">{name}</text>
-              {labels && <text x={c.x} y={c.y + 14 * P} {...TXT} fontFamily={MONO} fontSize={8.5 * P} fontWeight={600} fill="#5C4024">{e.label}</text>}
+              {labels && <text x={c.x} y={c.y + 14 * P} {...TXT} fontFamily={MONO} fontSize={8.5 * P} fontWeight={600} fill="#5C4024">{e.label}{e.ownFront ? " ◆" : ""}</text>}
             </g>
           );
         }
@@ -129,7 +129,7 @@ export function RealArt({ project, P, showWallUnits, labels = true, swings = tru
                 </g>)}
               </>}
             </g>
-            {labels && <text x={lc.x} y={lc.y} {...TXT} transform={`rotate(${readable(deg(g))} ${lc.x} ${lc.y})`} fontFamily={MONO} fontSize={9 * P} fontWeight={600} fill="#A39A8C">{e.label}</text>}
+            {labels && <text x={lc.x} y={lc.y} {...TXT} transform={`rotate(${readable(deg(g))} ${lc.x} ${lc.y})`} fontFamily={MONO} fontSize={9 * P} fontWeight={600} fill="#A39A8C">{e.label}{e.ownFront ? " ◆" : ""}</text>}
           </g>
         );
       })}

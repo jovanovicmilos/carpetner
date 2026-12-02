@@ -64,22 +64,24 @@ export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt:
   };
 
   // 1 · sheets, worktops, saw shop services. Front material gets " — fronte" like the design.
-  const front = project.elements[0]?.materials.front;
+  const fronts = new Set(project.elements.map(e => e.materials.front)); // one or more front decors (user 2026-12-02)
   const sheets = sheetEstimate(parts, project.materials, project.rules);
   const tops = worktops(project, worktopDepth), panels = wallPanels(project, tops[0]?.thickness, worktopDepth), boards = panelBoards(panels);
   const cut = cuttingMeters(project);
-  const edges = edgeTotals(parts, project.rules);
+  const edges = edgeTotals(parts, project.rules, project.materials);
   const s1: QuoteLine[] = [
     ...sheets.map(s => {
       const p = prices.sheets[s.materialId] ?? 0, m = project.materials[s.materialId];
-      return line(`${m?.name ?? s.materialId}${s.materialId === front ? ' — fronte' : ''} (ploča)`, s.sheets.toLocaleString('sr-Latn'), money(p), s.sheets * p);
+      return line(`${m?.name ?? s.materialId}${fronts.has(s.materialId) ? ' — fronte' : ''} (ploča)`, s.sheets.toLocaleString('sr-Latn'), money(p), s.sheets * p);
     }),
     ...(tops.length ? [line(`Radna ploča ${tops[0].thickness} · ${tops.reduce((s, t) => s + t.length, 0)} × ${worktopDepth}`, String(tops.length), money(prices.worktopPiece), tops.length * prices.worktopPiece, [[tops.length, prices.worktopPiece]])] : []),
     ...(boards ? [line(`Radne ploče (zid) ${WALL_BOARD.thickness} · ${panels.reduce((s, z) => s + z.length, 0)} × ${Math.max(...panels.map(z => z.height))}`, String(boards), money(prices.wallPanelPiece ?? 0), boards * (prices.wallPanelPiece ?? 0), [[boards, prices.wallPanelPiece]])] : []),
     line('Sečenje (dužina reza)', `${cut} m`, money(prices.cuttingPerM), cut * prices.cuttingPerM, [[cut, prices.cuttingPerM]]),
     ...edges.map(e => {
       const p = prices.edgingPerM[String(e.edge.thickness)] ?? 0;
-      return line(`Kantovanje ABS ${dec(e.edge.thickness)} (sa kantom)`, `${e.orderMeters} m`, money(p), e.orderMeters * p, [[e.orderMeters, p]]);
+      // more bands of one thickness (fronts in more decors): each line names its decor
+      const many = edges.filter(x => x.edge.thickness === e.edge.thickness).length > 1;
+      return line(`Kantovanje ABS ${dec(e.edge.thickness)}${many ? ` · ${e.edge.material.replace(/^ABS /, '')}` : ''} (sa kantom)`, `${e.orderMeters} m`, money(p), e.orderMeters * p, [[e.orderMeters, p]]);
     }),
   ];
 

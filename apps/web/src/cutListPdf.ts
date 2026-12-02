@@ -54,7 +54,7 @@ export async function cutListPdf(project: Project, o: CutListPdfOptions): Promis
       pdf.y -= 12;
     }
     head('Kant za naručivanje');
-    for (const e of edgeTotals(parts, project.rules)) {
+    for (const e of edgeTotals(parts, project.rules, project.materials)) {
       room(14);
       text(`${e.edge.material} · ${String(e.edge.thickness).replace('.', ',')} mm`, M); right(`${e.orderMeters} m`, M + 330, 10, bold);
       pdf.y -= 14;

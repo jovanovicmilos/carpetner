@@ -12,8 +12,8 @@ import { frontLayout } from './fronts';
 import { Header } from './Header';
 import { useResumed } from './projects';
 import { Tip } from './help';
-import { INSTALLATION_MARK, installationCard, ownName } from './labels';
-import { APPS, FLOORS, FRONTS, HANDLE_COLORS, realPalette, TECH, WALLS, withFront, withFrontMaterial, WTOPS, type Palette } from './look';
+import { INSTALLATION_MARK, installationCard, LAYER_NAME, ownName } from './labels';
+import { APPS, FLOORS, FRONT_COMBOS, FRONT_GROUPS, FRONTS, groupFront, HANDLE_COLORS, realPalette, TECH, WALLS, withFrontMaterial, WTOPS, type FrontGroup, type Palette } from './look';
 import { DECORS, decorMaterial, decorOf, MAKER_NOTE, WORKTOP_DECORS, worktopDecor, worktopKey, type Decor } from './decors';
 import { Input } from '@/components/ui/input';
 import { PlannerHeader } from './Planner';
@@ -76,6 +76,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const gate = useGate(); // Slika za ponudu on the rail: Pro only
   const putImage = useOfferImage(s => s.put);
   const [decors, setDecors] = useState<'front' | 'top' | null>(null);
+  const [frontTarget, setFrontTarget] = useState<FrontGroup | undefined>(); // the group "+" was opened for (Kombinacija)
   // The last chosen view stays (a workshop mostly works in Tehnički); first visit = Realni as the design.
   const real = usePref('kroj.3dview') !== 'tech';
   const setReal = (v: boolean) => setPref('kroj.3dview', v ? 'real' : 'tech');
@@ -131,17 +132,34 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const mats = project.elements[0]?.materials;
   const matName = (id?: string) => (id ? project.materials[id]?.name ?? id : '—');
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
-  const frontIdx = FRONTS.findIndex(f => f[2].id === mats?.front);
   const wt = WTOPS.find(w => w[0] === (look.worktop ?? 'Hrast')) ?? WTOPS[0], topDecor = worktopDecor(look.worktop), app = APPS.find(a => a[0] === (look.applianceFinish ?? 'inox'))!;
   const wall = WALLS.find(w => w[0] === look.wall) ?? WALLS[0], floor = FLOORS.find(f => f[0] === look.floor) ?? FLOORS[0];
-  const frontDecor = frontIdx < 0 ? decorOf(project.materials[mats?.front ?? '']?.name) : undefined;
+  const frontDecor = decorOf(project.materials[(frontTarget ? groupFront(project, frontTarget) : mats?.front) ?? '']?.name); // the decor the picker opens on
   // Decors added with "+" stay as their own swatches, newest first, at most 6 per group; "+" stays "+" (user 2026-11-26)
   const remember = (pr: Project, k: 'front' | 'top', id: string): Project => ({ ...pr, look: { ...pr.look, decors: { ...pr.look?.decors, [k]: [id, ...(pr.look?.decors?.[k] ?? []).filter(x => x !== id)].slice(0, 6) } } });
-  const pickFront = (d: Decor) => change(p => remember(withFrontMaterial(p, decorMaterial(d)), 'front', d.code));
+  const pickFront = (d: Decor, group?: FrontGroup) => change(p => remember(withFrontMaterial(p, decorMaterial(d), group), 'front', d.code));
   const pickTop = (d: Decor) => change(p => remember({ ...p, look: { ...p.look, worktop: worktopKey(d) } }, 'top', worktopKey(d)));
-  const addedFront = [...new Set([...(look.decors?.front ?? []), ...(frontDecor ? [frontDecor.code] : [])])].map(c => DECORS.find(d => d.code === c)).filter((d): d is Decor => !!d);
+  // fronts in more decors (user 2026-12-02, design Pogled3DDvaDekora): Jedan dekor | Kombinacija per group
+  const frontIds = [...new Set(project.elements.map(e => e.materials.front))];
+  const usedDecors = frontIds.map(id => decorOf(project.materials[id]?.name)?.code).filter((c): c is string => !!c);
+  const frontMode = look.frontMode ?? (frontIds.length > 1 ? 'combo' : 'one');
+  const presentGroups = FRONT_GROUPS.filter(([g]) => project.elements.some(e => LAYER_NAME[e.kind] === g));
+  const addedFront = [...new Set([...(look.decors?.front ?? []), ...usedDecors])].map(c => DECORS.find(d => d.code === c)).filter((d): d is Decor => !!d);
   const addedTop = [...new Set([...(look.decors?.top ?? []), ...(topDecor ? [worktopKey(topDecor)] : [])])].map(worktopDecor).filter((d): d is Decor => !!d);
   type Swatch = { name: string; bg: string; on: boolean; pick: () => void };
+  const frontSwatches = (id: string | undefined, group?: FrontGroup) => ({
+    opts: FRONTS.map(([n, bg, m]): Swatch => ({ name: n, bg, on: m.id === id, pick: () => change(p => withFrontMaterial(p, m, group)) })),
+    added: addedFront.map((d): Swatch => ({ name: `${d.maker} ${d.code} ${d.name}`, bg: decorBg(d), on: decorOf(project.materials[id ?? '']?.name)?.code === d.code, pick: () => pickFront(d, group) })),
+    more: { open: () => { setFrontTarget(group); setDecors('front'); } },
+  });
+  const setFrontMode = (m: 'one' | 'combo') => change(p => {
+    const q = { ...p, look: { ...p.look, frontMode: m } };
+    // Jedan dekor: every front takes the donji decor (what the scene then shows)
+    const low = p.materials[groupFront(p, 'donji') ?? p.elements[0]?.materials.front ?? ''];
+    return m === 'one' && low ? withFrontMaterial(q, low) : q;
+  });
+  const pickCombo = (c: (typeof FRONT_COMBOS)[number]) => change(p => FRONT_GROUPS.reduce<Project>((q, [g], i) => withFrontMaterial(q, FRONTS[c[i + 1] as number][2], g), { ...p, look: { ...p.look, frontMode: 'combo' } }));
+  const comboOn = (c: (typeof FRONT_COMBOS)[number]) => frontMode === 'combo' && presentGroups.every(([g]) => groupFront(project, g) === FRONTS[c[FRONT_GROUPS.findIndex(x => x[0] === g) + 1] as number][2].id);
   // Worktop up the wall (user 2026-12-02): per wall that has a worktop; ordered and priced with the worktops.
   const topWalls = [...new Set(worktops(project).map(t => t.wallId))];
   const onWall = project.worktopOnWall ?? [];
@@ -151,8 +169,6 @@ export function Scene3D({ customer }: { customer?: boolean }) {
       {topWalls.map(id => <Label key={id} className={SWITCH}><Switch checked={onWall.includes(id)} onCheckedChange={v => toggleWall(id, v)} />Dodaj radnu ploču na zid {id}</Label>)}
     </div>);
   const groups: { title: string; cur: string; opts: Swatch[]; added?: Swatch[]; more?: { open: () => void }; extra?: React.ReactNode }[] = [
-    { title: 'Fronte', cur: matName(mats?.front), more: { open: () => setDecors('front') }, opts: FRONTS.map(([n, bg], i) => ({ name: n, bg, on: i === frontIdx, pick: () => change(p => withFront(p, i)) })),
-      added: addedFront.map(d => ({ name: `${d.maker} ${d.code} ${d.name}`, bg: decorBg(d), on: frontDecor?.code === d.code, pick: () => pickFront(d) })) },
     { title: 'Radna ploča', cur: topDecor ? `38 mm ${topDecor.name} ${topDecor.code}` : wt[2], more: { open: () => setDecors('top') },
       opts: WTOPS.map(([n, bg]) => ({ name: n, bg, on: !topDecor && n === wt[0], pick: () => setLook({ worktop: n }) })),
       added: addedTop.map(d => ({ name: `${d.maker} ${d.code} ${d.name}`, bg: decorBg(d), on: !!topDecor && worktopKey(topDecor) === worktopKey(d), pick: () => pickTop(d) })), extra: wallSwitches },
@@ -166,8 +182,8 @@ export function Scene3D({ customer }: { customer?: boolean }) {
     <div className={APP_FIXED}>
       {customer ? <PlannerHeader project={project} role="kupac" step={2} /> : <Header units />}
       <DecorPicker open={decors === 'front'} onOpenChange={o => setDecors(o ? 'front' : null)} current={frontDecor} list={DECORS} title="Dekori fronti"
-        text="Ploče koje drže pilane u Srbiji. Izabrani dekor postaje materijal fronti svih elemenata (krojna lista i cena se menjaju)."
-        onPick={d => { pickFront(d); setDecors(null); }} />
+        text={`Ploče koje drže pilane u Srbiji. Izabrani dekor postaje materijal fronti ${frontTarget ? `grupe ${FRONT_GROUPS.find(g => g[0] === frontTarget)![1]}` : 'svih elemenata'} (krojna lista i cena se menjaju).`}
+        onPick={d => { pickFront(d, frontTarget); setDecors(null); }} />
       <DecorPicker open={decors === 'top'} onOpenChange={o => setDecors(o ? 'top' : null)} current={topDecor} list={WORKTOP_DECORS} title="Dekori radnih ploča"
         text="Radne ploče 38 mm koje drže stovarišta u Srbiji. Menja se izgled u 3D i na slici za ponudu; cena radne ploče ostaje iz cenovnika."
         onPick={d => { pickTop(d); setDecors(null); }} />
@@ -243,6 +259,30 @@ export function Scene3D({ customer }: { customer?: boolean }) {
         {real ? (
           <aside aria-label="Izgled za kupca" className={SIDE}>
             <h2 className={H2}>Izgled za kupca<Tip k="scene.look" align="left" /></h2>
+            <div className="flex flex-col gap-[8px]">
+              <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">Fronte</span><span className="text-xs text-muted-foreground text-right">{frontIds.length} {frontIds.length === 1 ? 'dekor' : 'dekora'} fronti</span></div>
+              <Tabs value={frontMode} onValueChange={v => setFrontMode(v as 'one' | 'combo')}>
+                <TabsList aria-label="Dekor fronti" className="w-full"><TabsTrigger value="one">Jedan dekor</TabsTrigger><TabsTrigger value="combo">Kombinacija</TabsTrigger></TabsList>
+              </Tabs>
+              {frontMode === 'one'
+                ? <><Swatches {...frontSwatches(mats?.front)} title="Fronte" />
+                  <span className="text-xs text-muted-foreground">{matName(mats?.front)} — sve fronte</span></>
+                : <>
+                  <div className="flex flex-wrap gap-1" role="group" aria-label="Gotove kombinacije">
+                    {FRONT_COMBOS.map(c => <Toggle key={c[0]} variant="outline" size="sm" className="font-normal" pressed={comboOn(c)} onPressedChange={() => pickCombo(c)}>{c[0]}</Toggle>)}
+                  </div>
+                  {presentGroups.map(([g, label]) => {
+                    const id = groupFront(project, g);
+                    return (
+                      <div key={g} className="flex flex-col gap-[5px] pt-1">
+                        <div className="flex justify-between gap-2 text-[12.5px]"><span className="font-semibold">{label}</span><span className="text-muted-foreground">{FRONTS.find(f => f[2].id === id)?.[0] ?? matName(id)}</span></div>
+                        <Swatches {...frontSwatches(id, g)} title={label} small />
+                      </div>
+                    );
+                  })}
+                  <span className="text-xs leading-snug text-muted-foreground">Pojedinačni element može imati svoj dekor (Prostor → Izabrano → Dekor fronte). Svaki dekor ide u krojnu listu i ponudu posebno.</span>
+                </>}
+            </div>
             {groups.map(g => (
               <div key={g.title} className="flex flex-col gap-[8px]">
                 <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">{g.title}</span><span className="text-xs text-muted-foreground text-right">{g.cur}</span></div>
@@ -546,5 +586,17 @@ function DecorPicker({ open, onOpenChange, current, onPick, list: all, title, te
         <p className="m-0 text-[12px] text-muted-foreground">{MAKER_NOTE} EGGER slike posle prijave na myEGGER možeš da ubaciš u Admin → Biblioteka → Materijali.</p>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** A row of front swatches ("+" opens the decor catalogue). */
+function Swatches({ opts, added, more, title, small }: { opts: { name: string; bg: string; on: boolean; pick: () => void }[]; added: typeof opts; more: { open: () => void }; title: string; small?: boolean }) {
+  const cls = cn('rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25', small ? 'size-8' : 'size-9');
+  return (
+    <div className={cn('flex flex-wrap', small ? 'gap-[5px]' : 'gap-[6px]')}>
+      {[...opts, ...added].map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={small ? `${title}: ${o.name}` : o.name} onClick={o.pick} style={{ background: o.bg }} className={cls} /></TooltipTrigger><TooltipContent>{o.name}</TooltipContent></Tooltip>)}
+      <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={`Više dekora (EGGER, Kronospan) — ${title}`} onClick={more.open}
+        className={cn('rounded-lg border-dashed text-muted-foreground', small && 'size-8')}><Plus /></Button></TooltipTrigger><TooltipContent>Više dekora (EGGER, Kronospan)</TooltipContent></Tooltip>
+    </div>
   );
 }

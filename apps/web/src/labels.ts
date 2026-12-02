@@ -7,6 +7,10 @@ export const KIND_NAME: Record<ElementKind, string> = {
 };
 
 /** " · <own name>" when the user named the element, else empty. */
+/** The unit's layer (group) in the UI: donji / gornji / visoki. */
+export const LAYER_NAME: Record<ElementKind, 'donji' | 'gornji' | 'visoki'> = {
+  sink: 'donji', base: 'donji', drawer: 'donji', oven: 'donji', 'corner-blind': 'donji', 'appliance-front': 'donji', filler: 'donji', tall: 'visoki', wall: 'gornji',
+};
 export const ownName = (e: { name?: string }) => (e.name ? ` · ${e.name}` : '');
 
 export const OBSTACLE_NAME: Record<Obstacle['kind'], string> = {

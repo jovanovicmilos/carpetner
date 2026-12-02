@@ -1,0 +1,55 @@
+// Fronts in more decors (user 2026-12-02, design Pogled3DDvaDekora / FronteDekori): 3D → Izgled za kupca → Fronte →
+// Kombinacija; each decor reaches the cut list (own card, own kant) and the quote; one unit can keep its own decor (◆).
+import { expect, test } from '@playwright/test';
+import { go, open } from './util';
+
+test('Kombinacija: donji + visoki oak, gornji white → two front boards with their own kant in Krojna lista and Ponuda', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await open(page, '/3d');
+  const look = page.getByRole('complementary', { name: 'Izgled za kupca' });
+  await expect(look.getByText('1 dekor fronti')).toBeVisible();
+  await look.getByRole('tab', { name: 'Kombinacija' }).click();
+  await look.getByRole('button', { name: 'Dvobojno: donji i visoki · gornji' }).click();
+  await expect(look.getByRole('button', { name: 'Dvobojno: donji i visoki · gornji' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(look.getByText('2 dekora fronti')).toBeVisible();
+  await expect(look.getByRole('button', { name: 'Donji: Hrast prirodni' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(look.getByRole('button', { name: 'Gornji: Bela mat' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('radio', { name: 'Realni prikaz' }).click();
+  await expect(page.locator('main canvas')).toBeVisible();
+
+  await go(page, '/krojna-lista');
+  const oak = page.getByText('Iverica 18 hrast Halifax H1180 · fronte').first().locator('..');
+  await expect(oak).toContainText('kant 2:');
+  await expect(oak).toContainText('donji + visoki');
+  await expect(page.getByText('MDF 19 lak mat bela · fronte').first().locator('..')).toContainText('gornji');
+
+  await go(page, '/ponuda');
+  await expect(page.getByText('Iverica 18 hrast Halifax H1180 — fronte (ploča)')).toBeVisible();
+  await expect(page.getByText('Kantovanje ABS 2 · H1180 (sa kantom)')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('one unit with its own decor (◆): a group change leaves it; „Kao grupa“ brings it back', async ({ page }) => {
+  await open(page, '/element/G1');
+  const field = page.getByRole('combobox', { name: 'Dekor fronte' });
+  await expect(field).toContainText('Kao grupa · Gornji');
+  await field.click();
+  await page.getByRole('option', { name: 'Iverica 18 bela W980' }).click(); // the carcass board, always in the example
+  await expect(page.getByText('◆ sopstveni dekor')).toBeVisible();
+  const own = await field.textContent();
+
+  await go(page, '/3d');
+  await page.getByRole('tab', { name: 'Kombinacija' }).click();
+  await page.getByRole('button', { name: 'Gornji: Orah' }).click();
+  await go(page, '/element/G1');
+  await expect(page.getByRole('combobox', { name: 'Dekor fronte' })).toHaveText(own!); // kept its own
+  await go(page, '/element/G2');
+  await expect(page.getByRole('combobox', { name: 'Dekor fronte' })).toContainText('Kao grupa · Gornji — Iverica 18 orah H3734');
+
+  await go(page, '/element/G1');
+  await page.getByRole('combobox', { name: 'Dekor fronte' }).click();
+  await page.getByRole('option', { name: /^Kao grupa/ }).click();
+  await expect(page.getByRole('combobox', { name: 'Dekor fronte' })).toContainText('Kao grupa · Gornji — Iverica 18 orah H3734');
+  await expect(page.getByText('◆ sopstveni dekor')).toHaveCount(0);
+});

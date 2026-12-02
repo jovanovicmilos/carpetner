@@ -17,7 +17,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { applianceObject, disposeObject } from './appliances3d';
 import { fmt, installationCard, INSTALLATION_MARK, KIND_NAME, ownName } from './labels';
-import type { FloorSpec, Palette } from './look';
+import { realPalette, type FloorSpec, type Palette } from './look';
 import { lookOf, ROUGHNESS, textureUrl, useLooks } from './materialLooks';
 import { useWorkshopCatalog } from './catalogData';
 import { useWorkshop } from './workshop';
@@ -170,7 +170,17 @@ const APPLIANCE = { inox: ['#C9CED3', 0.3, 0.9], black: ['#141416', 0.12, 0.4], 
 /** Relief of wood grain from its picture (bump map): the grain catches the light a little. */
 const BUMP = 0.6;
 
-function realMaterials(pal: Palette): Record<Mat3, THREE.MeshStandardMaterial> {
+/** Front boards per front decor of the project (user 2026-12-02: fronts in more decors), by material id. */
+function frontMaterials(project: Project): Map<string, THREE.MeshStandardMaterial> {
+  return new Map([...new Set(project.elements.map(e => e.materials.front))].map(id => [id, realMaterials(realPalette(project, id), true).fronta]));
+}
+/** A box's material: a unit's front in its own decor, the rest by material group. */
+function boxMaterial(b: { mat: Mat3; node: string }, project: Project, mats: Record<Mat3, THREE.MeshStandardMaterial>, fronts: Map<string, THREE.MeshStandardMaterial> | null) {
+  const el = b.mat === 'fronta' ? project.elements.find(e => e.label === b.node) : undefined;
+  return (el && fronts?.get(el.materials.front)) || mats[b.mat];
+}
+
+function realMaterials(pal: Palette, frontOnly = false): Record<Mat3, THREE.MeshStandardMaterial> {
   const m = (color: string, roughness: number, metalness = 0, tex?: string, repeat = 1) => {
     const w = tex && WOOD[tex];
     const map = w ? woodTexture(w[0], w[1], tex === 'url(#k-floor)') : undefined;
@@ -187,8 +197,10 @@ function realMaterials(pal: Palette): Record<Mat3, THREE.MeshStandardMaterial> {
   // Worktops: a thin clear coat (laminate / quartz) gives the soft sheen of the light along the top.
   const sheen = (m: THREE.MeshStandardMaterial) => new THREE.MeshPhysicalMaterial({ color: m.color, map: m.map, bumpMap: m.bumpMap, bumpScale: m.bumpScale, roughness: m.roughness, clearcoat: 0.35, clearcoatRoughness: 0.3 });
   const flat = (c: string, fb: string) => (c.startsWith('url') ? fb : c);
+  const fronta = pal.frontWood ? grained(pal.frontWood) : m(flat(pal.front, '#C99E6E'), 0.55, 0, pal.front, 1.4);
+  if (frontOnly) return { fronta } as Record<Mat3, THREE.MeshStandardMaterial>;
   return {
-    korpus: m(pal.carcass, 0.75), fronta: pal.frontWood ? grained(pal.frontWood) : m(flat(pal.front, '#C99E6E'), 0.55, 0, pal.front, 1.4), radna: sheen(pal.worktopWood ? grained(pal.worktopWood) : m(flat(pal.worktop, '#BF9466'), 0.45, 0, pal.worktop, 1)),
+    korpus: m(pal.carcass, 0.75), fronta, radna: sheen(pal.worktopWood ? grained(pal.worktopWood) : m(flat(pal.worktop, '#BF9466'), 0.45, 0, pal.worktop, 1)),
     zid: Object.assign(m(pal.wallA, 0.95), { vertexColors: true }), pod: pal.floorSpec ? (map => new THREE.MeshStandardMaterial({ color: '#FFFFFF', map, roughness: 0.55, bumpMap: map, bumpScale: BUMP }))(floorTexture(pal.floorSpec)) : m(flat(pal.floor, '#C8C6C1'), 0.55, 0, pal.floor, 0.4), sokla: m(pal.plinth, 0.7),
     aparat: m(pal.sink, 0.3, 0.85), rerna: m(app[0], app[1], app[2]), rucka: m(pal.handle, 0.35, 0.8), vodilica: m('#D3D7DB', 0.4, 0.35), prepreka: m('#D6D1C7', 0.9), // obstacles: plastered / concrete; slides: zinc-plated steel (low metalness: without reflections a metal looks black)
     staklo: Object.assign(new THREE.MeshStandardMaterial({ color: '#CFE0F2', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.35, emissive: '#DDEBFA', emissiveIntensity: pal.night ? 0 : 0.6 })),
@@ -196,12 +208,13 @@ function realMaterials(pal: Palette): Record<Mat3, THREE.MeshStandardMaterial> {
 }
 
 /** Looks of the project's materials (finish → roughness, texture file → map with its real size); resolves when all are loaded. */
-function applyLooks(mats: Record<Mat3, THREE.MeshStandardMaterial>, project: Project, looks: ReturnType<typeof useLooks.getState>['looks'], live = () => true) {
+function applyLooks(mats: Record<Mat3, THREE.MeshStandardMaterial>, project: Project, looks: ReturnType<typeof useLooks.getState>['looks'], live = () => true, fronts?: Map<string, THREE.MeshStandardMaterial>) {
   const e0 = project.elements[0]?.materials;
-  const keys: [Mat3, string | undefined][] = [['fronta', e0?.front], ['korpus', e0?.carcass], ['radna', `wt:${project.look?.worktop ?? 'Hrast'}`], ['pod', `floor:${project.look?.floor ?? 'Hrast parket'}`]];
-  return Promise.all(keys.map(([mat, key]) => {
+  const keys: [THREE.MeshStandardMaterial, string | undefined][] = [[mats.fronta, e0?.front], [mats.korpus, e0?.carcass], [mats.radna, `wt:${project.look?.worktop ?? 'Hrast'}`], [mats.pod, `floor:${project.look?.floor ?? 'Hrast parket'}`],
+    ...[...(fronts ?? [])].map(([id, m]): [THREE.MeshStandardMaterial, string] => [m, id])]; // one per front decor
+  return Promise.all(keys.map(([m, key]) => {
     if (!key) return null;
-    const look = lookOf(looks, key), m = mats[mat];
+    const look = lookOf(looks, key);
     m.roughness = ROUGHNESS[look.finish];
     return textureUrl(key, look).then(url => (url ? new THREE.TextureLoader().loadAsync(url) : null)).then(t => {
       if (!t || !live()) return;
@@ -249,10 +262,10 @@ async function stillScene(project: Project, pal: Palette, width: number, height:
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
   scene.add(sun);
 
-  const mats = realMaterials(pal);
-  await applyLooks(mats, project, useLooks.getState().looks);
+  const mats = realMaterials(pal), fronts = frontMaterials(project);
+  await applyLooks(mats, project, useLooks.getState().looks, undefined, fronts);
   const parts = sceneBoxes(project, 38, 600, true).map(b => {
-    const mesh = new THREE.Mesh(rounded(b) ?? geometry(b, project.room.openings.map(o => o.sill), WALL_CUT_REAL), mats[b.mat]);
+    const mesh = new THREE.Mesh(rounded(b) ?? geometry(b, project.room.openings.map(o => o.sill), WALL_CUT_REAL), boxMaterial(b, project, mats, fronts));
     mesh.castShadow = b.mat !== 'zid' && b.mat !== 'pod' && b.mat !== 'staklo'; mesh.receiveShadow = b.mat !== 'staklo';
     scene.add(mesh);
     return { b, mesh };
@@ -276,7 +289,7 @@ async function stillScene(project: Project, pal: Palette, width: number, height:
   }
   const dispose = () => {
     parts.forEach(p => p.mesh.geometry.dispose()); slab?.dispose(); apps.forEach(disposeObject);
-    Object.values(mats).forEach(m => { m.map?.dispose(); m.dispose(); });
+    [...Object.values(mats), ...fronts.values()].forEach(m => { m.map?.dispose(); m.dispose(); });
     scene.environment?.dispose(); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss();
   };
   return { renderer, scene, camera, dispose };
@@ -528,6 +541,8 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
   }, [project, real, full, noPlinth]);
   const moving = useRef<(THREE.Object3D | null)[]>([]);
   const mats = useMemo(() => (real ? realMaterials(real) : null), [real]);
+  const frontKey = project.elements.map(e => e.materials.front).join('|');
+  const fronts = useMemo(() => (real ? frontMaterials(project) : null), [real, frontKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const finish = useWorkshop(s => s.applianceFinish);
   const apps = useMemo(() => (real ? applianceSpots(project).map(sp => applianceObject(sp, finish, real.sink)) : []), [project, real, finish]);
   useEffect(() => () => apps.forEach(disposeObject), [apps]);
@@ -575,14 +590,15 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
     return bb.isEmpty() ? null : new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y, (bb.min.z + bb.max.z) / 2);
   }, [parts, sel]);
   useEffect(() => () => { if (mats) Object.values(mats).forEach(m => { m.map?.dispose(); m.dispose(); }); }, [mats]);
+  useEffect(() => () => { fronts?.forEach(m => { m.map?.dispose(); m.dispose(); }); }, [fronts]);
   // Looks: finish → roughness, texture file → map with its real size; grain follows the part length (UV u = longer edge).
   const looks = useLooks(s => s.looks), catalog = useWorkshopCatalog(); // board looks can come from the catalogue (materialLooks.catalogLook)
   useEffect(() => {
     if (!mats) return;
     let live = true;
-    applyLooks(mats, project, looks, () => live).then(() => invalidate()); // textures arrived: draw them
+    applyLooks(mats, project, looks, () => live, fronts ?? undefined).then(() => invalidate()); // textures arrived: draw them
     return () => { live = false; };
-  }, [mats, looks, catalog, project]);
+  }, [mats, fronts, looks, catalog, project]);
 
   // Wall nodes: room-side normal and centre, for the doll-house view.
   const geoms = useMemo(() => wallGeoms(project.room), [project.room]);
@@ -638,7 +654,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
         if (mats) {
           return (
             <group key={i} ref={o => { moving.current[n] = o; }}>
-            <mesh ref={ref} geometry={g} castShadow={!wall && b.mat !== 'pod' && b.mat !== 'staklo'} receiveShadow={b.mat !== 'staklo'} material={tint ? undefined : mats[b.mat]}
+            <mesh ref={ref} geometry={g} castShadow={!wall && b.mat !== 'pod' && b.mat !== 'staklo'} receiveShadow={b.mat !== 'staklo'} material={tint ? undefined : boxMaterial(b, project, mats, fronts)}
               onClick={pick}
               onDoubleClick={el && !noOpen ? ev => { ev.stopPropagation(); navigate(`/element/${el.id}`); } : undefined}>
               {tint && <meshStandardMaterial color={tint} roughness={0.6} transparent={b.mat === 'staklo'} opacity={b.mat === 'staklo' ? 0.6 : 1} />}

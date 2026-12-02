@@ -20,6 +20,9 @@ export interface Project {
     worktop?: string; wall?: string; floor?: string; applianceFinish?: 'inox' | 'black' | 'white'; light?: 'day' | 'night';
     /** decors added with "Više dekora" (user 2026-11-26: they stay as swatches next to "+"): front = decor codes, top = worktop keys, newest first */
     decors?: { front?: string[]; top?: string[] };
+    /** Izgled za kupca → Fronte (user 2026-12-02): one decor for all fronts, or a combination per group (donji / gornji / visoki).
+     *  Only the picker's mode: the decor itself is each element's `materials.front`. */
+    frontMode?: 'one' | 'combo';
   };
   /** What the user marked on the way (docs/TOK_PROJEKTA.md); everything else of the step status is computed from the data. */
   marks?: ProjectMarks;
@@ -108,6 +111,8 @@ export interface Element {
   side?: 1 | -1;                      // wall side (2D editor); default = side facing the room
   hinge?: Hinge;                      // door opening seen from the front (docs/NACRTI_I_IZVOZ.md); default per kind, see hingeOf
   materials: { carcass: string; front: string; back?: string; drawerBottom?: string };
+  /** The front decor was picked for this element alone (◆ sopstveni dekor): a group pick in Izgled za kupca leaves it. */
+  ownFront?: true;
   overrides?: PartOverride[];
   catalogKey?: string;                // fixtures/katalog.json item it came from
   /** A hob on the worktop over this unit when the oven is not under it (oven in a tall unit, or no oven): cut-out, 3D hob. */

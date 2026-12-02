@@ -31,11 +31,11 @@ import { Toggle } from '@/components/ui/toggle';
 import { ArrowLeft, ChevronDown, ChevronUp, DoorClosed, DoorOpen, Expand, Minus, Pencil, Plus, Redo2, Shrink, Undo2, X } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { FIELD } from './fields';
+import { FIELD, FrontDecorField } from './fields';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { openingUsable, useWorkshop } from './workshop';
-import { realPalette } from './look';
+import { groupFront, realPalette, type FrontGroup } from './look';
 
 const SceneGL = lazy(() => import('./SceneGL').then(m => ({ default: m.SceneGL })));
 
@@ -54,6 +54,7 @@ const mk = (rows: R[]): FrontRow[] => rows.map(([type, height, appliance]) => ({
 // Swatch colours by decor code (design MATS); other materials get the neutral stripe.
 const DECOR: Record<string, string> = { W980: '#F4F4F2', U708: '#BFC3C7', H1180: '#B08A62', U999: '#2E2D2B' };
 const swatch = (name = '') => DECOR[name.split(/\s+/).find(w => DECOR[w]) ?? ''] ?? '';
+const LAYER_OF: Record<Layer, FrontGroup> = { low: 'donji', up: 'gornji', tall: 'visoki' };
 const layerOf = (k: Element['kind']): Layer => (k === 'wall' ? 'up' : k === 'tall' ? 'tall' : 'low');
 const kindOf = (layer: Layer, rows: FrontRow[]): Element['kind'] =>
   layer === 'tall' ? 'tall' : layer === 'up' ? 'wall' : rows.some(isNiche) ? 'oven' : rows.every(r => r.type === 'drawer') ? 'drawer' : 'base';
@@ -63,7 +64,7 @@ const H2 = 'm-0 text-[13px] tracking-[0.06em] uppercase text-[#2E6B4E] flex item
 const HINT = 'text-xs text-muted-foreground';
 const dec = (n: number) => String(n).replace('.', ',');
 
-interface Draft { layer: Layer; W: number; H: number; D: number; rows: FrontRow[]; shelves: number; inDr: number; opening?: OpeningSpec; hinge: 'L' | 'R'; carcass: string; front: string; overrides?: PartOverride[] }
+interface Draft { layer: Layer; W: number; H: number; D: number; rows: FrontRow[]; shelves: number; inDr: number; opening?: OpeningSpec; hinge: 'L' | 'R'; carcass: string; front: string; ownFront?: boolean; overrides?: PartOverride[] }
 
 /**
  * State with undo / redo (user 2026-11-26: "i u konfiguratoru undo / redo"). Changes closer than 600 ms make one step (typing,
@@ -123,7 +124,7 @@ export function Configurator({ customer = false }: { customer?: boolean }) {
   const size: Record<Layer, { H: number; D: number }> = { low: { H: pd.baseCarcassHeight, D: pd.baseCarcassDepth }, up: { H: pd.wallUnitHeight, D: pd.wallUnitDepth }, tall: LAYERS.tall };
   const [d, setD, undo, redo, canUndo, canRedo] = useUndoable<Draft>(() => orig
     ? { layer: layerOf(orig.kind), W: orig.width, H: orig.height, D: orig.depth, rows: asRows(orig)!, shelves: orig.interior?.shelves ?? orig.shelves ?? 0,
-      inDr: orig.interior?.innerDrawers ?? 0, opening: orig.opening, hinge: orig.hinge === 'R' ? 'R' : 'L', carcass: orig.materials.carcass, front: orig.materials.front, overrides: orig.overrides }
+      inDr: orig.interior?.innerDrawers ?? 0, opening: orig.opening, hinge: orig.hinge === 'R' ? 'R' : 'L', carcass: orig.materials.carcass, front: orig.materials.front, ownFront: !!orig.ownFront, overrides: orig.overrides }
     : { layer: 'low', W: 600, H: size.low.H, D: size.low.D, rows: mk(PRESET_ROWS.low[4][1]), shelves: 0, inDr: 0, hinge: 'L', carcass: DEFAULT_ELEMENT_MATERIALS.carcass, front: DEFAULT_ELEMENT_MATERIALS.front });
   const [save, setSave] = useState<string | null>(null);
   // Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y) outside text fields — inside a field the browser's own undo of the typing stays
@@ -161,12 +162,15 @@ export function Configurator({ customer = false }: { customer?: boolean }) {
   const same = orig && layerOf(orig.kind) === d.layer ? orig : undefined;
   const kind = same && (same.kind === 'sink' || same.kind === 'corner-blind') ? same.kind : kindOf(d.layer, d.rows);
   const doors = d.rows.some(r => r.type === 'door2') ? 2 : d.rows.some(r => r.type === 'door' || r.type === 'glass' || r.type === 'doorBlind') ? 1 : 0;
+  // Dekor fronte (user 2026-12-02): the group's decor unless the unit has its own
+  const front = d.ownFront ? d.front : groupFront({ ...project, elements: project.elements.filter(e => e.id !== orig?.id) }, LAYER_OF[d.layer]) ?? d.front;
   const el: Element = {
     ...(same ?? makeElement(kind, '', 0, d.W, 'X', dims, DEFAULT_ELEMENT_MATERIALS)), kind,
     width: d.W, height: d.H, depth: d.D, front: d.rows, interior: { shelves: d.shelves, innerDrawers: d.inDr }, shelves: d.shelves,
     doors, hinge: doors === 2 ? 'LR' : doors ? d.hinge : 'none', drawerFronts: undefined,
-    materials: { ...(same?.materials ?? DEFAULT_ELEMENT_MATERIALS), carcass: d.carcass, front: d.front }, opening: d.opening,
+    materials: { ...(same?.materials ?? DEFAULT_ELEMENT_MATERIALS), carcass: d.carcass, front: front }, opening: d.opening,
   };
+  if (d.ownFront) el.ownFront = true; else delete el.ownFront;
   if (!d.opening) delete el.opening;
   if (d.overrides?.length) el.overrides = d.overrides; else delete el.overrides; // lines changed by hand: count, deleted, note (user 2026-11-26)
   const solo: Project = { ...project, elements: [el] };
@@ -177,7 +181,7 @@ export function Configurator({ customer = false }: { customer?: boolean }) {
 
   const L = LAYERS[d.layer], W = d.W, H = d.H, D = d.D;
   const rows = frontRows(el), P = d.layer === 'up' ? 0 : el.legs ?? 0, spacing = op?.spacing ?? 128;
-  const frontFill = swatch(matName(d.front)) || '#EADBC4';
+  const frontFill = swatch(matName(front)) || '#EADBC4';
 
   // ---------- cut list and hardware (engine)
   const parts = generateParts(solo, true, true).filter(x => x.elementId === el.id).map(p => { // no run-length sokla (user 2026-11-25); deleted lines shown
@@ -343,7 +347,7 @@ export function Configurator({ customer = false }: { customer?: boolean }) {
 
           <section className="flex flex-col gap-3">
             <h2 className={cn(H2)}>5 · Materijali</h2>
-            {([['carcass', 'Korpus'], ['front', 'Fronta']] as const).map(([k, t]) => (
+            {([['carcass', 'Korpus']] as const).map(([k, t]) => (
               <label key={k} className="grid grid-cols-[30px_1fr] items-end gap-x-2.5 text-sm font-medium">
                 <span className="mb-[3px] w-[30px] h-[30px] rounded-[4px] border border-[#DDD8CE]" style={{ background: swatch(matName(d[k])) || 'repeating-linear-gradient(90deg, #EADBC4 0 3px, #FFFFFF 3px 6px)' }} />
                 <span className="flex flex-col gap-2">{t}
@@ -351,6 +355,11 @@ export function Configurator({ customer = false }: { customer?: boolean }) {
                 </span>
               </label>
             ))}
+            <div className="grid grid-cols-[30px_1fr] items-end gap-x-2.5">
+              <span className="mb-[27px] w-[30px] h-[30px] rounded-[4px] border border-[#DDD8CE]" style={{ background: swatch(matName(front)) || 'repeating-linear-gradient(90deg, #EADBC4 0 3px, #FFFFFF 3px 6px)' }} />
+              <FrontDecorField project={{ ...project, elements: [...project.elements.filter(e => e.id !== el.id), el] }} el={el}
+                onChange={p => set(p.ownFront ? { front: p.materials!.front, ownFront: true } : { ownFront: false })} />
+            </div>
             {!customer && <label className="grid grid-cols-[30px_1fr] items-end gap-x-2.5 text-sm font-medium">
               <span className="mb-[3px] w-[30px] h-[30px] rounded-[4px] border border-[#DDD8CE] bg-[repeating-linear-gradient(90deg,_#E7E1D5_0_3px,_#FFFFFF_3px_6px)]" />
               <span className="flex flex-col gap-2">Kant fronte (pravilo projekta)

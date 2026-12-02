@@ -6,10 +6,10 @@ import {
 } from 'engine';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
-import { FIELD, LenField, NameField } from './fields';
+import { FIELD, FrontDecorField, LenField, NameField } from './fields';
 import { Header } from './Header';
 import { Tip } from './help';
-import { fmt, KIND_NAME, num, ownName } from './labels';
+import { fmt, KIND_NAME, LAYER_NAME, num, ownName } from './labels';
 import { useProject } from './store';
 import { workshopMaterials } from './prices';
 import { useEffectivePrices } from './catalogData';
@@ -38,9 +38,6 @@ const decimal = (n: number, d = 2) => n.toLocaleString('sr-Latn', { maximumFract
 const TITLE: Record<Element['kind'], string> = {
   sink: 'Element za sudoperu', base: 'Donji element', drawer: 'Fiokar', oven: 'Element za rernu', 'corner-blind': 'Ugaoni element',
   'appliance-front': 'Fronta MSP', filler: 'Filer', tall: 'Visoki element', wall: 'Gornji element',
-};
-const LAYER: Record<Element['kind'], string> = {
-  sink: 'donji', base: 'donji', drawer: 'donji', oven: 'donji', 'corner-blind': 'donji', 'appliance-front': 'donji', filler: 'donji', tall: 'visoki', wall: 'gornji',
 };
 // the card's icon actions share the outline of the Potvrdi button (user 2026-12-02)
 const OUTLINED = 'border bg-white shadow-xs hover:bg-accent hover:text-accent-foreground'; // = shadcn outline
@@ -100,7 +97,7 @@ export function ElementPage() {
   const parts = generateParts(single, true, true).filter(x => x.elementId === el.id); // + lines deleted by hand
   const hw = hardware(single);
   const areas = sheetEstimate(parts, project.materials, project.rules);
-  const edges = edgeTotals(parts, project.rules);
+  const edges = edgeTotals(parts, project.rules, project.materials);
   const matName = (m: string) => project.materials[m]?.name ?? m;
   const r = project.rules;
   const drawer = drawerSet(project, el);
@@ -129,7 +126,7 @@ export function ElementPage() {
       <nav aria-label="Elementi projekta" className={cn(RAIL, 'pt-2')}>
         <div role="list" aria-label="Elementi" className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto pt-0.5 pb-2 [scrollbar-width:thin] mask-[linear-gradient(#000_calc(100%-28px),transparent)]">
           {GROUPS.map(([g, kinds]) => {
-            const list = project.elements.filter(e => kinds.includes(LAYER[e.kind]));
+            const list = project.elements.filter(e => kinds.includes(LAYER_NAME[e.kind]));
             return list.length > 0 && [
               <span key={g} aria-hidden="true" className="mt-1.5 mb-0.5 text-[9.5px] font-semibold tracking-[.06em] text-muted-foreground uppercase">{g}</span>,
               ...list.map(e => {
@@ -156,7 +153,7 @@ export function ElementPage() {
         <div className={cn(COL, 'overflow-hidden max-[900px]:flex-[1_1_auto]! max-[900px]:overflow-visible')} style={{ flex: `0 0 ${split}%` }}>
           <div className="flex flex-wrap items-baseline gap-3">
             <h1 className="m-0 text-2xl font-semibold">{el.label} · {TITLE[el.kind]}{ownName(el)}</h1>
-            <span className="font-mono text-sm text-muted-foreground">{f(el.width)} × {f(el.height)} × {f(el.depth)} {unit} · {LAYER[el.kind]} · zid {el.wallId}</span>
+            <span className="font-mono text-sm text-muted-foreground">{f(el.width)} × {f(el.height)} × {f(el.depth)} {unit} · {LAYER_NAME[el.kind]} · zid {el.wallId}</span>
           </div>
 
           <section className={cn(CARD, 'min-h-0 flex-1! max-[900px]:flex-none!')} aria-label="Crtež elementa">
@@ -465,6 +462,7 @@ function MeasureCard({ el, unit, materials, onChange, onKind, toCeiling, sharedP
   el: Element; unit: Unit; materials: Project['materials']; onChange: (p: Partial<Element>) => void; onKind: (k: ElementKind) => void;
   /** Carcass height up to the ceiling / slope (wall and tall units). */ toCeiling: number | null;
 }) {
+  const project = useProject(s => s.project)!;
   const up = el.kind === 'wall';
   const fronts = el.drawerFronts ?? [];
   const space = el.height - 4, used = fronts.reduce((s, h) => s + h, 0) + Math.max(0, fronts.length - 1) * GAP;
@@ -565,7 +563,7 @@ function MeasureCard({ el, unit, materials, onChange, onKind, toCeiling, sharedP
       </>}
       <div className="grid grid-cols-3 gap-3">
         {matSelect('Korpus', 'carcass', mats(k => k !== 'hdf'))}
-        {matSelect('Fronte', 'front', mats(k => k !== 'hdf'))}
+        <FrontDecorField project={project} el={el} onChange={onChange} />
         {matSelect('Poleđina', 'back', mats(k => k === 'hdf'))}
       </div>
       <NameField el={el} onChange={onChange} />

@@ -2,16 +2,35 @@ import { roomWalls } from './geometry';
 import { PRESETS, wallUnitElevation } from './presets';
 import type { ConstructionRules, EdgeSpec, Element, Material, Mm, Part, Project } from './types';
 
-/** Edge banding meters per thickness (carcass / front edge), plus rules.edgeExtra. */
-export function edgeTotals(parts: Part[], rules: ConstructionRules): { edge: EdgeSpec; meters: number; metersWithExtra: number; orderMeters: number }[] {
-  const mm = new Map<number, number>();
+/**
+ * Edge band of the fronts of one decor (user 2026-12-02: fronts in more decors, each with its kant in that decor): an ABS band
+ * follows the decor's code ("… siva U708" → "ABS U708") or its colour; another band type stays the project's front edge.
+ */
+export function frontEdgeFor(rules: Pick<ConstructionRules, 'frontEdge'>, material?: Pick<Material, 'name'>): EdgeSpec {
+  if (!material || !rules.frontEdge.material.startsWith('ABS')) return rules.frontEdge;
+  const code = material.name.split(' ').at(-1) ?? '';
+  // a decor without a code is named by its colour ("MDF 19 lak mat bela" → "ABS lak mat bela"), never by another decor's band
+  return { ...rules.frontEdge, material: `ABS ${/^[A-Z]?\d{3,4}$/.test(code) ? code : material.name.replace(/^\S+\s+\d+\s+/, '')}` };
+}
+
+/**
+ * Edge banding meters per band (carcass / front edge), plus rules.edgeExtra. With `materials` the front-thickness edges split
+ * per board decor (one band colour each, ordered in whole meters each); without it one line per thickness as before.
+ */
+export function edgeTotals(parts: Part[], rules: ConstructionRules, materials?: Record<string, Material>): { edge: EdgeSpec; meters: number; metersWithExtra: number; orderMeters: number }[] {
+  const mm = new Map<string, { edge: EdgeSpec; total: number }>();
   for (const p of parts) {
     const { L1, L2, W1, W2 } = p.edges;
-    for (const [t, len] of [[L1, p.length], [L2, p.length], [W1, p.width], [W2, p.width]])
-      if (t) mm.set(t, (mm.get(t) ?? 0) + len * p.qty);
+    for (const [t, len] of [[L1, p.length], [L2, p.length], [W1, p.width], [W2, p.width]]) {
+      if (!t) continue;
+      const edge = t === rules.frontEdge.thickness ? (materials ? frontEdgeFor(rules, materials[p.materialId]) : rules.frontEdge)
+        : t === rules.carcassEdge.thickness ? rules.carcassEdge : { material: `ABS ${t}`, thickness: t };
+      const k = `${t}|${edge.material}`, cur = mm.get(k) ?? { edge, total: 0 };
+      cur.total += len * p.qty; mm.set(k, cur);
+    }
   }
-  return [...mm].map(([t, total]) => ({
-    edge: t === rules.frontEdge.thickness ? rules.frontEdge : t === rules.carcassEdge.thickness ? rules.carcassEdge : { material: `ABS ${t}`, thickness: t },
+  return [...mm.values()].map(({ edge, total }) => ({
+    edge,
     meters: Math.round(total / 10) / 100,
     metersWithExtra: Math.round((total * (1 + rules.edgeExtra)) / 100) / 10,
     orderMeters: Math.ceil(Math.round(total * (1 + rules.edgeExtra)) / 1000), // whole meters to order

@@ -57,7 +57,7 @@ export function Compare() {
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
   const parts = generateParts(project);
   const pieces = parts.reduce((s, p) => s + p.qty, 0);
-  const edgeM = edgeTotals(parts, project.rules).reduce((s, e) => s + e.orderMeters, 0);
+  const edgeM = edgeTotals(parts, project.rules, project.materials).reduce((s, e) => s + e.orderMeters, 0);
   const sheets = sheetEstimate(parts, project.materials, project.rules).reduce((s, x) => s + x.sheets, 0);
   const tops = worktops(project, dims.worktopDepth).length;
   const shown = suppliers.filter(s => !off[s.id]);

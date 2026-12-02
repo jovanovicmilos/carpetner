@@ -12,7 +12,7 @@ import { createPortal } from 'react-dom';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import fixture from '../../../fixtures/kuhinja-petrovic.json';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
-import { FIELD, FIELD_INPUT, HingeField, LenField, NameField } from './fields';
+import { FIELD, FIELD_INPUT, FrontDecorField, HingeField, LenField, NameField } from './fields';
 import { Header } from './Header';
 import { nameOf, PlannerHeader } from './Planner';
 import { usePartner } from './partner';
@@ -1461,6 +1461,7 @@ function ElementPanel({ el, unit, inner, fit, toCeiling, installations, types, p
   onChange: (p: Partial<Element>) => void; onType: (item: Extract<LibItem, { type: 'el' }>) => void;
 }) {
   const layer = layerOf(el);
+  const project = useProject(s => s.project)!;
   const setWidth = (w: number) => onChange({ width: Math.max(50, Math.min(1200, w)) });
   return (
     <div className={PANEL}>
@@ -1498,6 +1499,7 @@ function ElementPanel({ el, unit, inner, fit, toCeiling, installations, types, p
             options={[[NONE, `Kao projekat (${projectOpening ? OPEN_SHORT[projectOpening] : 'ručka 128'})`], ...OPEN_NAME.filter(([k]) => openingUsable(useWorkshop.getState().openingOff, k, el.opening?.kind))]} />
         </label>
       )}
+      {hasFronts(el) && <FrontDecorField project={project} el={el} onChange={onChange} className={SEL} />}
       <SegmentedControl label="Brzi izbor širine" variant="outline" size="sm" spacing={1} className="flex-wrap"
         itemClass="font-mono font-normal" value={el.width} onChange={setWidth}
         options={(el.kind === 'filler' ? FILLER_CHIPS : WIDTH_CHIPS).map(w => [w, fmt(w, unit)] as const)} />

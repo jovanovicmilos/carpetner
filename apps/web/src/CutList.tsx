@@ -1,7 +1,7 @@
 // Project cut list, laid out as design/screens/KrojnaLista.html: sheet / worktop / edge cards, parts by material (or element),
 // hardware, appliances and niches, first-sheet cutting layout, order panel (CSV + Excel + PDF: download, e-mail, Viber / WhatsApp).
 import {
-  accessories, edgeCode, edgeTotals, edgeType, cutSheets, format, generateParts, hardware, mergeParts, PRESETS, sheetEstimate, worktops,
+  accessories, edgeCode, edgeTotals, edgeType, frontEdgeFor, cutSheets, format, generateParts, hardware, mergeParts, PRESETS, sheetEstimate, worktops,
   type CutSheet, type Element, type ExtraPart, panelBoards, WALL_BOARD, wallPanels, type HardwareLine, type Part, type Project, fitMaterials, wallFit } from 'engine';
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
@@ -21,7 +21,7 @@ import { Locked } from './locks';
 import { Header } from './Header';
 import { useResumed } from './projects';
 import { Tip } from './help';
-import { KIND_NAME, ownName, parseLength } from './labels';
+import { KIND_NAME, LAYER_NAME, ownName, parseLength } from './labels';
 import { markProject, useProject } from './store';
 import { downloadFiles, useShare } from './share';
 import { fileSlug, orderFiles } from './orderPackage';
@@ -98,7 +98,7 @@ export function CutList() {
   const parts = generateParts(project);
   const merged = mergeParts(parts);
   const sheets = sheetEstimate(parts, project.materials, project.rules);
-  const edges = edgeTotals(parts, project.rules);
+  const edges = edgeTotals(parts, project.rules, project.materials);
   // Band type (user 2026-11-20): in the card title when all bands are the same type (one line fits), else per band.
   const bandType = (e: (typeof edges)[number]) => edgeType(e.edge.material);
   const oneType = edges.every(e => bandType(e) === bandType(edges[0]));
@@ -148,7 +148,13 @@ export function CutList() {
 
   const first = project.elements[0]?.materials;
   const edgeColour = (t: number) => colour(t === project.rules.frontEdge.thickness ? first?.front : first?.carcass);
-  const edgeSummary = edges.map(e => `${e.orderMeters} m · ${decimal(e.edge.thickness)}${oneType || !bandType(e) ? '' : ` ${bandType(e)}`} ${edgeColour(e.edge.thickness)}`).join(' + ');
+  // fronts in more decors (user 2026-12-02): one band per decor, named by its decor code
+  const bandName = (e: (typeof edges)[number]) => (edges.filter(x => x.edge.thickness === e.edge.thickness).length > 1 ? e.edge.material.replace(/^ABS /, '') : edgeColour(e.edge.thickness));
+  const edgeSummary = edges.map(e => `${e.orderMeters} m · ${decimal(e.edge.thickness)}${oneType || !bandType(e) ? '' : ` ${bandType(e)}`} ${bandName(e)}`).join(' + ');
+  // a front decor's card: its own band and the unit groups it is on
+  const frontBand = (id: string) => { const b = frontEdgeFor(project.rules, project.materials[id]); return edges.find(e => e.edge.thickness === b.thickness && e.edge.material === b.material); };
+  const frontGroups = (id: string) => [...new Set(project.elements.filter(e => e.materials.front === id).map(e => LAYER_NAME[e.kind]))].join(' + ');
+  const decorCount = new Set(project.elements.map(e => e.materials.front)).size;
 
   // Cutting layout: the carcass material over all sheets; the preview shows sheet 1, like the design.
   const carcassId = slots[0]?.[0];
@@ -205,14 +211,15 @@ export function CutList() {
         </div>
 
         <section className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5" aria-label="Zbir">
-          {slots.filter(([, slot]) => slot !== 'drawerBottom').map(([id]) => {
+          {slots.filter(([, slot]) => slot !== 'drawerBottom').map(([id, slot]) => {
             const s = sheets.find(x => x.materialId === id)!;
             const sheet = project.materials[id]?.sheet;
             return (
               <div key={id} className={CARD}>
                 <div className={CARD_T}>{title(id)}</div>
                 <div className={CARD_V}>{s.sheets} {sheetsWord(s.sheets)}</div>
-                <div className={CARD_T}>{sheet ? `${sheet.l} × ${sheet.w} · ` : ''}{decimal(s.areaM2)} m² delova</div>
+                <div className={CARD_T}>{sheet ? `${sheet.l} × ${sheet.w} · ` : ''}{decimal(s.areaM2)} m² delova{decorCount > 1 && slot === 'front' && frontBand(id) ? ` · kant ${decimal(project.rules.frontEdge.thickness)}: ${frontBand(id)!.orderMeters} m` : ''}</div>
+                {decorCount > 1 && slot === 'front' && <div className="text-[13px] text-accent-ink">{frontGroups(id)}</div>}
               </div>
             );
           })}

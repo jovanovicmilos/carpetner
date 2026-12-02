@@ -37,7 +37,7 @@ export function compareSuppliers(project: Project, suppliers: Supplier[], workto
   const sheets = sheetEstimate(parts, project.materials, project.rules);
   const tops = worktops(project, worktopDepth).length, boards = panelBoards(wallPanels(project, undefined, worktopDepth));
   const cut = cuttingMeters(project);
-  const edges = edgeTotals(parts, project.rules);
+  const edges = edgeTotals(parts, project.rules, project.materials);
   const quotes = suppliers.map((supplier): SupplierQuote => {
     const p = supplier.prices;
     if (!p) return { supplier, lines: null, total: null, missing: [] };
@@ -46,7 +46,7 @@ export function compareSuppliers(project: Project, suppliers: Supplier[], workto
       ...(tops && p.worktopPiece === undefined ? ['worktop'] : []),
       ...(boards && p.wallPanelPiece === undefined ? ['wallPanel'] : []),
       ...(p.cuttingPerM === undefined ? ['cutting'] : []),
-      ...edges.filter(e => p.edgingPerM[String(e.edge.thickness)] === undefined).map(e => `edge ${e.edge.thickness}`),
+      ...new Set(edges.filter(e => p.edgingPerM[String(e.edge.thickness)] === undefined).map(e => `edge ${e.edge.thickness}`)),
       ...(p.delivery === undefined ? ['delivery'] : []),
     ];
     const lines: SupplierQuote['lines'] = [

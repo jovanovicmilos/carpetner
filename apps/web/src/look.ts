@@ -1,7 +1,8 @@
 // Realistic 3D look (design/Pogled3D.dc.html "Izgled za kupca", docs/3D.md): palettes and the colours the isometric view,
 // the WebGL scene and the quote picture use. Fronts are real materials (changing them changes the cut list and price);
 // worktop, wall, floor and appliance finish are only looks (Project.look).
-import type { Material, Project } from 'engine';
+import type { Element, Material, Project } from 'engine';
+import { LAYER_NAME } from './labels';
 import { decorOf, worktopDecor } from './decors';
 
 /** [name, swatch (CSS), material it stands for]. Wood decors have grain. */
@@ -66,8 +67,9 @@ export const TECH: Palette = {
 };
 const shade = (hex: string, k: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 
-export function realPalette(p: Project): Palette {
-  const L = p.look ?? {}, frontMat = p.materials[p.elements[0]?.materials.front ?? ''];
+/** `frontId`: the palette of that front decor (fronts in more decors: one per decor); default the donji group's (sokla follows it). */
+export function realPalette(p: Project, frontId?: string): Palette {
+  const L = p.look ?? {}, frontMat = p.materials[frontId ?? groupFront(p, 'donji') ?? p.elements[0]?.materials.front ?? ''];
   const f = materialColor(frontMat), wood = WOOD[decor(frontMat) ?? ''];
   const wt = L.worktop ?? 'Hrast';
   const wd = worktopDecor(wt);
@@ -93,15 +95,43 @@ export function glColors(pal: Palette): Record<string, string> {
 /** Fronts of all elements → the chosen palette material (added to the project with the old front's sheet size). */
 export const withFront = (p: Project, i: number): Project => withFrontMaterial(p, FRONTS[i][2]);
 
-/** Fronts of all elements → material `m` (palette or decor catalog). */
-export function withFrontMaterial(p: Project, m: Omit<Material, 'sheet'>): Project {
+export type FrontGroup = 'donji' | 'gornji' | 'visoki';
+export const FRONT_GROUPS: [FrontGroup, string][] = [['donji', 'Donji'], ['gornji', 'Gornji'], ['visoki', 'Visoki']];
+
+/**
+ * Fronts → material `m` (palette or decor catalog). Without `group`: every element (Jedan dekor; own decors go back to it).
+ * With `group` (Kombinacija, user 2026-12-02): the group's elements, except those with their own decor (◆).
+ */
+export function withFrontMaterial(p: Project, m: Omit<Material, 'sheet'>, group?: FrontGroup): Project {
   const old = p.materials[p.elements[0]?.materials.front ?? ''];
-  // The front edge band follows the decor ("ABS U708" → "ABS K003") when the decor has a code.
+  // One decor: the project's front band follows it ("ABS U708" → "ABS K003") when the decor has a code. More decors: each
+  // decor's band comes from its own code (engine frontEdgeFor), the project's band stays.
   const code = m.name.split(' ').at(-1) ?? '', band = p.rules.frontEdge.material;
-  const frontEdge = /^[A-Z]?\d{3,4}$/.test(code) && band.startsWith('ABS') ? { ...p.rules.frontEdge, material: `ABS ${code}` } : p.rules.frontEdge;
+  const frontEdge = !group && /^[A-Z]?\d{3,4}$/.test(code) && band.startsWith('ABS') ? { ...p.rules.frontEdge, material: `ABS ${code}` } : p.rules.frontEdge;
+  const hit = (e: Element) => !group || (LAYER_NAME[e.kind] === group && !e.ownFront);
   return {
     ...p, materials: { ...p.materials, [m.id]: { ...m, ...(old?.sheet && { sheet: old.sheet }) } },
     rules: { ...p.rules, frontEdge },
-    elements: p.elements.map(e => ({ ...e, materials: { ...e.materials, front: m.id } })),
+    elements: p.elements.map(({ ownFront, ...e }) => (hit({ ...e, ownFront }) ? { ...e, materials: { ...e.materials, front: m.id } } : { ...e, ...(ownFront && { ownFront }) })),
   };
 }
+
+/** The decor of a group: what its elements without an own decor have (the first one's). */
+export function groupFront(p: Project, g: FrontGroup): string | undefined {
+  const inGroup = p.elements.filter(e => LAYER_NAME[e.kind] === g);
+  return (inGroup.find(e => !e.ownFront) ?? inGroup[0])?.materials.front;
+}
+
+/** One element's own front decor (◆), or back to its group's decor with `null`. */
+export function withOwnFront(p: Project, id: string, materialId: string | null): Project {
+  return { ...p, elements: p.elements.map(({ ownFront, ...e }) => {
+    if (e.id !== id) return { ...e, ...(ownFront && { ownFront }) };
+    const front = materialId ?? groupFront({ ...p, elements: p.elements.filter(x => x.id !== id) }, LAYER_NAME[e.kind]) ?? e.materials.front;
+    return { ...e, materials: { ...e.materials, front }, ...(materialId !== null && { ownFront: true as const }) };
+  }) };
+}
+
+/** Ready combinations (design Pogled3DDvaDekora): name, FRONTS index for donji, gornji, visoki. */
+export const FRONT_COMBOS: [string, number, number, number][] = [
+  ['Dvobojno: donji i visoki · gornji', 4, 0, 4], ['Tamno dole, svetlo gore', 3, 0, 3], ['Drvo dole, kašmir gore', 5, 1, 5], ['Tri dekora', 4, 0, 1],
+];
