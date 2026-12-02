@@ -1,5 +1,6 @@
 // Cut list helpers: merging identical parts, edge notation, unit formatting, CSV for the saw shop.
 import type { ConstructionRules, Material, Mm, Part, Unit } from './types';
+import { frontEdgeFor } from './totals';
 
 export interface MergedPart {
   name: string;          // unique part names joined with ", "
@@ -53,14 +54,25 @@ export const format = (mm: Mm, unit: Unit) => (unit === 'mm' ? String(mm) : deci
 
 const csvCell = (v: string | number) => (/[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 
+/**
+ * The band(s) of a part for the saw shop (user 2026-12-02, fronts in more decors): front edges in the part's decor
+ * ("ABS H1180"), carcass edges by the carcass rule; "" without rules or edges.
+ */
+function edgeColour(m: Pick<Part, 'edges' | 'materialId'>, materials: Record<string, Material>, rules?: Pick<ConstructionRules, 'carcassEdge' | 'frontEdge'>): string {
+  if (!rules) return '';
+  const ts = [...new Set([m.edges.L1, m.edges.L2, m.edges.W1, m.edges.W2].filter(Boolean))];
+  return ts.map(t => (t === rules.frontEdge.thickness ? frontEdgeFor(rules, materials[m.materialId]).material
+    : t === rules.carcassEdge.thickness ? rules.carcassEdge.material : `ABS ${decimal(t)}`)).join(' / ');
+}
+
 /** Header and rows of the saw-shop table; shared by CSV and XLSX export. */
 export function cutListRows(merged: MergedPart[], materials: Record<string, Material>, unit: Unit, rules?: Pick<ConstructionRules, 'carcassEdge' | 'frontEdge'>): (string | number)[][] {
   const u = unit;
-  const header = ['Materijal', 'Deo', 'Elementi', 'Kom', `Dužina (${u})`, `Širina (${u})`, 'Kant', 'Kant D1', 'Kant D2', 'Kant K1', 'Kant K2',
+  const header = ['Materijal', 'Deo', 'Elementi', 'Kom', `Dužina (${u})`, `Širina (${u})`, 'Kant', 'Boja kanta', 'Kant D1', 'Kant D2', 'Kant K1', 'Kant K2',
     `Za sečenje dužina (${u})`, `Za sečenje širina (${u})`, 'Napomena'];
   const rows = merged.map(m => [
     materials[m.materialId]?.name ?? m.materialId, m.name, m.elementIds.join(', '), m.qty,
-    format(m.length, u), format(m.width, u), edgeCode(m.edges, rules),
+    format(m.length, u), format(m.width, u), edgeCode(m.edges, rules), edgeColour(m, materials, rules),
     decimal(m.edges.L1), decimal(m.edges.L2), decimal(m.edges.W1), decimal(m.edges.W2),
     format(m.cutLength, u), format(m.cutWidth, u), m.note ?? '',
   ]);

@@ -66,6 +66,9 @@ const EXPORTS: [string, [string, string, string][]][] = [
   ['3D — model kuhinje', [['GLB', 'glTF 2.0', 'Blender, three.js, SketchUp (dodatak), web'], ['OBJ', 'OBJ + MTL', 'Blender, 3ds Max, Cinema 4D, SketchUp'], ['DAE', 'Collada', 'SketchUp, starije verzije programa']]],
   ['Proizvodnja', [['CSV', 'Krojna lista za pilanu', 'Excel, programi za optimizaciju'], ['DXF', 'Delovi pojedinačno (CNC)', 'konture, kant, izrezi; bušenja kasnije']]],
 ];
+// Unit number on the drawings; ◆ = the unit has its own front decor (user 2026-12-02), the badge grows for it.
+const tag = (e: Element) => e.label + (e.ownFront ? ' ◆' : '');
+const badgeW = (e: Element) => (e.ownFront ? 34 : 24);
 const VIEWS: [View, string, string][] = [['front', 'Spreda (po zidu)', RI.n_spreda], ['top', 'Odozgo · otvaranje', RI.n_odozgo], ['pdt', 'Radne ploče', RI.n_radne]];
 const STYLES: [Style, string, string, string][] = [
   ['present', 'Prezentacija', 'Prezentacija — u boji, za kupca', RI.realni],
@@ -365,8 +368,9 @@ export function FrontView({ project, wallId, show }: { project: Project; wallId:
       }
     });
     const cx = span?.[0] === 0 ? ex + blind + (ew - blind) / 2 : ex + (ew - blind) / 2;
-    if (e.kind === 'wall') nums.push(<g key={e.id}><rect x={ex + 8} y={ey + 6} width="24" height="15" fill={INK} /><text x={ex + 20} y={ey + 17} fill="#FFFFFF">{e.label}</text></g>);
-    else nums.push(<g key={e.id}><rect x={cx - 12} y={Y(bottom(e)) - 20} width="24" height="15" fill={INK} /><text x={cx} y={Y(bottom(e)) - 9} fill="#FFFFFF">{e.label}</text></g>);
+    const bw = badgeW(e);
+    if (e.kind === 'wall') nums.push(<g key={e.id}><rect x={ex + 8} y={ey + 6} width={bw} height="15" fill={INK} /><text x={ex + 8 + bw / 2} y={ey + 17} fill="#FFFFFF">{tag(e)}</text></g>);
+    else nums.push(<g key={e.id}><rect x={cx - bw / 2} y={Y(bottom(e)) - 20} width={bw} height="15" fill={INK} /><text x={cx} y={Y(bottom(e)) - 9} fill="#FFFFFF">{tag(e)}</text></g>);
     if (e.kind === 'appliance-front') nums.push(<text key={`${e.id}-t`} x={cx} y={ey + eh / 2 + 2} fontWeight="500" fill={MUTED}>MSP</text>);
     if (blind) nums.push(<text key={`${e.id}-s`} x={bx + blind / 2} y={ey + eh / 2 + 4} fontWeight="500" fill={MUTED}>slepo</text>);
   }
@@ -484,7 +488,7 @@ export function TopView({ project, show }: { project: Project; show: Show }) {
       upSwings.push(<line key={e.id} x1={p.x} y1={p.y} x2={p.x + (nx + ux * dir) * len} y2={p.y + (ny + uy * dir) * len} />);
       const lx = e.width * k >= 100 ? 20 : (e.width * k) / 2;
       const lp = pt(g, e.offset + lx / k, face + 22 * s / k);
-      nums.push(<text key={e.id} x={lp.x} y={lp.y} fill={ACC}>{e.label}</text>);
+      nums.push(<text key={e.id} x={lp.x} y={lp.y} fill={ACC}>{tag(e)}</text>);
       continue;
     }
     units.push(<rect key={e.id} x={x} y={y} width={w} height={h} fill={fill[e.kind] ?? '#F3F1EC'} stroke={INK} strokeWidth="1.2" />);
@@ -523,7 +527,7 @@ export function TopView({ project, show }: { project: Project; show: Show }) {
     // Number badge on the door area, 28.5 px back from the front (sink: 8.5 px, clear of the bowl).
     const mid = (doorFrom + doorTo) / 2, back = e.kind === 'sink' ? 8.5 : 28.5;
     const bp = pt(g, mid, face + d - back * s / k), dark = e.kind === 'oven';
-    nums.push(<g key={e.id}><rect x={bp.x - 12} y={bp.y - 7.5} width="24" height="15" fill={dark ? '#FFFFFF' : INK} /><text x={bp.x} y={bp.y + 3.5} fill={dark ? INK : '#FFFFFF'}>{e.label}</text></g>);
+    nums.push(<g key={e.id}><rect x={bp.x - badgeW(e) / 2} y={bp.y - 7.5} width={badgeW(e)} height="15" fill={dark ? '#FFFFFF' : INK} /><text x={bp.x} y={bp.y + 3.5} fill={dark ? INK : '#FFFFFF'}>{tag(e)}</text></g>);
   }
 
   // Openings and obstacles on walls.

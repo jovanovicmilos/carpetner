@@ -38,6 +38,8 @@ test('one unit with its own decor (◆): a group change leaves it; „Kao grupa�
   await page.getByRole('option', { name: 'Iverica 18 bela W980' }).click(); // the carcass board, always in the example
   await expect(page.getByText('◆ sopstveni dekor')).toBeVisible();
   const own = await field.textContent();
+  await go(page, '/nacrti'); // the unit number on the drawings carries ◆ too
+  await expect(page.locator('svg text', { hasText: /^G1 ◆$/ }).first()).toBeVisible();
 
   await go(page, '/3d');
   await page.getByRole('tab', { name: 'Kombinacija' }).click();

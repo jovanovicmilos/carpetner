@@ -2,7 +2,7 @@
 // cut list, its own kant colour, its own sheet price (missing → unpriced, never a silent 0) and its own line at the pilana.
 import { describe, expect, it } from 'vitest';
 import { project } from './fixtureProject';
-import { compareSuppliers, edgeTotals, EXAMPLE_PRICES, EXAMPLE_SUPPLIERS, generateParts, quote, sheetEstimate, type Material, type Project } from '../src';
+import { compareSuppliers, cutListRows, edgeTotals, mergeParts, EXAMPLE_PRICES, EXAMPLE_SUPPLIERS, generateParts, quote, sheetEstimate, type Material, type Project } from '../src';
 
 const OAK: Material = { id: 'iv18-h1180', name: 'Iverica 18 hrast Halifax H1180', thickness: 18, kind: 'chipboard', grain: true, sheet: { l: 2800, w: 2070 } };
 const CASH: Material = { id: 'iv18-u702', name: 'Iverica 18 kašmir U702', thickness: 18, kind: 'chipboard', grain: false, sheet: { l: 2800, w: 2070 } };
@@ -55,6 +55,16 @@ describe('fronts in more decors', () => {
     // the kant lines together cost at least what one band cost (each colour rounds up to whole meters)
     const kant = (qq: typeof q) => qq.sections[0].lines.filter(l => l.name.startsWith('Kantovanje ABS 2')).reduce((s, l) => s + l.amount, 0);
     expect(kant(priced)).toBeGreaterThanOrEqual(kant(quote(project, EXAMPLE_PRICES)));
+  });
+
+  it('pilana CSV / XLSX: „Boja kanta“ names each part\'s band in its decor', () => {
+    const [head, ...rows] = cutListRows(mergeParts(generateParts(two)), two.materials, 'mm', two.rules);
+    const col = head.indexOf('Boja kanta'), mat = head.indexOf('Materijal');
+    expect(col).toBe(head.indexOf('Kant') + 1);
+    const colour = (name: string) => new Set(rows.filter(r => r[mat] === name && r[col - 1] !== '—').map(r => r[col])); // parts with a kant
+    expect(colour(OAK.name)).toEqual(new Set(['ABS H1180']));
+    expect(colour(two.materials[front].name)).toEqual(new Set(['ABS U708']));
+    expect(colour(two.materials[project.elements[0].materials.carcass].name)).toContain(project.rules.carcassEdge.material);
   });
 
   it('Poređenje pilana: the new decor counts at each pilana; one without it is incomplete', () => {
