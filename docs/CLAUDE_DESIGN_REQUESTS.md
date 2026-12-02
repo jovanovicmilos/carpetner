@@ -98,3 +98,22 @@ plan differ from the 3D ones. Instalacije (3D) and Instalacije kroz korpus (Zid)
 >
 > Ista stvar = ista ikonica u svim ekranima (Tehnički / Realni, Instalacije, Odozgo). Daj ih kao SVG putanje (ili jedan
 > `icons` list u referenci) da se prenesu 1:1, i pokaži sve na jednoj tabli sa nazivima, u normalnom i aktivnom stanju.
+
+## 2026-12-02 · Elementi — list of units in a left rail, no top bar — WAITING FOR CLAUDE DESIGN
+
+Today (ElementPage.tsx): a white bar under the project bar with „Elementi:“ + one button per unit (D1 … G5, green ✓ =
+construction confirmed, dark = open), then „Otvori u konfiguratoru“ and „Sačuvaj kao šablon“ on the right.
+
+### Prompt (paste into Claude Design)
+
+> Ekran **Elementi** (pregled jednog elementa, referenca `design/screens/` za element) po istom rasporedu kao ostali
+> editori (`design/EDITOR_LAYOUT.md`): **gornja traka „Elementi: D1 D2 … · Otvori u konfiguratoru · Sačuvaj kao šablon“
+> se izbacuje.**
+> - **Lista elemenata ide u uski sidebar levo**, kao traka alata u Prostoru / 3D / Nacrtima (ista širina i stil): jedan
+>   element u redu (oznaka D1, G1, V1 …; otvoren = tamno, potvrđena konstrukcija = svetlo zeleno sa ✓, tooltip „Konstrukcija
+>   potvrđena“ / „Čeka potvrdu konstrukcije“). Grupisano po sloju (donji, gornji, visoki) ako pomaže.
+> - **Akcije u istu traku** kao ikonice sa tooltipom (iz seta Ikonice): Otvori u konfiguratoru, Sačuvaj kao šablon.
+> - **Kad ne stane sve** (mnogo elemenata ili nizak ekran): lista se skroluje, ili poslednje mesto postaje dugme „…“
+>   (Još) koje otvara meni sa ostalim elementima / akcijama. Predloži šta je bolje i nacrtaj oba stanja (malo i mnogo
+>   elemenata, npr. 6 i 25).
+> - Desno ostaje kao sada: crtež / 3D i podešavanja elementa.
