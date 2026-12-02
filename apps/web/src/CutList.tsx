@@ -3,7 +3,7 @@
 import {
   accessories, edgeCode, edgeTotals, edgeType, cutSheets, format, generateParts, hardware, mergeParts, PRESETS, sheetEstimate, worktops,
   type CutSheet, type Element, type ExtraPart, panelBoards, WALL_BOARD, wallPanels, type HardwareLine, type Part, type Project, fitMaterials, wallFit } from 'engine';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Check, Plus, Trash2, X } from 'lucide-react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
@@ -86,6 +87,10 @@ export function CutList() {
   const [busy, setBusy] = useState(false);
   const [sendMsg, setSendMsg] = useState<string | null>(null);
   const { share, ready, retry, note } = useShare();
+  // Deleting a line asks first and can be taken back (user 2026-12-02: "brisanje mora sa upozorenjem i da ima undo").
+  const [asked, setAsked] = useState<Row | null>(null);
+  const [toast, setToast] = useState<{ text: string; undo: () => void } | null>(null);
+  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 8000); return () => clearTimeout(t); }, [toast]);
   if (!project) return <Navigate to="/brzi-start" replace />;
 
   const unit = project.unit;
@@ -128,7 +133,13 @@ export function CutList() {
 
   // Rows changed by hand (user 2026-12-02: add and delete lines before the export): added = Project.extraParts,
   // a computed line deleted = its element's override qty 0 (brought back here or in the unit's own list).
-  const removeRow = (positions: string[]) => change(q => removeLines(q, positions, parts));
+  const removeRow = (r: Row) => {
+    const before = project, touched = new Set(parts.filter(x => r.positions.includes(x.pos)).map(x => x.elementId));
+    change(q => removeLines(q, r.positions, parts));
+    // undo puts back only this line (other edits made meanwhile stay): the extra parts and the touched units' overrides as they were
+    setToast({ text: `Obrisan red „${r.name}“ (${r.qty} kom)`, undo: () => change(q => ({ ...q, extraParts: before.extraParts,
+      elements: q.elements.map(e => (touched.has(e.id) ? { ...e, overrides: before.elements.find(x => x.id === e.id)?.overrides } : e)) })) });
+  };
   const deleted = project.elements.reduce((n, e) => n + (e.overrides ?? []).filter(o => o.qty === 0).length, 0);
   const bringBack = () => change(q => ({ ...q, elements: q.elements.map(e => (e.overrides?.some(o => o.qty === 0)
     ? { ...e, overrides: e.overrides.map(o => (o.qty === 0 ? { ...o, qty: undefined } : o)).filter(o => o.qty !== undefined || o.note) } : e)) }));
@@ -264,7 +275,7 @@ export function CutList() {
                         <TableCell className="font-mono">{edgeCode(r.edges, project.rules)}</TableCell>
                         <TableCell className="py-0">
                           {/* plinth follows the Sokla setting, it is not deleted line by line */}
-                          {!r.positions.every(x => /^S\d/.test(x)) && <Button variant="ghost" size="icon-sm" aria-label={`Obriši red ${r.name}`} title="Obriši red" onClick={() => removeRow(r.positions)}><Trash2 /></Button>}
+                          {!r.positions.every(x => /^S\d/.test(x)) && <Button variant="ghost" size="icon-sm" aria-label={`Obriši red ${r.name}`} title="Obriši red" onClick={() => setAsked(r)}><Trash2 /></Button>}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -326,6 +337,28 @@ export function CutList() {
         </div>
         </Locked>
       </main>
+      <AlertDialog open={!!asked} onOpenChange={o => { if (!o) setAsked(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Obrisati red iz krojne liste?</AlertDialogTitle>
+            <AlertDialogDescription>
+              „{asked?.name}“ · {asked?.qty} kom · {asked && `${f(asked.length)} × ${f(asked.width)}`}{asked && asked.positions.length > 1 ? ` · iz elemenata ${asked.who}` : ''}.
+              Neće ići pilani, a ploče i cena se preračunavaju. {asked?.positions.every(x => /^R\d/.test(x)) ? 'Ručno dodat deo se briše.' : 'Red se vraća sa „Vrati obrisane redove“.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Otkaži</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => { if (asked) removeRow(asked); setAsked(null); }}>Obriši red</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {toast && (
+        <div role="status" className="fixed bottom-6 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3.5 rounded-lg bg-[#1F2B24] py-2.5 pr-3 pl-4 text-[14px] text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
+          {toast.text}
+          <Button variant="link" className="h-auto p-0 font-semibold text-[#8CC5A2]" onClick={() => { toast.undo(); setToast(null); }}>Poništi</Button>
+          <Button variant="ghost" size="icon-xs" aria-label="Zatvori" className="text-[#BDB6AA] hover:bg-[#2A3A31] hover:text-white" onClick={() => setToast(null)}><X /></Button>
+        </div>
+      )}
     </div>
   );
 }

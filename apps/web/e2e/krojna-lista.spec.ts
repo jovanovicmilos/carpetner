@@ -5,7 +5,7 @@ import { open } from './util';
 
 const pieces = async (page: import('@playwright/test').Page) => Number(/(\d+) del/.exec(await page.getByText(/elemenata · \d+ del/).textContent() ?? '')![1]);
 
-test('add a part on the open line, delete it and a computed line, bring the computed one back', async ({ page }) => {
+test('add a part on the open line; deleting asks first and can be undone; computed lines come back with Vrati obrisane redove', async ({ page }) => {
   await open(page, '/krojna-lista');
   const list = page.getByRole('region', { name: 'Spisak delova' });
   await expect(list).toBeVisible();
@@ -24,13 +24,34 @@ test('add a part on the open line, delete it and a computed line, bring the comp
   await expect.poll(() => pieces(page)).toBe(start + 2);
   await expect(name).toHaveValue(''); // the open line is empty again
 
+  // asks first: Otkaži keeps the line
   await row.getByRole('button', { name: /Obriši red/ }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('Obrisati red iz krojne liste?');
+  await expect(dialog).toContainText('Rezervna polica (dodato ručno)');
+  await dialog.getByRole('button', { name: 'Otkaži' }).click();
+  await expect(row).toHaveCount(1);
+  await row.getByRole('button', { name: /Obriši red/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Obriši red' }).click();
   await expect(row).toHaveCount(0);
   await expect.poll(() => pieces(page)).toBe(start);
+  // Poništi brings it back
+  await page.getByRole('status').filter({ hasText: 'Obrisan red' }).getByRole('button', { name: 'Poništi' }).click();
+  await expect(row).toHaveCount(1);
+  await expect.poll(() => pieces(page)).toBe(start + 2);
+  await row.getByRole('button', { name: /Obriši red/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Obriši red' }).click();
+  await expect(row).toHaveCount(0);
 
   const first = list.getByRole('row').nth(1);
   const n = Number(await first.getByRole('cell').nth(2).textContent());
   await first.getByRole('button', { name: /Obriši red/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Obriši red' }).click();
+  await expect.poll(() => pieces(page)).toBe(start - n);
+  await page.getByRole('status').filter({ hasText: 'Obrisan red' }).getByRole('button', { name: 'Poništi' }).click();
+  await expect.poll(() => pieces(page)).toBe(start);
+  await first.getByRole('button', { name: /Obriši red/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Obriši red' }).click();
   await expect.poll(() => pieces(page)).toBe(start - n);
   await page.getByRole('button', { name: /Vrati obrisane redove/ }).click();
   await expect.poll(() => pieces(page)).toBe(start);
