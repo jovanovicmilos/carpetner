@@ -146,7 +146,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const toggleWall = (id: string, v: boolean) => change(p => ({ ...p, worktopOnWall: v ? [...(p.worktopOnWall ?? []).filter(x => x !== id), id].sort() : (p.worktopOnWall ?? []).filter(x => x !== id) }));
   const wallSwitches = topWalls.length > 0 && (
     <div className="flex flex-col gap-1.5" role="group" aria-label="Radna ploča na zidu">
-      {topWalls.map(id => <Label key={id} className={SWITCH}><Switch checked={onWall.includes(id)} onCheckedChange={v => toggleWall(id, v)} />{topWalls.length > 1 ? `I na zidu ${id}` : 'I na zidu'}</Label>)}
+      {topWalls.map(id => <Label key={id} className={SWITCH}><Switch checked={onWall.includes(id)} onCheckedChange={v => toggleWall(id, v)} />Dodaj radnu ploču na zid {id}</Label>)}
     </div>);
   const groups: { title: string; cur: string; opts: Swatch[]; added?: Swatch[]; more?: { open: () => void }; extra?: React.ReactNode }[] = [
     { title: 'Fronte', cur: matName(mats?.front), more: { open: () => setDecors('front') }, opts: FRONTS.map(([n, bg], i) => ({ name: n, bg, on: i === frontIdx, pick: () => change(p => withFront(p, i)) })),

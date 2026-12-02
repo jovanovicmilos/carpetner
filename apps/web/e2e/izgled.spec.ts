@@ -13,8 +13,8 @@ test('pick a tiled floor and put the worktop on wall A: drawn in 3D, listed in K
   await expect(page.getByRole('button', { name: 'Riblja kost', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Bele pločice', exact: true }).click();
   const wallA = page.getByRole('group', { name: 'Radna ploča na zidu' }).getByRole('switch').first();
-  await expect(page.getByText('I na zidu A')).toBeVisible();
-  await page.getByText('I na zidu A').click();
+  await expect(page.getByText('Dodaj radnu ploču na zid A')).toBeVisible();
+  await page.getByText('Dodaj radnu ploču na zid A').click();
   await expect(wallA).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('main canvas')).toBeVisible();
 
