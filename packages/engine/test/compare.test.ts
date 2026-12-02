@@ -28,3 +28,27 @@ describe('incomplete supplier price lists', () => {
     expect(c.best).toBe(compareSuppliers(project, EXAMPLE_SUPPLIERS).best);
   });
 });
+
+describe('worktop decor priced per metre (Katalog i cene → Radne ploče)', () => {
+  it('the chosen decor price wins over the piece price, in the quote and in the comparison', async () => {
+    const { quote, EXAMPLE_PRICES, worktops, worktopMeters } = await import('../src');
+    const p = { ...project, look: { ...project.look, worktop: 'kat-k203-38' } };
+    const m = worktopMeters(worktops(p, 600).map(t => t.length));
+    expect(m).toBeGreaterThan(0);
+    const q = quote(p, { ...EXAMPLE_PRICES, worktopDecors: { 'kat-k203-38': { price: 515900, per: 'm' } } });
+    const top = q.sections[0].lines.find(l => l.name.startsWith('Radna ploča'))!;
+    expect([top.qty, top.amount]).toEqual([`${String(m).replace('.', ',')} m`, Math.round(m * 515900)]);
+    expect(q.unpriced).not.toContain(top.name);
+    // another decor in the project: the piece price as before
+    expect(quote(project, { ...EXAMPLE_PRICES, worktopDecors: { 'kat-k203-38': { price: 1, per: 'm' } } }).total).toBe(quote(project).total);
+    const s = { id: 'K', name: 'K', updated: '', leadDays: 1, prices: { sheets: {}, edgingPerM: {}, worktopDecors: { 'kat-k203-38': { price: 515900, per: 'm' as const } } } };
+    const c = compareSuppliers(p, [s]);
+    expect(c.quotes[0].lines![1]).toBe(Math.round(m * 515900) + 0);
+    expect(c.quotes[0].missing).not.toContain('worktop');
+  });
+  it('metres go up in 0.1 m', async () => {
+    const { worktopMeters } = await import('../src');
+    expect(worktopMeters([2400, 1210])).toBe(3.7);
+    expect(worktopMeters([3000])).toBe(3);
+  });
+});

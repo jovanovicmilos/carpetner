@@ -4,6 +4,7 @@
 import type { Element, Material, Project } from 'engine';
 import { LAYER_NAME } from './labels';
 import { decorOf, worktopDecor } from './decors';
+import { boardId, useCatalog } from './catalogData';
 
 /** [name, swatch (CSS), material it stands for]. Wood decors have grain. */
 export const FRONTS: [string, string, Omit<Material, 'sheet'>][] = [
@@ -49,7 +50,12 @@ export const HANDLE_COLORS: ['inox' | 'black' | 'brass', string, string][] = [['
 const DECOR: Record<string, string> = { W980: '#F4F4F2', U708: '#BFC3C7', U702: '#D8CEC0', U633: '#7D8166', U961: '#3A3C3F', H1180: '#C99E6E', H3734: '#6E4C34' };
 export const WOOD: Record<string, string> = { H1180: 'k-oak', H3734: 'k-walnut' };
 const decor = (m?: Material) => m?.name.split(/\s+/).find(w => DECOR[w]);
-export const materialColor = (m?: Material) => (m?.kind === 'mdf' ? '#F2F0EB' : DECOR[decor(m) ?? ''] ?? decorOf(m?.name)?.color ?? '#E7E1D5');
+/** The colour a catalogue board gives (boja_hex), by its boardId (material id or worktop key). */
+const catalogColor = (id?: string) => {
+  const c = id && useCatalog.getState().items.find(i => i.category === 'board' && !i.archived && boardId(i) === id)?.attrs.boja_hex;
+  return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : undefined;
+};
+export const materialColor = (m?: Material) => catalogColor(m?.id) ?? (m?.kind === 'mdf' ? '#F2F0EB' : DECOR[decor(m) ?? ''] ?? decorOf(m?.name)?.color ?? '#E7E1D5');
 
 /** Colours of one view. `pattern*` are SVG pattern ids defined by the isometric view. */
 export interface Palette {
@@ -73,7 +79,7 @@ export function realPalette(p: Project, frontId?: string): Palette {
   const f = materialColor(frontMat), wood = WOOD[decor(frontMat) ?? ''];
   const wt = L.worktop ?? 'Hrast';
   const wd = worktopDecor(wt);
-  const top = wd ? [wd.color, shade(wd.color, 0.8)] : { Hrast: ['url(#k-oakwt)', '#9C744A'], 'Kvarc beli': ['#ECEAE5', '#CFCBC3'], 'Crni granit': ['#2A2A2C', '#1C1C1E'], Beton: ['#A9A59F', '#8E8A84'] }[wt] ?? ['url(#k-oakwt)', '#9C744A'];
+  const kc = catalogColor(wt), top = kc ? [kc, shade(kc, 0.8)] : wd ? [wd.color, shade(wd.color, 0.8)] : { Hrast: ['url(#k-oakwt)', '#9C744A'], 'Kvarc beli': ['#ECEAE5', '#CFCBC3'], 'Crni granit': ['#2A2A2C', '#1C1C1E'], Beton: ['#A9A59F', '#8E8A84'] }[wt] ?? ['url(#k-oakwt)', '#9C744A'];
   const app = APPS.find(a => a[0] === (L.applianceFinish ?? 'inox'))!;
   const wall = WALLS.find(w => w[0] === L.wall)?.[1] ?? WALLS[0][1];
   const handle = HANDLE_COLORS.find(h => h[0] === (p.opening?.color ?? 'black'))?.[2] ?? '#1E1E1E';

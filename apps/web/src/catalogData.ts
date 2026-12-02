@@ -1,12 +1,12 @@
 // Katalog i cene in the browser (docs/ADMIN_KATALOG.md): the workshop's catalogue and suppliers, loaded from the server
 // (apps/api/src/catalog.ts) and kept in memory only — the server is the source of truth (docs/BACKEND_MIGRATION.md).
 // Sections, groups and labels follow design/src/katalog/data.js; stored values follow the API / import templates.
-import { buildPriceList, catalogFromPriceList, EXAMPLE_PRICES, PRICE_ROLES, type ImportSection, type Supplier as CompareSupplier } from 'engine';
+import { buildPriceList, catalogFromPriceList, EXAMPLE_PRICES, PRICE_ROLES, type ImportSection, type Material, type Supplier as CompareSupplier, type WorktopPrice } from 'engine';
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { usePrices, workshopMaterials, type PriceSettings } from './prices';
 import { PIC, type PicPath } from './catalogPic';
-import { api, ApiError, useSession } from './session';
+import { api, apiFile, ApiError, useSession } from './session';
 
 export interface SupplierPrice { supplierId: string; code?: string; price: number; validFrom?: string }
 export interface CatalogItem {
@@ -106,6 +106,59 @@ export function drawing(i: CatalogItem, items: CatalogItem[]): PicPath[] {
   return PIC(kind[s] ?? (i.category === 'appliance' ? 'oven' : i.category === 'consumable' ? 'tube' : 'hinge'), '#E8E9EB');
 }
 
+/**
+ * The workshop's boards as project materials (user 2026-12-02: 3D offers only what the workshop added from its suppliers).
+ * One material per decor + thickness, so the same board from more suppliers is one choice; Poređenje lines them up by it.
+ */
+export const boardId = (i: CatalogItem) =>
+  `kat-${String(i.attrs.dekor_sifra || i.code || i.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${Number(i.attrs.debljina_mm) || 0}`;
+export const isWorktop = (i: CatalogItem) => i.sub === 'radna-ploca' || i.sub === 'radna';
+const isBack = (i: CatalogItem) => ['poledjina', 'hdf', 'ledja'].includes(i.sub ?? '');
+/** A board price per sheet (the engine prices boards per sheet): an m² price × the sheet's area; other units are not sheets. */
+export function perSheet(i: CatalogItem, price = i.price) {
+  if (price === undefined) return undefined;
+  if (i.unit === 'ploca') return price;
+  const l = Number(i.attrs.duzina_mm), w = Number(i.attrs.sirina_mm);
+  return i.unit === 'm2' && l > 0 && w > 0 ? Math.round((price * l * w) / 1e6) : undefined;
+}
+/** A worktop's price per metre or piece; other units do not price a worktop. */
+const worktopPrice = (i: CatalogItem, price = i.price): WorktopPrice | undefined =>
+  price === undefined ? undefined : i.unit === 'm' ? { price, per: 'm' } : i.unit === 'kom' ? { price, per: 'kom' } : undefined;
+
+export interface CatalogBoard { id: string; item: CatalogItem; items: CatalogItem[]; worktop: boolean; back: boolean; price?: number; worktopPrice?: WorktopPrice }
+/** Boards and worktops of the catalogue, one per boardId: the default item, else the cheapest priced one. */
+export function catalogBoards(items: CatalogItem[]): CatalogBoard[] {
+  const by = new Map<string, CatalogItem[]>();
+  for (const i of items) if (i.category === 'board' && !i.archived) by.set(boardId(i), [...(by.get(boardId(i)) ?? []), i]);
+  return [...by].map(([id, list]) => {
+    const worktop = isWorktop(list[0]), cost = (i: CatalogItem) => (worktop ? worktopPrice(i)?.price : perSheet(i));
+    const priced = list.filter(i => cost(i) !== undefined).sort((a, b) => cost(a)! - cost(b)!);
+    const item = priced.find(i => i.isDefault) ?? priced[0] ?? list[0];
+    return { id, item, items: list, worktop, back: isBack(item), ...(worktop ? { worktopPrice: worktopPrice(item) } : { price: perSheet(item) }) };
+  });
+}
+/** The material a catalogue board stands for (its sheet size when the item has one). */
+export function boardMaterial(b: CatalogBoard): Material {
+  const a = b.item.attrs, l = Number(a.duzina_mm), w = Number(a.sirina_mm);
+  const kind = b.worktop ? 'worktop' : b.back ? 'hdf' : b.item.sub === 'mdf' || /\bmdf\b/i.test(b.item.name) ? 'mdf' : 'chipboard';
+  return { id: b.id, name: b.item.name, thickness: Number(a.debljina_mm) || 18, kind, grain: !!a.sara, ...(l > 0 && w > 0 && { sheet: { l, w } }) };
+}
+/** Sheet prices of the catalogue's boards and the worktop decors' own prices, by boardId. */
+function boardPrices(items: CatalogItem[]) {
+  const all = catalogBoards(items);
+  return {
+    sheets: Object.fromEntries(all.filter(b => b.price !== undefined).map(b => [b.id, b.price!])),
+    worktopDecors: Object.fromEntries(all.filter(b => b.worktopPrice).map(b => [b.id, b.worktopPrice!])),
+  };
+}
+
+/** Thumbnail URLs of uploaded pictures, fetched once per file. */
+const thumbs = new Map<string, Promise<string>>();
+export function thumbUrl(id: string) {
+  if (!thumbs.has(id)) thumbs.set(id, apiFile(`/files/${id}?thumb=1`).then(b => URL.createObjectURL(b)).catch(e => { thumbs.delete(id); throw e; }));
+  return thumbs.get(id)!;
+}
+
 /** `migrated`: the workshop's old price list is in the catalogue (step 5) — from then on the catalogue alone prices quotes. */
 interface CatalogState { org: string | null; items: CatalogItem[]; suppliers: Supplier[]; loaded: boolean; error: string | null; migrated: boolean }
 export const useCatalog = create<CatalogState>()(() => ({ org: null, items: [], suppliers: [], loaded: false, error: null, migrated: false }));
@@ -185,11 +238,12 @@ export async function deleteItem(id: string) {
  * catalogue alone counts and a missing role is 0 (the catalogue warns).
  */
 export function withCatalog(s: PriceSettings, items: CatalogItem[], migrated = false): PriceSettings {
-  const { prices: c, missing } = buildPriceList(items);
-  if (migrated) return { ...s, prices: c };
+  const { prices: c, missing } = buildPriceList(items), kat = boardPrices(items);
+  // a board's role price (sheets[<id>]) wins over its catalogue board price
+  if (migrated) return { ...s, prices: { ...c, sheets: { ...kat.sheets, ...c.sheets }, worktopDecors: kat.worktopDecors } };
   const own = (Object.keys(PRICE_ROLES) as (keyof typeof PRICE_ROLES)[]).filter(r => !missing.includes(r));
-  if (!own.length && !Object.keys(c.sheets).length && !Object.keys(c.edgingPerM).length) return s;
-  return { ...s, prices: { ...s.prices, ...Object.fromEntries(own.map(r => [r, c[r]])), sheets: { ...s.prices.sheets, ...c.sheets }, edgingPerM: { ...s.prices.edgingPerM, ...c.edgingPerM } } };
+  if (!own.length && !Object.keys(c.sheets).length && !Object.keys(c.edgingPerM).length && !Object.keys(kat.sheets).length && !Object.keys(kat.worktopDecors).length) return s;
+  return { ...s, prices: { ...s.prices, ...Object.fromEntries(own.map(r => [r, c[r]])), sheets: { ...s.prices.sheets, ...kat.sheets, ...c.sheets }, edgingPerM: { ...s.prices.edgingPerM, ...c.edgingPerM }, worktopDecors: kat.worktopDecors } };
 }
 
 /** The price settings with the workshop's catalogue applied (loads the catalogue once when signed in to a workshop). */
@@ -241,8 +295,14 @@ export function compareSuppliers(items: CatalogItem[], suppliers: Supplier[]): C
   return suppliers.filter(s => !s.archived).map(s => {
     const mine = live.flatMap(i => i.supplierPrices.filter(p => p.supplierId === s.id).map(p => ({ i, p })));
     const byRole = (r: string) => mine.find(x => x.i.role === r && x.i.isDefault)?.p.price ?? mine.find(x => x.i.role === r)?.p.price;
-    const sheets: Record<string, number> = {}, edgingPerM: Record<string, number> = {};
+    const sheets: Record<string, number> = {}, edgingPerM: Record<string, number> = {}, worktopDecors: Record<string, WorktopPrice> = {};
     for (const { i, p } of mine) {
+      // catalogue boards by decor + thickness (the same board under another code at another supplier lines up), cheapest kept
+      if (i.category === 'board') {
+        const id = boardId(i), wp = isWorktop(i) ? worktopPrice(i, p.price) : undefined, ps = isWorktop(i) ? undefined : perSheet(i, p.price);
+        if (wp && (worktopDecors[id]?.price ?? Infinity) > wp.price) worktopDecors[id] = wp;
+        if (ps !== undefined) sheets[id] = Math.min(sheets[id] ?? Infinity, ps);
+      }
       const m = /^(sheets|edgingPerM)\[(.+)\]$/.exec(i.role ?? '');
       if (m?.[1] === 'sheets') sheets[m[2]] = p.price;
       else if (m?.[1] === 'edgingPerM') edgingPerM[m[2]] = p.price;
@@ -252,7 +312,7 @@ export function compareSuppliers(items: CatalogItem[], suppliers: Supplier[]): C
     return {
       id: s.id, name: s.name, leadDays: s.leadDays ?? null, ...(s.email && { email: s.email }),
       updated: dates.length ? dates[dates.length - 1].split('-').reverse().join('. ') : '—',
-      prices: mine.length ? { sheets, edgingPerM, ...(worktop !== undefined && { worktopPiece: worktop }), ...(wallPanel !== undefined && { wallPanelPiece: wallPanel }), ...(cutting !== undefined && { cuttingPerM: cutting }), ...(s.delivery !== undefined && { delivery: s.delivery }) } : null,
+      prices: mine.length ? { sheets, edgingPerM, worktopDecors, ...(worktop !== undefined && { worktopPiece: worktop }), ...(wallPanel !== undefined && { wallPanelPiece: wallPanel }), ...(cutting !== undefined && { cuttingPerM: cutting }), ...(s.delivery !== undefined && { delivery: s.delivery }) } : null,
     };
   });
 }

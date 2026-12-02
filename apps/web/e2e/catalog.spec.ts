@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { autoMap, EXAMPLE_PRICES, parseCsv, rowsToRecords, type ImportSection } from 'engine';
 import { API, apiUp, browserWith, workshopOwner } from './api';
-import { example } from './util';
+import { example, go } from './util';
 
 test.beforeAll(async () => { test.skip(!(await apiUp()), 'local API not running'); });
 
@@ -274,4 +274,48 @@ test('step 5b: Poređenje compares the suppliers of the catalogue with their pri
 test('signed out: the catalogue says it lives on the workshop account', async ({ page }) => {
   await page.goto('/admin/katalog/ploce');
   await expect(page.getByText('Katalog i cene se čuvaju na nalogu radionice.')).toBeVisible();
+});
+
+test('3D offers only the catalogue boards (one per decor + thickness); the choice is priced in Ponuda, the worktop per metre, Poređenje per supplier', async ({ browser }) => {
+  const session = await owner();
+  const auth = { Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' };
+  const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id as string;
+  const imp = async (s: ImportSection, csv: string) => {
+    const t = parseCsv(csv);
+    const r = await fetch(`${API}/organizations/${org}/import`, { method: 'POST', headers: auth, body: JSON.stringify({ section: s, apply: true, rows: rowsToRecords(s, t, autoMap(s, t[0])) }) });
+    expect(r.status).toBe(200);
+  };
+  await imp('dobavljaci', 'naziv;mesto\nKastor;Jagodina\nPinoles;Beograd\n');
+  await imp('ploce', 'sifra;naziv;proizvodjac;vrsta;debljina_mm;duzina_mm;sirina_mm;dekor_sifra;jedinica;cena_rsd;dobavljac\n'
+    + 'K-W1100;Iverica 18 bela W1100 (Kastor);Egger;iverica;18;2800;2070;W1100;ploca;6000,00;Kastor\n'
+    + 'P-W1100;Iverica 18 bela W1100 (Pinoles);Egger;iverica;18;2800;2070;W1100;m2;1000,00;Pinoles\n' // 1.000 / m² × 5,796 m² = 5.796 per sheet: cheaper
+    + 'P-H1145;Iverica 18 hrast Bardolino H1145;Egger;iverica;18;2800;2070;H1145;ploca;9000,00;Pinoles\n'
+    + 'P-K203;Radna ploča 38 granit antracit K203;Kronospan;radna-ploca;38;4100;600;K203;m;5159,00;Pinoles\n');
+  const page = await browserWith(browser, session, { 'kroj-project': { state: { project: example() }, version: 0 } }, '/3d');
+  const look = page.getByRole('complementary', { name: 'Izgled za kupca' });
+  await expect(look.getByRole('button', { name: 'Iverica 18 bela W1100 (Pinoles)' })).toBeVisible(); // the cheaper of the two suppliers
+  await expect(look.getByRole('button', { name: 'Iverica 18 bela W1100 (Kastor)' })).toHaveCount(0);
+  await expect(look.getByRole('button', { name: 'Hrast prirodni' })).toHaveCount(0); // the app's own palette is gone
+  await look.getByRole('button', { name: 'Iverica 18 hrast Bardolino H1145' }).click();
+  await expect(look.getByRole('button', { name: 'Iverica 18 hrast Bardolino H1145' })).toHaveAttribute('aria-pressed', 'true');
+  await look.getByRole('button', { name: 'Radna ploča 38 granit antracit K203' }).click();
+  await look.getByRole('button', { name: 'Sve ploče iz kataloga — Fronte' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /Iverica 18 hrast Bardolino H1145/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+
+  await go(page, '/ponuda');
+  await expect(page.getByRole('row', { name: /Iverica 18 hrast Bardolino H1145 — fronte \(ploča\)/ })).toContainText('9.000');
+  await expect(page.getByRole('row', { name: /Radna ploča 38 .*\(m\)/ })).toContainText('5.159');
+
+  await go(page, '/poredjenje');
+  await expect(page.getByRole('alert').filter({ hasText: 'Kastor: nema cene za' })).toContainText('H1145'); // Kastor has W1100 only
+});
+
+test('3D: a workshop without boards in the catalogue is sent to Katalog i cene', async ({ browser }) => {
+  const session = await owner();
+  const page = await browserWith(browser, session, { 'kroj-project': { state: { project: example() }, version: 0 } }, '/3d');
+  const look = page.getByRole('complementary', { name: 'Izgled za kupca' });
+  await expect(look.getByRole('button', { name: 'Bela mat' })).toHaveCount(0);
+  await look.getByRole('button', { name: 'Sve ploče iz kataloga — Fronte' }).click();
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Katalog i cene → Ploče' })).toHaveAttribute('href', '/admin/katalog/ploce');
 });

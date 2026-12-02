@@ -6,7 +6,7 @@ import { create } from 'zustand';
 import { DECOR_IMG_MM, decorOf, worktopDecor } from './decors';
 import { api, apiFile, storeBase } from './session';
 import { filesOf, fromRef, toRef } from './fileRefs';
-import { useCatalog } from './catalogData';
+import { boardId, useCatalog } from './catalogData';
 
 export type Finish = 'matte' | 'satin' | 'gloss';
 export type License = 'none' | 'maker' | 'cc0' | 'own' | 'bought' | 'check';
@@ -56,7 +56,8 @@ function decorLook(key: string): MaterialLook | undefined {
  * this material (role `sheets[<id>]`, else code = id) with its first picture and look. It wins over the old looks.
  */
 export function catalogLook(key: string): MaterialLook | undefined {
-  const it = useCatalog.getState().items.find(i => i.category === 'board' && !i.archived && (i.role === `sheets[${key}]` || i.code?.toLowerCase() === key.toLowerCase()) && (i.images.length || i.look));
+  const k = key.replace(/^wt:/, ''); // a catalogue worktop decor is stored by its boardId (Project.look.worktop)
+  const it = useCatalog.getState().items.find(i => i.category === 'board' && !i.archived && (i.role === `sheets[${key}]` || i.code?.toLowerCase() === key.toLowerCase() || boardId(i) === k) && (i.images.length || i.look));
   if (!it) return undefined;
   const l = (it.look ?? {}) as { repeat?: { w: number; h: number }; finish?: string; license?: License; source?: string };
   const f = String(l.finish ?? '').toLowerCase();

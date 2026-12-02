@@ -22,7 +22,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { AdminLayout } from './AdminLayout';
 import {
-  deleteItem, drawing, groupOf, groupsOf, groupTitle, loadCatalog, mainSupplier, missingRoles, roleT, rsd, saveItem, sectionOf, toPara, unitT,
+  deleteItem, drawing, groupOf, groupsOf, groupTitle, loadCatalog, mainSupplier, missingRoles, roleT, rsd, saveItem, sectionOf, thumbUrl, toPara, unitT,
   useCatalog, type CatalogItem, type SectionKey,
 } from './catalogData';
 import type { PicPath } from './catalogPic';
@@ -30,7 +30,7 @@ import { CatalogImportDialog } from './CatalogImportDialog';
 import { PriceRules } from './CatalogRules';
 import { emptySupplier, SupplierList, SupplierSheet, type SupplierDraft } from './CatalogSuppliers';
 import { CatalogItemSheet, emptyDraft, prepare, type Draft } from './CatalogItemSheet';
-import { apiFile, ApiError, useSession } from './session';
+import { ApiError, useSession } from './session';
 import { download } from './ui';
 
 type Flt = 'all' | 'noprice' | 'nopic' | 'arch';
@@ -39,14 +39,12 @@ const PILL = 'h-8 gap-1.5 rounded-full border-border bg-white px-3 text-[13px] f
 const BULK = 'h-8 bg-[#2A3A31] px-3 text-[13px] text-white hover:bg-[#33473B] hover:text-white';
 
 /** The item's picture: the uploaded one (thumbnail), else the drawing of its kind. */
-const urls = new Map<string, Promise<string>>();
 function Picture({ item, items, className, label }: { item: CatalogItem; items: CatalogItem[]; className?: string; label?: string }) {
   const id = item.images[0], [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     if (!id) return void setSrc(null);
     let live = true;
-    if (!urls.has(id)) urls.set(id, apiFile(`/files/${id}?thumb=1`).then(b => URL.createObjectURL(b)));
-    urls.get(id)!.then(u => live && setSrc(u), () => { urls.delete(id); });
+    thumbUrl(id).then(u => live && setSrc(u), () => {});
     return () => { live = false; };
   }, [id]);
   if (src) return <img src={src} alt={label ?? ''} className={cn('block object-cover', className)} />;

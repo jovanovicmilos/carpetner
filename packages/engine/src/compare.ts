@@ -1,13 +1,13 @@
 // Saw-shop comparison (docs/SPEC.md "Poređenje pilana"): the same cut list priced by each supplier's price list,
 // cheapest per line and in total, and the best split (sheets + cutting + edging at one shop, worktops at another).
 import { generateParts } from './parts';
-import { cuttingMeters } from './quote';
+import { cuttingMeters, worktopMeters, type WorktopPrice } from './quote';
 import { edgeTotals, panelBoards, sheetEstimate, wallPanels, worktops } from './totals';
 import type { Project } from './types';
 
 /** Prices in para. An imported list may lack worktop / cutting / delivery: then they are undefined (see `missing`). */
 export interface SupplierPrices {
-  sheets: Record<string, number>; worktopPiece?: number; wallPanelPiece?: number; cuttingPerM?: number; edgingPerM: Record<string, number>; delivery?: number;
+  sheets: Record<string, number>; worktopPiece?: number; worktopDecors?: Record<string, WorktopPrice>; wallPanelPiece?: number; cuttingPerM?: number; edgingPerM: Record<string, number>; delivery?: number;
 }
 export interface Supplier {
   id: string; name: string; updated: string; leadDays: number | null;
@@ -35,15 +35,17 @@ export const EXAMPLE_SUPPLIERS: Supplier[] = [
 export function compareSuppliers(project: Project, suppliers: Supplier[], worktopDepth = 600): Comparison {
   const parts = generateParts(project);
   const sheets = sheetEstimate(parts, project.materials, project.rules);
-  const tops = worktops(project, worktopDepth).length, boards = panelBoards(wallPanels(project, undefined, worktopDepth));
+  const topList = worktops(project, worktopDepth), tops = topList.length, topM = worktopMeters(topList.map(t => t.length)), boards = panelBoards(wallPanels(project, undefined, worktopDepth));
   const cut = cuttingMeters(project);
   const edges = edgeTotals(parts, project.rules, project.materials);
   const quotes = suppliers.map((supplier): SupplierQuote => {
     const p = supplier.prices;
     if (!p) return { supplier, lines: null, total: null, missing: [] };
+    // the chosen worktop decor's own price wins over the piece price (as in quote)
+    const wp = p.worktopDecors?.[project.look?.worktop ?? ''], top = wp ? (wp.per === 'm' ? topM : tops) * wp.price : p.worktopPiece === undefined ? undefined : tops * p.worktopPiece;
     const missing = [
       ...sheets.filter(x => p.sheets[x.materialId] === undefined).map(x => x.materialId),
-      ...(tops && p.worktopPiece === undefined ? ['worktop'] : []),
+      ...(tops && top === undefined ? ['worktop'] : []),
       ...(boards && p.wallPanelPiece === undefined ? ['wallPanel'] : []),
       ...(p.cuttingPerM === undefined ? ['cutting'] : []),
       ...new Set(edges.filter(e => p.edgingPerM[String(e.edge.thickness)] === undefined).map(e => `edge ${e.edge.thickness}`)),
@@ -51,7 +53,7 @@ export function compareSuppliers(project: Project, suppliers: Supplier[], workto
     ];
     const lines: SupplierQuote['lines'] = [
       sheets.reduce((s, x) => s + x.sheets * (p.sheets[x.materialId] ?? 0), 0),
-      tops * (p.worktopPiece ?? 0) + boards * (p.wallPanelPiece ?? 0), // wall boards go with the worktops
+      (top ?? 0) + boards * (p.wallPanelPiece ?? 0), // wall boards go with the worktops
       cut * (p.cuttingPerM ?? 0),
       edges.reduce((s, e) => s + e.orderMeters * (p.edgingPerM[String(e.edge.thickness)] ?? 0), 0),
       p.delivery ?? 0,

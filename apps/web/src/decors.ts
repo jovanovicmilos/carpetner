@@ -8,8 +8,10 @@
 import type { Material } from 'engine';
 
 export interface Decor {
-  maker: 'EGGER' | 'Kronospan'; code: string; surface: string; name: string;
+  maker: string; code: string; surface: string; name: string;
   kind: 'uni' | 'wood' | 'stone'; color: string; img?: string;
+  /** a board from the workshop's catalogue (catalogData.catalogBoards): the material it is, its key (= material id) */
+  material?: Material; key?: string;
 }
 
 export const DECORS: Decor[] = [

@@ -9,6 +9,8 @@ export interface PriceList {
   currency: string;
   sheets: Record<string, number>;          // per sheet, by material id
   worktopPiece: number;                    // per worktop piece
+  /** The chosen worktop decor's own price (Katalog i cene → Radne ploče), by its key in Project.look.worktop; wins over worktopPiece. */
+  worktopDecors?: Record<string, WorktopPrice>;
   wallPanelPiece: number;                  // per wall board in the worktop decor (totals WALL_BOARD)
   cuttingPerM: number;
   edgingPerM: Record<string, number>;      // by edge thickness ("0.8", "2")
@@ -17,6 +19,11 @@ export interface PriceList {
   profilePerM: number; pusher: number; liftKit: number; glassFrame: number;
   perElement: number; installDay: number;
 }
+
+/** A worktop decor's price: per metre (as stockists sell them) or per piece. */
+export interface WorktopPrice { price: number; per: 'm' | 'kom' }
+/** Worktop metres as ordered: Σ piece lengths, up in 0.1 m. */
+export const worktopMeters = (lengths: number[]) => Math.ceil(lengths.reduce((s, l) => s + l, 0) / 100 - 1e-9) / 10;
 
 export interface QuoteOptions { marginPct: number; vatPct: number; discountPct: number; installDays: number }
 export interface QuoteLine { name: string; qty: string; price: string; amount: number }
@@ -69,12 +76,16 @@ export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt:
   const tops = worktops(project, worktopDepth), panels = wallPanels(project, tops[0]?.thickness, worktopDepth), boards = panelBoards(panels);
   const cut = cuttingMeters(project);
   const edges = edgeTotals(parts, project.rules, project.materials);
+  const wp = prices.worktopDecors?.[project.look?.worktop ?? ''], piece = wp?.price ?? prices.worktopPiece, topM = worktopMeters(tops.map(t => t.length));
+  const topName = `Radna ploča ${tops[0]?.thickness} · ${tops.reduce((s, t) => s + t.length, 0)} × ${worktopDepth}`;
   const s1: QuoteLine[] = [
     ...sheets.map(s => {
       const p = prices.sheets[s.materialId] ?? 0, m = project.materials[s.materialId];
       return line(`${m?.name ?? s.materialId}${fronts.has(s.materialId) ? ' — fronte' : ''} (ploča)`, s.sheets.toLocaleString('sr-Latn'), money(p), s.sheets * p);
     }),
-    ...(tops.length ? [line(`Radna ploča ${tops[0].thickness} · ${tops.reduce((s, t) => s + t.length, 0)} × ${worktopDepth}`, String(tops.length), money(prices.worktopPiece), tops.length * prices.worktopPiece, [[tops.length, prices.worktopPiece]])] : []),
+    ...(tops.length ? [wp?.per === 'm'
+      ? line(`${topName} (m)`, `${dec(topM)} m`, money(wp.price), topM * wp.price, [[topM, wp.price]])
+      : line(topName, String(tops.length), money(piece), tops.length * piece, [[tops.length, piece]])] : []),
     ...(boards ? [line(`Radne ploče (zid) ${WALL_BOARD.thickness} · ${panels.reduce((s, z) => s + z.length, 0)} × ${Math.max(...panels.map(z => z.height))}`, String(boards), money(prices.wallPanelPiece ?? 0), boards * (prices.wallPanelPiece ?? 0), [[boards, prices.wallPanelPiece]])] : []),
     line('Sečenje (dužina reza)', `${cut} m`, money(prices.cuttingPerM), cut * prices.cuttingPerM, [[cut, prices.cuttingPerM]]),
     ...edges.map(e => {

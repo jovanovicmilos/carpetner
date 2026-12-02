@@ -9,7 +9,7 @@ export interface CatalogEntry {
   sub?: string; code?: string;
 }
 
-type Scalar = Exclude<keyof PriceList, 'currency' | 'sheets' | 'edgingPerM'>;
+type Scalar = Exclude<keyof PriceList, 'currency' | 'sheets' | 'edgingPerM' | 'worktopDecors'>;
 /** Scalar roles: name and unit as the old Cenovnik showed them, and where they live in the catalogue. */
 export const PRICE_ROLES: Record<Scalar, { name: string; category: string; sub: string; unit: string }> = {
   worktopPiece: { name: 'Radna ploča (komad)', category: 'board', sub: 'radna-ploca', unit: 'kom' },
