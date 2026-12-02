@@ -419,7 +419,7 @@
 "tag": "div",
 "cls": "k-body",
 "aria": null,
-"text": "Biblioteka Elementi Prepreke Traži u biblioteci Ručke u proj",
+"text": "Biblioteka i Elementi Prepreke Traži u biblioteci Ručke u pr",
 "x": 0,
 "y": 56,
 "w": 1440,
@@ -467,7 +467,7 @@
 "tag": "div",
 "cls": null,
 "aria": null,
-"text": "Biblioteka",
+"text": "Biblioteka i",
 "x": 1213,
 "y": 70,
 "w": 215,
@@ -491,15 +491,15 @@
 "tag": "h2",
 "cls": null,
 "aria": null,
-"text": "Biblioteka",
+"text": "Biblioteka i",
 "x": 1213,
 "y": 76,
-"w": 76,
+"w": 100,
 "h": 20,
 "style": {
-"display": "block",
+"display": "flex",
 "flex": null,
-"dir": null,
+"dir": "row",
 "gap": null,
 "pad": null,
 "bg": null,
@@ -507,6 +507,30 @@
 "radius": null,
 "font": "600 16px IBM Plex Sans",
 "color": "#1C1B19",
+"overflow": null
+}
+},
+{
+"depth": 6,
+"tag": "button",
+"cls": "k-tip k-l",
+"aria": "Izaberi zid (klik na plan) pa klikni element — doda se na prvo slobodno mesto. Ili prevuci na zid.",
+"text": "Izaberi zid (klik na plan) pa klikni element — doda se na pr",
+"x": 1295,
+"y": 77,
+"w": 18,
+"h": 18,
+"style": {
+"display": "flex",
+"flex": "0 0 auto",
+"dir": "row",
+"gap": null,
+"pad": null,
+"bg": "#FFFFFF",
+"border": "1px #8A8378",
+"radius": "50%",
+"font": "600 11px IBM Plex Sans",
+"color": "#5F5A52",
 "overflow": null
 }
 },
@@ -752,36 +776,12 @@
 },
 {
 "depth": 4,
-"tag": "p",
-"cls": null,
-"aria": null,
-"text": "Izaberi zid (klik na plan) pa klikni element — doda se na pr",
-"x": 1213,
-"y": 292,
-"w": 215,
-"h": 52,
-"style": {
-"display": "block",
-"flex": null,
-"dir": null,
-"gap": null,
-"pad": null,
-"bg": null,
-"border": null,
-"radius": null,
-"font": "400 12px IBM Plex Sans",
-"color": "#5F5A52",
-"overflow": null
-}
-},
-{
-"depth": 4,
 "tag": "div",
 "cls": null,
 "aria": null,
 "text": "MOJI ŠABLONI 1 i Sudopera 800 (moja) 800",
 "x": 1213,
-"y": 358,
+"y": 292,
 "w": 215,
 "h": 152,
 "style": {
@@ -805,7 +805,7 @@
 "aria": "Elementi koje je radionica sačuvala (dugme „Sačuvaj kao šablon\" u konfiguratoru ili na ekranu Element): sa merama, frontama, materijalima i pravilima.",
 "text": "Elementi koje je radionica sačuvala (dugme „Sačuvaj kao šabl",
 "x": 1326,
-"y": 358,
+"y": 292,
 "w": 18,
 "h": 18,
 "style": {
@@ -829,7 +829,7 @@
 "aria": null,
 "text": "Sudopera 800 (moja) 800",
 "x": 1213,
-"y": 382,
+"y": 316,
 "w": 215,
 "h": 128,
 "style": {
@@ -853,7 +853,7 @@
 "aria": null,
 "text": "Sudopera 800 (moja) 800",
 "x": 1213,
-"y": 382,
+"y": 316,
 "w": 105,
 "h": 128,
 "style": {
@@ -877,7 +877,7 @@
 "aria": null,
 "text": "DONJI 13 i Donji 1 krilo 600 Donji 2 krila 800 Fioka + krilo",
 "x": 1213,
-"y": 524,
+"y": 458,
 "w": 215,
 "h": 854,
 "style": {
@@ -901,7 +901,7 @@
 "aria": "Ispod radne ploče, dubina 560. Klik dodaje na izabrani zid (ili zid poslednjeg elementa) na prvo slobodno mesto; prevlačenjem biraš tačno mesto i stranu zida.",
 "text": "Ispod radne ploče, dubina 560. Klik dodaje na izabrani zid (",
 "x": 1279,
-"y": 524,
+"y": 458,
 "w": 18,
 "h": 18,
 "style": {
@@ -925,7 +925,7 @@
 "aria": null,
 "text": "Donji 1 krilo 600 Donji 2 krila 800 Fioka + krilo 600 Fiokar",
 "x": 1213,
-"y": 548,
+"y": 482,
 "w": 215,
 "h": 830,
 "style": {
@@ -949,7 +949,7 @@
 "aria": null,
 "text": "Donji 1 krilo 600",
 "x": 1213,
-"y": 548,
+"y": 482,
 "w": 105,
 "h": 113,
 "style": {
@@ -973,7 +973,7 @@
 "aria": null,
 "text": "Donji 2 krila 800",
 "x": 1324,
-"y": 548,
+"y": 482,
 "w": 105,
 "h": 113,
 "style": {
@@ -997,7 +997,7 @@
 "aria": null,
 "text": "Fioka + krilo 600",
 "x": 1213,
-"y": 667,
+"y": 601,
 "w": 105,
 "h": 113,
 "style": {
@@ -1021,7 +1021,7 @@
 "aria": null,
 "text": "Fiokar 2 fioke 600",
 "x": 1324,
-"y": 667,
+"y": 601,
 "w": 105,
 "h": 113,
 "style": {
@@ -1045,7 +1045,7 @@
 "aria": null,
 "text": "Fiokar 3 fioke 600",
 "x": 1213,
-"y": 787,
+"y": 721,
 "w": 105,
 "h": 113,
 "style": {
@@ -1069,7 +1069,7 @@
 "aria": null,
 "text": "Fiokar 4 fioke 600",
 "x": 1324,
-"y": 787,
+"y": 721,
 "w": 105,
 "h": 113,
 "style": {
@@ -1093,7 +1093,7 @@
 "aria": null,
 "text": "Sudopera 800",
 "x": 1213,
-"y": 906,
+"y": 840,
 "w": 105,
 "h": 113,
 "style": {
@@ -1117,7 +1117,7 @@
 "aria": null,
 "text": "Rerna + fioka 600",
 "x": 1324,
-"y": 906,
+"y": 840,
 "w": 105,
 "h": 113,
 "style": {
@@ -1141,7 +1141,7 @@
 "aria": null,
 "text": "MSP ugradna 600",
 "x": 1213,
-"y": 1026,
+"y": 959,
 "w": 105,
 "h": 113,
 "style": {
@@ -1165,7 +1165,7 @@
 "aria": null,
 "text": "Ugaoni slepi 1000",
 "x": 1324,
-"y": 1026,
+"y": 959,
 "w": 105,
 "h": 113,
 "style": {
@@ -1189,7 +1189,7 @@
 "aria": null,
 "text": "Ugaoni izvlačni 1000",
 "x": 1213,
-"y": 1145,
+"y": 1079,
 "w": 105,
 "h": 113,
 "style": {
@@ -1213,7 +1213,7 @@
 "aria": null,
 "text": "Uski izvlačni 200",
 "x": 1324,
-"y": 1145,
+"y": 1079,
 "w": 105,
 "h": 113,
 "style": {
@@ -1237,7 +1237,7 @@
 "aria": null,
 "text": "Završni otvoreni 300",
 "x": 1213,
-"y": 1264,
+"y": 1198,
 "w": 105,
 "h": 113,
 "style": {
@@ -1261,7 +1261,7 @@
 "aria": null,
 "text": "GORNJI 7 i Gornji 1 krilo 600 Gornji 2 krila 800 Kipovanje (",
 "x": 1213,
-"y": 1392,
+"y": 1326,
 "w": 215,
 "h": 510,
 "style": {
@@ -1285,7 +1285,7 @@
 "aria": "Viseći, dubina 320. Crtaju se isprekidano iznad donjih i ne sudaraju se sa njima. Kipovanje i element iznad aspiratora otvaraju se nagore.",
 "text": "Viseći, dubina 320. Crtaju se isprekidano iznad donjih i ne ",
 "x": 1281,
-"y": 1392,
+"y": 1326,
 "w": 18,
 "h": 18,
 "style": {
@@ -1309,7 +1309,7 @@
 "aria": null,
 "text": "Gornji 1 krilo 600 Gornji 2 krila 800 Kipovanje (klapna) 800",
 "x": 1213,
-"y": 1416,
+"y": 1350,
 "w": 215,
 "h": 486,
 "style": {
@@ -1333,7 +1333,7 @@
 "aria": null,
 "text": "Gornji 1 krilo 600",
 "x": 1213,
-"y": 1416,
+"y": 1350,
 "w": 105,
 "h": 113,
 "style": {
@@ -1357,7 +1357,7 @@
 "aria": null,
 "text": "Gornji 2 krila 800",
 "x": 1324,
-"y": 1416,
+"y": 1350,
 "w": 105,
 "h": 113,
 "style": {
@@ -1381,7 +1381,7 @@
 "aria": null,
 "text": "Kipovanje (klapna) 800",
 "x": 1213,
-"y": 1535,
+"y": 1469,
 "w": 105,
 "h": 128,
 "style": {
@@ -1405,7 +1405,7 @@
 "aria": null,
 "text": "Iznad aspiratora 600",
 "x": 1324,
-"y": 1535,
+"y": 1469,
 "w": 105,
 "h": 128,
 "style": {
@@ -1429,7 +1429,7 @@
 "aria": null,
 "text": "Vitrina staklo 600",
 "x": 1213,
-"y": 1669,
+"y": 1603,
 "w": 105,
 "h": 113,
 "style": {
@@ -1453,7 +1453,7 @@
 "aria": null,
 "text": "Otvorene police 600",
 "x": 1324,
-"y": 1669,
+"y": 1603,
 "w": 105,
 "h": 113,
 "style": {
@@ -1477,7 +1477,7 @@
 "aria": null,
 "text": "Ugaoni gornji 600",
 "x": 1213,
-"y": 1788,
+"y": 1722,
 "w": 105,
 "h": 113,
 "style": {
@@ -1501,7 +1501,7 @@
 "aria": null,
 "text": "VISOKI 9 i Ugradni frižider 600 Rerna + mikrotalasna 600 Rer",
 "x": 1213,
-"y": 1916,
+"y": 1849,
 "w": 215,
 "h": 818,
 "style": {
@@ -1525,7 +1525,7 @@
 "aria": "Od poda do vrha gornjih (2100). Zauzimaju i donji i gornji red. Aparati (frižider, rerna, mikrotalasna) se u 3D prikazuju kao realni generički modeli.",
 "text": "Od poda do vrha gornjih (2100). Zauzimaju i donji i gornji r",
 "x": 1277,
-"y": 1916,
+"y": 1849,
 "w": 18,
 "h": 18,
 "style": {
@@ -1549,7 +1549,7 @@
 "aria": null,
 "text": "Ugradni frižider 600 Rerna + mikrotalasna 600 Rerna + fioke ",
 "x": 1213,
-"y": 1940,
+"y": 1873,
 "w": 215,
 "h": 794,
 "style": {
@@ -1573,7 +1573,7 @@
 "aria": null,
 "text": "Ugradni frižider 600",
 "x": 1213,
-"y": 1940,
+"y": 1873,
 "w": 105,
 "h": 160,
 "style": {
@@ -1597,7 +1597,7 @@
 "aria": null,
 "text": "Rerna + mikrotalasna 600",
 "x": 1324,
-"y": 1940,
+"y": 1873,
 "w": 105,
 "h": 160,
 "style": {
@@ -1621,7 +1621,7 @@
 "aria": null,
 "text": "Rerna + fioke 600",
 "x": 1213,
-"y": 2105,
+"y": 2039,
 "w": 105,
 "h": 160,
 "style": {
@@ -1645,7 +1645,7 @@
 "aria": null,
 "text": "Ostava sa policama 600",
 "x": 1324,
-"y": 2105,
+"y": 2039,
 "w": 105,
 "h": 160,
 "style": {
@@ -1669,7 +1669,7 @@
 "aria": null,
 "text": "Ostava, unutr. fioke 600",
 "x": 1213,
-"y": 2271,
+"y": 2205,
 "w": 105,
 "h": 160,
 "style": {
@@ -1693,7 +1693,7 @@
 "aria": null,
 "text": "Visoki izvlačni 300",
 "x": 1324,
-"y": 2271,
+"y": 2205,
 "w": 105,
 "h": 160,
 "style": {
@@ -1717,7 +1717,7 @@
 "aria": null,
 "text": "Metlara 450",
 "x": 1213,
-"y": 2437,
+"y": 2371,
 "w": 105,
 "h": 145,
 "style": {
@@ -1741,7 +1741,7 @@
 "aria": null,
 "text": "Niša za frižider 700",
 "x": 1324,
-"y": 2437,
+"y": 2371,
 "w": 105,
 "h": 145,
 "style": {
@@ -1765,7 +1765,7 @@
 "aria": null,
 "text": "Polovični visoki 600",
 "x": 1213,
-"y": 2588,
+"y": 2522,
 "w": 105,
 "h": 145,
 "style": {
@@ -1789,7 +1789,7 @@
 "aria": null,
 "text": "ZAVRŠNI 2 i Bočna maska 19 mm Filer 100",
 "x": 1213,
-"y": 2748,
+"y": 2682,
 "w": 215,
 "h": 137,
 "style": {
@@ -1813,7 +1813,7 @@
 "aria": "Bočna maska (19 mm, dubina 580) i filer za zatvaranje razmaka do zida. Sokla, lajsna i radna ploča se računaju same.",
 "text": "Bočna maska (19 mm, dubina 580) i filer za zatvaranje razmak",
 "x": 1289,
-"y": 2748,
+"y": 2682,
 "w": 18,
 "h": 18,
 "style": {
@@ -1837,7 +1837,7 @@
 "aria": null,
 "text": "Bočna maska 19 mm Filer 100",
 "x": 1213,
-"y": 2772,
+"y": 2706,
 "w": 215,
 "h": 113,
 "style": {
@@ -1861,7 +1861,7 @@
 "aria": null,
 "text": "Bočna maska 19 mm",
 "x": 1213,
-"y": 2772,
+"y": 2706,
 "w": 105,
 "h": 113,
 "style": {
@@ -1885,7 +1885,7 @@
 "aria": null,
 "text": "Filer 100",
 "x": 1324,
-"y": 2772,
+"y": 2706,
 "w": 105,
 "h": 113,
 "style": {
