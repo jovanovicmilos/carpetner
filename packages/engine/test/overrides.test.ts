@@ -26,3 +26,16 @@ describe('part lines changed by hand', () => {
     expect(line(withOverride({ pos: '5', name: 'Pod', qty: 0 }), 'D4-5')?.qty).toBe(1);
   });
 });
+
+describe('parts added by hand (Project.extraParts)', () => {
+  const extra = (x: object): Project => ({ ...project, extraParts: [{ name: 'Polica', materialId: project.elements[0].materials.carcass, qty: 2, length: 500, width: 300, edges: { L1: 2, L2: 0, W1: 0, W2: 0 }, ...x }] });
+  it('a manual line is cut, labelled and uses board', () => {
+    const p = extra({});
+    expect(line(p, 'R1')).toMatchObject({ name: 'Polica', qty: 2, length: 500, width: 300, note: 'dodato ručno', cutWidth: 298 });
+    expect(area(p)).toBeGreaterThan(area(project));
+  });
+  it('width over length turns like the rest; empty sizes are left out', () => {
+    expect(line(extra({ length: 300, width: 500 }), 'R1')).toMatchObject({ length: 500, width: 300, edges: { W1: 2 } });
+    expect(line(extra({ width: 0 }), 'R1')).toBeUndefined();
+  });
+});

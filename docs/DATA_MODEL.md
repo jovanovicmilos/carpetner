@@ -79,6 +79,7 @@ interface Element {
   interior?: { shelves: number; innerDrawers: number };
   opening?: OpeningSpec;           // prazno = Project.opening
   overrides?: PartOverride[];   // 2026-11-26: lines changed by hand — { pos: "5" (line number in the element), name, qty: pieces now (0 = deleted, may be more), note }; Part.planned = the count the rules gave
+  // Project.extraParts?: { name, materialId, qty, length, width, edges: { L1, L2, W1, W2 } (band thickness, 0 = none), note? }[] — lines added by hand in Krojna lista (2026-12-02); engine pos / elementId "R1"…, note "dodato ručno"
 }
 
 type OpeningKind = 'bar' | 'knob' | 'profile' | 'push';          // 'gola' = v2

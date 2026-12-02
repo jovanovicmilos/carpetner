@@ -27,7 +27,12 @@ export interface Project {
   guide?: Record<string, unknown>;
   /** Fitter's choice per uneven-wall warning (wallFit `key` → solution); missing = the suggestion. */
   fit?: Record<string, FitSolution>;
+  /** Parts added by hand in the project cut list (user 2026-12-02), e.g. a spare shelf or a panel; cut, priced and exported like the rest. */
+  extraParts?: ExtraPart[];
 }
+
+/** A cut-list line added by hand: no element, edges are band thicknesses (0 = none) like Part.edges. */
+export interface ExtraPart { name: string; materialId: string; qty: number; length: Mm; width: Mm; edges: { L1: number; L2: number; W1: number; W2: number }; note?: string }
 export type FitSolution = 'silikon' | 'lajsna' | 'maska' | 'skrojiti' | 'proveri' | 'nista';
 export interface ProjectMarks {
   noInstallations?: boolean;      // Prostor: "nema instalacija"

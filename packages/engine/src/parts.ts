@@ -251,7 +251,24 @@ export function generateParts(p: Project, orient = true, withDeleted = false): P
       ...(note ? { note } : {}),
       ...(qty !== s.qty ? { planned: s.qty } : {}),
     };
-  })).filter(x => withDeleted || x.qty > 0), ...plinthParts(p)];
+  })).filter(x => withDeleted || x.qty > 0), ...plinthParts(p), ...extraParts(p, orient)];
+}
+
+/** Lines added by hand (Project.extraParts): pos / elementId "R1"…, noted "dodato ručno" unless they have their own note. */
+function extraParts(p: Project, orient: boolean): Part[] {
+  const cut = (e: number) => (e >= p.rules.deductEdgeFromCutMinThickness ? e : 0);
+  return (p.extraParts ?? []).flatMap((x, i): Part[] => {
+    let { length, width, edges } = x;
+    const qty = Math.max(0, Math.min(999, Math.round(x.qty)));
+    if (!qty || !(length > 0) || !(width > 0)) return [];
+    if (orient && width > length && !(p.rules.followGrain && p.materials[x.materialId]?.grain)) {
+      [length, width] = [width, length];
+      edges = { L1: edges.W1, L2: edges.W2, W1: edges.L1, W2: edges.L2 };
+    }
+    return [{ elementId: `R${i + 1}`, pos: `R${i + 1}`, name: x.name || 'Deo', materialId: x.materialId, qty, length, width, edges,
+      cutLength: Math.round(length - cut(edges.W1) - cut(edges.W2)), cutWidth: Math.round(width - cut(edges.L1) - cut(edges.L2)),
+      note: x.note || 'dodato ručno' }];
+  });
 }
 
 /** A board in element coordinates: along the width 0..W, depth 0 = back (wall) .. D = carcass front, height from the carcass bottom. */

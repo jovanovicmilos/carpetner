@@ -2,7 +2,7 @@
 // hardware, appliances and niches, first-sheet cutting layout, order panel (CSV + Excel + PDF: download, e-mail, Viber / WhatsApp).
 import {
   accessories, edgeCode, edgeTotals, edgeType, cutSheets, format, generateParts, hardware, mergeParts, PRESETS, sheetEstimate, worktops,
-  type CutSheet, type Element, type HardwareLine, type Part, fitMaterials, wallFit } from 'engine';
+  type CutSheet, type Element, type ExtraPart, type HardwareLine, type Part, type Project, fitMaterials, wallFit } from 'engine';
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Badge } from '@/components/ui/badge';
@@ -11,7 +11,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Check } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { APP, SegmentedControl } from './ui';
@@ -19,12 +20,12 @@ import { Locked } from './locks';
 import { Header } from './Header';
 import { useResumed } from './projects';
 import { Tip } from './help';
-import { KIND_NAME, ownName } from './labels';
+import { KIND_NAME, ownName, parseLength } from './labels';
 import { markProject, useProject } from './store';
 import { downloadFiles, useShare } from './share';
 import { fileSlug, orderFiles } from './orderPackage';
 
-type Row = { key: string; name: string; who: string; qty: number; length: number; width: number; edges: Part['edges'] };
+type Row = { key: string; name: string; who: string; qty: number; length: number; width: number; edges: Part['edges']; positions: string[] };
 type Slot = keyof Element['materials'];
 
 const decimal = (n: number, d = 2) => n.toLocaleString('sr-Latn', { maximumFractionDigits: d, minimumFractionDigits: d === 1 ? 1 : 0 });
@@ -114,15 +115,25 @@ export function CutList() {
   const title = (id: string) => `${matName(id)} · ${ROLE[slots.find(([m]) => m === id)?.[1] ?? 'carcass']}`;
   const colour = (id?: string) => (id ? matName(id).split(' ')[2] ?? '' : '');
 
-  const groups: { title: string; rows: Row[] }[] = view === 'material'
+  const groups: { title: string; rows: Row[]; material?: string }[] = view === 'material'
     ? slots.map(([id]) => ({
-      title: title(id),
+      title: title(id), material: id,
       rows: merged.filter(m => m.materialId === id).map((m, i) => ({ ...m, key: `${id}-${i}`, name: m.note ? `${m.name} (${m.note})` : m.name, who: m.elementIds.join(' ') })),
     }))
     : project.elements.map(el => ({
       title: `${el.label} · ${KIND_NAME[el.kind]} ${el.width}${ownName(el)}`,
-      rows: parts.filter(p => p.elementId === el.id).map(p => ({ ...p, key: p.pos, name: p.note ? `${p.name} (${p.note})` : p.name, who: p.pos })),
-    })).filter(g => g.rows.length).concat(plinthRuns.length ? [{ title: 'Sokla po nizu', rows: plinthRuns.map(p => ({ ...p, key: p.pos, name: p.name, who: p.pos })) }] : []);
+      rows: parts.filter(p => p.elementId === el.id).map(p => ({ ...p, key: p.pos, name: p.note ? `${p.name} (${p.note})` : p.name, who: p.pos, positions: [p.pos] })),
+    })).filter(g => g.rows.length).concat(plinthRuns.length ? [{ title: 'Sokla po nizu', rows: plinthRuns.map(p => ({ ...p, key: p.pos, name: p.name, who: p.pos, positions: [p.pos] })) }] : [])
+      .concat([{ title: 'Dodato ručno', rows: parts.filter(p => /^R\d/.test(p.pos)).map(p => ({ ...p, key: p.pos, name: `${p.name} (${p.note})`, who: p.pos, positions: [p.pos] })) }]);
+
+  // Rows changed by hand (user 2026-12-02: add and delete lines before the export): added = Project.extraParts,
+  // a computed line deleted = its element's override qty 0 (brought back here or in the unit's own list).
+  const removeRow = (positions: string[]) => change(q => removeLines(q, positions, parts));
+  const deleted = project.elements.reduce((n, e) => n + (e.overrides ?? []).filter(o => o.qty === 0).length, 0);
+  const bringBack = () => change(q => ({ ...q, elements: q.elements.map(e => (e.overrides?.some(o => o.qty === 0)
+    ? { ...e, overrides: e.overrides.map(o => (o.qty === 0 ? { ...o, qty: undefined } : o)).filter(o => o.qty !== undefined || o.note) } : e)) }));
+  const addRow = (x: ExtraPart) => change(q => ({ ...q, extraParts: [...(q.extraParts ?? []), x] }));
+  const edgeFor = (materialId: string) => (project.elements.some(e => e.materials.front === materialId) ? project.rules.frontEdge : project.rules.carcassEdge).thickness;
 
   const first = project.elements[0]?.materials;
   const edgeColour = (t: number) => colour(t === project.rules.frontEdge.thickness ? first?.front : first?.carcass);
@@ -218,6 +229,7 @@ export function CutList() {
           <div className={BOX_HEAD}>
             <h2 className={H2}>Delovi za sečenje i kantovanje<Tip k="cutList.parts" /></h2>
             <span className={BOX_SUB}>D = duža ivica, K = kraća ivica{view === 'material' ? ' · istovetni delovi su spojeni' : ''}</span>
+            {deleted > 0 && <Button variant="outline" size="sm" className="ml-auto" onClick={bringBack}>Vrati obrisane redove ({deleted})</Button>}
           </div>
           {groups.map(g => (
             <div key={g.title} className="flex flex-col gap-1.5">
@@ -232,6 +244,7 @@ export function CutList() {
                       <TableHead scope="col" className="text-right"><span className="inline-flex items-center">Dužina<Tip k="element.length" /></span></TableHead>
                       <TableHead scope="col" className="text-right">Širina</TableHead>
                       <TableHead scope="col"><span className="inline-flex items-center">Kant<Tip k="cutList.edge" /></span></TableHead>
+                      <TableHead scope="col" className="w-10"><span className="sr-only">Obriši</span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -243,8 +256,14 @@ export function CutList() {
                         <TableCell className="text-right font-mono">{f(r.length)}</TableCell>
                         <TableCell className="text-right font-mono">{f(r.width)}</TableCell>
                         <TableCell className="font-mono">{edgeCode(r.edges, project.rules)}</TableCell>
+                        <TableCell className="py-0">
+                          {/* plinth follows the Sokla setting, it is not deleted line by line */}
+                          {!r.positions.every(x => /^S\d/.test(x)) && <Button variant="ghost" size="icon-sm" aria-label={`Obriši red ${r.name}`} title="Obriši red" onClick={() => removeRow(r.positions)}><Trash2 /></Button>}
+                        </TableCell>
                       </TableRow>
                     ))}
+                    {(g.material || g.title === 'Dodato ručno') && <AddRow key={`${g.title}-${project.extraParts?.length ?? 0}`} unit={unit} edge={edgeFor}
+                      materials={g.material ? [[g.material, matName(g.material)]] : slots.map(([id]) => [id, matName(id)])} onAdd={addRow} />}
                   </TableBody>
                 </Table>
               </div>
@@ -319,5 +338,59 @@ export function SheetLayout({ size, sheet }: { size: { l: number; w: number }; s
         </g>
       ))}
     </svg>
+  );
+}
+
+/** Delete cut-list lines by position: "R2" = a line added by hand, "D4-5" = a computed line (its element's override qty 0). */
+export function removeLines(q: Project, positions: string[], parts: Part[]): Project {
+  const extra = new Set(positions.filter(x => /^R\d/.test(x)).map(x => +x.slice(1) - 1));
+  const lines = parts.filter(x => positions.includes(x.pos) && !/^[RS]\d/.test(x.pos));
+  return {
+    ...q,
+    ...(extra.size && { extraParts: (q.extraParts ?? []).filter((_, i) => !extra.has(i)) }),
+    elements: q.elements.map(e => {
+      const mine = lines.filter(x => x.elementId === e.id);
+      if (!mine.length) return e;
+      const at = (pos: string) => pos.split('-').pop()!;
+      const rest = (e.overrides ?? []).filter(o => !mine.some(x => at(x.pos) === at(o.pos)));
+      return { ...e, overrides: [...rest, ...mine.map(x => ({ pos: at(x.pos), name: x.name, qty: 0 }))] };
+    }),
+  };
+}
+
+const EDGES: [string, (t: number) => Part['edges']][] = [
+  ['—', () => ({ L1: 0, L2: 0, W1: 0, W2: 0 })], ['1D', t => ({ L1: t, L2: 0, W1: 0, W2: 0 })], ['2D', t => ({ L1: t, L2: t, W1: 0, W2: 0 })],
+  ['1K', t => ({ L1: 0, L2: 0, W1: t, W2: 0 })], ['2K', t => ({ L1: 0, L2: 0, W1: t, W2: t })], ['1D 1K', t => ({ L1: t, L2: 0, W1: t, W2: 0 })],
+  ['2D 1K', t => ({ L1: t, L2: t, W1: t, W2: 0 })], ['1D 2K', t => ({ L1: t, L2: 0, W1: t, W2: t })], ['2D 2K', t => ({ L1: t, L2: t, W1: t, W2: t })],
+];
+
+/** The open line at the bottom of a cut-list table: type a part in and add it (Enter or +). */
+function AddRow({ unit, materials, edge, onAdd }: { unit: Project['unit']; materials: [string, string][]; edge: (m: string) => number; onAdd: (x: ExtraPart) => void }) {
+  const [v, setV] = useState({ name: '', qty: '1', length: '', width: '', edges: '—', material: materials[0]?.[0] ?? '' });
+  if (!materials.length) return null;
+  const length = parseLength(v.length, unit), width = parseLength(v.width, unit), qty = Math.round(Number(v.qty));
+  const ok = !!length && length > 0 && !!width && width > 0 && qty > 0 && !!v.material;
+  const add = () => ok && onAdd({ name: v.name.trim() || 'Deo', materialId: v.material, qty, length, width,
+    edges: EDGES.find(([k]) => k === v.edges)![1](edge(v.material)) });
+  const cell = 'h-8 font-mono';
+  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
+  return (
+    <TableRow className="bg-muted/30 hover:bg-muted/30" onKeyDown={e => { if (e.key === 'Enter') add(); }}>
+      <TableCell className="py-1.5"><Input aria-label="Novi deo: naziv" placeholder="Novi deo…" value={v.name} onChange={set('name')} className="h-8" /></TableCell>
+      <TableCell className="py-1.5">
+        {materials.length > 1
+          ? <Select value={v.material} onValueChange={m => setV({ ...v, material: m })}><SelectTrigger size="sm" aria-label="Novi deo: materijal" className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>{materials.map(([id, n]) => <SelectItem key={id} value={id}>{n}</SelectItem>)}</SelectContent></Select>
+          : <span className="text-sm text-muted-foreground">dodato ručno</span>}
+      </TableCell>
+      <TableCell className="py-1.5"><Input aria-label="Novi deo: komada" inputMode="numeric" value={v.qty} onChange={set('qty')} className={cn(cell, 'w-14 text-right ml-auto')} /></TableCell>
+      <TableCell className="py-1.5"><Input aria-label={`Novi deo: dužina (${unit})`} inputMode="decimal" placeholder={unit} value={v.length} onChange={set('length')} className={cn(cell, 'w-20 text-right ml-auto')} /></TableCell>
+      <TableCell className="py-1.5"><Input aria-label={`Novi deo: širina (${unit})`} inputMode="decimal" placeholder={unit} value={v.width} onChange={set('width')} className={cn(cell, 'w-20 text-right ml-auto')} /></TableCell>
+      <TableCell className="py-1.5">
+        <Select value={v.edges} onValueChange={e => setV({ ...v, edges: e })}><SelectTrigger size="sm" aria-label="Novi deo: kant" className="w-24 font-mono"><SelectValue /></SelectTrigger>
+          <SelectContent>{EDGES.map(([k]) => <SelectItem key={k} value={k} className="font-mono">{k}</SelectItem>)}</SelectContent></Select>
+      </TableCell>
+      <TableCell className="py-1.5"><Button size="icon-sm" aria-label="Dodaj deo" title="Dodaj deo (Enter)" disabled={!ok} onClick={add}><Plus /></Button></TableCell>
+    </TableRow>
   );
 }
