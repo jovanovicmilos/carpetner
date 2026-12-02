@@ -69,3 +69,15 @@ export function IconBtn({ tip, light, to, side = 'bottom', className, children, 
     </Tooltip>
   );
 }
+
+// Tool rail of the editor pages (design/EDITOR_LAYOUT.md): 56 px, white, on the left; 40 px icon buttons with the name as a
+// tooltip to the right. Radio choice = dark, on / off = light green, primary action = green.
+export const RAIL = 'box-border flex w-14 flex-none flex-col items-center gap-1 border-0 border-r border-solid border-border bg-white py-2.5 print:hidden';
+export const RAIL_SEP = 'my-1.5 h-px w-7 flex-none bg-border';
+export const RAIL_RADIO = 'size-10 rounded-lg aria-checked:bg-dark aria-checked:text-white aria-checked:hover:bg-dark/90 aria-checked:hover:text-white';
+export const RAIL_TOG = 'size-10 rounded-lg aria-pressed:bg-accent-soft aria-pressed:text-accent-ink aria-pressed:hover:bg-accent-soft/80 aria-pressed:hover:text-accent-ink';
+export const RAIL_PRIM = 'size-10 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground';
+/** A rail icon from the references (24 × 24, stroke 1.8). */
+export const RailIcon = ({ d, w = 1.8 }: { d: string; w?: number }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="size-5"><path d={d} fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" /></svg>
+);

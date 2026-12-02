@@ -5,15 +5,15 @@ import { open } from './util';
 
 test('Nacrti Prezentacija · odozgo is the Realni plan with Kote; Kombinovano keeps the technical sheet; exports keep the technical drawing', async ({ page }) => {
   await open(page, '/nacrti');
-  await page.getByRole('tab', { name: 'Odozgo · otvaranje' }).click();
-  await page.getByRole('tab', { name: 'Prezentacija' }).click();
+  await page.getByRole('radio', { name: 'Odozgo · otvaranje' }).click();
+  await page.getByRole('radio', { name: 'Prezentacija' }).click();
   const plan = page.getByRole('img', { name: /^Tlocrt: / });
   await expect(plan.getByText('ZID A · 3200 mm')).toBeVisible();
   await expect(plan.getByText('1800 mm', { exact: true })).toBeVisible(); // passage
-  await page.getByRole('switch', { name: 'Kote' }).click();
+  await page.getByRole('button', { name: 'Kote', exact: true }).click(); // rail toggle (EDITOR_LAYOUT.md)
   await expect(plan.getByText('ZID A · 3200 mm')).toHaveCount(0);
   await expect(page.locator('main svg[data-mm]')).toHaveCount(1); // the technical drawing stays (hidden) for DXF / SVG
-  await page.getByRole('tab', { name: 'Kombinovano' }).click();
+  await page.getByRole('radio', { name: 'Kombinovano' }).click();
   await expect(page.getByRole('img', { name: /^Tlocrt: / })).toHaveCount(0);
   await expect(page.getByRole('table', { name: 'Sastavnica nacrta' })).toBeVisible();
 });
