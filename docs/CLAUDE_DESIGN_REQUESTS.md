@@ -112,7 +112,8 @@ construction confirmed, dark = open), then „Otvori u konfiguratoru“ and „S
 > - **Lista elemenata ide u uski sidebar levo**, kao traka alata u Prostoru / 3D / Nacrtima (ista širina i stil): jedan
 >   element u redu (oznaka D1, G1, V1 …; otvoren = tamno, potvrđena konstrukcija = svetlo zeleno sa ✓, tooltip „Konstrukcija
 >   potvrđena“ / „Čeka potvrdu konstrukcije“). Grupisano po sloju (donji, gornji, visoki) ako pomaže.
-> - **Akcije u istu traku** kao ikonice sa tooltipom (iz seta Ikonice): Otvori u konfiguratoru, Sačuvaj kao šablon.
+> - **Akcije u istu traku** kao ikonice sa tooltipom (iz seta Ikonice): Otvori u konfiguratoru, Sačuvaj kao šablon —
+>   **Sačuvaj kao šablon = ikonica „save“ (disketa)** sa tooltipom „Sačuvaj kao šablon“; ista ikonica i u Konfiguratoru.
 > - **Kad ne stane sve** (mnogo elemenata ili nizak ekran): lista se skroluje, ili poslednje mesto postaje dugme „…“
 >   (Još) koje otvara meni sa ostalim elementima / akcijama. Predloži šta je bolje i nacrtaj oba stanja (malo i mnogo
 >   elemenata, npr. 6 i 25).
