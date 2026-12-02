@@ -208,7 +208,6 @@ export function Scene3D({ customer }: { customer?: boolean }) {
             {cam || real || explode || opened
               ? <Suspense fallback={null}><SceneGL project={project} cam={cam ?? 'iso'} camKey={camN} solid={real || solid} sel={sel} onSel={setSel} layers={layers} real={real ? pal : undefined} night={night} noOpen={customer} inst={!real && inst} explode={explode ? 80 : 0} open={opened} /></Suspense>
               : <Iso ref={svgRef} project={project} solid={real || solid} inst={!real && inst} sel={real ? null : sel} onSel={setSel} layers={layers} worktopThickness={dims.worktopThickness} pal={pal} />}
-            <h1 className="pointer-events-auto absolute top-4 left-4 z-10 m-0 flex items-center text-[18px] font-semibold" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>3D prikaz<Tip k="scene.title" align="right" /></h1>
             {/* view tools inside the canvas, bottom-right (user 2026-11-25): light (Realni only) + PNG snapshot;
                 the chosen light is dark like the active tool in Prostor (styled by aria-checked: the Tooltip trigger overwrites data-state); clicks must not reach the stage */}
             <div className="absolute right-5 bottom-5 z-10 flex items-center gap-1 rounded-lg border bg-white p-1 shadow-sm" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
