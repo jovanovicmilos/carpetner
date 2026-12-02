@@ -134,9 +134,41 @@ Today „Izgled za kupca“ → Fronte has one row of swatches and changes every
 > - Stanja: jedan dekor (kao danas), dva dekora, tri dekora.
 
 
-## 2026-12-02 · Elementi — actions next to Crtež / 3D — DONE in code at the user's request; redraw the reference
+## 2026-12-02 · Elementi — redraw `Element` / `ElementMnogo` to match the app — WAITING FOR CLAUDE DESIGN
 
-> Na ekranu **Elementi** akcije više nisu u levoj traci ni u traci projekta: u zaglavlju kartice „Konstrukcija“, levo od Crtež / 3D,
-> stoje tri ikonice istog izgleda (outline, okvir): Otvori u konfiguratoru (na svakom elementu; za front mašine za sudove i filer
-> siva sa objašnjenjem u tooltipu) · Sačuvaj kao šablon (disketa) · Potvrdi konstrukciju (krug sa ✓: zeleni okvir = treba
-> potvrditi, puno zeleno = potvrđeno). Leva traka ima samo elemente. Preslikaj to u reference `Element` i `ElementMnogo`.
+The app is ahead of the references: actions in the card header, Potvrdi out of the project bar, Dekor fronte with ◆,
+corner / drawer fields, „Poleđina“. Code is done; only the references need redrawing (visual test Element stays skipped
+until then).
+
+### Prompt (paste into Claude Design)
+
+> **Ekran Elementi — osveži reference `Element` i `ElementMnogo` prema aplikaciji.** Raspored ostaje (leva traka sa
+> elementima, levo podešavanja, desno kartica „Konstrukcija“ sa Crtež / 3D); menja se sledeće:
+>
+> **1. Leva traka = samo elementi.** Grupe Donji · Visoki · Gornji, dugmad D1, G1, V1 … (otvoren = tamno, potvrđena
+> konstrukcija = svetlo zeleno sa ✓, tooltip „D1 — konstrukcija potvrđena“ / „D1 — čeka potvrdu konstrukcije“). Akcija
+> više nema na dnu trake. Element sa sopstvenim dekorom fronte ima oznaku **„G1 ◆“** (i u traci).
+>
+> **2. Akcije u zaglavlju kartice „Konstrukcija“, levo od Crtež / 3D** — tri ikonice istog izgleda (36 px, outline sa
+> okvirom, tooltip):
+> - **Otvori u konfiguratoru** (ikonica `konfigurator` iz seta Ikonice) — na svakom elementu; za front mašine za sudove i
+>   filer siva, tooltip „Otvori u konfiguratoru — ne može za filer; mere menjaš ovde, u „Mere i vrsta““.
+> - **Sačuvaj kao šablon** (disketa, `sacuvaj`).
+> - **Potvrdi konstrukciju** (krug sa ✓): zeleni okvir = treba potvrditi („Potvrdi konstrukciju D2“), puno zeleno =
+>   potvrđeno („D2 potvrđen“, klik poništava). Ovo dugme **više nije u traci projekta** (tamo ostaju Pregledano / Proverena /
+>   Poslata kupcu za druge korake).
+>
+> **3. „Mere i vrsta“ — polja koja reference nemaju:**
+> - **Dekor fronte** (umesto ranijeg izbora „Fronte“): prva opcija „Kao grupa · Donji — Hrast prirodni“, pa sve ploče.
+>   Kad element ima svoj dekor: značka „◆ sopstveni dekor“ i red pomoći „Ovaj element ima svoj dekor; promena dekora
+>   grupe ga ne menja“; inače „Prati dekor grupe Donji“.
+> - **Slepi deo (ugao)** / **Slepi deo (gornji ugaoni)** za ugaone elemente, sa najmanjom merom ispod („najmanje 628 mm“).
+> - Za element sa fiokama: **Klizač fioke (cela kuhinja)** i **Rezerva dubine iza klizača (mm)**, sa redom
+>   „GTV Versalite H45 500 mm · sanduk 554 × 490 spolja, 522 unutra“.
+> - Gornji element: **Dubina** i **Od poda (donja ivica)**.
+>
+> **4. Nazivi:** „Leđa“ → **„Poleđina“** svuda (krojna lista elementa, pravila, crtež).
+>
+> **Stanja za nacrtati:** `Element` = D2 (nepotvrđen, prati grupu); `ElementMnogo` = 25 elemenata, otvoren G1 sa
+> sopstvenim dekorom (◆, potvrđen); plus mali isečak: D3 (front MSS) sa sivom ikonicom konfiguratora i otvorenim
+> tooltipom, i ugaoni D1 sa poljem Slepi deo.
