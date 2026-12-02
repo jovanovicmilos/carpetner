@@ -172,3 +172,32 @@ until then).
 > **Stanja za nacrtati:** `Element` = D2 (nepotvrđen, prati grupu); `ElementMnogo` = 25 elemenata, otvoren G1 sa
 > sopstvenim dekorom (◆, potvrđen); plus mali isečak: D3 (front MSS) sa sivom ikonicom konfiguratora i otvorenim
 > tooltipom, i ugaoni D1 sa poljem Slepi deo.
+
+## 2026-12-02 · 3D Izgled — Korpus za ceo projekat, ploče samo iz kataloga radionice
+
+The user asked where the carcass board is chosen: today only per unit (Element → Korpus, Konfigurator → 5 · Materijali).
+Code already done (no layout change): those fields and 3D Fronte / Radna ploča list only the workshop's catalogue boards
+(one per decor + thickness, tooltip „Dobavljač: …“), empty catalogue → link to Katalog i cene → Ploče, the app's palette
+and ready combinations hidden for workshops. Missing: one place to set the carcass for every unit, and references for the
+catalogue state.
+
+### Prompt (paste into Claude Design)
+
+> **Pogled 3D → panel „Izgled za kupca“ — dodaj „Korpus“ i nacrtaj stanje sa pločama iz kataloga radionice.**
+> Raspored panela ostaje (Fronte, Radna ploča, Aparati…, Zid, Pod); menja se sledeće:
+>
+> **1. Nova grupa „Korpus“, odmah ispod „Fronte“** (isti izgled kao Fronte u režimu „Jedan dekor“): naslov „Korpus“ levo,
+> desno sivo „Iverica 18 bela W10300 · svi elementi“; ispod red kvadratića (36 px) sa pločama iz kataloga (iverica i MDF,
+> ≥ 16 mm, bez radnih ploča i poleđina) i „+“ sa tooltipom „Sve ploče iz kataloga“. Klik menja korpus **svih elemenata**;
+> element kome je korpus promenjen pojedinačno (Element → Korpus) zadržava svoj — ispod reda sitno: „2 elementa imaju
+> svoj korpus (Element → Korpus)“. Tooltip kvadratića: naziv u prvom redu, „Dobavljači: Pinoles, Kastor“ u drugom.
+>
+> **2. Fronte i Radna ploča = ploče iz kataloga** (radionica je prijavljena): kvadratići su slike ploča iz kataloga, isti
+> tooltip sa dobavljačima; **nema** gotovih kombinacija ni EGGER / Kronospan palete. Prozor „+“ („Dekori fronti“ /
+> „Dekori radnih ploča“) grupiše po proizvođaču, ispod naziva šifra dekora i debljina.
+>
+> **3. Prazan katalog:** u Fronte / Korpus / Radna ploča umesto kvadratića red teksta „U katalogu još nema ploča —
+> Katalog i cene → Ploče“ (link).
+>
+> **Stanja za nacrtati:** `Pogled3DKatalog` = primer kuhinje, katalog sa 6 ploča (Kastor i Pinoles; jedna ploča kod oba),
+> otvoren tooltip na kvadratiću Korpusa; mali isečak praznog kataloga.

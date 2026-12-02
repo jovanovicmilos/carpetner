@@ -15,6 +15,7 @@ import { Header } from './Header';
 import { parseLength } from './labels';
 import { PlannerHeader } from './Planner';
 import { Tip } from './help';
+import { useCatalogMaterials } from './catalogData';
 import { useProject } from './store';
 import { useTemplates } from './templates';
 import { APP_FIXED, Choice, IconBtn, RailIcon, SegmentedControl } from './ui';
@@ -113,6 +114,7 @@ function PartEdit({ name, qty, planned, note, onSave }: { name: string; qty: num
 /** `customer`: from the customer's Prostor / Raspored (/kupac/prilagodjeni) — customer header, back to where it was opened. */
 export function Configurator({ customer = false }: { customer?: boolean }) {
   const project = useProject(s => s.project);
+  const katMats = useCatalogMaterials();
   const change = useProject(s => s.change);
   const addTemplate = useTemplates(s => s.add);
   const openingOff = useWorkshop(s => s.openingOff);
@@ -200,7 +202,13 @@ export function Configurator({ customer = false }: { customer?: boolean }) {
   const summary = `${L.t} ${v(W)} × ${v(H)} × ${v(D)} · ${d.rows.length} ${d.rows.length === 1 ? 'red' : 'reda'} · ${d.opening ? OPEN.find(o => o[0] === d.opening!.kind)![1] : openText('project', 'Kao projekat')}`;
   const setOpening = (k: OpeningKind | 'project') => set({ opening: k === 'project' ? undefined : { ...(d.opening ?? project.opening ?? {}), kind: k } });
   const setOp = (p: Partial<OpeningSpec>) => set({ opening: { ...(op ?? { kind: 'bar' }), ...p } });
-  const boards = Object.values(project.materials).filter(m => (m.kind === 'chipboard' || m.kind === 'mdf') && m.thickness >= 16);
+  // a workshop also picks from its catalogue boards (user 2026-12-02); a picked one is copied into the project first
+  const boards = Object.values({ ...katMats, ...project.materials }).filter(m => (m.kind === 'chipboard' || m.kind === 'mdf') && m.thickness >= 16);
+  const pickCarcass = (id: string) => {
+    const m = katMats?.[id];
+    if (m && !project.materials[id]) change(p => ({ ...p, materials: { ...p.materials, [id]: m } }));
+    set({ carcass: id });
+  };
 
   function addToRoom() {
     const placed = (params.get('zid') ? [params.get('zid')!] : []).concat(project!.room.walls.map(w => w.id))
@@ -351,7 +359,7 @@ export function Configurator({ customer = false }: { customer?: boolean }) {
               <label key={k} className="grid grid-cols-[30px_1fr] items-end gap-x-2.5 text-sm font-medium">
                 <span className="mb-[3px] w-[30px] h-[30px] rounded-[4px] border border-[#DDD8CE]" style={{ background: swatch(matName(d[k])) || 'repeating-linear-gradient(90deg, #EADBC4 0 3px, #FFFFFF 3px 6px)' }} />
                 <span className="flex flex-col gap-2">{t}
-                  <Choice label={t} value={d[k]} className="w-full font-normal" onChange={v => set({ [k]: v })} options={boards.map(m => [m.id, m.name] as const)} />
+                  <Choice label={t} value={d[k]} className="w-full font-normal" onChange={pickCarcass} options={boards.map(m => [m.id, m.name] as const)} />
                 </span>
               </label>
             ))}

@@ -12,7 +12,7 @@ import { Tip } from './help';
 import { fmt, KIND_NAME, LAYER_NAME, num, ownName } from './labels';
 import { useProject } from './store';
 import { workshopMaterials } from './prices';
-import { useEffectivePrices } from './catalogData';
+import { useCatalogMaterials, useEffectivePrices } from './catalogData';
 import { APP_FIXED, Choice, IconBtn, RAIL, RailIcon, SegmentedControl, STEP_DONE, STEP_TODO } from './ui';
 import { RI } from './railIcons';
 import { Locked } from './locks';
@@ -75,7 +75,7 @@ const GROUP = 'flex flex-col gap-2 text-sm font-medium';
 export function ElementPage() {
   const { id } = useParams();
   const { project, change } = useProject();
-  const prices = useEffectivePrices();
+  const prices = useEffectivePrices(), katMats = useCatalogMaterials();
   const addTemplate = useTemplates(s => s.add);
   const [tpl, setTpl] = useState<{ name: string; dims: boolean; mats: boolean; rules: boolean } | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -241,10 +241,10 @@ export function ElementPage() {
           </Fold>
           </Locked>
 
-          <MeasureCard el={el} unit={unit} sharedPlinth={project.plinth !== 'unit'} materials={{ ...workshopMaterials(prices), ...project.materials }} onKind={setKind} toCeiling={heightToCeiling(project, el)}
+          <MeasureCard el={el} unit={unit} sharedPlinth={project.plinth !== 'unit'} materials={{ ...(katMats ?? workshopMaterials(prices)), ...project.materials }} onKind={setKind} toCeiling={heightToCeiling(project, el)}
             onChange={p => {
               // A workshop material picked for the first time is copied into the project (the project keeps its own catalogue).
-              const own = workshopMaterials(prices);
+              const own = katMats ?? workshopMaterials(prices); // a workshop picks from its catalogue (user 2026-12-02)
               const add = Object.values(p.materials ?? {}).filter((id): id is string => !!id && !project.materials[id] && !!own[id]);
               if (!add.length) { patch(p); return; }
               change(pr => ({ ...pr, materials: { ...pr.materials, ...Object.fromEntries(add.map(id => [id, own[id]])) },

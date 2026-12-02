@@ -321,3 +321,24 @@ test('3D: a workshop without boards in the catalogue is sent to Katalog i cene',
   await look.getByRole('button', { name: 'Sve ploče iz kataloga — Fronte' }).click();
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Katalog i cene → Ploče' })).toHaveAttribute('href', '/admin/katalog/ploce');
 });
+
+test('Element: Korpus lists the catalogue boards; a picked one joins the project and is priced in Ponuda', async ({ browser }) => {
+  const session = await owner();
+  const auth = { Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' };
+  const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id as string;
+  const t = parseCsv('sifra;naziv;proizvodjac;vrsta;debljina_mm;duzina_mm;sirina_mm;dekor_sifra;jedinica;cena_rsd;dobavljac\n'
+    + 'K-W10300;Iverica 18 bela W10300 (Kastor);Pfleiderer;iverica;18;2800;2100;W10300;ploca;8326,08;\n'
+    + 'P-HDF3;HDF 3 bela poleđina;Kronospan;poledjina;3;2800;2070;;ploca;3297,92;\n');
+  await fetch(`${API}/organizations/${org}/import`, { method: 'POST', headers: auth, body: JSON.stringify({ section: 'ploce', apply: true, rows: rowsToRecords('ploce', t, autoMap('ploce', t[0])) }) });
+  const page = await browserWith(browser, session, { 'kroj-project': { state: { project: example() }, version: 0 } }, '/element/D1');
+  const card = page.getByRole('region', { name: 'Mere i vrsta elementa' });
+  await card.getByRole('combobox', { name: 'Poleđina' }).click();
+  await expect(page.getByRole('option', { name: 'HDF 3 bela poleđina' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await card.getByRole('combobox', { name: 'Korpus' }).click();
+  await expect(page.getByRole('option', { name: 'HDF 3 bela poleđina' })).toHaveCount(0); // backs are not carcass boards
+  await page.getByRole('option', { name: 'Iverica 18 bela W10300 (Kastor)' }).click();
+  await expect(card.getByRole('combobox', { name: 'Korpus' })).toContainText('Iverica 18 bela W10300 (Kastor)');
+  await go(page, '/ponuda');
+  await expect(page.getByRole('row', { name: /Iverica 18 bela W10300 \(Kastor\) \(ploča\)/ })).toContainText('8.326');
+});

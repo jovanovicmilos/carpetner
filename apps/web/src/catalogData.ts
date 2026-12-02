@@ -110,7 +110,7 @@ export function drawing(i: CatalogItem, items: CatalogItem[]): PicPath[] {
  * The workshop's boards as project materials (user 2026-12-02: 3D offers only what the workshop added from its suppliers).
  * One material per decor + thickness, so the same board from more suppliers is one choice; Poređenje lines them up by it.
  */
-export const boardId = (i: CatalogItem) =>
+export const boardId = (i: CatalogItem) => /^sheets\[(.+)\]$/.exec(i.role ?? '')?.[1] ?? // an item priced by role keeps that material id (moved price list)
   `kat-${String(i.attrs.dekor_sifra || i.code || i.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${Number(i.attrs.debljina_mm) || 0}`;
 export const isWorktop = (i: CatalogItem) => i.sub === 'radna-ploca' || i.sub === 'radna';
 const isBack = (i: CatalogItem) => ['poledjina', 'hdf', 'ledja'].includes(i.sub ?? '');
@@ -142,6 +142,11 @@ export function boardMaterial(b: CatalogBoard): Material {
   const a = b.item.attrs, l = Number(a.duzina_mm), w = Number(a.sirina_mm);
   const kind = b.worktop ? 'worktop' : b.back ? 'hdf' : b.item.sub === 'mdf' || /\bmdf\b/i.test(b.item.name) ? 'mdf' : 'chipboard';
   return { id: b.id, name: b.item.name, thickness: Number(a.debljina_mm) || 18, kind, grain: !!a.sara, ...(l > 0 && w > 0 && { sheet: { l, w } }) };
+}
+/** A signed-in workshop's boards (no worktops) as materials, to pick carcass / back from; null when not a workshop (the app's own list). */
+export function useCatalogMaterials(): Record<string, Material> | null {
+  const items = useWorkshopCatalog(), shop = useSession(s => !!s.workshops[0]);
+  return useMemo(() => (shop ? Object.fromEntries(catalogBoards(items).filter(b => !b.worktop).map(b => [b.id, boardMaterial(b)])) : null), [items, shop]);
 }
 /** Sheet prices of the catalogue's boards and the worktop decors' own prices, by boardId. */
 function boardPrices(items: CatalogItem[]) {
