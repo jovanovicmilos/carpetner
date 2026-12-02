@@ -67,6 +67,20 @@ test('Okov: palette by group, warning for roles without a default, filters, tabl
   await expect(page.getByRole('cell', { name: /^Nogica 100 mm podesiva/ })).toBeHidden();
   await page.getByRole('button', { name: 'Arhivirano' }).click();
   await expect(page.getByRole('cell', { name: /^Nogica 100 mm podesiva/ })).toBeVisible();
+
+  // Back from the archive in Paleta, also for a default item (its badges must not cover the checkbox).
+  await fetch(`${API}/organizations/${org}/catalog?category=hardware&archived=1`, { headers: auth }).then(r => r.json()).then((l: { id: string; code: string }[]) =>
+    fetch(`${API}/catalog/${l.find(i => i.code === 'NOG-100')!.id}`, { method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'leg', isDefault: true }) }));
+  await page.reload();
+  await page.getByRole('button', { name: 'Arhivirano' }).click();
+  await page.getByRole('tab', { name: 'Paleta' }).click();
+  await expect(page.getByRole('button', { name: 'Nogica 100 mm podesiva' }).getByText('Podrazumevano')).toBeVisible();
+  await page.getByRole('button', { name: 'Nogica 100 mm podesiva' }).hover();
+  await page.getByRole('checkbox', { name: 'Izaberi Nogica 100 mm podesiva' }).click();
+  await bar.getByRole('button', { name: 'Vrati iz arhive' }).click();
+  await expect(page.getByRole('button', { name: 'Nogica 100 mm podesiva' })).toBeHidden();
+  await page.getByRole('button', { name: 'Aktivni' }).click();
+  await expect(page.getByRole('button', { name: 'Nogica 100 mm podesiva' })).toBeVisible();
 });
 
 test('item sheet: add with a picture, edit price, make it the default, delete and undo', async ({ browser }) => {

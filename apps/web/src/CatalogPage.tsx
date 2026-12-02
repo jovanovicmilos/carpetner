@@ -144,7 +144,7 @@ export function CatalogPage() {
           <Picture item={i} items={all} label={i.name} className="absolute inset-0 size-full" />
           <Checkbox checked={on} onCheckedChange={() => toggle(i.id)} onClick={e => e.stopPropagation()} aria-label={`Izaberi ${i.name}`}
             className={cn('absolute top-2 left-2 size-[22px] bg-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100', on && 'opacity-100')} />
-          <span className="absolute top-2 right-2 flex gap-1">
+          <span className="absolute top-2 right-2 left-10 flex flex-wrap justify-end gap-1">
             {i.isDefault && i.role && <Badge className="rounded-full bg-[#1F2B24] px-[7px] py-px text-[11.5px] text-white" title={roleT(i.role)}>Podrazumevano</Badge>}
             {i.price === undefined && <Badge className="rounded-full bg-[#FBE3D3] px-[7px] py-px text-[11.5px] text-[#7C2D0A]">Bez cene</Badge>}
             {i.archived && <Badge variant="secondary" className="rounded-full px-[7px] py-px text-[11.5px]">Arhivirano</Badge>}
