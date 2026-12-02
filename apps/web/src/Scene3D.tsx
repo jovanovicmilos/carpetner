@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { PlannerHeader } from './Planner';
 import { useOfferImage } from './offerImage';
 import { APP_FIXED, IconBtn, RAIL, RAIL_PRIM, RAIL_RADIO, RAIL_SEP, RAIL_TOG, RailIcon } from './ui';
+import { RI } from './railIcons';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -174,8 +175,8 @@ export function Scene3D({ customer }: { customer?: boolean }) {
         {/* tool rail (design Pogled3D, EDITOR_LAYOUT.md): view · Puno / Providno + Instalacije or Dan / Veče · camera · PNG, Slika za ponudu */}
         <nav aria-label="Alati 3D prikaza" className={RAIL}>
           <div role="radiogroup" aria-label="Vrsta prikaza" className="flex flex-col gap-1">
-            <IconBtn side="right" role="radio" aria-checked={!real} tip="Tehnički — brz radni prikaz u bojama plana" aria-label="Tehnički prikaz" className={RAIL_RADIO} onClick={() => setReal(false)}><RailIcon d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8" /></IconBtn>
-            <IconBtn side="right" role="radio" aria-checked={real} tip="Realni — materijali, svetlo i senke" aria-label="Realni prikaz" className={RAIL_RADIO} onClick={() => setReal(true)}><RailIcon d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8M7 10.5l3 1.7" /></IconBtn>
+            <IconBtn side="right" role="radio" aria-checked={!real} tip="Tehnički — brz radni prikaz u bojama plana" aria-label="Tehnički prikaz" className={RAIL_RADIO} onClick={() => setReal(false)}><RailIcon d={RI.tehnicki} /></IconBtn>
+            <IconBtn side="right" role="radio" aria-checked={real} tip="Realni — materijali, svetlo i senke" aria-label="Realni prikaz" className={RAIL_RADIO} onClick={() => setReal(true)}><RailIcon d={RI.realni} /></IconBtn>
           </div>
           <span className={RAIL_SEP} />
           {real
@@ -185,21 +186,21 @@ export function Scene3D({ customer }: { customer?: boolean }) {
             </div>
             : <>
               <div role="radiogroup" aria-label="Način prikaza" className="flex flex-col gap-1">
-                <IconBtn side="right" role="radio" aria-checked={solid} tip="Puno — neprovidni elementi" aria-label="Puno" className={RAIL_RADIO} onClick={() => setSolid(true)}><RailIcon d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10" /></IconBtn>
-                <IconBtn side="right" role="radio" aria-checked={!solid} tip="Providno — vide se instalacije iza elemenata" aria-label="Providno" className={RAIL_RADIO} onClick={() => setSolid(false)}><RailIcon d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10M4 17l8-4 8 4M12 3v10" /></IconBtn>
+                <IconBtn side="right" role="radio" aria-checked={solid} tip="Puno — neprovidni elementi" aria-label="Puno" className={RAIL_RADIO} onClick={() => setSolid(true)}><RailIcon d={RI.puno} /></IconBtn>
+                <IconBtn side="right" role="radio" aria-checked={!solid} tip="Providno — vide se instalacije iza elemenata" aria-label="Providno" className={RAIL_RADIO} onClick={() => setSolid(false)}><RailIcon d={RI.providno} /></IconBtn>
               </div>
-              <IconBtn side="right" aria-pressed={inst} tip="Instalacije: prikaži / sakrij" aria-label="Instalacije" className={RAIL_TOG} onClick={() => setInst(!inst)}><RailIcon d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" /></IconBtn>
+              <IconBtn side="right" aria-pressed={inst} tip="Instalacije: prikaži / sakrij" aria-label="Instalacije" className={RAIL_TOG} onClick={() => setInst(!inst)}><RailIcon d={RI.instalacije} /></IconBtn>
             </>}
           <span className={RAIL_SEP} />
           <div role="group" aria-label="Kamera" className="flex flex-col gap-1">
-            {([['front', 'Pogled spreda', 'M4 4h16v16H4zM4 12h16M12 12v8'], ['top', 'Odozgo', 'M3 3h18v18H3zM3 10h7V3'], ['iso', 'Izometrija', 'M12 3 3 8l9 5 9-5zM3 8v8l9 5 9-5V8']] as const).map(([k, t, d]) => (
+            {([['front', 'Pogled spreda', RI.spreda], ['top', 'Odozgo', RI.odozgo], ['iso', 'Izometrija', RI.izometrija]] as const).map(([k, t, d]) => (
               // a click on the chosen one re-frames it
               <IconBtn key={k} side="right" aria-pressed={cam === k} tip={k === 'top' ? 'Pogled odozgo' : t} aria-label={t} className={RAIL_RADIO.replaceAll('aria-checked', 'aria-pressed')} onClick={() => { setCam(k); setCamN(n => n + 1); }}><RailIcon d={d} /></IconBtn>))}
           </div>
           <span className="flex-1" />
-          <IconBtn side="right" tip="Snimak ekrana (PNG)" aria-label="Snimak PNG" className="size-10 rounded-lg" onClick={savePng}><RailIcon d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></IconBtn>
+          <IconBtn side="right" tip="Snimak ekrana (PNG)" aria-label="Snimak PNG" className="size-10 rounded-lg" onClick={savePng}><RailIcon d={RI.snimak} /></IconBtn>
           <IconBtn side="right" tip={gate.locked('quote.image') ? 'Slika za ponudu — u paketu Pro' : 'Slika za ponudu'} aria-label="Slika za ponudu" className={RAIL_PRIM}
-            onClick={() => { if (gate.locked('quote.image')) { gate.allow('quote.image'); return; } setReal(true); setShot({ cam: 'cur', size: 'fhd', toOffer: true }); setShotState(''); }}><RailIcon d="M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6M15 9h.01" /></IconBtn>
+            onClick={() => { if (gate.locked('quote.image')) { gate.allow('quote.image'); return; } setReal(true); setShot({ cam: 'cur', size: 'fhd', toOffer: true }); setShotState(''); }}><RailIcon d={RI.zaponudu} /></IconBtn>
           {gate.dialog}
         </nav>
         <main className="flex min-h-0 min-w-0 flex-auto flex-col overflow-hidden bg-[#E9E6DF] max-md:h-[70vh] max-md:flex-none">

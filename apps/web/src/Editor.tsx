@@ -27,7 +27,8 @@ import { useProject } from './store';
 import { FrontThumb, ObstacleIcon, type ThumbEl } from './UnitIcon';
 
 const SceneGL = lazy(() => import('./SceneGL').then(m => ({ default: m.SceneGL })));
-import { ALERT, APP_FIXED, Choice, download, IconBtn, SegmentedControl } from './ui';
+import { ALERT, APP_FIXED, Choice, download, IconBtn, RailIcon, SegmentedControl } from './ui';
+import { RI } from './railIcons';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -1039,30 +1040,30 @@ function EditorScreen() {
 
               <div data-pop="tb" role="toolbar" aria-label="Alati za crtanje" aria-orientation="vertical"
                 className="absolute inset-y-0 left-0 z-30 box-border flex w-14 flex-col items-center gap-1 border-0 border-r border-solid border-border bg-white py-2.5">
-                <IconBtn side="right" tip="Izaberi i pomeri (V)" aria-label="Izaberi i pomeri" className={RAIL} aria-pressed={mode === 'select'} onClick={() => { setMode('select'); setDraft(null); }}><Ico d="M3 2l9 5-4 1.2L6.5 13z" /></IconBtn>
-                <IconBtn side="right" tip="Crtaj zidove (W)" aria-label="Crtaj zidove" className={RAIL} aria-pressed={mode === 'wall'} onClick={() => { setMode('wall'); setArmed(null); setSel(null); }}><Ico d="M2 13V3h12" /></IconBtn>
+                <IconBtn side="right" tip="Izaberi i pomeri (V)" aria-label="Izaberi i pomeri" className={RAIL} aria-pressed={mode === 'select'} onClick={() => { setMode('select'); setDraft(null); }}><RailIcon d={RI.izaberi} /></IconBtn>
+                <IconBtn side="right" tip="Crtaj zidove (W)" aria-label="Crtaj zidove" className={RAIL} aria-pressed={mode === 'wall'} onClick={() => { setMode('wall'); setArmed(null); setSel(null); }}><RailIcon d={RI.zid} /></IconBtn>
                 {/* Prilagođeni element left the library for the rail (design 2026-12-02) */}
                 <IconBtn side="right" tip="Prilagođeni element — napravi svoj" aria-label="Prilagođeni element" className={cn(RAIL, 'bg-accent-soft text-accent-ink hover:bg-accent-soft/80')}
-                  to={`${customer ? '/kupac' : ''}/prilagodjeni${targetWall() ? `?zid=${targetWall()}` : ''}`}><Plus className="size-[18px]" strokeWidth={1.9} /></IconBtn>
+                  to={`${customer ? '/kupac' : ''}/prilagodjeni${targetWall() ? `?zid=${targetWall()}` : ''}`}><RailIcon d={RI.prilagodjen} /></IconBtn>
                 <span className={TSEP} />
-                <IconBtn side="right" tip="Poništi (Ctrl+Z)" aria-label="Poništi" className={RAIL} onClick={undo} disabled={!past.length}><Ico d={I.undo} /></IconBtn>
+                <IconBtn side="right" tip="Poništi (Ctrl+Z)" aria-label="Poništi" className={RAIL} onClick={undo} disabled={!past.length}><RailIcon d={RI.ponisti} /></IconBtn>
                 <span className={TSEP} />
-                <IconBtn side="right" tip="Mreža 50 mm" aria-label="Lepljenje na mrežu od 5 cm" className={cn(RAIL, TOG)} aria-pressed={snap} onClick={() => setSnap(!snap)}><Ico d="M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12" /></IconBtn>
-                <IconBtn side="right" tip="Pravi uglovi (0° / 90°)" aria-label="Pravi uglovi" className={cn(RAIL, TOG)} aria-pressed={ortho} onClick={() => setOrtho(!ortho)}><Ico d="M3 2.5V13h10.5M3 9.5h3.5V13" /></IconBtn>
-                <IconBtn side="right" tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" className={cn(RAIL, TOG)} aria-pressed={showUp} onClick={() => setShowUp(!showUp)}><Ico d="M2 6l6-3 6 3-6 3zM2 10l6 3 6-3" /></IconBtn>
-                <IconBtn side="right" tip="Legenda plana" aria-label="Legenda plana" className={cn(RAIL, TOG)} data-pop="leg" aria-pressed={pop === 'leg'} onClick={() => toggle('leg')}><Ico d={I.leg} /></IconBtn>
+                <IconBtn side="right" tip="Mreža 50 mm" aria-label="Lepljenje na mrežu od 5 cm" className={cn(RAIL, TOG)} aria-pressed={snap} onClick={() => setSnap(!snap)}><RailIcon d={RI.mreza} /></IconBtn>
+                <IconBtn side="right" tip="Pravi uglovi (0° / 90°)" aria-label="Pravi uglovi" className={cn(RAIL, TOG)} aria-pressed={ortho} onClick={() => setOrtho(!ortho)}><RailIcon d={RI.uglovi} /></IconBtn>
+                <IconBtn side="right" tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" className={cn(RAIL, TOG)} aria-pressed={showUp} onClick={() => setShowUp(!showUp)}><RailIcon d={RI.gornji} /></IconBtn>
+                <IconBtn side="right" tip="Legenda plana" aria-label="Legenda plana" className={cn(RAIL, TOG)} data-pop="leg" aria-pressed={pop === 'leg'} onClick={() => toggle('leg')}><RailIcon d={RI.legenda} /></IconBtn>
                 <span className={TSEP} />
                 <div role="radiogroup" aria-label="Prikaz plana" className="flex flex-col gap-1">
                   <IconBtn side="right" role="radio" aria-checked={!real} tip="Tehnički prikaz — linije, za crtanje i proveru" aria-label="Tehnički prikaz" className={cn(RAIL, 'aria-checked:bg-dark aria-checked:text-white aria-checked:hover:bg-dark/90')}
-                    onClick={() => setPref('kroj.plan2d', 'teh')}><Ico d="M2 2h12v12H2zM2 8h5V2M10 14V9h4" /></IconBtn>
+                    onClick={() => setPref('kroj.plan2d', 'teh')}><RailIcon d={RI.tehnicki} /></IconBtn>
                   <IconBtn side="right" role="radio" aria-checked={real} tip="Realni prikaz — materijali, aparati, pod" aria-label="Realni prikaz" className={cn(RAIL, 'aria-checked:bg-dark aria-checked:text-white aria-checked:hover:bg-dark/90')}
                     onClick={() => setPref('kroj.plan2d', 'real')}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M3 9h4v4H3z" fill="currentColor" opacity="0.55" /><path d="M9 3h4v3H9z" fill="currentColor" opacity="0.35" /><circle cx="11" cy="10.5" r="1.6" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg></IconBtn>
+                    <RailIcon d={RI.realni} /></IconBtn>
                 </div>
                 <IconBtn side="right" tip="Kote i prolazi" aria-label="Kote i prolazi" className={cn(RAIL, TOG)} aria-pressed={kote} onClick={() => setPref('kroj.kote', kote ? 'off' : null)}>
-                  <Ico d="M2 5v6M14 5v6M2 8h12M4.5 6.5 2 8l2.5 1.5M11.5 6.5 14 8l-2.5 1.5" /></IconBtn>
+                  <RailIcon d={RI.kote} /></IconBtn>
                 {room.walls.some(w => w.profile?.length) && <IconBtn side="right" tip="Odstupanja zidova ×20" aria-label="Prikaži odstupanja zidova uvećano 20 puta" className={cn(RAIL, TOG)}
-                  aria-pressed={fitEx} onClick={() => setFitEx(!fitEx)}><Ico d="M2 10.5c2-3 4 2 6-1s4 1 6-2" /></IconBtn>}
+                  aria-pressed={fitEx} onClick={() => setFitEx(!fitEx)}><RailIcon d={RI.odstupanja} /></IconBtn>}
                 <span className="flex-1" />
                 <Tip k="editor.tools" align="right"><ToolsHelp /></Tip>
               </div>

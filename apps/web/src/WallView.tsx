@@ -23,6 +23,7 @@ import { AlertTriangle, Check, Plus, X as Close } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { APP_FIXED, IconBtn, RAIL, RAIL_SEP, RAIL_TOG, RailIcon, STEP_DONE } from './ui';
+import { RI } from './railIcons';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
@@ -159,13 +160,13 @@ export function WallView({ customer }: { customer?: boolean }) {
       <div className="flex min-h-0 flex-1 max-[900px]:flex-col">
         {/* tool rail (design Zid, EDITOR_LAYOUT.md): back to the plan · Fronte, Instalacije kroz korpus · add water / power / gas */}
         <nav aria-label="Alati pogleda na zid" className={RAIL}>
-          <IconBtn side="right" tip="Nazad na plan (Prostor)" aria-label="Nazad na plan" className="size-10 rounded-lg" to={customer ? '/kupac/prostor' : '/projekat'}><RailIcon d="M15 18l-6-6 6-6" /></IconBtn>
+          <IconBtn side="right" tip="Nazad na plan (Prostor)" aria-label="Nazad na plan" className="size-10 rounded-lg" to={customer ? '/kupac/prostor' : '/projekat'}><RailIcon d={RI.nazad} /></IconBtn>
           <span className={RAIL_SEP} />
-          <IconBtn side="right" aria-pressed={showFronts} tip={`Fronte: ${showFronts ? 'sakrij' : 'prikaži'}`} aria-label="Fronte" className={RAIL_TOG} onClick={() => setShowFronts(!showFronts)}><RailIcon d="M4 4h16v16H4zM12 4v16M10 12h.01M14 12h.01" /></IconBtn>
-          <IconBtn side="right" aria-pressed={instOnTop} tip="Instalacije kroz korpus (providno)" aria-label="Instalacije kroz korpus" className={RAIL_TOG} onClick={() => setInstOnTop(!instOnTop)}><RailIcon d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" /></IconBtn>
+          <IconBtn side="right" aria-pressed={showFronts} tip={`Fronte: ${showFronts ? 'sakrij' : 'prikaži'}`} aria-label="Fronte" className={RAIL_TOG} onClick={() => setShowFronts(!showFronts)}><RailIcon d={RI.fronte} /></IconBtn>
+          <IconBtn side="right" aria-pressed={instOnTop} tip="Instalacije kroz korpus (providno)" aria-label="Instalacije kroz korpus" className={RAIL_TOG} onClick={() => setInstOnTop(!instOnTop)}><RailIcon d={RI.instalacije} /></IconBtn>
           <span className={RAIL_SEP} />
-          {([['water', 'Dodaj vodu', 'voda (V)', 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z'], ['power', 'Dodaj struju', 'struja (S)', 'M13 2 5 14h6l-1 8 8-12h-6z'],
-            ['gas', 'Dodaj gas', 'gas (G)', 'M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-8z']] as const).map(([kind, t, tip, d]) => {
+          {([['water', 'Dodaj vodu', 'voda (V)', RI.voda], ['power', 'Dodaj struju', 'struja (S)', RI.struja],
+            ['gas', 'Dodaj gas', 'gas (G)', RI.gas]] as const).map(([kind, t, tip, d]) => {
             const it = INST_ITEMS.find(x => x.kind === kind);
             return it && <IconBtn key={kind} side="right" tip={`Dodaj instalaciju: ${tip}`} aria-label={t} className="size-10 rounded-lg" onClick={() => addInst(it)}><RailIcon d={d} /></IconBtn>;
           })}

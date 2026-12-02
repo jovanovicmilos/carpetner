@@ -19,6 +19,7 @@ import { fitView, Plan } from './Plan';
 import { REAL_LEGEND } from './PlanArt';
 import { encodeCp1250, svgToDxf } from './dxf';
 import { APP_FIXED, download, IconBtn, RAIL, RAIL_PRIM, RAIL_RADIO, RAIL_SEP, RAIL_TOG, RailIcon } from './ui';
+import { RI } from './railIcons';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -65,14 +66,14 @@ const EXPORTS: [string, [string, string, string][]][] = [
   ['3D — model kuhinje', [['GLB', 'glTF 2.0', 'Blender, three.js, SketchUp (dodatak), web'], ['OBJ', 'OBJ + MTL', 'Blender, 3ds Max, Cinema 4D, SketchUp'], ['DAE', 'Collada', 'SketchUp, starije verzije programa']]],
   ['Proizvodnja', [['CSV', 'Krojna lista za pilanu', 'Excel, programi za optimizaciju'], ['DXF', 'Delovi pojedinačno (CNC)', 'konture, kant, izrezi; bušenja kasnije']]],
 ];
-const VIEWS: [View, string, string][] = [['front', 'Spreda (po zidu)', 'M4 4h16v16H4zM4 14h16M9 14v6M15 14v6M7 7h4v4H7z'], ['top', 'Odozgo · otvaranje', 'M3 3h18v18H3zM3 9h6V3M15 21v-6h6M9 9a6 6 0 0 1 6 6'], ['pdt', 'Radne ploče', 'M3 9h18v4H3zM5 13v7M19 13v7M8 11h3']];
+const VIEWS: [View, string, string][] = [['front', 'Spreda (po zidu)', RI.n_spreda], ['top', 'Odozgo · otvaranje', RI.n_odozgo], ['pdt', 'Radne ploče', RI.n_radne]];
 const STYLES: [Style, string, string, string][] = [
-  ['present', 'Prezentacija', 'Prezentacija — u boji, za kupca', 'M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-1.2-1-1.4-1-2.5 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5zM7.5 11h.01M10 7.5h.01M15 7.5h.01'],
-  ['combo', 'Kombinovano', 'Kombinovano — boje i sastavnica', 'M4 4h16v16H4zM12 4v16M14.5 8h3M14.5 12h3M14.5 16h3'],
-  ['tech', 'Tehnički', 'Tehnički — crno-belo, za radionicu', 'M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2'],
+  ['present', 'Prezentacija', 'Prezentacija — u boji, za kupca', RI.realni],
+  ['combo', 'Kombinovano', 'Kombinovano — boje i sastavnica', RI.kombinovano],
+  ['tech', 'Tehnički', 'Tehnički — crno-belo, za radionicu', RI.tehnicki],
 ];
-const SHOWS: ['num' | 'dim' | 'open' | 'inst', string, string][] = [['num', 'Brojevi elemenata', 'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18'], ['dim', 'Kote', 'M3 8v8M21 8v8M3 12h18M6 9.5 3 12l3 2.5M18 9.5l3 2.5-3 2.5'],
-  ['open', 'Smer otvaranja', 'M4 21V3h9v18M13 3l6 3v15l-6-1M10 12h.01'], ['inst', 'Instalacije', 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4']];
+const SHOWS: ['num' | 'dim' | 'open' | 'inst', string, string][] = [['num', 'Brojevi elemenata', RI.brojevi], ['dim', 'Kote', RI.kote],
+  ['open', 'Smer otvaranja', RI.otvaranje], ['inst', 'Instalacije', RI.instalacije]];
 const SIDE_NAME = { L: 'levo', R: 'desno', LR: 'levo + desno', down: 'dole', none: '—' } as const;
 
 export function Drawings() {
@@ -157,8 +158,8 @@ export function Drawings() {
             {SHOWS.map(([k, t, d]) => <IconBtn key={k} side="right" aria-pressed={show[k]} tip={`${t} — ${show[k] ? 'sakrij' : 'prikaži'}`} aria-label={t} className={RAIL_TOG} onClick={() => toggle(k)}><RailIcon d={d} /></IconBtn>)}
           </div>
           <span className="flex-1" />
-          <IconBtn side="right" tip="Štampaj (Ctrl+P)" aria-label="Štampaj" className="size-10 rounded-lg" onClick={() => setSheets({ list: [[view, wallId]], paper: 'A4' })}><RailIcon d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z" /></IconBtn>
-          <IconBtn side="right" tip="PDF A3 — svi nacrti" aria-label="PDF A3 — svi nacrti" className={RAIL_PRIM} onClick={() => exportAs('PDF', 'PDF A3 — svi nacrti')}><RailIcon d="M12 3v12M7 10l5 5 5-5M5 21h14" w={2} /></IconBtn>
+          <IconBtn side="right" tip="Štampaj (Ctrl+P)" aria-label="Štampaj" className="size-10 rounded-lg" onClick={() => setSheets({ list: [[view, wallId]], paper: 'A4' })}><RailIcon d={RI.stampaj} /></IconBtn>
+          <IconBtn side="right" tip="PDF A3 — svi nacrti" aria-label="PDF A3 — svi nacrti" className={RAIL_PRIM} onClick={() => exportAs('PDF', 'PDF A3 — svi nacrti')}><RailIcon d={RI.pdf} w={2} /></IconBtn>
         </nav>
         <main className="flex min-h-0 min-w-0 flex-auto flex-col gap-2.5 overflow-auto px-5 py-4">
           <div className="flex flex-wrap items-baseline gap-3">
