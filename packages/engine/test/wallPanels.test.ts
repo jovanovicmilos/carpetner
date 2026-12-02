@@ -1,6 +1,6 @@
 // Worktop on the wall (Project.worktopOnWall, user 2026-12-02): pieces, 3D, quote, no wall trim there.
 import { describe, expect, it } from 'vitest';
-import { accessories, panelBoards, quote, sceneBoxes, wallPanels } from '../src';
+import { accessories, panelBoards, quote, sceneBoxes, wallPanels, worktops, worktopSpans } from '../src';
 import { project } from './fixtureProject';
 
 const both = { ...project, worktopOnWall: ['A', 'B'] };
@@ -24,5 +24,15 @@ describe('worktop on the wall', () => {
     expect(quote(both).sections.flatMap(s => s.lines).find(l => l.name.startsWith('Zidna obloga 10'))?.qty).toBe('2');
     expect(wallPanels(both).every(z => z.thickness === 10)).toBe(true);
     expect(accessories(both).wallStripMeters).toBe(0);
+  });
+});
+
+describe('corner with a small gap (user 2026-12-02: units 640 from the corner)', () => {
+  const gap = { ...both, elements: both.elements.map(e => (e.wallId === 'B' ? { ...e, offset: e.offset - 40 } : e)) }; // B run ends 640 from the corner
+  it('worktop B still meets PDT1 and the wall board runs into the corner', () => {
+    const b = worktops(gap).find(t => t.wallId === 'B')!;
+    expect([b.note, b.length]).toEqual(['ugaoni spoj sa PDT1', 1240]); // 560..1800 (units 560..1760) — closes the 40 mm
+    expect(wallPanels(gap).find(z => z.wallId === 'B')!.to).toBe(2400 - 10);
+    expect(worktopSpans(gap).find(t => t.wallId === 'B')).toEqual({ wallId: 'B', s: 560, e: 1800 });
   });
 });

@@ -2,7 +2,7 @@
 // Projection as the design: 0.14 px/mm, x (wall A) → down-right, y (into the room) → down-left, z up; inner corner A/B at (430, 150).
 // Camera presets switch the stage to the orbit R3F scene (SceneGL); "Snimak PNG" saves the shown view as PNG.
 import {
-  elementBox, layerOf, openingOf, sideOf, wallGeoms, wallHeightAt, wallPanels, wallPoint, worktops, PRESETS,
+  elementBox, layerOf, openingOf, sideOf, wallGeoms, wallHeightAt, wallPanels, wallPoint, worktops, worktopSpans, PRESETS,
   type Element, type OpeningKind, type Point, type Project, type WallGeom,
 } from 'engine';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
@@ -447,7 +447,8 @@ export function Iso({ ref, project, solid, inst, sel, onSel, layers, worktopThic
   for (const g of Object.values(geoms)) {
     const run = project.elements.filter(e => e.wallId === g.wall.id && UNDER_WORKTOP.has(e.kind)).sort((a, b) => a.offset - b.offset);
     if (!run.length) continue;
-    const sd = sideOf(geoms, run[0]), from = run[0].offset, to = Math.max(...run.map(e => e.offset + e.width));
+    const span = worktopSpans(project).find(t => t.wallId === g.wall.id); // reaches the other worktop at a corner
+    const sd = sideOf(geoms, run[0]), from = Math.min(run[0].offset, span?.s ?? Infinity), to = Math.max(...run.map(e => e.offset + e.width), span?.e ?? 0);
     const zTop = Math.max(...run.map(e => bottom(e) + e.height)) + worktopThickness, zb = zTop - worktopThickness;
     const at = (along: number, out: number) => wallPoint(g, along, g.th / 2 + out, sd);
     const [a0, a1, f0, f1] = [at(from, 0), at(to, 0), at(from, 600), at(to, 600)];

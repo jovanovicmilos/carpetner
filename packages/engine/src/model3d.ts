@@ -4,7 +4,7 @@
 import { frontLayout } from './fronts';
 import { drawerSet, generateParts, openingOf, partBoxes } from './parts';
 import { sideOf, wallGeoms, wallHeightAt, wallPoint, type WallGeom } from './geometry';
-import { plinthParts, wallPanels } from './totals';
+import { plinthParts, wallPanels, worktopSpans } from './totals';
 import type { Element, Project } from './types';
 
 export type Mat3 = 'korpus' | 'fronta' | 'radna' | 'zid' | 'pod' | 'sokla' | 'aparat' | 'rerna' | 'rucka' | 'staklo' | 'vodilica' | 'prepreka';
@@ -155,6 +155,8 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
       if (last && e.offset <= last.e) { last.e = Math.max(last.e, e.offset + e.width); last.z = Math.max(last.z, z); }
       else slabs.push({ s: e.offset, e: e.offset + e.width, z, sd: sideOf(geoms, e) });
     }
+    // the corner joint: the worktop reaches the other worktop's front edge (same span as the cut list)
+    for (const r of slabs) { const t = worktopSpans(p, worktopDepth).find(x => x.wallId === g.wall.id && x.s <= r.e && x.e >= r.s); if (t) { r.s = Math.min(r.s, t.s); r.e = Math.max(r.e, t.e); } }
     slabs.forEach((r, i) => out.push(onWall(`Radna_${g.wall.id}${slabs.length > 1 ? i + 1 : ''}`, 'radna', g, r.sd, r.s, r.e,
       g.th / 2, g.th / 2 + worktopDepth, r.z, r.z + worktopThickness)));
   }

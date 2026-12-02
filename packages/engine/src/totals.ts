@@ -58,7 +58,29 @@ function runs(p: Project, keep: (e: Element) => boolean) {
  * a corner whose other wall's run reaches that corner butts against it ("ugaoni spoj"); its cutouts are measured from the joint.
  * The butting piece is cut flush to the through piece's front edge (user 2026-11-24: "knap"): it starts one worktop depth from the corner.
  */
+/**
+ * A run may end up to this far past one worktop depth from an inside corner and still meet the other worktop there: the worktop
+ * (and the wall board) closes the gap (user 2026-12-02, their L kitchen: units 640 from the corner, the panel stopped short).
+ */
+export const CORNER_SLACK: Mm = 200;
+
+/** Where each worktop lies along its wall (s..e), the corner joint pulled in; same order as `worktops`. */
+export function worktopSpans(p: Project, depth: Mm = 600) { return spans(p, depth).map(x => ({ wallId: x.r.wallId, s: x.s, e: x.e })); }
+
 export function worktops(p: Project, depth: Mm = 600, thickness: Mm = 38): Worktop[] {
+  return spans(p, depth).map(({ r, s, e, joint, id }) => {
+    const cutouts = p.elements.filter(el => el.wallId === r.wallId && el.offset >= r.s && el.offset + el.width <= r.e && (el.kind === 'sink' || el.kind === 'oven' || el.hob))
+      .map((el): WorktopCutout => {
+        const c = el.offset + el.width / 2, size = el.kind === 'sink' ? SINK : HOB, kind = el.kind === 'sink' ? 'sink' : 'hob';
+        return joint
+          ? { kind, centerFromJoint: joint.at === 'end' ? e - c : c - s, centerFromFront: depth / 2, ...size }
+          : { kind, centerFromLeft: c - r.s, centerFromFront: depth / 2, ...size };
+      });
+    return { id, wallId: r.wallId, length: e - s, depth, thickness, ...(joint ? { note: `ugaoni spoj sa ${joint.to}` } : {}), cutouts };
+  });
+}
+
+function spans(p: Project, depth: Mm) {
   const walls = roomWalls(p.room);
   const same = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
   const all = runs(p, x => UNDER_WORKTOP.has(x.kind)).sort((x, y) => (y.e - y.s) - (x.e - x.s));
@@ -73,20 +95,13 @@ export function worktops(p: Project, depth: Mm = 600, thickness: Mm = 38): Workt
     const w = walls.find(x => x.id === r.wallId)!;
     let joint: { at: 'start' | 'end'; to: string } | undefined, s = r.s, e = r.e;
     for (const [at, q, gap] of [['start', w.a, r.s], ['end', w.b, len(r.wallId) - r.e]] as const) {
-      const other = gap > 0 && gap <= depth && all.find(o => o !== r && o.wallId !== r.wallId && reaches(o, q));
+      const other = gap > 0 && gap <= depth + CORNER_SLACK && all.find(o => o !== r && o.wallId !== r.wallId && reaches(o, q));
       if (other) {
         joint = { at, to: ids.get(other)! };
         if (at === 'start') s = depth; else e = len(r.wallId) - depth;
       }
     }
-    const cutouts = p.elements.filter(el => el.wallId === r.wallId && el.offset >= r.s && el.offset + el.width <= r.e && (el.kind === 'sink' || el.kind === 'oven' || el.hob))
-      .map((el): WorktopCutout => {
-        const c = el.offset + el.width / 2, size = el.kind === 'sink' ? SINK : HOB, kind = el.kind === 'sink' ? 'sink' : 'hob';
-        return joint
-          ? { kind, centerFromJoint: joint.at === 'end' ? e - c : c - s, centerFromFront: depth / 2, ...size }
-          : { kind, centerFromLeft: c - r.s, centerFromFront: depth / 2, ...size };
-      });
-    return { id: ids.get(r)!, wallId: r.wallId, length: e - s, depth, thickness, ...(joint ? { note: `ugaoni spoj sa ${joint.to}` } : {}), cutouts };
+    return { r, s, e, joint, id: ids.get(r)! };
   });
 }
 
@@ -122,7 +137,7 @@ export function wallPanels(p: Project, worktopThickness: Mm = 38, depth: Mm = 60
     const w = walls.find(x => x.id === r.wallId)!;
     let s = r.s, e = r.e;
     for (const [at, q, gap] of [['start', w.a, r.s], ['end', w.b, len(r.wallId) - r.e]] as const) {
-      const other = gap > 0 && gap <= depth && all.find(o => o !== r && o.wallId !== r.wallId && reaches(o, q));
+      const other = gap > 0 && gap <= depth + CORNER_SLACK && all.find(o => o !== r && o.wallId !== r.wallId && reaches(o, q));
       if (other) { const cut = on.has(other.wallId) ? thickness : 0; if (at === 'start') s = cut; else e = len(r.wallId) - cut; }
     }
     const z0 = Math.max(...r.els.map(x => legsOf(p, x) + x.height)) + worktopThickness;

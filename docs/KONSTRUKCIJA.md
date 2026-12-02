@@ -140,7 +140,7 @@ LW = svetla (unutrašnja) širina korpusa = W − 2 × debljina stranice.
 - Unutrašnji ugao (dva niza na susednim zidovima, svaki kraj ≤ dubina drugog + 100 od ugla): niz koji ulazi dublje u ugao ide **kroz**, do zadnje strane druge sokle (dubina drugog − 50 − debljina); drugi **udara** u njegovu prednju stranu (dubina prvog − 50). Primer: A od 492 do 3200 = 2708; B do 510 od zida A = 1800 + 90 = 1890.
 
 ## Radna ploča na uglu (korisnik 2026-11-24)
-- Ploča koja se spaja na uglu (`ugaoni spoj`) seče se **knap** uz prednju ivicu ploče koja ide kroz: počinje tačno jednu dubinu radne ploče od ugla, bez obzira gde počinje njen niz elemenata. Izrezi se mere od tog spoja.
+- Ploča koja se spaja na uglu (`ugaoni spoj`) seče se **knap** uz prednju ivicu ploče koja ide kroz: počinje tačno jednu dubinu radne ploče od ugla, bez obzira gde počinje njen niz elemenata. Izrezi se mere od tog spoja. Spoj važi i kad niz elemenata staje do 20 cm dalje od te dubine (`CORNER_SLACK`, korisnik 2026-12-02): ploča zatvara razmak do prednje ivice ploče koja ide kroz, a zidna obloga ide do ugla.
 
 ## Instalacije i izrezi
 - Instalacija pripada elementu ako je `offset` unutar `[el.offset, el.offset + W]` na istom zidu.
