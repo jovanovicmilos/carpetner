@@ -134,7 +134,7 @@ Today „Izgled za kupca“ → Fronte has one row of swatches and changes every
 > - Stanja: jedan dekor (kao danas), dva dekora, tri dekora.
 
 
-## 2026-12-02 · Elementi — redraw `Element` / `ElementMnogo` to match the app — WAITING FOR CLAUDE DESIGN
+## 2026-12-02 · Elementi — redraw `Element` / `ElementMnogo` to match the app — DONE in design 2026-12-02 (references Element, ElementMnogo, ElementStanja; source design/src/element/v2.py)
 
 The app is ahead of the references: actions in the card header, Potvrdi out of the project bar, Dekor fronte with ◆,
 corner / drawer fields, „Poleđina“. Code is done; only the references need redrawing (visual test Element stays skipped
