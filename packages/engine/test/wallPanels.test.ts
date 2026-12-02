@@ -1,6 +1,6 @@
 // Worktop on the wall (Project.worktopOnWall, user 2026-12-02): pieces, 3D, quote, no wall trim there.
 import { describe, expect, it } from 'vitest';
-import { accessories, panelBoards, quote, sceneBoxes, wallPanels, worktops, worktopSpans } from '../src';
+import { accessories, EXAMPLE_PRICES, panelBoards, quote, sceneBoxes, wallPanels, worktops, worktopSpans } from '../src';
 import { project } from './fixtureProject';
 
 const both = { ...project, worktopOnWall: ['A', 'B'] };
@@ -34,5 +34,14 @@ describe('corner with a small gap (user 2026-12-02: units 640 from the corner)',
     expect([b.note, b.length]).toEqual(['ugaoni spoj sa PDT1', 1240]); // 560..1800 (units 560..1760) — closes the 40 mm
     expect(wallPanels(gap).find(z => z.wallId === 'B')!.to).toBe(2400 - 10);
     expect(worktopSpans(gap).find(t => t.wallId === 'B')).toEqual({ wallId: 'B', s: 560, e: 1800 });
+  });
+});
+
+describe('a needed line without a price is flagged, never silently free (user 2026-12-02)', () => {
+  it('wall board, worktop or a hinge without a price → unpriced, line kept at 0', () => {
+    const q = quote(both, { ...EXAMPLE_PRICES, wallPanelPiece: 0, hingeSet: 0 });
+    expect(q.unpriced).toEqual(expect.arrayContaining([expect.stringMatching(/^Zidna obloga 10/), 'Šarka sa usporivačem + pločica']));
+    expect(q.sections[1].lines.find(l => l.name.startsWith('Šarka'))?.amount).toBe(0);
+    expect(quote(both).unpriced).toEqual([]);
   });
 });

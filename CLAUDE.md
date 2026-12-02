@@ -57,6 +57,7 @@ Pročitaj pre rada:
 4. `fixtures/kuhinja-petrovic.json` je **jedini zajednički primer**: iste podatke prikazuju svi referentni ekrani i on mora da prolazi (delovi, mere, kant, okov, izrezi, pribor = `expected`). Fixture se ne menja ručno: pravila su u `tools/make_fixture.py` + `docs/KONSTRUKCIJA.md`; promena pravila = izmena oba + `python3 tools/make_fixture.py fixtures/kuhinja-petrovic.json`.
 5. Podrazumevane mere dolaze iz izabranog preseta (`docs/STANDARDI.md`); preset „prazno" ostavlja polja prazna i element nije validan dok se ne popune.
 6. Upozorenja po standardu nikad ne blokiraju unos.
+7. **Prices, cut lists, hardware and every accompanying material are checked 2–3 times (user 2026-12-02: "ovo je ozbiljan projekat gde su cene i takve informacije jako bitne").** Every new thing that is built, ordered or fitted must reach ALL of: cut list / order files (CSV, Excel, PDF), hardware & consumables, the quote (own price role in Katalog i cene), Poređenje pilana — and be stored on the server with the project, never only a visual or local state. A needed line without a price is never silently 0: `quote().unpriced` lists it and Ponuda warns. Before calling a feature done, verify the numbers end to end (engine test + the Ponuda / Krojna lista screens).
 
 ## Komande (kada se postavi projekat)
 - `pnpm i`

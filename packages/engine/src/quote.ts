@@ -24,7 +24,7 @@ export interface Quote {
   sections: { title: string; lines: QuoteLine[]; total: number }[];
   material: number; hardware: number; labour: number; margin: number; discount: number; net: number; vat: number; total: number;
   /** Board materials used by the project without a sheet price (counted as 0 — the UI must warn). */
-  unpriced: string[];
+  unpriced: string[];                      // boards and lines needed but without a price (counted 0): the quote must warn
 }
 
 const RSD = 100;
@@ -55,7 +55,13 @@ export function cuttingMeters(project: Project) {
 
 export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt: QuoteOptions = DEFAULT_QUOTE, worktopDepth = 600): Quote {
   const parts = generateParts(project);
-  const line = (name: string, qty: string, price: string, amount: number): QuoteLine => ({ name, qty, price, amount: Math.round(amount) });
+  // A line needed (count > 0) whose price is missing or 0 is never silently free: it is listed in `unpriced` (user 2026-12-02:
+  // "cene i takve informacije su jako bitne"). `uses` = [count, unit price] of each priced thing on the line.
+  const missing: string[] = [];
+  const line = (name: string, qty: string, price: string, amount: number, uses: [number, number | undefined][] = []): QuoteLine => {
+    if (uses.some(([n, pr]) => n > 0 && !(pr! > 0))) missing.push(name);
+    return { name, qty, price, amount: Math.round(amount) };
+  };
 
   // 1 · sheets, worktops, saw shop services. Front material gets " — fronte" like the design.
   const front = project.elements[0]?.materials.front;
@@ -68,12 +74,12 @@ export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt:
       const p = prices.sheets[s.materialId] ?? 0, m = project.materials[s.materialId];
       return line(`${m?.name ?? s.materialId}${s.materialId === front ? ' — fronte' : ''} (ploča)`, s.sheets.toLocaleString('sr-Latn'), money(p), s.sheets * p);
     }),
-    ...(tops.length ? [line(`Radna ploča ${tops[0].thickness} · ${tops.reduce((s, t) => s + t.length, 0)} × ${worktopDepth}`, String(tops.length), money(prices.worktopPiece), tops.length * prices.worktopPiece)] : []),
-    ...(boards ? [line(`Zidna obloga ${WALL_BOARD.thickness} (dekor radne ploče) · ${panels.reduce((s, z) => s + z.length, 0)} × ${Math.max(...panels.map(z => z.height))}`, String(boards), money(prices.wallPanelPiece ?? 0), boards * (prices.wallPanelPiece ?? 0))] : []),
-    line('Sečenje (dužina reza)', `${cut} m`, money(prices.cuttingPerM), cut * prices.cuttingPerM),
+    ...(tops.length ? [line(`Radna ploča ${tops[0].thickness} · ${tops.reduce((s, t) => s + t.length, 0)} × ${worktopDepth}`, String(tops.length), money(prices.worktopPiece), tops.length * prices.worktopPiece, [[tops.length, prices.worktopPiece]])] : []),
+    ...(boards ? [line(`Zidna obloga ${WALL_BOARD.thickness} (dekor radne ploče) · ${panels.reduce((s, z) => s + z.length, 0)} × ${Math.max(...panels.map(z => z.height))}`, String(boards), money(prices.wallPanelPiece ?? 0), boards * (prices.wallPanelPiece ?? 0), [[boards, prices.wallPanelPiece]])] : []),
+    line('Sečenje (dužina reza)', `${cut} m`, money(prices.cuttingPerM), cut * prices.cuttingPerM, [[cut, prices.cuttingPerM]]),
     ...edges.map(e => {
       const p = prices.edgingPerM[String(e.edge.thickness)] ?? 0;
-      return line(`Kantovanje ABS ${dec(e.edge.thickness)} (sa kantom)`, `${e.orderMeters} m`, money(p), e.orderMeters * p);
+      return line(`Kantovanje ABS ${dec(e.edge.thickness)} (sa kantom)`, `${e.orderMeters} m`, money(p), e.orderMeters * p, [[e.orderMeters, p]]);
     }),
   ];
 
@@ -83,29 +89,29 @@ export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt:
   const hinges = q('sarka'), drawers = q('klizac-'), legs = q('nogica-'), clips = q('klipsa'), handles = q('rucka'), hangers = q('vesaljka'), pins = q('nosac-police'), pads = q('alu-podloga');
   const profileM = Math.ceil(q('profil-vrh') * 10 - 1e-9) / 10, pushers = q('potiskivac'), lifts = q('kip-mehanizam'), frames = q('alu-ram-staklo');
   const s2: QuoteLine[] = [
-    line('Šarka sa usporivačem + pločica', String(hinges), money(prices.hingeSet), hinges * prices.hingeSet),
+    line('Šarka sa usporivačem + pločica', String(hinges), money(prices.hingeSet), hinges * prices.hingeSet, [[hinges, prices.hingeSet]]),
     // drawerKit = one pair of slides; the drawer box boards are in the sheets (docs/KONSTRUKCIJA.md "Fioke i klizači").
-    line('Klizači za fioke (par)', String(drawers), money(prices.drawerKit), drawers * prices.drawerKit),
-    line('Nogice + klipse', `${legs} + ${clips}`, `${money(prices.leg)} / ${money(prices.plinthClip)}`, legs * prices.leg + clips * prices.plinthClip),
-    line(hw.find(h => h.sku.startsWith('rucka'))?.name.replace(/^Ručka/, 'Ručke') ?? 'Ručke', String(handles), money(prices.handle), handles * prices.handle),
+    line('Klizači za fioke (par)', String(drawers), money(prices.drawerKit), drawers * prices.drawerKit, [[drawers, prices.drawerKit]]),
+    line('Nogice + klipse', `${legs} + ${clips}`, `${money(prices.leg)} / ${money(prices.plinthClip)}`, legs * prices.leg + clips * prices.plinthClip, [[legs, prices.leg], [clips, prices.plinthClip]]),
+    line(hw.find(h => h.sku.startsWith('rucka'))?.name.replace(/^Ručka/, 'Ručke') ?? 'Ručke', String(handles), money(prices.handle), handles * prices.handle, [[handles, prices.handle]]),
     // Top profile is ordered in 0.1 m steps (docs/OTVARANJE.md).
-    line('Alu profil na vrhu fronte (m)', dec(profileM), money(prices.profilePerM), profileM * prices.profilePerM),
-    line('Potiskivač za krilo', String(pushers), money(prices.pusher), pushers * prices.pusher),
-    line('Mehanizam za kip krilo', String(lifts), money(prices.liftKit), lifts * prices.liftKit),
-    line('Alu ram sa staklom', String(frames), money(prices.glassFrame), frames * prices.glassFrame),
-    line('Vešaljke, nosači fahova', `${hangers} + ${pins}`, `${money(prices.hanger)} / ${money(prices.shelfPin)}`, hangers * prices.hanger + pins * prices.shelfPin),
+    line('Alu profil na vrhu fronte (m)', dec(profileM), money(prices.profilePerM), profileM * prices.profilePerM, [[profileM, prices.profilePerM]]),
+    line('Potiskivač za krilo', String(pushers), money(prices.pusher), pushers * prices.pusher, [[pushers, prices.pusher]]),
+    line('Mehanizam za kip krilo', String(lifts), money(prices.liftKit), lifts * prices.liftKit, [[lifts, prices.liftKit]]),
+    line('Alu ram sa staklom', String(frames), money(prices.glassFrame), frames * prices.glassFrame, [[frames, prices.glassFrame]]),
+    line('Vešaljke, nosači fahova', `${hangers} + ${pins}`, `${money(prices.hanger)} / ${money(prices.shelfPin)}`, hangers * prices.hanger + pins * prices.shelfPin, [[hangers, prices.hanger], [pins, prices.shelfPin]]),
     line('Sokla, zidna lajsna (m)', `${dec(acc.plinthMeters.toFixed(1))} + ${dec(acc.wallStripMeters.toFixed(1))}`, `${money(prices.plinthPerM)} / ${money(prices.wallStripPerM)}`,
-      acc.plinthMeters * prices.plinthPerM + acc.wallStripMeters * prices.wallStripPerM),
-    line('Holšrafovi, tiplovi, konfirmati, šrafovi, klamerice (paušal)', '1', money(prices.fastenersLump), prices.fastenersLump),
-    ...(acc.worktopConnectors || acc.siliconeTubes ? [line('Spojnice radne ploče, silikon', '1', money(prices.worktopFittingsLump), prices.worktopFittingsLump)] : []),
-    ...(pads ? [line('Aluminijumska podloga za sudoperu', String(pads), money(prices.sinkPad), pads * prices.sinkPad)] : []),
-  ].filter(l => l.amount > 0);
+      acc.plinthMeters * prices.plinthPerM + acc.wallStripMeters * prices.wallStripPerM, [[acc.plinthMeters, prices.plinthPerM], [acc.wallStripMeters, prices.wallStripPerM]]),
+    line('Holšrafovi, tiplovi, konfirmati, šrafovi, klamerice (paušal)', '1', money(prices.fastenersLump), prices.fastenersLump, [[1, prices.fastenersLump]]),
+    ...(acc.worktopConnectors || acc.siliconeTubes ? [line('Spojnice radne ploče, silikon', '1', money(prices.worktopFittingsLump), prices.worktopFittingsLump, [[1, prices.worktopFittingsLump]])] : []),
+    ...(pads ? [line('Aluminijumska podloga za sudoperu', String(pads), money(prices.sinkPad), pads * prices.sinkPad, [[pads, prices.sinkPad]])] : []),
+  ].filter(l => l.amount > 0 || missing.includes(l.name)); // a needed line without a price stays, at 0, and is flagged
 
   // 3 · labour.
   const n = project.elements.length;
   const s3: QuoteLine[] = [
-    line('Izrada po elementu', String(n), money(prices.perElement), n * prices.perElement),
-    line('Montaža kod kupca (dan)', String(opt.installDays), money(prices.installDay), opt.installDays * prices.installDay),
+    line('Izrada po elementu', String(n), money(prices.perElement), n * prices.perElement, [[n, prices.perElement]]),
+    line('Montaža kod kupca (dan)', String(opt.installDays), money(prices.installDay), opt.installDays * prices.installDay, [[opt.installDays, prices.installDay]]),
   ];
 
   const sum = (ls: QuoteLine[]) => ls.reduce((s, l) => s + l.amount, 0);
@@ -122,6 +128,6 @@ export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt:
       { title: 'Rad', lines: s3, total: labour },
     ],
     material, hardware: hwTotal, labour, margin, discount, net, vat, total: net + vat,
-    unpriced: sheets.filter(s => prices.sheets[s.materialId] === undefined).map(s => project.materials[s.materialId]?.name ?? s.materialId),
+    unpriced: [...sheets.filter(s => !(prices.sheets[s.materialId]! > 0)).map(s => project.materials[s.materialId]?.name ?? s.materialId), ...missing],
   };
 }

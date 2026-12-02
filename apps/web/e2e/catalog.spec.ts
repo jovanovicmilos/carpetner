@@ -238,7 +238,9 @@ test('step 5: the old price list moves into the catalogue once; then the catalog
   await fetch(`${API}/catalog/${drawer.id}`, { method: 'PUT', headers: auth, body: JSON.stringify({ archived: true }) });
   await page.goto('/ponuda');
   await expect(page.getByRole('row', { name: /Šarka sa usporivačem \+ pločica/ })).toContainText('515');
-  await expect(page.getByRole('row', { name: /Klizači za fioke/ })).toHaveCount(0); // 0 RSD lines are left out of the quote
+  // a needed line without a price stays at 0 and the quote warns (user 2026-12-02: never silently free)
+  await expect(page.getByRole('row', { name: /Klizači za fioke/ })).toContainText('0');
+  await expect(page.getByRole('alert').filter({ hasText: 'Nema cene u cenovniku' })).toContainText('Klizači za fioke');
 });
 
 test('step 5b: old 3D looks of boards move onto their catalogue items once; Biblioteka points there', async ({ browser }) => {
