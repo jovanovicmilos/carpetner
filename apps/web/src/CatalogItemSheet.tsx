@@ -85,7 +85,7 @@ export function CatalogItemSheet({ sec, secTitle, draft: start, picture, onClose
     setErr('');
     try {
       const ids: string[] = [];
-      for (const f of files) ids.push((await api<{ id: string }>('POST', `/organizations/${org}/files`, await prepare(f))).id);
+      for (const f of files) ids.push((await api<{ id: string }>('POST', `/organizations/${org}/files`, await prepare(f, d.category === 'board'))).id);
       if (ids.length) up({ images: [...d.images, ...ids].slice(0, 10) });
     } catch (e) { setErr(e instanceof ApiError ? 'Slika nije poslata — proveri vezu.' : (e as Error).message); }
   };

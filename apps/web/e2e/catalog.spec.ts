@@ -293,19 +293,24 @@ test('3D offers only the catalogue boards (one per decor + thickness); the choic
     + 'P-K203;Radna ploča 38 granit antracit K203;Kronospan;radna-ploca;38;4100;600;K203;m;5159,00;Pinoles\n');
   const page = await browserWith(browser, session, { 'kroj-project': { state: { project: example() }, version: 0 } }, '/3d');
   const look = page.getByRole('complementary', { name: 'Izgled za kupca' });
-  await expect(look.getByRole('button', { name: 'Iverica 18 bela W1100 (Pinoles)' })).toBeVisible(); // the cheaper of the two suppliers
-  await expect(look.getByRole('button', { name: 'Iverica 18 bela W1100 (Kastor)' })).toHaveCount(0);
-  await look.getByRole('button', { name: 'Iverica 18 bela W1100 (Pinoles)' }).hover(); // the tooltip names who sells it, the chosen one first
+  await expect(look.getByRole('button', { name: 'Iverica 18 bela W1100 (Pinoles)', exact: true })).toBeVisible(); // the cheaper of the two suppliers
+  await expect(look.getByRole('button', { name: 'Iverica 18 bela W1100 (Kastor)', exact: true })).toHaveCount(0);
+  await look.getByRole('button', { name: 'Iverica 18 bela W1100 (Pinoles)', exact: true }).hover(); // the tooltip names who sells it, the chosen one first
   await expect(page.getByRole('tooltip')).toContainText('Dobavljači: Pinoles, Kastor');
   await expect(look.getByRole('button', { name: 'Hrast prirodni' })).toHaveCount(0); // the app's own palette is gone
-  await look.getByRole('button', { name: 'Iverica 18 hrast Bardolino H1145' }).click();
-  await expect(look.getByRole('button', { name: 'Iverica 18 hrast Bardolino H1145' })).toHaveAttribute('aria-pressed', 'true');
+  await look.getByRole('button', { name: 'Iverica 18 hrast Bardolino H1145', exact: true }).click();
+  await expect(look.getByRole('button', { name: 'Iverica 18 hrast Bardolino H1145', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await look.getByRole('button', { name: 'Radna ploča 38 granit antracit K203' }).click();
-  await look.getByRole('button', { name: 'Sve ploče iz kataloga — Fronte' }).click();
+  await look.getByRole('button', { name: 'Dekori fronti — sve ploče iz kataloga — Fronte' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: /Iverica 18 hrast Bardolino H1145/ })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
+  // Korpus for the whole project: every unit's carcass moves to W1100
+  await look.getByRole('button', { name: 'Korpus: Iverica 18 bela W1100 (Pinoles)' }).click();
+  await expect(look.getByRole('button', { name: 'Korpus: Iverica 18 bela W1100 (Pinoles)' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(look.getByText('Iverica 18 bela W1100 (Pinoles) · svi elementi')).toBeVisible();
 
   await go(page, '/ponuda');
+  await expect(page.getByRole('row', { name: /Iverica 18 bela W1100 \(Pinoles\)/ }).first()).toContainText('5.796'); // 1.000 / m² × 5,796 m²
   await expect(page.getByRole('row', { name: /Iverica 18 hrast Bardolino H1145 — fronte \(ploča\)/ })).toContainText('9.000');
   await expect(page.getByRole('row', { name: /Radna ploča 38 .*\(m\)/ })).toContainText('5.159');
 
@@ -318,8 +323,9 @@ test('3D: a workshop without boards in the catalogue is sent to Katalog i cene',
   const page = await browserWith(browser, session, { 'kroj-project': { state: { project: example() }, version: 0 } }, '/3d');
   const look = page.getByRole('complementary', { name: 'Izgled za kupca' });
   await expect(look.getByRole('button', { name: 'Bela mat' })).toHaveCount(0);
-  await look.getByRole('button', { name: 'Sve ploče iz kataloga — Fronte' }).click();
-  await expect(page.getByRole('dialog').getByRole('link', { name: 'Katalog i cene → Ploče' })).toHaveAttribute('href', '/admin/katalog/ploce');
+  // Fronte, Korpus, Radna ploča: one line each, linking to the catalogue
+  await expect(look.getByRole('link', { name: 'Katalog i cene → Ploče' })).toHaveCount(3);
+  await expect(look.getByRole('link', { name: 'Katalog i cene → Ploče' }).first()).toHaveAttribute('href', '/admin/katalog/ploce');
 });
 
 test('Element: Korpus lists the catalogue boards; a picked one joins the project and is priced in Ponuda', async ({ browser }) => {

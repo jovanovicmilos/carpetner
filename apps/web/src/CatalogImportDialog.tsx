@@ -58,7 +58,7 @@ export function CatalogImportDialog({ open, start, onClose, onDone, prepare }: {
   open: boolean; start: ImportSection; onClose: () => void;
   onDone: (text: string, undo: () => Promise<unknown>) => void;
   /** CatalogItemSheet's picture preparation (scale + thumbnail). */
-  prepare: (f: File) => Promise<{ data: string; thumb: string }>;
+  prepare: (f: File, board?: boolean) => Promise<{ data: string; thumb: string }>;
 }) {
   const org = useCatalog(s => s.org);
   const [step, setStep] = useState(1), [sec, setSec] = useState<ImportSection>(start), [example, setExample] = useState<string[][]>([]);
@@ -106,7 +106,7 @@ export function CatalogImportDialog({ open, start, onClose, onDone, prepare }: {
         const name = String((r.data?.attrs as Record<string, unknown> | undefined)?.slika ?? r.data?.logo ?? '').toLowerCase().split('/').pop() ?? '';
         const f = name && zip.get(name);
         if (!f || !r.data) continue;
-        const { id } = await api<{ id: string }>('POST', `/organizations/${org}/files`, await prepare(f));
+        const { id } = await api<{ id: string }>('POST', `/organizations/${org}/files`, await prepare(f, sec === 'ploce'));
         if (sec === 'dobavljaci') r.data.logo = id; else r.data.images = [id];
       }
       const res = await api<Dry>('POST', `/organizations/${org}/import`, { section: sec, rows, apply: true, ...(items && { missing }) });

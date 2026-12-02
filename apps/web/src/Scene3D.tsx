@@ -77,7 +77,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const partner = usePartner(project?.id); // shared session: the customer edits this kitchen too, no read-only link
   const gate = useGate(); // Slika za ponudu on the rail: Pro only
   const putImage = useOfferImage(s => s.put);
-  const [decors, setDecors] = useState<'front' | 'top' | null>(null);
+  const [decors, setDecors] = useState<'front' | 'top' | 'carcass' | null>(null);
   const [frontTarget, setFrontTarget] = useState<FrontGroup | undefined>(); // the group "+" was opened for (Kombinacija)
   // The last chosen view stays (a workshop mostly works in Tehnički); first visit = Realni as the design.
   const real = usePref('kroj.3dview') !== 'tech';
@@ -163,6 +163,15 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   // Decors added with "+" stay as their own swatches, newest first, at most 6 per group; "+" stays "+" (user 2026-11-26)
   const remember = (pr: Project, k: 'front' | 'top', id: string): Project => ({ ...pr, look: { ...pr.look, decors: { ...pr.look?.decors, [k]: [id, ...(pr.look?.decors?.[k] ?? []).filter(x => x !== id)].slice(0, 6) } } });
   const pickFront = (d: Decor, group?: FrontGroup) => change(p => (d.material ? withFrontMaterial(p, d.material, group) : remember(withFrontMaterial(p, decorMaterial(d), group), 'front', d.code)));
+  // Korpus for the whole project (design Pogled3DKatalog): the most used carcass is the project's; picking moves every unit
+  // on it to the new board, units changed one by one (Element → Korpus) keep theirs.
+  const carcassOf = (p: Project) => { const n = new Map<string, number>(); for (const e of p.elements) n.set(e.materials.carcass, (n.get(e.materials.carcass) ?? 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''; };
+  const carcassNow = carcassOf(project), ownCarcass = project.elements.filter(e => e.materials.carcass !== carcassNow).length;
+  const katCarcass = katFronts.filter(d => (d.material?.thickness ?? 0) >= 16);
+  const pickCarcass = (d: Decor) => change(p => {
+    const m = d.material!, now = carcassOf(p);
+    return { ...p, materials: { ...p.materials, [m.id]: p.materials[m.id] ?? m }, elements: p.elements.map(e => (e.materials.carcass === now ? { ...e, materials: { ...e.materials, carcass: m.id } } : e)) };
+  });
   const pickTop = (d: Decor) => change(p => (d.key ? { ...p, look: { ...p.look, worktop: d.key } } : remember({ ...p, look: { ...p.look, worktop: worktopKey(d) } }, 'top', worktopKey(d))));
   // fronts in more decors (user 2026-12-02, design Pogled3DDvaDekora): Jedan dekor | Kombinacija per group
   const frontIds = [...new Set(project.elements.map(e => e.materials.front))];
@@ -174,7 +183,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   type Swatch = { name: string; bg: string; on: boolean; pick: () => void; tip?: string };
   const frontSwatches = (id: string | undefined, group?: FrontGroup) => fromCatalog ? {
     opts: katFronts.map((d): Swatch => ({ name: d.name, tip: d.tip, bg: decorBg(d), on: d.key === id, pick: () => pickFront(d, group) })), added: [],
-    more: { open: () => { setFrontTarget(group); setDecors('front'); } }, moreLabel: KAT_MORE,
+    more: { open: () => { setFrontTarget(group); setDecors('front'); } }, moreLabel: 'Dekori fronti — sve ploče iz kataloga',
   } : ({
     opts: FRONTS.map(([n, bg, m]): Swatch => ({ name: n, bg, on: m.id === id, pick: () => change(p => withFrontMaterial(p, m, group)) })),
     added: addedFront.map((d): Swatch => ({ name: `${d.maker} ${d.code} ${d.name}`, bg: decorBg(d), on: decorOf(project.materials[id ?? '']?.name)?.code === d.code, pick: () => pickFront(d, group) })),
@@ -196,10 +205,10 @@ export function Scene3D({ customer }: { customer?: boolean }) {
     <div className="flex flex-col gap-1.5" role="group" aria-label="Radna ploča na zidu">
       {topWalls.map(id => <Label key={id} className={SWITCH}><Switch checked={onWall.includes(id)} onCheckedChange={v => toggleWall(id, v)} />Dodaj radnu ploču na zid {id}</Label>)}
     </div>);
-  const groups: { title: string; cur: string; opts: Swatch[]; added?: Swatch[]; more?: { open: () => void }; moreLabel?: string; extra?: React.ReactNode }[] = [
+  const groups: { title: string; cur: string; opts: Swatch[]; added?: Swatch[]; more?: { open: () => void }; moreLabel?: string; extra?: React.ReactNode; empty?: boolean }[] = [
     fromCatalog
       ? { title: 'Radna ploča', cur: katTop?.name ?? (katTops.length ? 'izaberi iz kataloga' : 'nema u katalogu'), more: { open: () => setDecors('top') }, moreLabel: KAT_MORE,
-        opts: katTops.map(d => ({ name: d.name, tip: d.tip, bg: decorBg(d), on: d === katTop, pick: () => pickTop(d) })), extra: wallSwitches }
+        opts: katTops.map(d => ({ name: d.name, tip: d.tip, bg: decorBg(d), on: d === katTop, pick: () => pickTop(d) })), extra: wallSwitches, empty: !katTops.length }
       : { title: 'Radna ploča', cur: topDecor ? `38 mm ${topDecor.name} ${topDecor.code}` : wt[2], more: { open: () => setDecors('top') },
         opts: WTOPS.map(([n, bg]) => ({ name: n, bg, on: !topDecor && n === wt[0], pick: () => setLook({ worktop: n }) })),
         added: addedTop.map(d => ({ name: `${d.maker} ${d.code} ${d.name}`, bg: decorBg(d), on: !!topDecor && worktopKey(topDecor) === worktopKey(d), pick: () => pickTop(d) })), extra: wallSwitches },
@@ -216,6 +225,9 @@ export function Scene3D({ customer }: { customer?: boolean }) {
         text={`${fromCatalog ? 'Ploče iz tvog kataloga (Katalog i cene → Ploče); ista ploča kod više dobavljača je jedan izbor, cene po dobavljaču su u Poređenju.' : 'Ploče koje drže pilane u Srbiji.'} Izabrani dekor postaje materijal fronti ${frontTarget ? `grupe ${FRONT_GROUPS.find(g => g[0] === frontTarget)![1]}` : 'svih elemenata'} (krojna lista i cena se menjaju).`}
         note={fromCatalog ? undefined : `${MAKER_NOTE} EGGER slike posle prijave na myEGGER možeš da ubaciš u Admin → Biblioteka → Materijali.`} empty={fromCatalog && !katFronts.length ? KAT_EMPTY : undefined}
         onPick={d => { pickFront(d, frontTarget); setDecors(null); }} />
+      {fromCatalog && <DecorPicker open={decors === 'carcass'} onOpenChange={o => setDecors(o ? 'carcass' : null)} current={katCarcass.find(d => d.key === carcassNow)} list={katCarcass} title="Ploče za korpus"
+        text="Ploče iz tvog kataloga (Katalog i cene → Ploče). Izabrana postaje korpus svih elemenata, osim onih kojima je korpus menjan pojedinačno (krojna lista i cena se menjaju)."
+        empty={!katCarcass.length ? KAT_EMPTY : undefined} onPick={d => { pickCarcass(d); setDecors(null); }} />}
       <DecorPicker open={decors === 'top'} onOpenChange={o => setDecors(o ? 'top' : null)} current={fromCatalog ? katTop : topDecor} list={fromCatalog ? katTops : WORKTOP_DECORS} title="Dekori radnih ploča"
         text={fromCatalog ? 'Radne ploče iz tvog kataloga (Katalog i cene → Ploče → Radne ploče). Izabrana ide u 3D, sliku za ponudu i cenu (po metru ili komadu, kako je u katalogu).' : 'Radne ploče 38 mm koje drže stovarišta u Srbiji. Menja se izgled u 3D i na slici za ponudu; cena radne ploče ostaje iz cenovnika.'}
         note={fromCatalog ? undefined : `${MAKER_NOTE} EGGER slike posle prijave na myEGGER možeš da ubaciš u Admin → Biblioteka → Materijali.`} empty={fromCatalog && !katTops.length ? KAT_EMPTY : undefined}
@@ -294,6 +306,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
             <h2 className={H2}>Izgled za kupca<Tip k="scene.look" align="left" /></h2>
             <div className="flex flex-col gap-[8px]">
               <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">Fronte</span><span className="text-xs text-muted-foreground text-right">{frontIds.length} {frontIds.length === 1 ? 'dekor' : 'dekora'} fronti</span></div>
+              {fromCatalog && !katFronts.length ? KAT_LINE : <>
               <Tabs value={frontMode} onValueChange={v => setFrontMode(v as 'one' | 'combo')}>
                 <TabsList aria-label="Dekor fronti" className="w-full"><TabsTrigger value="one">Jedan dekor</TabsTrigger><TabsTrigger value="combo">Kombinacija</TabsTrigger></TabsList>
               </Tabs>
@@ -315,18 +328,27 @@ export function Scene3D({ customer }: { customer?: boolean }) {
                   })}
                   <span className="text-xs leading-snug text-muted-foreground">Pojedinačni element može imati svoj dekor (Prostor → Izabrano → Dekor fronte). Svaki dekor ide u krojnu listu i ponudu posebno.</span>
                 </>}
+              </>}
             </div>
+            {fromCatalog && (
+              <div className="flex flex-col gap-[8px]">
+                <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">Korpus</span><span className="text-xs text-muted-foreground text-right">{matName(carcassNow)} · svi elementi</span></div>
+                {katCarcass.length ? <Swatches opts={katCarcass.map((d): Swatch => ({ name: d.name, tip: d.tip, bg: decorBg(d), on: d.key === carcassNow, pick: () => pickCarcass(d) }))} added={[]}
+                  more={{ open: () => setDecors('carcass') }} moreLabel={KAT_MORE} title="Korpus" prefix /> : KAT_LINE}
+                {ownCarcass > 0 && <span className="text-xs text-muted-foreground">{ownCarcass} {ownCarcass === 1 ? 'element ima' : ownCarcass < 5 ? 'elementa imaju' : 'elemenata ima'} svoj korpus (Element → Korpus)</span>}
+              </div>
+            )}
             {groups.map(g => (
               <div key={g.title} className="flex flex-col gap-[8px]">
                 <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">{g.title}</span><span className="text-xs text-muted-foreground text-right">{g.cur}</span></div>
-                <div className="flex flex-wrap gap-[6px]">
+                {g.empty ? KAT_LINE : <div className="flex flex-wrap gap-[6px]">
                   {g.opts.map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={o.name} onClick={o.pick} style={{ background: o.bg }}
                     className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
                   {g.added?.map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={o.name} onClick={o.pick} style={{ background: o.bg }}
                     className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
                   {g.more && <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={`${g.moreLabel ?? MORE} — ${g.title}`} onClick={g.more.open}
                     className="rounded-lg border-dashed text-muted-foreground"><Plus /></Button></TooltipTrigger><TooltipContent>{g.moreLabel ?? MORE}</TooltipContent></Tooltip>}
-                </div>
+                </div>}
                 {g.extra}
               </div>
             ))}
@@ -582,6 +604,7 @@ export function Iso({ ref, project, solid, inst, sel, onSel, layers, worktopThic
 }
 
 const MORE = 'Više dekora (EGGER, Kronospan)', KAT_MORE = 'Sve ploče iz kataloga';
+const KAT_LINE = <span className="text-[13px] text-muted-foreground">U katalogu još nema ploča — <Link to="/admin/katalog/ploce" className="font-semibold text-primary">Katalog i cene → Ploče</Link></span>;
 const KAT_EMPTY = <p className="text-[14px] text-muted-foreground">U katalogu još nema ovih ploča. Dodaj ih od svojih dobavljača u <Link to="/admin/katalog/ploce">Katalog i cene → Ploče</Link> — samo one se nude ovde.</p>;
 const decorBg = (d: Decor) => (d.img ? `url("${d.img}") center / cover` : d.color);
 const KIND_TITLE: Record<Decor['kind'], string> = { uni: 'Jednobojni', wood: 'Drvo', stone: 'Kamen i beton' };
@@ -625,11 +648,11 @@ function DecorPicker({ open, onOpenChange, current, onPick, list: all, title, te
 }
 
 /** A row of front swatches ("+" opens the decor catalogue). */
-function Swatches({ opts, added, more, moreLabel = MORE, title, small }: { opts: { name: string; bg: string; on: boolean; pick: () => void; tip?: string }[]; added: typeof opts; more: { open: () => void }; moreLabel?: string; title: string; small?: boolean }) {
+function Swatches({ opts, added, more, moreLabel = MORE, title, small, prefix = small }: { opts: { name: string; bg: string; on: boolean; pick: () => void; tip?: string }[]; added: typeof opts; more: { open: () => void }; moreLabel?: string; title: string; small?: boolean; prefix?: boolean }) {
   const cls = cn('rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25', small ? 'size-8' : 'size-9');
   return (
     <div className={cn('flex flex-wrap', small ? 'gap-[5px]' : 'gap-[6px]')}>
-      {[...opts, ...added].map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={small ? `${title}: ${o.name}` : o.name} onClick={o.pick} style={{ background: o.bg }} className={cls} /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
+      {[...opts, ...added].map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={prefix ? `${title}: ${o.name}` : o.name} onClick={o.pick} style={{ background: o.bg }} className={cls} /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
       <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={`${moreLabel} — ${title}`} onClick={more.open}
         className={cn('rounded-lg border-dashed text-muted-foreground', small && 'size-8')}><Plus /></Button></TooltipTrigger><TooltipContent>{moreLabel}</TooltipContent></Tooltip>
     </div>

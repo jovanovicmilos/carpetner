@@ -47,7 +47,8 @@ function Picture({ item, items, className, label }: { item: CatalogItem; items: 
     thumbUrl(id).then(u => live && setSrc(u), () => {});
     return () => { live = false; };
   }, [id]);
-  if (src) return <img src={src} alt={label ?? ''} className={cn('block object-cover', className)} />;
+  // one frame for every picture (ADMIN_KATALOG §7): boards cut from the centre, products whole on white
+  if (src) return <img src={src} alt={label ?? ''} className={cn('block', item.category === 'board' ? 'object-cover object-center' : 'bg-white object-contain', className)} />;
   return <Drawing paths={drawing(item, items)} label={label} className={className} />;
 }
 function Drawing({ paths, label, className }: { paths: PicPath[]; label?: string; className?: string }) {
@@ -139,8 +140,8 @@ export function CatalogPage() {
     return (
       <div key={i.id} role="button" tabIndex={0} aria-label={i.name} onClick={() => setSheet(i)} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSheet(i); } }} className={cn('group relative flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-solid border-border bg-white text-left transition-[box-shadow,border-color] hover:border-[#BDB5A6] hover:shadow-[0_4px_12px_rgba(28,27,25,0.08)] focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_rgba(46,107,78,0.3)] focus-visible:outline-none',
         on && 'border-primary shadow-[0_0_0_3px_rgba(46,107,78,0.25)]')}>
-        <div className="relative aspect-[4/3] border-0 border-b border-solid border-[#EFEBE4] bg-[#F7F5F0]">
-          <Picture item={i} items={all} label={i.name} className="size-full" />
+        <div className="relative aspect-[4/3] overflow-hidden border-0 border-b border-solid border-[#EFEBE4] bg-[#F7F5F0]">
+          <Picture item={i} items={all} label={i.name} className="absolute inset-0 size-full" />
           <Checkbox checked={on} onCheckedChange={() => toggle(i.id)} onClick={e => e.stopPropagation()} aria-label={`Izaberi ${i.name}`}
             className={cn('absolute top-2 left-2 size-[22px] bg-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100', on && 'opacity-100')} />
           <span className="absolute top-2 right-2 flex gap-1">
@@ -150,7 +151,7 @@ export function CatalogPage() {
           </span>
         </div>
         <div className="flex flex-1 flex-col gap-[3px] px-3 pt-2.5 pb-3">
-          <strong className="line-clamp-2 text-[13.5px] leading-[1.3] font-semibold">{i.name}</strong>
+          <strong className="line-clamp-2 min-h-[35px] text-[13.5px] leading-[1.3] font-semibold">{i.name}</strong>
           <span className="truncate font-mono text-[12.5px] text-[#8A8378]">{[i.code, i.maker].filter(Boolean).join(' · ')}</span>
           {sup && <span className="truncate text-[12px] text-accent-ink">{sup}</span>}
           <span className="mt-auto flex items-baseline gap-1 pt-1 whitespace-nowrap">
