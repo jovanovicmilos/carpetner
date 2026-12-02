@@ -61,9 +61,7 @@ const fitAsp = (v: ViewBox, asp: number): ViewBox => {
 // Tailwind classes of design/screens/Main.html (docs/UI_KOMPONENTE.md). z-index per DESIGN_SPEC §3: status 20 · panel 28 · hint 29 ·
 // tools/project/checks/zoom 30 · legend 31 · action bar 35 · menu 50.
 const FLOAT = 'absolute z-30 rounded-lg border bg-white shadow-md';
-const TSEP = 'my-1 h-px w-5 bg-border'; // the drawing tools stand vertical on the right (user 2026-12-02)
-// overlays on the right of the plan stay clear of the vertical tool bar
-const RIGHT_OF_TOOLS = 'right-[96px]';
+const TSEP = 'my-1 h-px w-5 bg-border'; // the drawing tools stand vertical on the left of the plan (user 2026-12-02)
 const BAR_SEP = 'mx-0.5 h-[22px] w-px bg-muted-foreground';
 const TOG = 'aria-pressed:bg-accent-soft aria-pressed:text-accent-ink';
 // menu item = shadcn DropdownMenuItem look (rounded-sm px-2 py-1.5 text-sm)
@@ -1019,7 +1017,7 @@ function EditorScreen() {
                 )}
               </div>
 
-              <div data-pop="tb" role="toolbar" aria-label="Alati za crtanje" aria-orientation="vertical" className={cn(FLOAT, 'top-2 right-2 flex w-[84px] flex-col items-center gap-0.5 p-1')}>
+              <div data-pop="tb" role="toolbar" aria-label="Alati za crtanje" aria-orientation="vertical" className={cn(FLOAT, 'top-2 left-2 flex w-[84px] flex-col items-center gap-0.5 p-1')}>
                 {!libOpen && <>
                   <IconBtn tip="Biblioteka elemenata" aria-label="Prikaži biblioteku elemenata" onClick={() => setLibOpen(true)}><Ico d="M2.5 3h11v10h-11zM6.5 3v10" /></IconBtn>
                   <span className={TSEP} />
@@ -1063,7 +1061,7 @@ function EditorScreen() {
               {underlay && <UnderlayBar unit={unit} tool={ulTool} setTool={setUlTool} opacity={underlay.opacity}
                 onOpacity={opacity => setUnderlay({ ...underlay, opacity })} onRemove={() => { setUnderlay(null); setUlTool(null); }}
                 onLength={mm => { const [a, b] = ulTool!.pts; setUnderlay(calibrate(underlay, a, b, mm)); setUlTool(null); }} />}
-              <div className={cn('absolute top-2 z-30 flex gap-2', RIGHT_OF_TOOLS)}>
+              <div className="absolute top-2 right-2 z-30 flex gap-2">
                 {/* "Projekat" menu: an icon in the project bar next to mm/cm (user 2026-12-02); the customer has no project bar, it stays here */}
                 {(() => {
                   const menu = (
@@ -1130,7 +1128,7 @@ function EditorScreen() {
                 onChoose={(key, s) => change(p => ({ ...p, fit: { ...p.fit, [key]: s } }))} />}
               {sel && inspOpen && mode === 'select' && !partner && (
                 <aside aria-label="Svojstva izabranog" data-pop="insp"
-                  className="absolute top-[56px] right-[96px] z-[28] flex max-h-[calc(100%-124px)] w-[300px] flex-col gap-3 overflow-y-auto rounded-xl border bg-card p-4 text-card-foreground shadow-md max-[900px]:top-auto max-[900px]:bottom-[60px] max-[900px]:left-2 max-[900px]:max-h-[48%] max-[900px]:w-auto">
+                  className="absolute top-[56px] right-2 z-[28] flex max-h-[calc(100%-124px)] w-[300px] flex-col gap-3 overflow-y-auto rounded-xl border bg-card p-4 text-card-foreground shadow-md max-[900px]:top-auto max-[900px]:bottom-[60px] max-[900px]:left-2 max-[900px]:max-h-[48%] max-[900px]:w-auto">
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1"><div className="text-[12px] font-semibold tracking-[0.06em] text-primary uppercase">{inspKind(project, sel)}</div><h2 className="mt-0.5 mb-0 text-[18px]">{inspTitle(project, sel)}</h2></div>
                     <IconBtn tip="Sakrij panel (Enter ga vraća)" aria-label="Sakrij panel sa merama" className="size-8" onClick={() => setInspOpen(false)}><Ico d="M4 4l8 8M12 4l-8 8" /></IconBtn>
@@ -1169,7 +1167,7 @@ function EditorScreen() {
               {/* cursor position and the shortcut line top-right (user 2026-12-01: the bottom row is the legend's); at the very top since the
                   Projekat menu moved to the project bar (user 2026-12-02), under the menu where it stays (customer) */}
               {(cursor || (help && mode === 'select' && !armed)) && (
-                <div aria-hidden="true" className={cn('pointer-events-none absolute z-20 flex flex-col items-end gap-1 text-[12px] whitespace-nowrap text-muted-foreground', RIGHT_OF_TOOLS, menuSlot ? 'top-2' : 'top-[52px]')}>
+                <div aria-hidden="true" className={cn('pointer-events-none absolute z-20 flex flex-col items-end gap-1 text-[12px] whitespace-nowrap text-muted-foreground', 'right-2', menuSlot ? 'top-2' : 'top-[52px]')}>
                   {cursor && <span className="rounded-md bg-[rgba(250,248,244,0.92)] px-2.5 py-1 font-mono">{`X ${fmt(cursor.x, unit)} · Y ${fmt(cursor.y, unit)} ${unit}`}</span>}
                   {help && mode === 'select' && !armed && <span className="rounded-md bg-[rgba(250,248,244,0.92)] px-2.5 py-1">Desni klik: opcije · Del: obriši · Ctrl+Z: poništi · Esc: otkaži</span>}
                 </div>
@@ -1385,7 +1383,7 @@ const REAL_STRIP: [React.CSSProperties | null, string][] = [
 
 function Legend({ real, onClose }: { real: boolean; onClose: () => void }) {
   return (
-    <div data-pop="leg" className="absolute top-[56px] right-[96px] z-[31] flex max-h-[calc(100%-130px)] w-[280px] flex-col gap-2 overflow-y-auto rounded-md border bg-popover p-4 text-popover-foreground shadow-md">
+    <div data-pop="leg" className="absolute top-2 left-[96px] z-[31] flex max-h-[calc(100%-130px)] w-[280px] flex-col gap-2 overflow-y-auto rounded-md border bg-popover p-4 text-popover-foreground shadow-md">
       <div className="flex items-center justify-between"><h3 className="m-0 text-[14px]">Legenda plana</h3>
         <IconBtn tip="Zatvori" aria-label="Zatvori legendu" className="size-7" onClick={onClose}><Ico d="M4 4l8 8M12 4l-8 8" /></IconBtn></div>
       {(real ? REAL_LEGEND : LEGEND).map(([st, text, t]) => <div key={text} className="flex items-center gap-2.5 text-[13px] leading-[1.4]"><span className="box-border inline-flex h-[18px] w-[30px] flex-none items-center justify-center font-mono text-[10px] font-bold" style={st}>{t}</span><span>{text}</span></div>)}
