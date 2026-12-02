@@ -41,9 +41,10 @@ The element catalogue ("Katalog elemenata") stays in Biblioteka but uses the sam
 ### 3.1 List page
 - **Header:** title + count, one line of help (`Tip`), on the right: `Uvezi` (outline), `Izvezi` (outline, menu CSV / XLSX), **`+ Dodaj`** (default).
 - **Toolbar:** search (name, code, maker, supplier); filter chips per section (e.g. Okov: Šarke · Vođice · Nogice · Ručke · …; everywhere: *Bez cene* · *Bez slike* · *Arhivirano*); maker / supplier Select; sort Select (Naziv · Cena · Poslednje menjano); view toggle **Paleta | Tabela**.
-- **Paleta view (default):** grid `minmax(168px, 1fr)`, grouped by sub-category (headers like "EGGER · Drvo", "Šarke"). Card: picture 4:3 (or swatch), name (2 lines max), code + maker in mono small, price with unit ("1.240,00 / kom"), supplier chip, badges *Podrazumevano* (the one the engine uses for its role) / *Bez cene* (warn) / *Arhivirano*. Click = detail. Checkbox appears on hover for bulk select.
+- **Paleta view (default):** grid `minmax(168px, 1fr)`, grouped by sub-category (headers like "EGGER · Drvo", "Šarke"). Card: picture 4:3 (or swatch), name (2 lines max), code + maker in mono small, price with unit ("1.240,00 / kom"), supplier chip, badges *Podrazumevano* (the one the engine uses for its role) / *Bez cene* (warn) / *Arhivirano*. Click = detail. Checkbox appears on hover for bulk select. Badges sit top right, **never over the checkbox** (they start right of it and wrap to a second line; fix 2026-12-02 — Podrazumevano + Arhivirano were wider than the card and blocked selecting an archived default item).
 - **Tabela view:** same data as columns, price editable inline (Enter saves, Esc cancels), sticky header, sortable columns.
-- **Bulk bar** (when ≥ 1 selected, fixed at the bottom): "N izabrano · Promeni cenu ±% · Dodeli dobavljača · Arhiviraj · Obriši · ×".
+- **Bulk bar** (when ≥ 1 selected, fixed at the bottom): "N izabrano · Promeni cenu ±% · Dodeli dobavljača · Arhiviraj · Obriši · ×". Under the *Arhivirano* chip „Arhiviraj“ becomes **„Vrati iz arhive“**.
+- **Restore from the archive (how):** chip *Arhivirano* → select the items (Paleta: hover the card, checkbox top left; Tabela: first column) → bulk bar „Vrati iz arhive“. Right after archiving also the toast „Poništi“. An archived item keeps its role and *Podrazumevano*, but the engine ignores it until it is restored (`buildPriceList` skips archived).
 - **Empty state:** picture + "Još nema okova. Dodaj prvi ili uvezi cenovnik" + both buttons + "Preuzmi šablon CSV".
 
 ### 3.2 Detail = add / edit (one component, `CatalogItemSheet`)
@@ -59,7 +60,7 @@ shadcn **Sheet** from the right (560 px; full screen on phone). The same sheet a
 - After save / delete: toast with **Poništi** (5 s).
 
 ### 3.3 CRUD everywhere
-Create (+ Dodaj, Dupliraj, Uvezi), Read (list, search, detail), Update (sheet, inline price, bulk), Delete (single, bulk; archive when in use; restore from *Arhivirano*). The same four for Dobavljači and for the element catalogue.
+Create (+ Dodaj, Dupliraj, Uvezi), Read (list, search, detail), Update (sheet, inline price, bulk), Delete (single, bulk; archive when in use; restore from *Arhivirano*). The same four for Dobavljači and for the element catalogue. **Gap (2026-12-02):** Dobavljači has no *Arhivirano* filter yet — an archived supplier comes back only with „Poništi“ right after archiving; offered to the user, needs a design prompt first.
 
 ## 4. Fields per category (besides §3.2 Osnovno / Cena)
 
