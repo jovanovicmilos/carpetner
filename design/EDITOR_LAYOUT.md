@@ -34,7 +34,7 @@ Strana otvaranja; 3D: Izgled za kupca; Pogled na zid: Instalacije + Provera rasp
 What each rail holds (references, 2026-12-02):
 | Page | Rail |
 |---|---|
-| Prostor (`Main`, `MainTehnicki`) | Izaberi (V) · Crtaj zidove (W) · Poništi · Mreža · Pravi uglovi · Gornji elementi · Legenda · **Tehnički / Realni (icons)** · Kote · (i). Library is on the right. |
+| Prostor (`Main`, `MainTehnicki`) | Izaberi (V) · Crtaj zidove (W) · **+ Prilagođeni element** (light green, opens the Konfigurator; removed from the library) · Poništi · Mreža · Pravi uglovi · Gornji elementi · Legenda · **Tehnički / Realni (icons)** · Kote · (i). Library is on the right. |
 | Nacrti | Spreda / Odozgo / Radne ploče · Prezentacija / Kombinovano / Tehnički · Brojevi / Kote / Smer otvaranja / Instalacije · Štampaj · PDF A3 (primary). The old horizontal tool row is gone. |
 | 3D (`Pogled3D`) | Tehnički / Realni · Puno / Providno + Instalacije (tehnički) or Dan / Veče (realni) · Spreda / Odozgo / Izometrija · Snimak PNG · Slika za ponudu (primary). Title "3D prikaz" sits top-left on the canvas. |
 | Pogled na zid (`Zid`) | Nazad na plan · Fronte · Instalacije kroz korpus · Dodaj vodu / struju / gas. Title + Zid A / Zid B tabs stay at the top of the canvas. |
