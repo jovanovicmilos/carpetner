@@ -71,7 +71,7 @@ the vertical drawing tool bar on the left of the plan, X/Y at the very top right
 >    cele visine prikaza, širok kao desni sidebar**, i neka prelazi i preko menija za zum (dole desno).
 > 2. Desni sidebar „Biblioteka“ se zove **„Elementi“** (naslov, dugmad suzi / proširi, tooltipovi).
 
-## 2026-12-02 · Icons of the tool rails — WAITING FOR CLAUDE DESIGN
+## 2026-12-02 · Icons of the tool rails — DONE in Claude Design 12:10 (board `Ikonice`, paths `design/src/icons/icons.json`; rails of Main, MainTehnicki, Pogled3D, Nacrti, Zid use them)
 
 Found in code (the rails were built from `design/EDITOR_LAYOUT.md` with our own placeholder icons): in the 3D rail five
 icons are nearly the same isometric cube — Tehnički, Realni (cube + one line), Puno, Providno (cube + one line) and

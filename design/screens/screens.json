@@ -422,5 +422,13 @@
   "w": 1440,
   "h": 1000,
   "data": "Projekti (2026-12-02, user: \"previše je nabacano … samo ukupni progress\"): header = main menu (Projekti current); title + count + Novi projekat; slim \"Nastavi gde si stao\" strip (customer, job, one bar + %, Nastavi); filter tabs Svi / U toku / Ponuda poslata / Završeni with counts, search, Select redosled, Kartice | Tabela (remembered). No per-step dots any more — one total progress per project. Tabela: Kupac, Posao, Status, Urađeno (bar + %), Vrednost, Menjano, Nastavi / Otvori; click a header to sort (arrow shows direction), click a row to open."
+ },
+ {
+  "file": "Ikonice.html",
+  "png": "Ikonice.png",
+  "title": "Ikonice traka alata (set)",
+  "w": 1440,
+  "h": 1000,
+  "data": "One icon set for all tool rails (2026-12-02): 24 × 24, stroke 1.8, round caps, currentColor; each icon shown normal · selected (dark) · on (light green). Same meaning = same icon on every screen. Paths: design/src/icons/icons.json (source icons.py)."
  }
 ]

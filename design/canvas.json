@@ -501,6 +501,15 @@
       "w": 1440,
       "x": 12160,
       "y": 1040
+    },
+    "Ikonice.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Ikonice traka alata (set)",
+      "w": 1440,
+      "x": 1520,
+      "y": -1260
     }
   },
   "createdOnFiles": {
@@ -641,7 +650,8 @@
     "KatalogNovi.dc.html",
     "KatalogUvoz.dc.html",
     "KatalogUvozProvera.dc.html",
-    "KatalogDobavljaci.dc.html"
+    "KatalogDobavljaci.dc.html",
+    "Ikonice.dc.html"
   ],
   "pages": [],
   "title": "Stolarska aplikacija — kuhinja"
