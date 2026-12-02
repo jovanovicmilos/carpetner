@@ -99,7 +99,7 @@ plan differ from the 3D ones. Instalacije (3D) and Instalacije kroz korpus (Zid)
 > Ista stvar = ista ikonica u svim ekranima (Tehnički / Realni, Instalacije, Odozgo). Daj ih kao SVG putanje (ili jedan
 > `icons` list u referenci) da se prenesu 1:1, i pokaži sve na jednoj tabli sa nazivima, u normalnom i aktivnom stanju.
 
-## 2026-12-02 · Elementi — list of units in a left rail, no top bar — WAITING FOR CLAUDE DESIGN
+## 2026-12-02 · Elementi — list of units in a left rail, no top bar — DONE in Claude Design 12:35 (`Element`, `ElementMnogo`; save icon also in `Konfigurator`)
 
 Today (ElementPage.tsx): a white bar under the project bar with „Elementi:“ + one button per unit (D1 … G5, green ✓ =
 construction confirmed, dark = open), then „Otvori u konfiguratoru“ and „Sačuvaj kao šablon“ on the right.

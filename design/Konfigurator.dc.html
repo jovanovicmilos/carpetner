@@ -50,6 +50,10 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 .k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
 .k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
 }
+.t-ib{position:relative;width:42px;height:42px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF;color:#1C1B19;cursor:pointer;padding:0}
+.t-ib:hover{background:#F3F1EC}
+.t-ib::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);background:#1F2B24;color:#F3F1EC;font:500 12.5px 'IBM Plex Sans',sans-serif;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:80}
+.t-ib:hover::after,.t-ib:focus-visible::after{opacity:1}
 </style>
 </helmet>
 <div class="{{helpClass}}" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; height: 100vh; min-height: 600px; overflow: hidden; display: flex; flex-direction: column">
@@ -93,7 +97,7 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
   <h1 style="margin: 0; font-size: 18px; display: flex; align-items: center">Prilagođeni element<button type="button" class="k-tip k-r" aria-label="Isti parametarski element kao gotovi iz kataloga, samo sa svim podešavanjima. Iz ove konfiguracije se prave krojna lista, okov, 2D simbol, nacrti i 3D."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Isti parametarski element kao gotovi iz kataloga, samo sa svim podešavanjima. Iz ove konfiguracije se prave krojna lista, okov, 2D simbol, nacrti i 3D.</span></button></h1>
   <span style="font: 13px 'IBM Plex Mono', monospace; color: #5F5A52">{{summary}}</span>
   <div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
-    <button type="button" onClick="{{openSave}}" style="font: inherit; font-size: 14px; min-height: 42px; padding: 0 14px; border-radius: 6px; border: 1px solid #1C1B19; background: #FFFFFF; color: #1C1B19; cursor: pointer">Sačuvaj kao šablon</button>
+    <button type="button" class="t-ib" onClick="{{openSave}}" aria-label="Sačuvaj kao šablon" data-tip="Sačuvaj kao šablon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
     <a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 6px; background: #2E6B4E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px">Dodaj u prostor</a>
   </div>
 </div>

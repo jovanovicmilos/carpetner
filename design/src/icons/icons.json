@@ -30,6 +30,8 @@
  "legenda": "M4 6h.01M4 12h.01M4 18h.01M8 6h12M8 12h12M8 18h12",
  "odstupanja": "M3 9c3-3.5 6 3.5 9 0s6-3.5 9 0M3 16h18",
  "biblioteka": "M3 3h18v18H3zM15 3v18",
+ "konfigurator": "M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4",
+ "sacuvaj": "M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7",
  "nazad": "M19 12H5M11 18l-6-6 6-6",
  "fronte": "M4 3h16v18H4zM12 3v18M9.5 12h.01M14.5 12h.01",
  "voda": "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",

@@ -39,6 +39,23 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 .k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
 .k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
 }
+.r-rail{flex:0 0 56px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;background:#FFFFFF;border-right:1px solid #DDD8CE;box-sizing:border-box;position:relative;z-index:5}
+.r-ib{position:relative;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:#3D3A35;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.r-ib:hover{background:#F3F1EC;color:#1C1B19}
+.r-ib[aria-checked="true"]{background:#1F2B24;color:#FFFFFF}
+.r-tog[aria-pressed="true"]{background:#E2EFE6;color:#1D4632}
+.r-prim,.r-prim:hover{background:#2E6B4E;color:#FFFFFF}
+.r-ib:focus-visible{outline:2px solid #2E6B4E;outline-offset:2px}
+.r-ib::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#1F2B24;color:#F3F1EC;font:500 12.5px 'IBM Plex Sans',sans-serif;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:80}
+.r-ib:hover::after,.r-ib:focus-visible::after{opacity:1}
+.r-sep{width:28px;height:1px;background:#E5E0D6;margin:6px 0;flex:none}
+.e-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:2px 0 8px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.e-grp{font:600 9.5px 'IBM Plex Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A8378;margin:6px 0 2px}
+.e-u{font:600 12.5px 'IBM Plex Mono',monospace;color:#1C1B19;border:1px solid #DDD8CE}
+.e-ok{background:#E2EFE6;border-color:#B9D8BF;color:#1D4632}
+.e-u[aria-current="true"]{background:#1F2B24;border-color:#1F2B24;color:#FFFFFF}
+.e-chk{position:absolute;right:-3px;top:-3px;width:14px;height:14px;border-radius:50%;background:#2E6B4E;color:#FFFFFF;font:700 9px/14px 'IBM Plex Sans',sans-serif;text-align:center}
+a.r-ib{text-decoration:none}
 </style>
 </helmet>
 <div class="{{helpClass}}" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; height: 100vh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column">
@@ -77,24 +94,29 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
   <div role="progressbar" aria-label="Projekat urađen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="59" style="position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #34463B"><div style="width: 59%; height: 100%; background: #8CC5A2"></div></div>
 </header>
 
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 24px; background: #FFFFFF; border-bottom: 1px solid #DDD8CE">
-  <span style="font-size: 13px; color: #5F5A52; margin-right: 6px">Elementi:</span>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">D1</button>
-  <button type="button" aria-current="true" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #2E6B4E; background: #2E6B4E; color: #FFFFFF; font-weight: 600">D2</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">D3</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">D4</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">F</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">D5</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">D6</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">V1</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">G1</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">G2</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">G3</button>
-  <button type="button" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 10px; min-height: 36px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">G4</button>
-  <button type="button" onClick="{{openTpl}}" style="margin-left: auto; font: inherit; font-size: 13px; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">Sačuvaj kao šablon</button>
-</div>
-
 <div class="k-body" style="display: flex; flex: 1; min-height: 0">
+<nav aria-label="Elementi projekta" class="r-rail" style="padding: 8px 0 10px">
+  <div class="e-list" role="list" aria-label="Elementi">
+    <span class="e-grp" aria-hidden="true">Donji</span>
+    <button type="button" role="listitem" class="r-ib e-u e-ok" aria-label="D1 — konstrukcija potvrđena" data-tip="D1 — konstrukcija potvrđena">D1<span class="e-chk" aria-hidden="true">✓</span></button>
+    <button type="button" role="listitem" class="r-ib e-u" aria-current="true" aria-label="D2 — čeka potvrdu konstrukcije" data-tip="D2 — čeka potvrdu konstrukcije">D2</button>
+    <button type="button" role="listitem" class="r-ib e-u e-ok" aria-label="D3 — konstrukcija potvrđena" data-tip="D3 — konstrukcija potvrđena">D3<span class="e-chk" aria-hidden="true">✓</span></button>
+    <button type="button" role="listitem" class="r-ib e-u e-ok" aria-label="D4 — konstrukcija potvrđena" data-tip="D4 — konstrukcija potvrđena">D4<span class="e-chk" aria-hidden="true">✓</span></button>
+    <button type="button" role="listitem" class="r-ib e-u e-ok" aria-label="F — konstrukcija potvrđena" data-tip="F — konstrukcija potvrđena">F<span class="e-chk" aria-hidden="true">✓</span></button>
+    <button type="button" role="listitem" class="r-ib e-u" aria-label="D5 — čeka potvrdu konstrukcije" data-tip="D5 — čeka potvrdu konstrukcije">D5</button>
+    <button type="button" role="listitem" class="r-ib e-u" aria-label="D6 — čeka potvrdu konstrukcije" data-tip="D6 — čeka potvrdu konstrukcije">D6</button>
+    <span class="e-grp" aria-hidden="true">Visoki</span>
+    <button type="button" role="listitem" class="r-ib e-u" aria-label="V1 — čeka potvrdu konstrukcije" data-tip="V1 — čeka potvrdu konstrukcije">V1</button>
+    <span class="e-grp" aria-hidden="true">Gornji</span>
+    <button type="button" role="listitem" class="r-ib e-u e-ok" aria-label="G1 — konstrukcija potvrđena" data-tip="G1 — konstrukcija potvrđena">G1<span class="e-chk" aria-hidden="true">✓</span></button>
+    <button type="button" role="listitem" class="r-ib e-u e-ok" aria-label="G2 — konstrukcija potvrđena" data-tip="G2 — konstrukcija potvrđena">G2<span class="e-chk" aria-hidden="true">✓</span></button>
+    <button type="button" role="listitem" class="r-ib e-u" aria-label="G3 — čeka potvrdu konstrukcije" data-tip="G3 — čeka potvrdu konstrukcije">G3</button>
+    <button type="button" role="listitem" class="r-ib e-u" aria-label="G4 — čeka potvrdu konstrukcije" data-tip="G4 — čeka potvrdu konstrukcije">G4</button>
+  </div>
+  <span class="r-sep"></span>
+  <a href="Konfigurator.html" class="r-ib" aria-label="Otvori u konfiguratoru" data-tip="Otvori u konfiguratoru"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+  <button type="button" class="r-ib" aria-label="Sačuvaj kao šablon" data-tip="Sačuvaj kao šablon" onClick="{{openTpl}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</nav>
 <div style="flex: 1 1 55%; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
   <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px">
     <h1 style="margin: 0; font-size: 26px">D2 · Element za sudoperu</h1>

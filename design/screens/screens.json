@@ -430,5 +430,13 @@
   "w": 1440,
   "h": 1000,
   "data": "One icon set for all tool rails (2026-12-02): 24 × 24, stroke 1.8, round caps, currentColor; each icon shown normal · selected (dark) · on (light green). Same meaning = same icon on every screen. Paths: design/src/icons/icons.json (source icons.py)."
+ },
+ {
+  "file": "ElementMnogo.html",
+  "png": "ElementMnogo.png",
+  "title": "4 · Element — 25 elemenata (lista se skroluje)",
+  "w": 1440,
+  "h": 920,
+  "data": "Same as Element with 25 units: the unit list in the left rail scrolls (fade at the bottom), the two actions (Otvori u konfiguratoru, Sačuvaj kao šablon) stay pinned at the bottom of the rail."
  }
 ]

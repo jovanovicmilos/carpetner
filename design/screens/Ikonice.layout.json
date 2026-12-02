@@ -15,7 +15,7 @@
 "x": 0,
 "y": 0,
 "w": 1440,
-"h": 1061,
+"h": 1178,
 "style": {
 "display": "block",
 "flex": null,
@@ -39,7 +39,7 @@
 "x": 0,
 "y": 0,
 "w": 1440,
-"h": 1061,
+"h": 1178,
 "style": {
 "display": "flex",
 "flex": null,
@@ -971,9 +971,129 @@
 "tag": "section",
 "cls": null,
 "aria": null,
-"text": "Prostor (2D) Izaberi i pomeri (V) izaberi Crtaj zidove (W) z",
+"text": "Elementi i Konfigurator Otvori u konfiguratoru konfigurator ",
 "x": 32,
 "y": 747,
+"w": 1376,
+"h": 97,
+"style": {
+"display": "flex",
+"flex": null,
+"dir": "column",
+"gap": "10px",
+"pad": null,
+"bg": null,
+"border": null,
+"radius": null,
+"font": "400 16px IBM Plex Sans",
+"color": "#1C1B19",
+"overflow": null
+}
+},
+{
+"depth": 3,
+"tag": "h2",
+"cls": null,
+"aria": null,
+"text": "Elementi i Konfigurator",
+"x": 32,
+"y": 747,
+"w": 1376,
+"h": 19,
+"style": {
+"display": "block",
+"flex": null,
+"dir": null,
+"gap": null,
+"pad": null,
+"bg": null,
+"border": null,
+"radius": null,
+"font": "600 15px IBM Plex Sans",
+"color": "#1C1B19",
+"overflow": null
+}
+},
+{
+"depth": 3,
+"tag": "div",
+"cls": null,
+"aria": null,
+"text": "Otvori u konfiguratoru konfigurator Sačuvaj kao šablon sacuv",
+"x": 32,
+"y": 776,
+"w": 1376,
+"h": 68,
+"style": {
+"display": "grid",
+"flex": null,
+"dir": null,
+"gap": "10px",
+"pad": null,
+"bg": null,
+"border": null,
+"radius": null,
+"font": "400 16px IBM Plex Sans",
+"color": "#1C1B19",
+"overflow": null
+}
+},
+{
+"depth": 4,
+"tag": "div",
+"cls": null,
+"aria": null,
+"text": "Otvori u konfiguratoru konfigurator",
+"x": 32,
+"y": 776,
+"w": 267,
+"h": 68,
+"style": {
+"display": "flex",
+"flex": null,
+"dir": "row",
+"gap": "10px",
+"pad": "10px",
+"bg": "#FFFFFF",
+"border": "1px #DDD8CE",
+"radius": "10px",
+"font": "400 16px IBM Plex Sans",
+"color": "#1C1B19",
+"overflow": null
+}
+},
+{
+"depth": 4,
+"tag": "div",
+"cls": null,
+"aria": null,
+"text": "Sačuvaj kao šablon sacuvaj",
+"x": 309,
+"y": 776,
+"w": 267,
+"h": 68,
+"style": {
+"display": "flex",
+"flex": null,
+"dir": "row",
+"gap": "10px",
+"pad": "10px",
+"bg": "#FFFFFF",
+"border": "1px #DDD8CE",
+"radius": "10px",
+"font": "400 16px IBM Plex Sans",
+"color": "#1C1B19",
+"overflow": null
+}
+},
+{
+"depth": 2,
+"tag": "section",
+"cls": null,
+"aria": null,
+"text": "Prostor (2D) Izaberi i pomeri (V) izaberi Crtaj zidove (W) z",
+"x": 32,
+"y": 864,
 "w": 1376,
 "h": 175,
 "style": {
@@ -997,7 +1117,7 @@
 "aria": null,
 "text": "Prostor (2D)",
 "x": 32,
-"y": 747,
+"y": 864,
 "w": 1376,
 "h": 19,
 "style": {
@@ -1021,7 +1141,7 @@
 "aria": null,
 "text": "Izaberi i pomeri (V) izaberi Crtaj zidove (W) zid Prilagođen",
 "x": 32,
-"y": 776,
+"y": 893,
 "w": 1376,
 "h": 146,
 "style": {
@@ -1045,7 +1165,7 @@
 "aria": null,
 "text": "Izaberi i pomeri (V) izaberi",
 "x": 32,
-"y": 776,
+"y": 893,
 "w": 267,
 "h": 68,
 "style": {
@@ -1069,7 +1189,7 @@
 "aria": null,
 "text": "Crtaj zidove (W) zid",
 "x": 309,
-"y": 776,
+"y": 893,
 "w": 267,
 "h": 68,
 "style": {
@@ -1093,7 +1213,7 @@
 "aria": null,
 "text": "Prilagođeni element prilagodjen",
 "x": 586,
-"y": 776,
+"y": 893,
 "w": 267,
 "h": 68,
 "style": {
@@ -1117,7 +1237,7 @@
 "aria": null,
 "text": "Poništi (Ctrl+Z) ponisti",
 "x": 864,
-"y": 776,
+"y": 893,
 "w": 267,
 "h": 68,
 "style": {
@@ -1141,7 +1261,7 @@
 "aria": null,
 "text": "Mreža 5 cm mreza",
 "x": 1141,
-"y": 776,
+"y": 893,
 "w": 267,
 "h": 68,
 "style": {
@@ -1165,7 +1285,7 @@
 "aria": null,
 "text": "Pravi uglovi uglovi",
 "x": 32,
-"y": 854,
+"y": 971,
 "w": 267,
 "h": 68,
 "style": {
@@ -1189,7 +1309,7 @@
 "aria": null,
 "text": "Gornji elementi gornji",
 "x": 309,
-"y": 854,
+"y": 971,
 "w": 267,
 "h": 68,
 "style": {
@@ -1213,7 +1333,7 @@
 "aria": null,
 "text": "Legenda legenda",
 "x": 586,
-"y": 854,
+"y": 971,
 "w": 267,
 "h": 68,
 "style": {
@@ -1237,7 +1357,7 @@
 "aria": null,
 "text": "Odstupanja zidova ×20 odstupanja",
 "x": 864,
-"y": 854,
+"y": 971,
 "w": 267,
 "h": 68,
 "style": {
@@ -1261,7 +1381,7 @@
 "aria": null,
 "text": "Elementi (desna traka) biblioteka",
 "x": 1141,
-"y": 854,
+"y": 971,
 "w": 267,
 "h": 68,
 "style": {
@@ -1285,7 +1405,7 @@
 "aria": null,
 "text": "Pogled na zid Nazad na plan nazad Fronte fronte Dodaj vodu v",
 "x": 32,
-"y": 942,
+"y": 1059,
 "w": 1376,
 "h": 91,
 "style": {
@@ -1309,7 +1429,7 @@
 "aria": null,
 "text": "Pogled na zid",
 "x": 32,
-"y": 942,
+"y": 1059,
 "w": 1376,
 "h": 19,
 "style": {
@@ -1333,7 +1453,7 @@
 "aria": null,
 "text": "Nazad na plan nazad Fronte fronte Dodaj vodu voda Dodaj stru",
 "x": 32,
-"y": 971,
+"y": 1088,
 "w": 1376,
 "h": 62,
 "style": {
@@ -1357,7 +1477,7 @@
 "aria": null,
 "text": "Nazad na plan nazad",
 "x": 32,
-"y": 971,
+"y": 1088,
 "w": 267,
 "h": 62,
 "style": {
@@ -1381,7 +1501,7 @@
 "aria": null,
 "text": "Fronte fronte",
 "x": 309,
-"y": 971,
+"y": 1088,
 "w": 267,
 "h": 62,
 "style": {
@@ -1405,7 +1525,7 @@
 "aria": null,
 "text": "Dodaj vodu voda",
 "x": 586,
-"y": 971,
+"y": 1088,
 "w": 267,
 "h": 62,
 "style": {
@@ -1429,7 +1549,7 @@
 "aria": null,
 "text": "Dodaj struju struja",
 "x": 864,
-"y": 971,
+"y": 1088,
 "w": 267,
 "h": 62,
 "style": {
@@ -1453,7 +1573,7 @@
 "aria": null,
 "text": "Dodaj gas gas",
 "x": 1141,
-"y": 971,
+"y": 1088,
 "w": 267,
 "h": 62,
 "style": {

@@ -510,6 +510,15 @@
       "w": 1440,
       "x": 1520,
       "y": -1260
+    },
+    "ElementMnogo.dc.html": {
+      "expand": "fill",
+      "h": 920,
+      "is_interactive": true,
+      "title": "4 · Element — 25 elemenata (lista se skroluje)",
+      "w": 1440,
+      "x": 3040,
+      "y": -1260
     }
   },
   "createdOnFiles": {
@@ -603,6 +612,7 @@
     "Zid.dc.html",
     "Pogled3D.dc.html",
     "Element.dc.html",
+    "ElementMnogo.dc.html",
     "KrojnaLista.dc.html",
     "Obracun.dc.html",
     "Poredjenje.dc.html",

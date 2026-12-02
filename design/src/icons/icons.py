@@ -43,6 +43,8 @@ ICONS = {
   'legenda':    ('Legenda', 'M4 6h.01M4 12h.01M4 18h.01M8 6h12M8 12h12M8 18h12'),
   'odstupanja': ('Odstupanja zidova ×20', 'M3 9c3-3.5 6 3.5 9 0s6-3.5 9 0M3 16h18'),
   'biblioteka': ('Elementi (desna traka)', 'M3 3h18v18H3zM15 3v18'),
+  'konfigurator':('Otvori u konfiguratoru', 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4'),
+  'sacuvaj':    ('Sačuvaj kao šablon', 'M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7'),
   # Zid
   'nazad':      ('Nazad na plan', 'M19 12H5M11 18l-6-6 6-6'),
   'fronte':     ('Fronte', 'M4 3h16v18H4zM12 3v18M9.5 12h.01M14.5 12h.01'),
@@ -55,6 +57,7 @@ GROUPS = [('Vrsta prikaza (2D, 3D, stil nacrta)', ['tehnicki', 'realni', 'kombin
           ('3D kamera', ['spreda', 'odozgo', 'izometrija']),
           ('Izvoz i štampa', ['snimak', 'zaponudu', 'stampaj', 'pdf']),
           ('Nacrti', ['n_spreda', 'n_odozgo', 'n_radne', 'brojevi', 'kote', 'otvaranje']),
+          ('Elementi i Konfigurator', ['konfigurator', 'sacuvaj']),
           ('Prostor (2D)', ['izaberi', 'zid', 'prilagodjen', 'ponisti', 'mreza', 'uglovi', 'gornji', 'legenda', 'odstupanja', 'biblioteka']),
           ('Pogled na zid', ['nazad', 'fronte', 'voda', 'struja', 'gas'])]
 
