@@ -7,7 +7,7 @@ import type { Project } from './types';
 
 /** Prices in para. An imported list may lack worktop / cutting / delivery: then they are undefined (see `missing`). */
 export interface SupplierPrices {
-  sheets: Record<string, number>; worktopPiece?: number; cuttingPerM?: number; edgingPerM: Record<string, number>; delivery?: number;
+  sheets: Record<string, number>; worktopPiece?: number; wallPanelPiece?: number; cuttingPerM?: number; edgingPerM: Record<string, number>; delivery?: number;
 }
 export interface Supplier {
   id: string; name: string; updated: string; leadDays: number | null;
@@ -35,7 +35,7 @@ export const EXAMPLE_SUPPLIERS: Supplier[] = [
 export function compareSuppliers(project: Project, suppliers: Supplier[], worktopDepth = 600): Comparison {
   const parts = generateParts(project);
   const sheets = sheetEstimate(parts, project.materials, project.rules);
-  const tops = worktops(project, worktopDepth).length + panelBoards(wallPanels(project, undefined, worktopDepth)); // worktop on the wall: same boards
+  const tops = worktops(project, worktopDepth).length, boards = panelBoards(wallPanels(project, undefined, worktopDepth));
   const cut = cuttingMeters(project);
   const edges = edgeTotals(parts, project.rules);
   const quotes = suppliers.map((supplier): SupplierQuote => {
@@ -44,13 +44,14 @@ export function compareSuppliers(project: Project, suppliers: Supplier[], workto
     const missing = [
       ...sheets.filter(x => p.sheets[x.materialId] === undefined).map(x => x.materialId),
       ...(tops && p.worktopPiece === undefined ? ['worktop'] : []),
+      ...(boards && p.wallPanelPiece === undefined ? ['wallPanel'] : []),
       ...(p.cuttingPerM === undefined ? ['cutting'] : []),
       ...edges.filter(e => p.edgingPerM[String(e.edge.thickness)] === undefined).map(e => `edge ${e.edge.thickness}`),
       ...(p.delivery === undefined ? ['delivery'] : []),
     ];
     const lines: SupplierQuote['lines'] = [
       sheets.reduce((s, x) => s + x.sheets * (p.sheets[x.materialId] ?? 0), 0),
-      tops * (p.worktopPiece ?? 0),
+      tops * (p.worktopPiece ?? 0) + boards * (p.wallPanelPiece ?? 0), // wall boards go with the worktops
       cut * (p.cuttingPerM ?? 0),
       edges.reduce((s, e) => s + e.orderMeters * (p.edgingPerM[String(e.edge.thickness)] ?? 0), 0),
       p.delivery ?? 0,

@@ -24,6 +24,6 @@ describe('buildPriceList', () => {
     expect(prices.leg).toBe(0);
     expect(missing).toContain('leg');
     expect(missing).not.toContain('hingeSet');
-    expect(missing).toHaveLength(19);
+    expect(missing).toHaveLength(20);
   });
 });

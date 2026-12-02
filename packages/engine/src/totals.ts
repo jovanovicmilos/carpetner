@@ -90,16 +90,23 @@ export function worktops(p: Project, depth: Mm = 600, thickness: Mm = 38): Workt
   });
 }
 
+/**
+ * The wall board in the worktop's decor ("zidna obloga", user 2026-12-02: a board made for the wall, not the 38 mm worktop):
+ * 4100 × 640, 10 mm (Kronospan; EGGER makes it 8 mm). shortcut: fixed until the workshop sets its own board.
+ */
+export const WALL_BOARD = { l: 4100, w: 640, thickness: 10 };
+
 /** A piece of worktop up the wall (Project.worktopOnWall): `from`..`to` along the wall, `z0`..`z1` from the floor; ZP1… */
 export interface WallPanel { id: string; wallId: string; from: Mm; to: Mm; z0: Mm; z1: Mm; length: Mm; height: Mm; thickness: Mm }
 
 /**
- * Worktop on the wall (user 2026-12-02, "to je danas popularno"): the same worktop board stood on the worktop's back edge, up to
- * the wall units. Per worktop run of a chosen wall; at an inside corner it runs over the other wall's worktop to the corner
+ * Worktop on the wall (user 2026-12-02, "to je danas popularno"): the wall board in the worktop's decor (WALL_BOARD) on the
+ * worktop's back edge, up to the wall units. Per worktop run of a chosen wall; at an inside corner it runs over the other wall's worktop to the corner
  * (less the other wall's panel when that wall has one too). Top = the wall units' bottom over that stretch, elsewhere the lowest
  * wall unit of the wall (the preset height when the wall has none); a window brings it down to the sill, a door leaves a gap.
  */
-export function wallPanels(p: Project, thickness: Mm = 38, depth: Mm = 600): WallPanel[] {
+export function wallPanels(p: Project, worktopThickness: Mm = 38, depth: Mm = 600): WallPanel[] {
+  const thickness = WALL_BOARD.thickness;
   const on = new Set(p.worktopOnWall ?? []);
   if (!on.size) return [];
   const walls = roomWalls(p.room), all = runs(p, x => UNDER_WORKTOP.has(x.kind));
@@ -118,7 +125,7 @@ export function wallPanels(p: Project, thickness: Mm = 38, depth: Mm = 600): Wal
       const other = gap > 0 && gap <= depth && all.find(o => o !== r && o.wallId !== r.wallId && reaches(o, q));
       if (other) { const cut = on.has(other.wallId) ? thickness : 0; if (at === 'start') s = cut; else e = len(r.wallId) - cut; }
     }
-    const z0 = Math.max(...r.els.map(x => legsOf(p, x) + x.height)) + thickness;
+    const z0 = Math.max(...r.els.map(x => legsOf(p, x) + x.height)) + worktopThickness;
     const ups = p.elements.filter(x => x.wallId === r.wallId && x.kind === 'wall');
     const base = ups.length ? Math.min(...ups.map(u => u.elevation ?? preset)) : preset;
     const ops = p.room.openings.filter(o => o.wallId === r.wallId);
@@ -140,8 +147,8 @@ export function wallPanels(p: Project, thickness: Mm = 38, depth: Mm = 600): Wal
   return out;
 }
 
-/** Worktop pieces to buy for the wall panels. shortcut: by length on 4100 mm boards (panels up to the board depth), no nesting. */
-export const panelBoards = (z: WallPanel[]) => Math.ceil(z.reduce((s, x) => s + x.length, 0) / 4100);
+/** Wall boards to buy. shortcut: by length on 4100 mm boards (pieces up to 640 high), no nesting. */
+export const panelBoards = (z: WallPanel[]) => Math.ceil(z.reduce((s, x) => s + x.length, 0) / WALL_BOARD.l);
 
 /** Plinth, wall trim, worktop connectors and silicone (docs/KONSTRUKCIJA.md counting table). */
 export function accessories(p: Project, depth?: Mm, thickness?: Mm) {

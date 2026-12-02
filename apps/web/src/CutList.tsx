@@ -209,7 +209,7 @@ export function CutList() {
             <div className={CARD_T}>Radna ploča {dims.worktopThickness} mm</div>
             <div className={CARD_V}>{tops.length} kom</div>
             <div className={CARD_T}>{f(tops.reduce((s, t) => s + t.length, 0))} × {f(dims.worktopDepth)}{tops.some(t => t.note) ? ' · ugaoni spoj' : ''}</div>
-            {panels.length > 0 && <div className={CARD_T}>Na zidu: {panels.length} kom · {panels.map(z => `${f(z.length)} × ${f(z.height)}`).join(', ')}</div>}
+            {panels.length > 0 && <div className={CARD_T}>Na zidu: {panels.length} kom zidne obloge {panels[0].thickness} mm · {panels.map(z => `${f(z.length)} × ${f(z.height)}`).join(', ')}</div>}
           </div>
           {plinth.length > 0 && <div className={CARD}>
             <div className={CARD_T}>Sokla {f(plinth[0].width)} · iz ploče, u krojnoj listi</div>

@@ -3,7 +3,7 @@
 // match is returned in `unknown` for the user to see. Pure: rows in, prices out.
 import type { Material } from './types';
 
-export type PriceKey = 'worktopPiece' | 'cuttingPerM' | 'delivery' | 'hingeSet' | 'drawerKit' | 'leg' | 'plinthClip' | 'handle'
+export type PriceKey = 'worktopPiece' | 'wallPanelPiece' | 'cuttingPerM' | 'delivery' | 'hingeSet' | 'drawerKit' | 'leg' | 'plinthClip' | 'handle'
   | 'hanger' | 'shelfPin' | 'plinthPerM' | 'wallStripPerM' | 'sinkPad'
   | 'profilePerM' | 'pusher' | 'liftKit' | 'glassFrame';
 export interface ImportedPrices {
@@ -30,7 +30,7 @@ export function parseMoney(v: string | number): number | null {
 
 // Item words (lower case, no diacritics). Order matters: the first match wins.
 const ITEMS: [PriceKey, RegExp][] = [
-  ['worktopPiece', /radna ploca|radne ploce/], ['cuttingPerM', /secenje|krojenje|\brez\b/], ['delivery', /dostava|prevoz|isporuka/],
+  ['wallPanelPiece', /zidna obloga|zidne obloge/], ['worktopPiece', /radna ploca|radne ploce/], ['cuttingPerM', /secenje|krojenje|\brez\b/], ['delivery', /dostava|prevoz|isporuka/],
   ['pusher', /potiskivac/], ['liftKit', /\bkip|lift|podizn/], ['glassFrame', /ram .*stakl|alu ram/], ['profilePerM', /profil(?!.*sokl)/],
   ['hingeSet', /sark/], ['drawerKit', /fiok|vodilic/], ['plinthClip', /klips/], ['leg', /nogic/], ['handle', /ruck/],
   ['hanger', /vesaljk/], ['shelfPin', /nosac (faha|police)|nosaci (faha|polica)/], ['plinthPerM', /sokl/], ['wallStripPerM', /lajsn/], ['sinkPad', /podlog/],

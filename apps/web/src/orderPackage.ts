@@ -17,7 +17,7 @@ export async function orderFiles(project: Project, what: PackageParts, base = `k
   if (what.parts) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Krojna lista');
   if (what.tops && tops.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Ploča', 'Zid', 'Dužina', 'Dubina', 'Debljina', 'Napomena'],
     ...tops.map(t => [t.id, t.wallId, t.length, t.depth, t.thickness, t.note ?? '']),
-    ...wallPanels(project, dims.worktopThickness, dims.worktopDepth).map(z => [z.id, z.wallId, z.length, z.height, z.thickness, `na zidu, do ${z.z1} od poda`])]), 'Radne ploče');
+    ...wallPanels(project, dims.worktopThickness, dims.worktopDepth).map(z => [z.id, z.wallId, z.length, z.height, z.thickness, `zidna obloga, do ${z.z1} od poda`])]), 'Radne ploče');
   if (what.hw) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Šifra', 'Naziv', 'Količina', 'Jedinica', 'Elementi'],
     ...hw.map(h => [h.sku, h.name, h.qty, h.unit, h.elementIds.join(', ')])]), 'Okov');
   if (wb.SheetNames.length) files.push(new File([XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer], `${base}.xlsx`,

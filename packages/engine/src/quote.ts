@@ -2,13 +2,14 @@
 // Money is integer para (1 RSD = 100 para); the UI shows whole dinars.
 import { generateParts } from './parts';
 import { hardware } from './hardware';
-import { accessories, edgeTotals, panelBoards, sheetEstimate, wallPanels, worktops } from './totals';
+import { accessories, edgeTotals, panelBoards, sheetEstimate, WALL_BOARD, wallPanels, worktops } from './totals';
 import type { Project } from './types';
 
 export interface PriceList {
   currency: string;
   sheets: Record<string, number>;          // per sheet, by material id
   worktopPiece: number;                    // per worktop piece
+  wallPanelPiece: number;                  // per wall board in the worktop decor (totals WALL_BOARD)
   cuttingPerM: number;
   edgingPerM: Record<string, number>;      // by edge thickness ("0.8", "2")
   hingeSet: number; drawerKit: number; leg: number; plinthClip: number; handle: number; hanger: number; shelfPin: number;
@@ -31,7 +32,7 @@ const RSD = 100;
 export const EXAMPLE_PRICES: PriceList = {
   currency: 'RSD',
   sheets: { 'iv18-w980': 6500 * RSD, 'iv18-u708': 8900 * RSD, hdf3: 2400 * RSD, 'iv16-w980': 5900 * RSD },
-  worktopPiece: 14500 * RSD, cuttingPerM: 90 * RSD, edgingPerM: { '0.8': 110 * RSD, '2': 190 * RSD },
+  worktopPiece: 14500 * RSD, wallPanelPiece: 9500 * RSD, cuttingPerM: 90 * RSD, edgingPerM: { '0.8': 110 * RSD, '2': 190 * RSD },
   hingeSet: 420 * RSD, drawerKit: 3900 * RSD, leg: 60 * RSD, plinthClip: 25 * RSD, handle: 350 * RSD, hanger: 450 * RSD, shelfPin: 10 * RSD,
   plinthPerM: 900 * RSD, wallStripPerM: 700 * RSD, fastenersLump: 1900 * RSD, worktopFittingsLump: 1500 * RSD, sinkPad: 450 * RSD,
   // shortcut: example prices of our own (the design has none for these); the workshop sets real ones in Cenovnik.
@@ -68,7 +69,7 @@ export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt:
       return line(`${m?.name ?? s.materialId}${s.materialId === front ? ' — fronte' : ''} (ploča)`, s.sheets.toLocaleString('sr-Latn'), money(p), s.sheets * p);
     }),
     ...(tops.length ? [line(`Radna ploča ${tops[0].thickness} · ${tops.reduce((s, t) => s + t.length, 0)} × ${worktopDepth}`, String(tops.length), money(prices.worktopPiece), tops.length * prices.worktopPiece)] : []),
-    ...(boards ? [line(`Radna ploča na zidu · ${panels.reduce((s, z) => s + z.length, 0)} × ${Math.max(...panels.map(z => z.height))}`, String(boards), money(prices.worktopPiece), boards * prices.worktopPiece)] : []),
+    ...(boards ? [line(`Zidna obloga ${WALL_BOARD.thickness} (dekor radne ploče) · ${panels.reduce((s, z) => s + z.length, 0)} × ${Math.max(...panels.map(z => z.height))}`, String(boards), money(prices.wallPanelPiece ?? 0), boards * (prices.wallPanelPiece ?? 0))] : []),
     line('Sečenje (dužina reza)', `${cut} m`, money(prices.cuttingPerM), cut * prices.cuttingPerM),
     ...edges.map(e => {
       const p = prices.edgingPerM[String(e.edge.thickness)] ?? 0;

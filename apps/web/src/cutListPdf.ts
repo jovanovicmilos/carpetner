@@ -78,7 +78,7 @@ export async function cutListPdf(project: Project, o: CutListPdfOptions): Promis
         room(14);
         text(z.id, M, 10, bold); text(`zid ${z.wallId}`, M + 60, 10, reg, MUTED);
         text(`${f(z.length)} × ${f(z.height)} × ${f(z.thickness)} ${u}`, M + 120);
-        text(`na zidu, od radne ploče do ${f(z.z1)} od poda`, M + 320, 9);
+        text(`zidna obloga, od radne ploče do ${f(z.z1)} od poda`, M + 320, 9);
         pdf.y -= 14;
       }
       pdf.y -= 12;

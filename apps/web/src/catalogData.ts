@@ -67,7 +67,7 @@ const ROLE_T: Record<string, string> = {
   hingeSet: 'Šarka (komplet)', drawerKit: 'Klizači za fioku', leg: 'Nogica', handle: 'Ručka', liftKit: 'Mehanizam kip krila', pusher: 'Potiskivač',
   hanger: 'Vešaljka za gornji', shelfPin: 'Nosač police', plinthClip: 'Klipsa za soklu', fastenersLump: 'Spojni materijal (paušal)', wallStripPerM: 'Zidna lajsna',
   worktopFittingsLump: 'Spojnice radne ploče, silikon', sinkPad: 'Podloga za sudoperu', cuttingPerM: 'Sečenje', perElement: 'Izrada po elementu',
-  installDay: 'Montaža (dan)', worktopPiece: 'Radna ploča (komad)',
+  installDay: 'Montaža (dan)', worktopPiece: 'Radna ploča (komad)', wallPanelPiece: 'Zidna obloga (komad)',
 };
 export function roleT(role: string) {
   const m = /^(sheets|edgingPerM)\[(.+)\]$/.exec(role);
@@ -246,13 +246,13 @@ export function compareSuppliers(items: CatalogItem[], suppliers: Supplier[]): C
       const m = /^(sheets|edgingPerM)\[(.+)\]$/.exec(i.role ?? '');
       if (m?.[1] === 'sheets') sheets[m[2]] = p.price;
       else if (m?.[1] === 'edgingPerM') edgingPerM[m[2]] = p.price;
-      else if (i.category === 'board' && i.code && i.role !== 'worktopPiece') sheets[i.code.toLowerCase()] ??= p.price;
+      else if (i.category === 'board' && i.code && i.role !== 'worktopPiece' && i.role !== 'wallPanelPiece') sheets[i.code.toLowerCase()] ??= p.price;
     }
-    const worktop = byRole('worktopPiece'), cutting = byRole('cuttingPerM'), dates = mine.map(x => x.p.validFrom ?? '').filter(Boolean).sort();
+    const worktop = byRole('worktopPiece'), wallPanel = byRole('wallPanelPiece'), cutting = byRole('cuttingPerM'), dates = mine.map(x => x.p.validFrom ?? '').filter(Boolean).sort();
     return {
       id: s.id, name: s.name, leadDays: s.leadDays ?? null, ...(s.email && { email: s.email }),
       updated: dates.length ? dates[dates.length - 1].split('-').reverse().join('. ') : '—',
-      prices: mine.length ? { sheets, edgingPerM, ...(worktop !== undefined && { worktopPiece: worktop }), ...(cutting !== undefined && { cuttingPerM: cutting }), ...(s.delivery !== undefined && { delivery: s.delivery }) } : null,
+      prices: mine.length ? { sheets, edgingPerM, ...(worktop !== undefined && { worktopPiece: worktop }), ...(wallPanel !== undefined && { wallPanelPiece: wallPanel }), ...(cutting !== undefined && { cuttingPerM: cutting }), ...(s.delivery !== undefined && { delivery: s.delivery }) } : null,
     };
   });
 }
