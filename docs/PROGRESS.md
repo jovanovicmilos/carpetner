@@ -12,6 +12,7 @@ To resume: `git pull`, then tell Claude "nastavi gde smo stali".
 ## Current state
 
 ### NEXT STEP — start here
+- **REQUEST 2026-12-02 (user: "fronte mogu da imaju drugačiji dezen, može biti više kombinacija, tipa 2 kombinacije") — documented, not built.** Spec: docs/3D.md „Fronte u više dekora“ (per group / per element front decor; each decor reaches cut list, edge, price, Poređenje pilana, order, server). Model already has `Element.materials.front` per unit. UI prompt in docs/CLAUDE_DESIGN_REQUESTS.md — code waits for Claude Design + the user's start.
 - **STOP 2026-12-01 evening (user: "samo dokumentuj kad to završiš, i to je to za sada") — read this first.** Everything below is committed and pushed; tests green (engine 182 · api 25 · e2e 52 · visual 11 + AppShell / AIPredlog skipped). Done this afternoon (each has its DONE / FIXED line below):
   - Removed „Visoko“ (path-traced Slika za ponudu, `three-gpu-pathtracer`); dialog text „Snimak u realnom prikazu…“.
   - Local setup: `pnpm dev`, `pnpm seed` (wipes the local DB; stolar@kroj.test / kupac@kroj.test, lozinka123), docs/LOCAL_SETUP.md. The user's `kroj` DB was **not** wiped yet.

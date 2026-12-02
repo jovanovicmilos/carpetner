@@ -118,3 +118,18 @@ construction confirmed, dark = open), then „Otvori u konfiguratoru“ and „S
 >   (Još) koje otvara meni sa ostalim elementima / akcijama. Predloži šta je bolje i nacrtaj oba stanja (malo i mnogo
 >   elemenata, npr. 6 i 25).
 > - Desno ostaje kao sada: crtež / 3D i podešavanja elementa.
+
+## 2026-12-02 · Fronts in two (or more) decors — WAITING (spec: docs/3D.md „Fronte u više dekora“)
+
+Today „Izgled za kupca“ → Fronte has one row of swatches and changes every front at once.
+
+### Prompt (paste into Claude Design)
+
+> **Fronte u više dekora.** Kuhinja može imati fronte u 2 (ili više) dekora — najčešće donji + visoki u jednom, gornji u
+> drugom. Nacrtaj:
+> - U „Izgled za kupca“ (3D) → Fronte: izbor **Jedan dekor / Kombinacija**; kod kombinacije po red kvadratića za svaku
+>   grupu (Donji · Gornji · Visoki), sa „+“ kao danas, i gotove kombinacije kao jedan klik.
+> - Na izabranom elementu (Prostor, Izabrano / Konfigurator): „Dekor fronte“ sa opcijom „Kao grupa“ ili sopstveni dekor.
+> - Krojna lista i ponuda: fronte grupisane po dekoru (dva reda „Fronte — W980“, „Fronte — H1145“), svaka sa svojim m² i cenom.
+> - Stanja: jedan dekor (kao danas), dva dekora, tri dekora.
+
