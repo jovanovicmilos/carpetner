@@ -36,6 +36,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/h
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { realPalette } from './look';
 import { setPref, usePref } from './prefs';
+import { Splitter, useStoredSize } from './Splitter';
 import { REAL_LEGEND } from './PlanArt';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -165,6 +166,8 @@ function EditorScreen() {
   // Floating UI (docs/EDITOR_2D.md): library shown, measurements panel open, right-click menu, popover (legend / project / checks).
   // Biblioteka on the right (design/EDITOR_LAYOUT.md): full, or narrow with one unit a row — never gone (user 2026-12-02); per project
   const [libOpen, setLibOpen] = useResumed('editor.lib', true);
+  // open width: drag the left edge, up to half the screen (user 2026-12-02); the selection panel takes the same width
+  const [libW, setLibW, libRange] = useStoredSize('kroj.editorLibW', 240, 200, Math.max(240, Math.round(window.innerWidth / 2)));
   const [libTab, setLibTab] = useState<'el' | 'obs'>('el');
   const [libQ, setLibQ] = useState('');
   const [armMsg, setArmMsg] = useState('');
@@ -205,7 +208,7 @@ function EditorScreen() {
   // the left (56 px), the X/Y line on top and the legend / zoom / Provera row at the bottom, plus a little air.
   const inFree = (v: ViewBox): ViewBox => {
     if (!planW || !planH) return v;
-    const L = 56 + 24, R = 24, T = 48, B = 84, k = Math.max(planW / Math.max(1, planW - L - R), planH / Math.max(1, planH - T - B));
+    const L = 56 + 24, R = 24, T = 48, B = 56, k = Math.max(planW / Math.max(1, planW - L - R), planH / Math.max(1, planH - T - B));
     const w = v.w * k, h = w * asp, cx = v.x + v.w / 2, cy = v.y + v.h / 2;
     return { x: cx - w / 2 - ((L - R) / 2 / planW) * w, y: cy - h / 2 - ((T - B) / 2 / planH) * h, w, h };
   };
@@ -821,9 +824,11 @@ function EditorScreen() {
         <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2l7.5 13h-15z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><path d="M9 7v4M9 13v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         <strong>Veza je prekinuta.</strong> Ponovo se povezujem… Tvoje izmene se čuvaju i šalju čim se veza vrati.</div>}
       <div className="flex min-h-0 flex-1 max-[900px]:flex-col">
+        {libOpen && <Splitter className="order-3" label="Širina biblioteke" size={libW} set={setLibW} range={libRange} step={-20}
+          toSize={x => document.documentElement.clientWidth - x} />}
         {(
-          <aside className={cn('order-3 box-border flex min-h-0 flex-col overflow-y-auto border-0 border-l border-solid border-border bg-white py-3.5 max-[900px]:max-h-[150px] max-[900px]:flex-[0_0_auto] max-[900px]:border-l-0 max-[900px]:border-t',
-            libOpen ? 'flex-[0_0_240px] gap-3.5 px-3' : 'flex-[0_0_112px] gap-2.5 px-2')} aria-label="Biblioteka">
+          <aside style={{ '--lw': `${libW}px` } as React.CSSProperties} className={cn('order-3 box-border flex min-h-0 flex-col overflow-y-auto border-0 border-l border-solid border-border bg-white py-3.5 max-[900px]:max-h-[150px] max-[900px]:flex-[0_0_auto] max-[900px]:border-l-0 max-[900px]:border-t',
+            libOpen ? 'flex-[0_0_var(--lw)] gap-3.5 px-3' : 'flex-[0_0_112px] gap-2.5 px-2')} aria-label="Biblioteka">
             {libOpen
               ? <div className="flex items-center justify-between gap-2"><h2 className="m-0 flex items-center text-[16px] font-semibold">Biblioteka<Tip k="editor.tools" align="left">{libTab === 'el'
                   ? (targetWall() ? `Klik dodaje element na Zid ${targetWall()} na prvo slobodno mesto. Prevuci za tačno mesto i stranu zida.` : 'Izaberi zid (klik na plan) pa klikni element — doda se na prvo slobodno mesto. Ili prevuci na zid.')
@@ -856,7 +861,7 @@ function EditorScreen() {
               return items.length ? (
                 <section key={group} className="flex flex-col gap-[6px]">
                   <h2 className="m-0 flex items-center text-[12px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">{group}<span className="ml-[6px] font-medium text-[11px] leading-[normal] font-mono tracking-[0] text-[#8A8378]">{items.length}</span><Tip k={`editor.group.${group}` as HelpKey} align="right" /></h2>
-                  <div className={cn('grid gap-1.5 max-[900px]:w-full max-[900px]:grid-cols-[repeat(auto-fill,minmax(90px,1fr))]', libOpen ? 'grid-cols-2' : 'grid-cols-1')}>
+                  <div className={cn('grid gap-1.5 max-[900px]:w-full max-[900px]:grid-cols-[repeat(auto-fill,minmax(90px,1fr))]', libOpen ? 'grid-cols-[repeat(auto-fill,minmax(100px,1fr))]' : 'grid-cols-1')}>
                     {items.map(l => {
                       const card = (
                         <Button variant={null} size="none" draggable aria-pressed={armed?.key === l.key}
@@ -1063,8 +1068,8 @@ function EditorScreen() {
               </div>
               {pop === 'leg' && <Legend real={real} onClose={() => setPop(null)} />}
               {real && (
-                <div aria-label="Legenda plana" className="pointer-events-none absolute bottom-2 left-1/2 z-20 box-border flex h-[46px] -translate-x-1/2 items-center gap-3 rounded-lg border bg-white/95 px-3.5 shadow-md text-[11.5px] font-medium tracking-[0.04em] whitespace-nowrap text-[#3D3A35]">
-                  {REAL_STRIP.map(([st, t]) => <span key={t} className="inline-flex items-center gap-1.5">{st ? <span style={st} /> : <b>←→</b>}{t}</span>)}
+                <div aria-label="Legenda plana" className="pointer-events-none absolute bottom-2 left-1/2 z-20 box-border flex h-[26px] -translate-x-1/2 items-center gap-2.5 rounded-md border bg-white/95 px-2.5 shadow-sm text-[10px] font-medium tracking-[0.04em] whitespace-nowrap text-[#3D3A35]">
+                  {REAL_STRIP.map(([st, t]) => <span key={t} className="inline-flex items-center gap-1">{st ? <span style={{ ...st, ...SW_SM }} /> : <b>←→</b>}{t}</span>)}
                 </div>
               )}
               {hint && (
@@ -1135,7 +1140,7 @@ function EditorScreen() {
                 </AlertDialog>
               </div>
               {replaced && (
-                <div role="status" className="absolute bottom-[68px] left-1/2 z-[30] flex -translate-x-1/2 items-center gap-3 rounded-lg border bg-card px-4 py-2 text-sm shadow-md">
+                <div role="status" className="absolute bottom-[44px] left-1/2 z-[30] flex -translate-x-1/2 items-center gap-3 rounded-lg border bg-card px-4 py-2 text-sm shadow-md">
                   <span>{replaced === 'example' ? 'Učitan je primer.' : replaced === 'import' ? 'Prostor je uvezen iz crteža.' : 'Prostor je ispražnjen.'}</span>
                   <Button size="sm" variant="outline" onClick={() => { undo(); setReplaced(null); }}><Ico d={I.undo} />Poništi</Button>
                   <Button size="icon-xs" variant="ghost" aria-label="Zatvori" className="text-muted-foreground" onClick={() => setReplaced(null)}>×</Button>
@@ -1144,8 +1149,8 @@ function EditorScreen() {
               {fitPlace && fit && <FitPanel project={project} fit={fit} pl={fitPlace} onClose={() => setFitPick(null)}
                 onChoose={(key, s) => change(p => ({ ...p, fit: { ...p.fit, [key]: s } }))} />}
               {sel && inspOpen && mode === 'select' && !partner && (
-                <aside aria-label="Svojstva izabranog" data-pop="insp"
-                  className="absolute top-[56px] right-2 z-[28] flex max-h-[calc(100%-124px)] w-[300px] flex-col gap-3 overflow-y-auto rounded-xl border bg-card p-4 text-card-foreground shadow-md max-[900px]:top-auto max-[900px]:bottom-[60px] max-[900px]:left-2 max-[900px]:max-h-[48%] max-[900px]:w-auto">
+                <aside aria-label="Svojstva izabranog" data-pop="insp" style={{ '--iw': `${Math.max(300, libW)}px` } as React.CSSProperties}
+                  className="absolute inset-y-0 right-0 z-[40] flex w-[var(--iw)] flex-col gap-3 overflow-y-auto border-0 border-l border-solid border-border bg-card p-4 shadow-[-6px_0_18px_rgba(28,27,25,0.08)] text-card-foreground max-[900px]:top-auto max-[900px]:bottom-[60px] max-[900px]:left-2 max-[900px]:max-h-[48%] max-[900px]:w-auto">
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1"><div className="text-[12px] font-semibold tracking-[0.06em] text-primary uppercase">{inspKind(project, sel)}</div><h2 className="mt-0.5 mb-0 text-[18px]">{inspTitle(project, sel)}</h2></div>
                     <IconBtn tip="Sakrij panel (Enter ga vraća)" aria-label="Sakrij panel sa merama" className="size-8" onClick={() => setInspOpen(false)}><Ico d="M4 4l8 8M12 4l-8 8" /></IconBtn>
@@ -1156,8 +1161,8 @@ function EditorScreen() {
               <div className="absolute bottom-2 left-16 z-30">
                 <Popover open={pop === 'chk'} onOpenChange={o => { setPop(o ? 'chk' : null); if (o) setMenu(null); }}>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className={cn('shadow-md', nW ? 'border-warn-line bg-warn-soft text-warn-ink hover:bg-warn-soft hover:text-warn-ink' : 'border-[#B9D8BF] bg-white text-ok hover:text-ok')}>
-                      <span className={cn('inline-flex size-5 items-center justify-center rounded-full text-[12px] font-bold text-white', nW ? 'bg-warn' : 'bg-[#2F7A3E]')}>{nW ? '!' : '✓'}</span><span>{nW ? `${nW} ${nW === 1 ? 'upozorenje' : 'upozorenja'}` : 'Sve je u redu'}</span>
+                    <Button variant="outline" size="xs" className={cn('h-[26px] text-[12px] shadow-sm', nW ? 'border-warn-line bg-warn-soft text-warn-ink hover:bg-warn-soft hover:text-warn-ink' : 'border-[#B9D8BF] bg-white text-ok hover:text-ok')}>
+                      <span className={cn('inline-flex size-4 items-center justify-center rounded-full text-[10px] font-bold text-white', nW ? 'bg-warn' : 'bg-[#2F7A3E]')}>{nW ? '!' : '✓'}</span><span>{nW ? `${nW} ${nW === 1 ? 'upozorenje' : 'upozorenja'}` : 'Sve je u redu'}</span>
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent side="top" align="start" sideOffset={6} className="flex max-h-[420px] w-80 flex-col gap-2.5 overflow-y-auto" onOpenAutoFocus={ev => ev.preventDefault()}>
@@ -1189,15 +1194,15 @@ function EditorScreen() {
                   {help && mode === 'select' && !armed && <span className="rounded-md bg-[rgba(250,248,244,0.92)] px-2.5 py-1">Desni klik: opcije · Del: obriši · Ctrl+Z: poništi · Esc: otkaži</span>}
                 </div>
               )}
-              <div className="absolute right-2 bottom-2 z-30 flex items-center gap-1 rounded-lg border bg-white p-1 shadow-md" role="group" aria-label="Zum">
-                <Button variant="ghost" size="icon" aria-label="Umanji" onClick={() => zoomAt(viewCenter(currentView), 1.25)}><Minus /></Button>
-                <span className="min-w-11 text-center font-mono text-xs text-foreground" aria-live="polite">{Math.round((DEFAULT_VIEW.w / currentView.w) * 100)}%</span>
-                <Button variant="ghost" size="icon" aria-label="Uvećaj" onClick={() => zoomAt(viewCenter(currentView), 1 / 1.25)}><Plus /></Button>
-                <Button variant="secondary" className="bg-muted hover:bg-muted/80" onClick={() => setView(fitted)}>Uklopi</Button>
+              <div className="absolute right-2 bottom-2 z-30 flex h-[26px] items-center gap-0.5 rounded-md border bg-white px-0.5 shadow-sm" role="group" aria-label="Zum">
+                <Button variant="ghost" size="icon-xs" aria-label="Umanji" onClick={() => zoomAt(viewCenter(currentView), 1.25)}><Minus /></Button>
+                <span className="min-w-9 text-center font-mono text-[11px] text-foreground" aria-live="polite">{Math.round((DEFAULT_VIEW.w / currentView.w) * 100)}%</span>
+                <Button variant="ghost" size="icon-xs" aria-label="Uvećaj" onClick={() => zoomAt(viewCenter(currentView), 1 / 1.25)}><Plus /></Button>
+                <Button variant="secondary" size="xs" className="h-5 bg-muted text-[11px] hover:bg-muted/80" onClick={() => setView(fitted)}>Uklopi</Button>
                 <Tip k="editor.zoom" align="up" />
               </div>
               {toast && (
-                <div role="status" className="absolute bottom-[60px] left-1/2 z-[31] box-border flex w-max max-w-[min(460px,calc(100%-24px))] -translate-x-1/2 items-center gap-2.5 rounded-[10px] bg-dark py-[9px] pr-1.5 pl-3 text-[13.5px] text-background shadow-[0_8px_22px_rgba(28,27,25,0.25)]">
+                <div role="status" className="absolute bottom-[42px] left-1/2 z-[31] box-border flex w-max max-w-[min(460px,calc(100%-24px))] -translate-x-1/2 items-center gap-2.5 rounded-[10px] bg-dark py-[9px] pr-1.5 pl-3 text-[13.5px] text-background shadow-[0_8px_22px_rgba(28,27,25,0.25)]">
                   <Avatar name={toast.who} side={toast.side} />
                   <span className="min-w-0 flex-1 truncate">{toast.text}</span>
                   {toast.show && <Button variant={null} size="none" className="min-h-[30px] px-1.5 text-[13px] font-semibold text-accent-on-dark"
@@ -1392,6 +1397,7 @@ const LEGEND: [React.CSSProperties, string, string?][] = [
 
 // Realni plan (design Main "realLegend"): legend card entries and the strip at the bottom of the plan.
 const SW = { width: 18, height: 12, borderRadius: 2 };
+const SW_SM = { transform: 'scale(0.75)', transformOrigin: 'center' }; // the bottom strip's swatches, smaller (user 2026-12-02)
 const REAL_STRIP: [React.CSSProperties | null, string][] = [
   [{ ...SW, background: '#B8874F', border: '1px solid #8A6034' }, 'VISOKI'], [{ ...SW, background: '#F5F1EA', border: '1px solid #D8CFC0' }, 'RADNA PLOČA'],
   [{ ...SW, background: '#9DA3A8', border: '1px solid #6F757A' }, 'SUDOPERA'], [{ ...SW, background: '#1C1D1F' }, 'PLOČA'],

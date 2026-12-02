@@ -54,18 +54,18 @@ the vertical drawing tool bar on the left of the plan, X/Y at the very top right
 > Projekti (Kartice i Tabela) su napravljeni po tvom dizajnu. Jedno dodato: **brisanje projekta** (korpa u dnu kartice i u
 > redu tabele, otvara dijalog sa lozinkom) — u dizajnu ga nema, a funkcija postoji. Predloži gde i kako da stoji.
 
-## 2026-12-02 · Sidebar resize — WAITING
+## 2026-12-02 · Sidebar resize — DONE in code at the user's request (Splitter on the left edge, 200 px … 50 % of the screen, pref `kroj.editorLibW`); Claude Design may refine
 
 > Desni sidebar u editorima (Biblioteka, Izvoz, Izgled za kupca…) treba da može da se **razvuče mišem** (ručica na levoj
 > ivici, kao „Širina podešavanja“ u Konfiguratoru), **najviše do 50 % širine ekrana**; širina se pamti. Nacrtaj ručicu i
 > kako izgleda biblioteka kad je široka (više elemenata u redu).
 
-## 2026-12-02 · Prostor — bottom of the plan smaller — WAITING
+## 2026-12-02 · Prostor — bottom of the plan smaller — DONE in code at the user's request (legend strip, Provera, zoom: 26 px high)
 
 > Na 2D planu (Prostor) dole: zum (− 72 % + Uklopi), traka legende (Visoki · Radna ploča · …) i dugme „Sve je u redu“ /
 > „N upozorenja“ su **preveliki** — smanji ih (niže, sitniji tekst i ikonice), da manje zauzimaju crtež.
 
-## 2026-12-02 · Prostor — selected-element panel and the name „Elementi“ — WAITING
+## 2026-12-02 · Prostor — selected-element panel (DONE in code: full plan height, sidebar width, over X/Y and zoom) and the name „Elementi“ (WAITING)
 
 > 1. Kad se na 2D planu izabere element, panel sa njegovim merama (sada plutajuća kartica desno na crtežu) neka bude **preko
 >    cele visine prikaza, širok kao desni sidebar**, i neka prelazi i preko menija za zum (dole desno).

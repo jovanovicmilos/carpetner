@@ -13,13 +13,13 @@ export function useStoredSize(key: string, def: number, min: number, max: number
 /**
  * `toSize(clientX)` turns the pointer position into the new size; `step` is what one arrow key press adds (→ positive).
  */
-export function Splitter({ label, size, set, range, toSize, step }: {
+export function Splitter({ label, size, set, range, toSize, step, className }: {
   label: string; size: number; set: (v: number) => void; range: { min: number; max: number; def: number };
-  toSize: (clientX: number) => number; step: number;
+  toSize: (clientX: number) => number; step: number; className?: string;
 }) {
   return (
     <div role="separator" aria-orientation="vertical" aria-label={label} aria-valuemin={range.min} aria-valuemax={range.max} aria-valuenow={Math.round(size)} tabIndex={0}
-      className="group relative z-10 -mx-1.5 w-3 flex-none cursor-col-resize touch-none outline-none max-[900px]:hidden print:hidden"
+      className={`group relative z-10 -mx-1.5 w-3 flex-none cursor-col-resize touch-none outline-none max-[900px]:hidden print:hidden ${className ?? ''}`}
       onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)}
       onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) set(toSize(e.clientX)); }}
       onDoubleClick={() => set(range.def)}

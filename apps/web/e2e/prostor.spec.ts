@@ -139,3 +139,27 @@ test('Novi projekat → Prazan plan opens an empty room ready to draw walls (it 
   await expect(page.getByText('Novi prostor').first()).toBeVisible();
   await expect(page.getByText(/prvi ugao prostorije/)).toBeVisible(); // wall drawing is on
 });
+
+test('right sidebar resizes up to half the screen; the selection panel covers the plan height at the sidebar width', async ({ page }) => {
+  await open(page, '/projekat');
+  const lib = page.locator('aside[aria-label="Biblioteka"]'), handle = page.getByRole('separator', { name: 'Širina biblioteke' });
+  const w0 = (await lib.boundingBox())!.width;
+  const h = (await handle.boundingBox())!;
+  await page.mouse.move(h.x + h.width / 2, h.y + 200); await page.mouse.down();
+  await page.mouse.move(h.x - 2000, h.y + 200, { steps: 4 }); await page.mouse.up();
+  const vw = page.viewportSize()!.width, w1 = (await lib.boundingBox())!.width;
+  expect(w1).toBeGreaterThan(w0 + 100);
+  expect(w1).toBeLessThanOrEqual(Math.round(vw / 2) + 1);
+  await go(page, '/3d'); await go(page, '/projekat'); // a preference (on the server when signed in, the tab when not)
+  await expect.poll(async () => Math.round((await lib.boundingBox())!.width)).toBe(Math.round(w1)); // remembered
+  await page.getByRole('radio', { name: 'Tehnički prikaz' }).click();
+  await page.waitForTimeout(500);
+  const b = (await page.locator('svg text', { hasText: /^G1/ }).first().boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height + 8);
+  const insp = page.getByRole('complementary', { name: 'Svojstva izabranog' }), plan = (await page.locator('[data-plan="1"]').boundingBox())!;
+  const ib = (await insp.boundingBox())!;
+  expect(Math.round(ib.width)).toBe(Math.round(w1));
+  expect(Math.abs(ib.y - plan.y)).toBeLessThan(2);
+  expect(Math.abs(ib.y + ib.height - (plan.y + plan.height))).toBeLessThan(2);
+  await page.screenshot({ path: 'test-results/insp-full.png' });
+});
