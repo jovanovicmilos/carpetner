@@ -45,13 +45,15 @@ const r50 = (v: number) => Math.round(v / 50) * 50;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const FILL_WIDTHS = [600, 500, 400, 300];
 
+/** Shortest wall A a shape fits on: corner units 1100 + sink 800 + dishwasher (docs/BRZI_START.md): L ≥ 2500, U ≥ 3600; I keeps 2400. */
+export const minWallA = (shape: QuickStartInput['shape']) => (shape === 'U' ? 2 * 1100 + 800 + 600 : shape === 'L' ? 1100 + 800 + 600 : 2400);
+
 export function autoLayout(input: QuickStartInput, dims: Dimensions, materials: Element['materials']): LayoutResult {
   const { shape, a, b = 0, c = 0, water = 0, power400 = 0 } = input;
   const slots: Slot[] = [];
   const warnings: string[] = [];
 
-  // Corner units 1100 + sink 800 + dishwasher (docs/BRZI_START.md): L ≥ 2500, U ≥ 3600; I keeps 2400.
-  const minA = shape === 'U' ? 2 * 1100 + 800 + 600 : shape === 'L' ? 1100 + 800 + 600 : 2400;
+  const minA = minWallA(shape);
   const error = a < minA ? `Zid A je prekratak za ovaj oblik (najmanje ${minA} mm).`
     : shape !== 'I' && b < 1200 ? 'Zid B je prekratak (najmanje 1200 mm).'
     : shape === 'U' && c < 1200 ? 'Zid C je prekratak (najmanje 1200 mm).'

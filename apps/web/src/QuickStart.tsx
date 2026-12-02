@@ -1,7 +1,7 @@
 // Quick start screen (design/screens/BrziStart.html, redesign 2026-11-22): accordion of inputs → autoLayout (docs/BRZI_START.md),
 // live plan with draggable installation markers, result with the estimate from the workshop's price list and one-click fixes.
 import {
-  autoLayout, DEFAULT_ELEMENT_MATERIALS, DEFAULT_MATERIALS, DEFAULT_QUOTE, DEFAULT_RULES, heightToCeiling, islandOf, PRESETS,
+  autoLayout, DEFAULT_ELEMENT_MATERIALS, DEFAULT_MATERIALS, DEFAULT_QUOTE, DEFAULT_RULES, heightToCeiling, islandOf, minWallA, PRESETS,
   quickStartRoom, quote, type Element, type Project, type QuickStartInput, type Shape, type Unit,
   customerKindOf,
 } from 'engine';
@@ -168,7 +168,7 @@ export function QuickStart() {
           const on = id === 'O' ? want.isl : shape === id && !(id === 'L' && want.isl);
           return (
             <Toggle key={id} variant="outline" pressed={on} className={cn(TILE, 'flex-col gap-1 px-1 py-2')}
-              onPressedChange={() => { if (id === 'O') { setWant({ ...want, isl: !want.isl }); if (shape === 'I') setShape('L'); } else setShape(id); }}>
+              onPressedChange={() => { if (id === 'O') { setWant({ ...want, isl: !want.isl }); if (shape === 'I') setShape('L'); } else { setShape(id); if (m.a < minWallA(id)) setM({ ...m, a: minWallA(id) }); } }}>
               <svg width="44" height="34" viewBox="0 0 44 34" aria-hidden="true" className="size-auto"><path d={d} fill="none" stroke="#1C1B19" strokeWidth="4" />{id === 'O' && <rect x="14" y="20" width="16" height="8" fill="#EADBC4" stroke="#1C1B19" strokeWidth="1.4" />}</svg>
               <span className="text-xs font-medium">{name}</span>
             </Toggle>

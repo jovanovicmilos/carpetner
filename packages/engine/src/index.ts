@@ -4,7 +4,7 @@ export { hardware } from './hardware';
 export { DEFAULT_SCREW, partHoles, screwCount, spread, type Hole } from './holes';
 export { boxHeight, DEFAULT_DRAWER_DEPTH_RESERVE, DEFAULT_SLIDE, drawerBox, SLIDES, slideLength, slideOf, type DrawerBox, type Slide } from './slides';
 export { accessories, edgeTotals, plinthParts, sheetEstimate, worktops, worktopSpans, wallPanels, panelBoards, WALL_BOARD, type WallPanel, type Worktop, type WorktopCutout } from './totals';
-export { autoLayout, islandOf, quickStartRoom, type QuickStartInput, type LayoutResult, type Shape } from './autoLayout';
+export { autoLayout, islandOf, minWallA, quickStartRoom, type QuickStartInput, type LayoutResult, type Shape } from './autoLayout';
 export { checkLimit, DEFAULT_ELEMENT_MATERIALS, DEFAULT_MATERIALS, DEFAULT_RULES, PRESETS, STANDARD_LIMITS, wallUnitElevation, type Dimensions } from './presets';
 export { labelPrefix, makeElement } from './autoLayout';
 export { ceilingOver, firstFreeOffset, fitUnderCeiling, heightToCeiling, installationHost, hasHood, HOOD_CLEARANCE, hoodFit, layoutIssues, layoutWarnings, outletIssues, nextId, stackAbove, stackOnto, stackTarget, followStacks, verticalRange, type LayoutIssue } from './edit';
