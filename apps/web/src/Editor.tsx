@@ -201,7 +201,15 @@ function EditorScreen() {
   const fitPlace = places.find(p => p.n === fitPick);
   useEffect(() => { if (sel) setFitPick(null); }, [sel]);
   const bad = useMemo(() => new Set(issues.flatMap(i => i.ids)), [issues]);
-  const fitted = project ? fitAsp(fitView(project, kote ? 950 : 700), asp) : DEFAULT_VIEW; // Kote: room for two dimension rows
+  // Fit into the free part of the plan (user 2026-12-02: "preveliki je zoom kad se otvori projekat"): clear of the tool rail on
+  // the left (56 px), the X/Y line on top and the legend / zoom / Provera row at the bottom, plus a little air.
+  const inFree = (v: ViewBox): ViewBox => {
+    if (!planW || !planH) return v;
+    const L = 56 + 24, R = 24, T = 48, B = 84, k = Math.max(planW / Math.max(1, planW - L - R), planH / Math.max(1, planH - T - B));
+    const w = v.w * k, h = w * asp, cx = v.x + v.w / 2, cy = v.y + v.h / 2;
+    return { x: cx - w / 2 - ((L - R) / 2 / planW) * w, y: cy - h / 2 - ((T - B) / 2 / planH) * h, w, h };
+  };
+  const fitted = project ? inFree(fitAsp(fitView(project, kote ? 950 : 700), asp)) : DEFAULT_VIEW; // Kote: room for two dimension rows
   // Opening a project always fits the room to the plan (user 2026-11-30: "prilikom učitavanja uvek uklopi"); empty = the default view.
   const startView = () => (project && roomWalls(project.room).length ? fitted : fitAsp(DEFAULT_VIEW, asp));
   // The view keeps x, y and width; its height always follows the plan box.
