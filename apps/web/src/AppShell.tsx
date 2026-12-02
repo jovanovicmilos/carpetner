@@ -154,7 +154,7 @@ export function ProjectBar({ step }: { step?: number }) {
   const partner = usePartner(project?.id); // shared session: the customer edits this kitchen too
   if (!project || !progress) return null;
   const firstEl = project.elements[0]?.id;
-  const steps: [string, string | null][] = [['Prostor', '/projekat'], ['Nacrti', '/nacrti'], ['3D', '/3d'], ['Elementi', firstEl ? `/element/${firstEl}` : null], ['Krojna lista', '/krojna-lista'], ['Ponuda', '/ponuda']];
+  const steps: [string, string | null][] = [['Prostor', '/projekat'], ['3D', '/3d'], ['Nacrti', '/nacrti'], ['Elementi', firstEl ? `/element/${firstEl}` : null], ['Krojna lista', '/krojna-lista'], ['Ponuda', '/ponuda']];
   const cur = step ?? steps.findIndex(([, to], i) => to === pathname || (i === 3 && !!onElement) || PARENT.some(([p, n]) => n === i && pathname.startsWith(p)));
   return (
     <div className="relative grid h-[50px] flex-none grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-0 border-b border-solid border-border bg-white px-4">
