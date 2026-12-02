@@ -70,3 +70,31 @@ the vertical drawing tool bar on the left of the plan, X/Y at the very top right
 > 1. Kad se na 2D planu izabere element, panel sa njegovim merama (sada plutajuća kartica desno na crtežu) neka bude **preko
 >    cele visine prikaza, širok kao desni sidebar**, i neka prelazi i preko menija za zum (dole desno).
 > 2. Desni sidebar „Biblioteka“ se zove **„Elementi“** (naslov, dugmad suzi / proširi, tooltipovi).
+
+## 2026-12-02 · Icons of the tool rails — WAITING FOR CLAUDE DESIGN
+
+Found in code (the rails were built from `design/EDITOR_LAYOUT.md` with our own placeholder icons): in the 3D rail five
+icons are nearly the same isometric cube — Tehnički, Realni (cube + one line), Puno, Providno (cube + one line) and
+Izometrija; Odozgo (3D) and Odozgo · otvaranje (Nacrti) are similar squares with a corner; Tehnički / Realni on the 2D
+plan differ from the 3D ones. Instalacije (3D) and Instalacije kroz korpus (Zid) share the plug icon (same meaning — fine).
+
+### Prompt (paste into Claude Design)
+
+> **Ikonice za trake alata** (Prostor, 3D, Nacrti, Pogled na zid — `design/EDITOR_LAYOUT.md`). Napravi jedan **set ikonica**
+> u Kroj stilu (24 × 24, linija 1,75–2 px, zaobljeni krajevi, kao lucide; jedna boja = `currentColor`, radi i na tamnom
+> aktivnom dugmetu), tako da se **svaka ikonica razlikuje na prvi pogled** — sad su u 3D traci Tehnički, Realni, Puno,
+> Providno i Izometrija skoro ista kocka.
+>
+> Potrebne ikonice (tooltip ostaje pun naziv):
+> - **Vrsta prikaza** (isti par u 2D i 3D): Tehnički (linije / kote) · Realni (materijal, senka).
+> - **3D način**: Puno · Providno · Instalacije · Dan · Veče.
+> - **3D kamera**: Pogled spreda · Odozgo · Izometrija — tri jasno različita ugla gledanja.
+> - **3D izvoz**: Snimak PNG · Slika za ponudu.
+> - **Nacrti**: Spreda (po zidu) · Odozgo · otvaranje · Radne ploče · Prezentacija · Kombinovano · Tehnički · Brojevi · Kote ·
+>   Smer otvaranja · Instalacije · Štampaj · PDF A3.
+> - **Prostor (2D)**: Izaberi · Crtaj zidove · Prilagođeni element · Poništi · Mreža 5 cm · Pravi uglovi · Gornji elementi ·
+>   Legenda · Kote i prolazi · Odstupanja ×20 · pomoć.
+> - **Zid**: Nazad na plan · Fronte · Instalacije kroz korpus · Dodaj vodu · Dodaj struju · Dodaj gas.
+>
+> Ista stvar = ista ikonica u svim ekranima (Tehnički / Realni, Instalacije, Odozgo). Daj ih kao SVG putanje (ili jedan
+> `icons` list u referenci) da se prenesu 1:1, i pokaži sve na jednoj tabli sa nazivima, u normalnom i aktivnom stanju.
