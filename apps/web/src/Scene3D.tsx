@@ -16,7 +16,7 @@ import { INSTALLATION_MARK, installationCard, LAYER_NAME, ownName } from './labe
 import { APPS, FLOORS, FRONT_COMBOS, FRONT_GROUPS, FRONTS, groupFront, HANDLE_COLORS, realPalette, TECH, WALLS, withFrontMaterial, WTOPS, type FrontGroup, type Palette } from './look';
 import { DECORS, decorMaterial, decorOf, MAKER_NOTE, WORKTOP_DECORS, worktopDecor, worktopKey, type Decor } from './decors';
 import { Input } from '@/components/ui/input';
-import { boardMaterial, catalogBoards, thumbUrl, useWorkshopCatalog, type CatalogBoard } from './catalogData';
+import { boardMaterial, catalogBoards, thumbUrl, useCatalog, useWorkshopCatalog, type CatalogBoard } from './catalogData';
 import { useSession } from './session';
 import { PlannerHeader } from './Planner';
 import { useOfferImage } from './offerImage';
@@ -98,7 +98,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   // A workshop tries on only the boards it added to Katalog i cene (user 2026-12-02: "doda te ploče i proba to na 3D");
   // the same board at more suppliers is one choice, the cheaper one is in Poređenje. Customers and demo keep the decor catalog.
   const realPal = useMemo(() => (project ? realPalette(project) : null), [project]);
-  const shopItems = useWorkshopCatalog(), fromCatalog = useSession(s => !!s.workshops[0]) && !customer;
+  const shopItems = useWorkshopCatalog(), shopSuppliers = useCatalog(s => s.suppliers), fromCatalog = useSession(s => !!s.workshops[0]) && !customer;
   const katBoards = useMemo(() => catalogBoards(shopItems), [shopItems]);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -109,11 +109,14 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const [katFronts, katTops] = useMemo(() => {
     const asDecor = (b: CatalogBoard): Decor => {
       const a = b.item.attrs, hex = typeof a.boja_hex === 'string' && /^#[0-9a-f]{6}$/i.test(a.boja_hex) ? a.boja_hex : '#E7E1D5';
-      return { maker: b.item.maker || 'Ostalo', code: String(a.dekor_sifra || b.item.code || ''), surface: `${a.debljina_mm ?? ''} mm`, name: b.item.name,
+      // who sells it: the chosen item's supplier first, then the others with the same decor (user 2026-12-02)
+      const firms = [...new Set([b.item, ...b.items].flatMap(i => [...i.supplierPrices].sort((x, y) => x.price - y.price)).map(p => shopSuppliers.find(f => f.id === p.supplierId)?.name).filter(Boolean))];
+      const tip = `${b.item.name}\n${firms.length ? `${firms.length > 1 ? 'Dobavljači' : 'Dobavljač'}: ${firms.join(', ')}` : 'Bez dobavljača'}`;
+      return { tip, maker: b.item.maker || 'Ostalo', code: String(a.dekor_sifra || b.item.code || ''), surface: `${a.debljina_mm ?? ''} mm`, name: b.item.name,
         kind: a.sara ? 'wood' : b.worktop ? 'stone' : 'uni', color: hex, img: thumbs[b.item.images[0]], material: boardMaterial(b), key: b.id };
     };
     return [katBoards.filter(b => !b.worktop && !b.back).map(asDecor), katBoards.filter(b => b.worktop).map(asDecor)];
-  }, [katBoards, thumbs]);
+  }, [katBoards, thumbs, shopSuppliers]);
   if (!project) return <Navigate to="/brzi-start" replace />;
 
   const pal = real && realPal ? realPal : TECH;
@@ -168,9 +171,9 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const presentGroups = FRONT_GROUPS.filter(([g]) => project.elements.some(e => LAYER_NAME[e.kind] === g));
   const addedFront = [...new Set([...(look.decors?.front ?? []), ...usedDecors])].map(c => DECORS.find(d => d.code === c)).filter((d): d is Decor => !!d);
   const addedTop = [...new Set([...(look.decors?.top ?? []), ...(topDecor ? [worktopKey(topDecor)] : [])])].map(worktopDecor).filter((d): d is Decor => !!d);
-  type Swatch = { name: string; bg: string; on: boolean; pick: () => void };
+  type Swatch = { name: string; bg: string; on: boolean; pick: () => void; tip?: string };
   const frontSwatches = (id: string | undefined, group?: FrontGroup) => fromCatalog ? {
-    opts: katFronts.map((d): Swatch => ({ name: d.name, bg: decorBg(d), on: d.key === id, pick: () => pickFront(d, group) })), added: [],
+    opts: katFronts.map((d): Swatch => ({ name: d.name, tip: d.tip, bg: decorBg(d), on: d.key === id, pick: () => pickFront(d, group) })), added: [],
     more: { open: () => { setFrontTarget(group); setDecors('front'); } }, moreLabel: KAT_MORE,
   } : ({
     opts: FRONTS.map(([n, bg, m]): Swatch => ({ name: n, bg, on: m.id === id, pick: () => change(p => withFrontMaterial(p, m, group)) })),
@@ -196,7 +199,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const groups: { title: string; cur: string; opts: Swatch[]; added?: Swatch[]; more?: { open: () => void }; moreLabel?: string; extra?: React.ReactNode }[] = [
     fromCatalog
       ? { title: 'Radna ploča', cur: katTop?.name ?? (katTops.length ? 'izaberi iz kataloga' : 'nema u katalogu'), more: { open: () => setDecors('top') }, moreLabel: KAT_MORE,
-        opts: katTops.map(d => ({ name: d.name, bg: decorBg(d), on: d === katTop, pick: () => pickTop(d) })), extra: wallSwitches }
+        opts: katTops.map(d => ({ name: d.name, tip: d.tip, bg: decorBg(d), on: d === katTop, pick: () => pickTop(d) })), extra: wallSwitches }
       : { title: 'Radna ploča', cur: topDecor ? `38 mm ${topDecor.name} ${topDecor.code}` : wt[2], more: { open: () => setDecors('top') },
         opts: WTOPS.map(([n, bg]) => ({ name: n, bg, on: !topDecor && n === wt[0], pick: () => setLook({ worktop: n }) })),
         added: addedTop.map(d => ({ name: `${d.maker} ${d.code} ${d.name}`, bg: decorBg(d), on: !!topDecor && worktopKey(topDecor) === worktopKey(d), pick: () => pickTop(d) })), extra: wallSwitches },
@@ -318,9 +321,9 @@ export function Scene3D({ customer }: { customer?: boolean }) {
                 <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">{g.title}</span><span className="text-xs text-muted-foreground text-right">{g.cur}</span></div>
                 <div className="flex flex-wrap gap-[6px]">
                   {g.opts.map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={o.name} onClick={o.pick} style={{ background: o.bg }}
-                    className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent>{o.name}</TooltipContent></Tooltip>)}
+                    className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
                   {g.added?.map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={o.name} onClick={o.pick} style={{ background: o.bg }}
-                    className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent>{o.name}</TooltipContent></Tooltip>)}
+                    className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
                   {g.more && <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={`${g.moreLabel ?? MORE} — ${g.title}`} onClick={g.more.open}
                     className="rounded-lg border-dashed text-muted-foreground"><Plus /></Button></TooltipTrigger><TooltipContent>{g.moreLabel ?? MORE}</TooltipContent></Tooltip>}
                 </div>
@@ -622,11 +625,11 @@ function DecorPicker({ open, onOpenChange, current, onPick, list: all, title, te
 }
 
 /** A row of front swatches ("+" opens the decor catalogue). */
-function Swatches({ opts, added, more, moreLabel = MORE, title, small }: { opts: { name: string; bg: string; on: boolean; pick: () => void }[]; added: typeof opts; more: { open: () => void }; moreLabel?: string; title: string; small?: boolean }) {
+function Swatches({ opts, added, more, moreLabel = MORE, title, small }: { opts: { name: string; bg: string; on: boolean; pick: () => void; tip?: string }[]; added: typeof opts; more: { open: () => void }; moreLabel?: string; title: string; small?: boolean }) {
   const cls = cn('rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25', small ? 'size-8' : 'size-9');
   return (
     <div className={cn('flex flex-wrap', small ? 'gap-[5px]' : 'gap-[6px]')}>
-      {[...opts, ...added].map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={small ? `${title}: ${o.name}` : o.name} onClick={o.pick} style={{ background: o.bg }} className={cls} /></TooltipTrigger><TooltipContent>{o.name}</TooltipContent></Tooltip>)}
+      {[...opts, ...added].map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={small ? `${title}: ${o.name}` : o.name} onClick={o.pick} style={{ background: o.bg }} className={cls} /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
       <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={`${moreLabel} — ${title}`} onClick={more.open}
         className={cn('rounded-lg border-dashed text-muted-foreground', small && 'size-8')}><Plus /></Button></TooltipTrigger><TooltipContent>{moreLabel}</TooltipContent></Tooltip>
     </div>

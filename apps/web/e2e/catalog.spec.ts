@@ -295,6 +295,8 @@ test('3D offers only the catalogue boards (one per decor + thickness); the choic
   const look = page.getByRole('complementary', { name: 'Izgled za kupca' });
   await expect(look.getByRole('button', { name: 'Iverica 18 bela W1100 (Pinoles)' })).toBeVisible(); // the cheaper of the two suppliers
   await expect(look.getByRole('button', { name: 'Iverica 18 bela W1100 (Kastor)' })).toHaveCount(0);
+  await look.getByRole('button', { name: 'Iverica 18 bela W1100 (Pinoles)' }).hover(); // the tooltip names who sells it, the chosen one first
+  await expect(page.getByRole('tooltip')).toContainText('Dobavljači: Pinoles, Kastor');
   await expect(look.getByRole('button', { name: 'Hrast prirodni' })).toHaveCount(0); // the app's own palette is gone
   await look.getByRole('button', { name: 'Iverica 18 hrast Bardolino H1145' }).click();
   await expect(look.getByRole('button', { name: 'Iverica 18 hrast Bardolino H1145' })).toHaveAttribute('aria-pressed', 'true');

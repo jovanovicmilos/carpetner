@@ -12,6 +12,8 @@ export interface Decor {
   kind: 'uni' | 'wood' | 'stone'; color: string; img?: string;
   /** a board from the workshop's catalogue (catalogData.catalogBoards): the material it is, its key (= material id) */
   material?: Material; key?: string;
+  /** tooltip: who sells it (the catalogue's suppliers) */
+  tip?: string;
 }
 
 export const DECORS: Decor[] = [
