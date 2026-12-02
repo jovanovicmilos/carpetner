@@ -70,6 +70,7 @@ test('after loading: numbered places on the plan, the panel picks a solution, Pr
   const bytes = readFileSync((await pdf.path())!);
   expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
   if (process.env.PDF_OUT) await pdf.saveAs(process.env.PDF_OUT);
+  await page.keyboard.press('Escape'); // Provera opens over the left tool bar
   await page.getByRole('button', { name: 'Prikaži odstupanja zidova uvećano 20 puta' }).click();
   await expect(page.getByRole('button', { name: 'Prikaži odstupanja zidova uvećano 20 puta' })).toHaveAttribute('aria-pressed', 'true');
 });
