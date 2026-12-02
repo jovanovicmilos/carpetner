@@ -89,7 +89,8 @@ every key of `PriceList` is a **role**; the catalogue item marked *Podrazumevano
 | Role (engine key) | Category | Unit |
 |---|---|---|
 | `sheets[materialId]` | Ploče (each board item = one material id) | ploča |
-| `worktopPiece` | Radne ploče | komad |
+| `worktopPiece` | Radne ploče (fallback when the chosen decor has no item) | komad |
+| `worktopDecors[boardId]` (2026-12-02, no role: built from every `radna-ploca` item) | Radne ploče | m or komad |
 | `edgingPerM["0.8" / "2"]` | Kant by thickness | m |
 | `cuttingPerM` | Usluge: sečenje | m |
 | `hingeSet`, `drawerKit`, `leg`, `plinthClip`, `handle`, `hanger`, `shelfPin`, `pusher`, `liftKit`, `glassFrame`, `sinkPad` | Okov / Repro | kom / par / komplet |
@@ -100,6 +101,8 @@ every key of `PriceList` is a **role**; the catalogue item marked *Podrazumevano
 Missing default for a role → the role shows as a warning row on top of its section ("Nema podrazumevane šarke — obračun
 računa 0") and Obračun keeps its `unpriced` warning. Later (v2): per-element choice of a specific item (e.g. a
 different slide for one drawer unit) — the model allows it (`Element.hardware?: Record<role, itemId>`).
+
+**Boards without a role (2026-12-02):** every board item is also priced by its `boardId` (`catalogData.boardPrices`): `sheets[boardId]` = price per sheet (unit ploča, or m² × l × w), so a board picked in 3D / Element / Konfigurator from the catalogue is priced without marking it Podrazumevano; a role price wins. Same decor + thickness at several suppliers = one board (default item, else cheapest per sheet); Poređenje uses each supplier's own item. Details: docs/3D.md „Boards from the workshop catalogue“.
 
 Migration: the current `PriceSettings` (prices, own materials, supplier names) and `MaterialLook`s are converted once
 into catalogue items, one per key / material, marked *Podrazumevano*, with the example names from `PriceListPage`.
@@ -137,7 +140,8 @@ Templates (columns in this order; `*` required):
   - Paleta card: box `relative aspect-[4/3] overflow-hidden`, picture `absolute inset-0 size-full object-cover object-center` (an `<img>` inside an aspect-ratio box without `absolute` + `overflow-hidden` lets a portrait picture make the box taller — the bug the user saw). Cards in a grid row keep one height (`items-stretch`, title clamped to 2 lines with a fixed min height).
   - Tabela row 48 × 36, 3D swatch 36 × 36 / 38 × 38: same `object-cover`, centre.
   - Thumbnail made in the browser on upload: centre crop to **4 : 3, 480 × 360 WebP** for boards (Ploče) — square 400 for okov / repro / aparati (product on white: `object-contain` on white instead of cover, so the product is never cut). The original (≤ 2000 px) stays and opens large in the item sheet.
-  - Pictures imported before this rule: regenerate the thumbnails once (migration / seed re-run).
+  - Pictures imported before this rule: regenerate the thumbnails once (migration / seed re-run). **Not done yet:** `pnpm seed` uploads originals without a thumbnail, so `?thumb=1` serves the original; the CSS crop gives the same look, only heavier.
+  - **Done 2026-12-02:** `CatalogPage` `Picture` (boards `object-cover`, others `object-contain` on white; Paleta box `overflow-hidden`, title `min-h-[35px]`), `imagePrep.prepare(file, board)` makes the 4:3 480 × 360 thumbnail (item sheet: category board; import ZIP: section Ploče).
 - Okov / repro / aparati: product photo on white; without one: a category icon (line icon, Kroj style), never an empty box.
 - Pictures of makers (EGGER, Kronospan, Blum …): stored for the workshop's own use; the source / license field stays (today's note about myEGGER).
 
