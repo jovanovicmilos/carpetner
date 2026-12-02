@@ -39,6 +39,16 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 .k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
 .k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
 }
+.r-rail{flex:0 0 56px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;background:#FFFFFF;border-right:1px solid #DDD8CE;box-sizing:border-box;position:relative;z-index:5}
+.r-ib{position:relative;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:#3D3A35;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.r-ib:hover{background:#F3F1EC;color:#1C1B19}
+.r-ib[aria-checked="true"]{background:#1F2B24;color:#FFFFFF}
+.r-tog[aria-pressed="true"]{background:#E2EFE6;color:#1D4632}
+.r-prim,.r-prim:hover{background:#2E6B4E;color:#FFFFFF}
+.r-ib:focus-visible{outline:2px solid #2E6B4E;outline-offset:2px}
+.r-ib::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#1F2B24;color:#F3F1EC;font:500 12.5px 'IBM Plex Sans',sans-serif;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:80}
+.r-ib:hover::after,.r-ib:focus-visible::after{opacity:1}
+.r-sep{width:28px;height:1px;background:#E5E0D6;margin:6px 0;flex:none}
 </style>
 </helmet>
 <div class="{{helpClass}}" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; height: 100vh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column">
@@ -78,36 +88,24 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 </header>
 
 <div class="k-body" style="display: flex; flex: 1; min-height: 0">
+  <nav aria-label="Alati 3D prikaza" class="r-rail">
+    <div role="radiogroup" aria-label="Vrsta prikaza" style="display: flex; flex-direction: column; gap: 4px"><button type="button" class="r-ib" aria-label="Tehnički prikaz" data-tip="Tehnički — brz radni prikaz u bojama plana" role="radio" aria-checked="{{techPressed}}" onClick="{{setTech}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="r-ib" aria-label="Realni prikaz" data-tip="Realni — materijali, svetlo i senke" role="radio" aria-checked="{{realPressed}}" onClick="{{setReal}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8M7 10.5l3 1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+    <span class="r-sep"></span>
+    <sc-if value="{{isTech}}" hint-placeholder-val="{{ true }}">
+    <div role="radiogroup" aria-label="Način prikaza" style="display: flex; flex-direction: column; gap: 4px"><button type="button" class="r-ib" aria-label="Puno" data-tip="Puno — neprovidni elementi" role="radio" aria-checked="{{solidPressed}}" onClick="{{setSolid}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="r-ib" aria-label="Providno" data-tip="Providno — vide se instalacije iza elemenata" role="radio" aria-checked="{{wirePressed}}" onClick="{{setWire}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10M4 17l8-4 8 4M12 3v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+    <button type="button" class="r-ib r-tog" aria-label="Instalacije" data-tip="Instalacije: prikaži / sakrij" aria-pressed="{{instPressed}}" onClick="{{toggleInst}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+    </sc-if>
+    <sc-if value="{{isReal}}" hint-placeholder-val="{{ false }}">
+    <div role="radiogroup" aria-label="Svetlo" style="display: flex; flex-direction: column; gap: 4px"><sc-for list="{{lightBtns}}" as="lb" hint-placeholder-count="2"><button type="button" role="radio" class="r-ib" aria-checked="{{lb.sel}}" aria-label="{{lb.text}}" data-tip="{{lb.tip}}" onClick="{{lb.pick}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="{{lb.d}}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></sc-for></div>
+    </sc-if>
+    <span class="r-sep"></span>
+    <button type="button" class="r-ib" aria-label="Pogled spreda" data-tip="Pogled spreda" ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h16M12 12v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="r-ib" aria-label="Odozgo" data-tip="Pogled odozgo" ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 10h7V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="r-ib" aria-label="Izometrija" data-tip="Izometrija" ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5zM3 8v8l9 5 9-5V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+    <span style="flex: 1"></span>
+    <button type="button" class="r-ib" aria-label="Snimak PNG" data-tip="Snimak ekrana (PNG)" ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="r-ib r-prim" aria-label="Slika za ponudu" data-tip="Slika za ponudu" onClick="{{openShot}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6M15 9h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+  </nav>
   <main style="flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: #E9E6DF">
-    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 20px; background: #FFFFFF; border-bottom: 1px solid #DDD8CE">
-      <h1 style="margin: 0 8px 0 0; font-size: 18px; font-weight: 600">3D prikaz<button type="button" class="k-tip k-r" aria-label="3D model se pravi iz istih podataka kao 2D plan i krojna lista. Svaka promena mere odmah se vidi ovde. Dvoklik na element otvara njegove parametre."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">3D model se pravi iz istih podataka kao 2D plan i krojna lista. Svaka promena mere odmah se vidi ovde. Dvoklik na element otvara njegove parametre.</span></button></h1>
-      <div role="group" aria-label="Vrsta prikaza" style="display: flex; gap: 3px; padding: 3px; background: #F3F1EC; border-radius: 8px">
-        <button type="button" aria-pressed="{{techPressed}}" onClick="{{setTech}}" style="{{techStyle}}">Tehnički</button>
-        <button type="button" aria-pressed="{{realPressed}}" onClick="{{setReal}}" style="{{realStyle}}">Realni</button>
-      </div><button type="button" class="k-tip" aria-label="Tehnički: brz radni prikaz u bojama plana. Realni: pravi materijali iz cenovnika (teksture), svetlo i senke, generički aparati, ručke po izboru. Isti model — menja se samo izgled."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Tehnički: brz radni prikaz u bojama plana. Realni: pravi materijali iz cenovnika (teksture), svetlo i senke, generički aparati, ručke po izboru. Isti model — menja se samo izgled.</span></button>
-      <sc-if value="{{isTech}}" hint-placeholder-val="{{ true }}">
-      <div role="group" aria-label="Način prikaza" style="display: flex; gap: 4px">
-        <button type="button" aria-pressed="{{solidPressed}}" onClick="{{setSolid}}" style="{{solidStyle}}">Puno</button>
-        <button type="button" aria-pressed="{{wirePressed}}" onClick="{{setWire}}" style="{{wireStyle}}">Providno</button>
-      </div>
-      <button type="button" aria-pressed="{{instPressed}}" onClick="{{toggleInst}}" style="{{instStyle}}">Instalacije</button>
-      </sc-if>
-      <sc-if value="{{isReal}}" hint-placeholder-val="{{ false }}">
-      <div role="group" aria-label="Svetlo" style="display: flex; gap: 4px">
-        <sc-for list="{{lightBtns}}" as="lb" hint-placeholder-count="2">
-          <button type="button" aria-pressed="{{lb.sel}}" onClick="{{lb.pick}}" style="{{lb.style}}">{{lb.text}}</button>
-        </sc-for>
-      </div>
-      </sc-if>
-      <div style="margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap">
-        <button type="button" style="font: inherit; font-size: 13px; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">Pogled spreda</button>
-        <button type="button" style="font: inherit; font-size: 13px; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">Odozgo</button>
-        <button type="button" style="font: inherit; font-size: 13px; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">Izometrija</button>
-        <button type="button" style="font: inherit; font-size: 13px; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">Snimak PNG</button>
-        <button type="button" onClick="{{openShot}}" style="font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; min-height: 40px; border-radius: 6px; border: 0; background: #2E6B4E; color: #FFFFFF; cursor: pointer">Slika za ponudu</button>
-      </div>
-    </div>
     <div style="flex: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 20px">
+      <div style="position: absolute; left: 16px; top: 12px; z-index: 2"><h1 style="margin: 0; font-size: 18px; font-weight: 600">3D prikaz<button type="button" class="k-tip k-r" aria-label="3D model se pravi iz istih podataka kao 2D plan i krojna lista. Svaka promena mere odmah se vidi ovde. Dvoklik na element otvara njegove parametre."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">3D model se pravi iz istih podataka kao 2D plan i krojna lista. Svaka promena mere odmah se vidi ovde. Dvoklik na element otvara njegove parametre.</span></button></h1></div>
       <sc-if value="{{isTech}}" hint-placeholder-val="{{ true }}">
       <svg viewBox="110 -240 740 800" role="img" aria-label="Izometrijski 3D prikaz ugaone kuhinje sa donjim, gornjim i visokim elementom" style="width: 100%; max-height: calc(100vh - 170px); max-width: 860px; height: auto; font-family: 'IBM Plex Mono', monospace">
         <polygon points="430.0,150.0 818.0,374.0 818.0,10.0 430.0,-214.0" fill="#F6F3EE" stroke="#BDB5A6"></polygon>
@@ -304,7 +302,7 @@ class Component extends DCLogic {
       toggleInst: () => this.setState({ inst: !this.state.inst }),
       isTech: !real, isReal: real, techPressed: real ? 'false' : 'true', realPressed: real ? 'true' : 'false', techStyle: seg(!real), realStyle: seg(real),
       setTech: () => this.setState({ view: 'tech' }), setReal: () => this.setState({ view: 'real' }),
-      lightBtns: [['day', 'Dan'], ['night', 'Veče']].map(function (l) { return { text: l[1], sel: st.light === l[0] ? 'true' : 'false', style: st.light === l[0] ? on : off, pick: function () { self.setState({ light: l[0] }); } }; }),
+      lightBtns: [['day', 'Dan', 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'], ['night', 'Veče', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z']].map(function (l) { return { text: l[1], d: l[2], tip: l[1] === 'Dan' ? 'Dnevno svetlo' : 'Večernje svetlo (rasveta ispod gornjih)', sel: st.light === l[0] ? 'true' : 'false', style: st.light === l[0] ? on : off, pick: function () { self.setState({ light: l[0] }); } }; }),
       r: { front: F[1], wt: WT[1], wall: WALLS[st.wall][1], floor: FLOORS[st.floor][1], plinth: F[1].indexOf('url') === 0 ? '#2E2D2B' : F[1],
         appFrame: AP[1], appHandle: AP[2], sink: AP[3], tap: AP[4], hand: st.open === 'push' ? 'M0 0' : HANDLES[st.open], handCol: hcol, handW: st.open === 'knob' ? '5' : st.open === 'profile' ? '2.6' : '2.2',
         sky1: night ? '#1F2A44' : '#BFD6EE', sky2: night ? '#3B3F5C' : '#F2F7FC', dayOp: night ? 0 : 1, nightOp: night ? 0.42 : 0, ledOp: night ? 0 : 0.5, ledNight: night ? 1 : 0,

@@ -39,6 +39,17 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 .k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
 .k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
 }
+.r-rail{flex:0 0 56px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;background:#FFFFFF;border-right:1px solid #DDD8CE;box-sizing:border-box;position:relative;z-index:5}
+.r-ib{position:relative;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:#3D3A35;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.r-ib:hover{background:#F3F1EC;color:#1C1B19}
+.r-ib[aria-checked="true"]{background:#1F2B24;color:#FFFFFF}
+.r-tog[aria-pressed="true"]{background:#E2EFE6;color:#1D4632}
+.r-prim,.r-prim:hover{background:#2E6B4E;color:#FFFFFF}
+.r-ib:focus-visible{outline:2px solid #2E6B4E;outline-offset:2px}
+.r-ib::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#1F2B24;color:#F3F1EC;font:500 12.5px 'IBM Plex Sans',sans-serif;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:80}
+.r-ib:hover::after,.r-ib:focus-visible::after{opacity:1}
+.r-sep{width:28px;height:1px;background:#E5E0D6;margin:6px 0;flex:none}
+a.r-ib{text-decoration:none}
 </style>
 </helmet>
 <div class="{{helpClass}}" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; height: 100vh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column">
@@ -78,17 +89,20 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 </header>
 
 <div class="k-body" style="display: flex; flex: 1; min-height: 0">
+  <nav aria-label="Alati pogleda na zid" class="r-rail">
+    <a href="Main.html" class="r-ib" aria-label="Nazad na plan" data-tip="Nazad na plan (Prostor)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+    <span class="r-sep"></span>
+    <button type="button" class="r-ib r-tog" aria-label="Fronte" data-tip="Fronte: prikaži / sakrij" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 4v16M10 12h.01M14 12h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="r-ib r-tog" aria-label="Instalacije kroz korpus" data-tip="Instalacije kroz korpus (providno)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+    <span class="r-sep"></span>
+    <button type="button" class="r-ib" aria-label="Dodaj vodu" data-tip="Dodaj instalaciju: voda (V)" ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="r-ib" aria-label="Dodaj struju" data-tip="Dodaj instalaciju: struja (S)" ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="r-ib" aria-label="Dodaj gas" data-tip="Dodaj instalaciju: gas (G)" ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+  </nav>
   <main style="flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column">
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #DDD8CE">
-      <a href="Main.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19; text-decoration: none; font-size: 13px"><span aria-hidden="true">←</span>Prostor</a>
+
       <h1 style="margin: 0; font-size: 18px; font-weight: 600">Pogled na zid<button type="button" class="k-tip k-r" aria-label="Elevacija izabranog zida: elementi, prozor i instalacije sa visinom od poda. Kote desno su visine: sokla, korpus, radna ploča, razmak do gornjih, gornji elementi, do plafona."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Elevacija izabranog zida: elementi, prozor i instalacije sa visinom od poda. Kote desno su visine: sokla, korpus, radna ploča, razmak do gornjih, gornji elementi, do plafona.</span></button></h1>
       <div role="tablist" aria-label="Zid" style="display: flex; gap: 4px">
         <button type="button" role="tab" aria-selected="true" style="font: inherit; font-size: 14px; padding: 8px 14px; min-height: 40px; border-radius: 6px; border: 1px solid #1C1B19; background: #1F2B24; color: #FFFFFF">Zid A · 3200</button>
         <button type="button" role="tab" aria-selected="false" style="font: inherit; font-size: 14px; padding: 8px 14px; min-height: 40px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">Zid B · 2400</button>
-      </div>
-      <div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
-        <button type="button" style="font: inherit; font-size: 13px; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">Fronte: prikazane</button>
-        <button type="button" style="font: inherit; font-size: 13px; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">Instalacije kroz korpus</button>
       </div>
     </div>
     <div style="flex: 1; padding: 20px; display: flex; align-items: center; justify-content: center">

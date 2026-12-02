@@ -122,6 +122,10 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 .k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
 .k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
 }
+.k-rail .k-ib{width:40px;height:40px;border-radius:8px}
+.k-rail .k-ib[data-tip]:hover::after,.k-rail .k-ib[data-tip]:focus-visible::after{left:calc(100% + 10px);top:50%;transform:translateY(-50%)}
+.k-rail .ui-vsep{width:28px;height:1px;margin:6px 0}
+.k-rail .k-ib[aria-checked="true"]{background:#1F2B24;color:#FFFFFF}
 </style>
 </helmet>
 <div class="{{helpClass}} k-shell" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; height: 100vh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column">
@@ -163,8 +167,8 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 <div class="k-body" style="display: flex; flex: 1; min-height: 0">
 
   <sc-if value="{{libOpen}}" hint-placeholder-val="{{ true }}">
-  <aside aria-label="Biblioteka" class="k-lib" onPointerDown="{{shellDown}}" style="flex: 0 0 240px; min-height: 0; overflow-y: auto; background: #FFFFFF; border-right: 1px solid #DDD8CE; padding: 14px 12px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Biblioteka</h2><button type="button" class="k-ib" data-tip="Sakrij biblioteku" aria-label="Sakrij biblioteku" onClick="{{toggleLib}}" style="width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+  <aside aria-label="Biblioteka" class="k-lib" onPointerDown="{{shellDown}}" style="order: 3; flex: 0 0 240px; min-height: 0; overflow-y: auto; background: #FFFFFF; border-left: 1px solid #DDD8CE; padding: 14px 12px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Biblioteka</h2><button type="button" class="k-ib" data-tip="Sakrij biblioteku" aria-label="Sakrij biblioteku" onClick="{{toggleLib}}" style="width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
     <div role="tablist" aria-label="Biblioteka" class="ui-tabs">
       <button type="button" role="tab" class="ui-tab" aria-selected="{{tabElSel}}" onClick="{{tabEl}}" style="{{tabElStyle}}">Elementi</button>
       <button type="button" role="tab" class="ui-tab" aria-selected="{{tabObSel}}" onClick="{{tabOb}}" style="{{tabObStyle}}">Prepreke</button>
@@ -205,7 +209,7 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
   </aside>
   </sc-if>
 
-  <main style="flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column">
+  <main style="order: 2; flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column">
     <div style="flex: 1; min-height: 0; display: flex">
       <div data-kbd="1" tabindex="0" aria-label="Plan prostora. Prečice: Delete briše izabrano, Ctrl+Z poništava, Ctrl+D duplira, F prebacuje na drugu stranu zida, strelice pomeraju, Esc otkazuje." onKeyDown="{{planKey}}" onPointerDown="{{shellDown}}" style="flex: 1; min-width: 0; position: relative; container-type: size; display: flex; align-items: center; justify-content: center; outline: none">
       <div data-plan="1" onPointerDown="{{planDown}}" onWheel="{{planWheel}}" onClick="{{planClick}}" onDoubleClick="{{planDbl}}" onPointerMove="{{planMove}}" onPointerUp="{{planUp}}" onPointerLeave="{{planLeave}}" onDragOver="{{planDragOver}}" onDragLeave="{{planDragLeave}}" onDrop="{{planDrop}}" onContextMenu="{{planCtx}}" style="{{planStyle}}">
@@ -291,7 +295,7 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
           </div>
         </sc-if>
       </div>
-      <div data-pop="tb" role="toolbar" aria-label="Alati za crtanje" style="position: absolute; left: 8px; top: 8px; z-index: 30; display: flex; align-items: center; gap: 2px; padding: 4px; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px -1px rgba(0,0,0,0.08)">
+      <div data-pop="tb" role="toolbar" aria-orientation="vertical" aria-label="Alati za crtanje" class="k-rail" style="position: absolute; left: 0; top: 0; bottom: 0; width: 56px; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; background: #FFFFFF; border-right: 1px solid #DDD8CE; box-sizing: border-box">
         <sc-if value="{{libClosed}}" hint-placeholder-val="{{ false }}">
           <button type="button" class="k-ib" data-tip="Biblioteka elemenata" aria-label="Prikaži biblioteku elemenata" onClick="{{toggleLib}}" style="{{ibOff}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v10h-11zM6.5 3v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
           <span class="ui-vsep"></span>
@@ -306,12 +310,12 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
         <button type="button" class="k-ib" data-tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" aria-pressed="{{upPressed}}" onClick="{{toggleUp}}" style="{{upStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6l6-3 6 3-6 3zM2 10l6 3 6-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
         <button type="button" class="k-ib" data-pop="leg" data-tip="Legenda plana" aria-label="Legenda plana" aria-pressed="{{legPressed}}" onClick="{{toggleLegend}}" style="{{legStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h1.5M6 4h8M2 8h1.5M6 8h8M2 12h1.5M6 12h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
         <span class="ui-vsep"></span>
-        <div role="radiogroup" aria-label="Prikaz plana" class="ui-tabs ui-sm" style="width: 168px; flex: none"><button type="button" role="radio" class="ui-tab" aria-checked="{{viewTeh}}" onClick="{{setTeh}}" title="Tehnički plan: linije, za crtanje i proveru">Tehnički</button><button type="button" role="radio" class="ui-tab" aria-checked="{{viewReal}}" onClick="{{setReal}}" title="Realni plan: materijali, aparati, pod — kako ga vidi kupac">Realni</button></div>
+        <div role="radiogroup" aria-label="Prikaz plana" style="display: flex; flex-direction: column; gap: 4px"><button type="button" role="radio" class="k-ib" aria-checked="{{viewTeh}}" aria-label="Tehnički prikaz" data-tip="Tehnički prikaz — linije, za crtanje i proveru" onClick="{{setTeh}}" style="{{tehStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zM2 8h5V2M10 14V9h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" role="radio" class="k-ib" aria-checked="{{viewReal}}" aria-label="Realni prikaz" data-tip="Realni prikaz — materijali, aparati, pod" onClick="{{setReal}}" style="{{realStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z" fill="none" stroke="currentColor" stroke-width="1.5"></path><path d="M3 9h4v4H3z" fill="currentColor" opacity="0.55"></path><path d="M9 3h4v3H9z" fill="currentColor" opacity="0.35"></path><circle cx="11" cy="10.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.2"></circle></svg></button></div>
         <button type="button" class="k-ib" data-tip="Kote i prolazi" aria-label="Kote i prolazi" aria-pressed="{{kotePressed}}" onClick="{{toggleKote}}" style="{{koteStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5v6M14 5v6M2 8h12M4.5 6.5 2 8l2.5 1.5M11.5 6.5 14 8l-2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
-        <button type="button" class="k-tip" aria-label="Ikonice: izaberi i pomeri (V), crtaj zidove (W), poništi, mreža 50 mm, pravi uglovi, gornji elementi, legenda. Desni klik (ili dug dodir) na zid, element ili prepreku otvara meni sa svim opcijama. Izabrani element ima traku sa akcijama iznad sebe."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Ikonice: izaberi i pomeri (V), crtaj zidove (W), poništi, mreža 50 mm, pravi uglovi, gornji elementi, legenda. Desni klik (ili dug dodir) na zid, element ili prepreku otvara meni sa svim opcijama. Izabrani element ima traku sa akcijama iznad sebe.</span></button>
+        <span style="flex: 1"></span><button type="button" class="k-tip k-r" aria-label="Ikonice: izaberi i pomeri (V), crtaj zidove (W), poništi, mreža 50 mm, pravi uglovi, gornji elementi, legenda. Desni klik (ili dug dodir) na zid, element ili prepreku otvara meni sa svim opcijama. Izabrani element ima traku sa akcijama iznad sebe."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Ikonice: izaberi i pomeri (V), crtaj zidove (W), poništi, mreža 50 mm, pravi uglovi, gornji elementi, legenda. Desni klik (ili dug dodir) na zid, element ili prepreku otvara meni sa svim opcijama. Izabrani element ima traku sa akcijama iznad sebe.</span></button>
       </div>
       <sc-if value="{{legOpen}}" hint-placeholder-val="{{ false }}">
-        <div data-pop="leg" style="position: absolute; left: 8px; top: 60px; z-index: 31; width: 280px; max-height: calc(100% - 130px); overflow-y: auto; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); padding: 16px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box">
+        <div data-pop="leg" style="position: absolute; left: 64px; top: 8px; z-index: 31; width: 280px; max-height: calc(100% - 130px); overflow-y: auto; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); padding: 16px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box">
           <div style="display: flex; align-items: center; justify-content: space-between"><h3 style="margin: 0; font-size: 14px">Legenda plana</h3><button type="button" class="k-ib" data-tip="Zatvori" aria-label="Zatvori legendu" onClick="{{toggleLegend}}" style="width: 28px; height: 28px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
           <sc-for list="{{legend}}" as="lg" hint-placeholder-count="8">
             <div style="display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.4"><span style="{{lg.sw}}">{{lg.t}}</span><span>{{lg.text}}</span></div>
@@ -422,7 +426,7 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
           </sc-if>
         </aside>
       </sc-if>
-      <div data-pop="chk" style="position: absolute; left: 8px; bottom: 8px; z-index: 30">
+      <div data-pop="chk" style="position: absolute; left: 64px; bottom: 8px; z-index: 30">
         <sc-if value="{{chkOpen}}" hint-placeholder-val="{{ false }}">
           <div style="position: absolute; left: 0; bottom: calc(100% + 6px); width: 320px; max-height: 420px; overflow-y: auto; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); padding: 16px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box">
             <h3 style="margin: 0; font-size: 14px; display: flex; align-items: center">Provera ({{warnCount}})<button type="button" class="k-tip k-r" aria-label="Upozorenja ne blokiraju rad: preklapanja elemenata, stub ili kanal u elementu, zaklonjena vrata, gornji preko prozora, element ispred radijatora, voda ili odvod koji nisu iza sudopere. Klik na upozorenje bira element."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Upozorenja ne blokiraju rad: preklapanja elemenata, stub ili kanal u elementu, zaklonjena vrata, gornji preko prozora, element ispred radijatora, voda ili odvod koji nisu iza sudopere. Klik na upozorenje bira element.</span></button></h3>
@@ -1318,7 +1322,7 @@ class Component extends DCLogic {
       hasPreview: hasPreview, previewStyle: previewStyle, previewLabelStyle: previewLabelStyle, previewLabel: previewLabel,
       isEmpty: s.walls.length === 0 && s.mode !== 'wall',
       drafting: s.mode === 'wall' && !!s.draft,
-      planStyle: 'position: absolute; inset: 0; background-color: ' + (s.planView === 'real' ? '#F6F3EC' : '#FAF8F4') + '; overflow: hidden; touch-action: none; user-select: none; cursor: ' + (s.mode === 'wall' || s.armed ? 'crosshair' : (this.pan ? 'grabbing' : 'grab')),
+      planStyle: 'position: absolute; inset: 0 0 0 56px; background-color: ' + (s.planView === 'real' ? '#F6F3EC' : '#FAF8F4') + '; overflow: hidden; touch-action: none; user-select: none; cursor: ' + (s.mode === 'wall' || s.armed ? 'crosshair' : (this.pan ? 'grabbing' : 'grab')),
       gridVB: X0 + ' ' + Y0 + ' ' + WW + ' ' + WH, gridSW: String(WW / 900),
       rp: rp, rt: rt, tileSW: String(WW / (PW || 900)), gridOp: s.planView === 'real' ? '0.35' : '1', realLegend: s.planView === 'real',
       viewTeh: s.planView === 'teh' ? 'true' : 'false', viewReal: s.planView === 'real' ? 'true' : 'false',
@@ -1634,7 +1638,7 @@ class Component extends DCLogic {
       ibOff: '',
       snapPressed: s.snap ? 'true' : 'false', snapStyle: s.snap ? c.tOn : '',
       orthoPressed: s.ortho ? 'true' : 'false', orthoStyle: s.ortho ? c.tOn : '',
-      upPressed: s.showUp ? 'true' : 'false', upStyle: s.showUp ? c.tOn : '', koteStyle: s.kote ? c.tOn : '',
+      upPressed: s.showUp ? 'true' : 'false', upStyle: s.showUp ? c.tOn : '', koteStyle: s.kote ? c.tOn : '', tehStyle: s.planView === 'teh' ? c.tOn : '', realStyle: s.planView === 'real' ? c.tOn : '',
       tabElOn: s.libTab === 'el', tabObOn: s.libTab !== 'el', tabElSel: s.libTab === 'el' ? 'true' : 'false', tabObSel: s.libTab !== 'el' ? 'true' : 'false',
       tabElStyle: tabSt(s.libTab === 'el'), tabObStyle: tabSt(s.libTab !== 'el'),
       tabEl: function () { self.setState({ libTab: 'el', armed: null }); }, tabOb: function () { self.setState({ libTab: 'obs', armed: null }); },

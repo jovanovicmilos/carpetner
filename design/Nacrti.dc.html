@@ -38,6 +38,16 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
 .k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
 .k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
 }
+.r-rail{flex:0 0 56px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;background:#FFFFFF;border-right:1px solid #DDD8CE;box-sizing:border-box;position:relative;z-index:5}
+.r-ib{position:relative;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:#3D3A35;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.r-ib:hover{background:#F3F1EC;color:#1C1B19}
+.r-ib[aria-checked="true"]{background:#1F2B24;color:#FFFFFF}
+.r-tog[aria-pressed="true"]{background:#E2EFE6;color:#1D4632}
+.r-prim,.r-prim:hover{background:#2E6B4E;color:#FFFFFF}
+.r-ib:focus-visible{outline:2px solid #2E6B4E;outline-offset:2px}
+.r-ib::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#1F2B24;color:#F3F1EC;font:500 12.5px 'IBM Plex Sans',sans-serif;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:80}
+.r-ib:hover::after,.r-ib:focus-visible::after{opacity:1}
+.r-sep{width:28px;height:1px;background:#E5E0D6;margin:6px 0;flex:none}
 </style>
 </helmet>
 <div class="{{helpClass}}" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; height: 100vh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column">
@@ -76,29 +86,17 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
   <div role="progressbar" aria-label="Projekat urađen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="59" style="position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #34463B"><div style="width: 59%; height: 100%; background: #8CC5A2"></div></div>
 </header>
 
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; background: #FFFFFF; border-bottom: 1px solid #DDD8CE">
-  <div role="tablist" aria-label="Nacrt" style="display: flex; gap: 4px; padding: 3px; background: #F3F1EC; border-radius: 8px">
-    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
-      <button type="button" role="tab" aria-selected="{{tb.sel}}" onClick="{{tb.pick}}" style="{{tb.style}}">{{tb.label}}</button>
-    </sc-for>
-  </div>
-  <div role="group" aria-label="Stil nacrta" style="display: flex; gap: 4px; padding: 3px; background: #F3F1EC; border-radius: 8px">
-    <sc-for list="{{styles}}" as="sy" hint-placeholder-count="3">
-      <button type="button" aria-pressed="{{sy.sel}}" onClick="{{sy.pick}}" style="{{sy.style}}">{{sy.label}}</button>
-    </sc-for>
-  </div><button type="button" class="k-tip" aria-label="Prezentacija: u boji, za kupca. Tehnički: crno-belo sa sastavnicom, za radionicu i montažu. Kombinovano: boje i sastavnica zajedno."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Prezentacija: u boji, za kupca. Tehnički: crno-belo sa sastavnicom, za radionicu i montažu. Kombinovano: boje i sastavnica zajedno.</span></button>
-  <span style="width: 1px; height: 28px; background: #DDD8CE"></span>
-  <label style="display: flex; align-items: center; gap: 6px; min-height: 40px; font-size: 13px"><input type="checkbox" checked="{{showNum}}" onChange="{{tNum}}" style="width: 16px; height: 16px; accent-color: #2E6B4E">Brojevi</label><button type="button" class="k-tip" aria-label="Oznake elemenata (D1, G1, V1…), iste u krojnoj listi i na nalepnicama."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Oznake elemenata (D1, G1, V1…), iste u krojnoj listi i na nalepnicama.</span></button>
-  <label style="display: flex; align-items: center; gap: 6px; min-height: 40px; font-size: 13px"><input type="checkbox" checked="{{showDim}}" onChange="{{tDim}}" style="width: 16px; height: 16px; accent-color: #2E6B4E">Kote</label><button type="button" class="k-tip" aria-label="Lanci mera: pojedinačni elementi i ukupno; desno visine od poda."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Lanci mera: pojedinačni elementi i ukupno; desno visine od poda.</span></button>
-  <label style="display: flex; align-items: center; gap: 6px; min-height: 40px; font-size: 13px"><input type="checkbox" checked="{{showOpen}}" onChange="{{tOpen}}" style="width: 16px; height: 16px; accent-color: #2E6B4E">Smer otvaranja</label><button type="button" class="k-tip" aria-label="Spreda: isprekidane linije se sastaju na strani šarki. Odozgo: linija otvorenog krila počinje od šarki."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Spreda: isprekidane linije se sastaju na strani šarki. Odozgo: linija otvorenog krila počinje od šarki.</span></button>
-  <label style="display: flex; align-items: center; gap: 6px; min-height: 40px; font-size: 13px"><input type="checkbox" checked="{{showInst}}" onChange="{{tInst}}" style="width: 16px; height: 16px; accent-color: #2E6B4E">Instalacije</label><button type="button" class="k-tip" aria-label="Voda, odvod i struja sa visinom od poda i oznaka izreza u leđima."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Voda, odvod i struja sa visinom od poda i oznaka izreza u leđima.</span></button>
-  <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px">
-    <button type="button" style="font: inherit; font-size: 13px; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 1px solid #DDD8CE; background: #FFFFFF; color: #1C1B19">Štampaj</button>
-    <button type="button" onClick="{{exportAllPdf}}" style="font: inherit; font-size: 13px; font-weight: 600; padding: 8px 12px; min-height: 40px; border-radius: 6px; border: 0; background: #2E6B4E; color: #FFFFFF">PDF A3 — svi nacrti</button>
-  </div>
-</div>
-
 <div class="k-body" style="display: flex; flex: 1; min-height: 0">
+  <nav aria-label="Alati nacrta" class="r-rail">
+    <div role="radiogroup" aria-label="Nacrt" style="display: flex; flex-direction: column; gap: 4px"><sc-for list="{{tabs}}" as="it" hint-placeholder-count="3"><button type="button" role="radio" class="r-ib" aria-checked="{{it.sel}}" aria-label="{{it.label}}" data-tip="{{it.label}}" onClick="{{it.pick}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="{{it.d}}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></sc-for></div>
+    <span class="r-sep"></span>
+    <div role="radiogroup" aria-label="Stil nacrta" style="display: flex; flex-direction: column; gap: 4px"><sc-for list="{{styles}}" as="it" hint-placeholder-count="3"><button type="button" role="radio" class="r-ib" aria-checked="{{it.sel}}" aria-label="{{it.label}}" data-tip="{{it.tip}}" onClick="{{it.pick}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="{{it.d}}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></sc-for></div>
+    <span class="r-sep"></span>
+    <div role="group" aria-label="Prikaži na nacrtu" style="display: flex; flex-direction: column; gap: 4px"><sc-for list="{{toggles}}" as="it" hint-placeholder-count="4"><button type="button" class="r-ib r-tog" aria-pressed="{{it.on}}" aria-label="{{it.label}}" data-tip="{{it.tip}}" onClick="{{it.pick}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="{{it.d}}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></sc-for></div>
+    <span style="flex: 1"></span>
+    <button type="button" class="r-ib" aria-label="Štampaj" data-tip="Štampaj (Ctrl+P)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+    <button type="button" class="r-ib r-prim" aria-label="PDF A3 — svi nacrti" data-tip="PDF A3 — svi nacrti" onClick="{{exportAllPdf}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+  </nav>
   <main style="flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
     <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px">
       <h1 style="margin: 0; font-size: 20px">{{viewTitle}}</h1>
@@ -412,7 +410,7 @@ class Component extends DCLogic {
   constructor(p) { super(p); this.state = { view: 'front', num: true, dim: true, open: true, inst: true, style: 'combo', toast: '' }; }
   renderVals0() {
     var s = this.state, self = this;
-    var T = [['front', 'Spreda (po zidu)'], ['top', 'Odozgo · otvaranje'], ['pdt', 'Radne ploče']];
+    var T = [['front', 'Spreda (po zidu)', 'M4 4h16v16H4zM4 14h16M9 14v6M15 14v6M7 7h4v4H7z'], ['top', 'Odozgo · otvaranje', 'M3 3h18v18H3zM3 9h6V3M15 21v-6h6M9 9a6 6 0 0 1 6 6'], ['pdt', 'Radne ploče', 'M3 9h18v4H3zM5 13v7M19 13v7M8 11h3']];
     var on = 'font: inherit; font-size: 13px; padding: 7px 12px; min-height: 36px; border: 0; border-radius: 6px; background: #1F2B24; color: #FFFFFF; font-weight: 600';
     var off = 'font: inherit; font-size: 13px; padding: 7px 12px; min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: #1C1B19';
     var titles = { front: ['Pogled spreda · Zid A', 'Fronte, smer otvaranja (linije se sastaju na strani šarki), visine instalacija, kote'], top: ['Tlocrt · odozgo', 'Brojevi elemenata, krila otvorena prema strani šarki, gornji elementi isprekidano, vrata prostorije'], pdt: ['Radne ploče (PDT)', 'Krojevi radnih ploča, spoj, izrezi sa merama do centra, kant'] };
@@ -441,7 +439,7 @@ class Component extends DCLogic {
       ['D5', 'fioka ispod rerne', '—'], ['D6', 'vrata 597', 'levo'], ['V1', 'vrata 597 + 597', 'levo'],
       ['G1', 'vrata 597', 'levo'], ['G2', 'vrata 397', 'desno'], ['G3', 'vrata 597', 'levo'], ['G4', 'vrata 397', 'desno']
     ];
-    var ST = [['present', 'Prezentacija'], ['combo', 'Kombinovano'], ['tech', 'Tehnički']];
+    var ST = [['present', 'Prezentacija', 'M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-1.2-1-1.4-1-2.5 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5zM7.5 11h.01M10 7.5h.01M15 7.5h.01', 'Prezentacija — u boji, za kupca'], ['combo', 'Kombinovano', 'M4 4h16v16H4zM12 4v16M14.5 8h3M14.5 12h3M14.5 16h3', 'Kombinovano — boje i sastavnica'], ['tech', 'Tehnički', 'M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2', 'Tehnički — crno-belo, za radionicu']];
     var file = { front: 'zidA-spreda', top: 'tlocrt', pdt: 'radne-ploce' }[s.view];
     var say = function (msg) { return function () { self.setState({ toast: msg }); }; };
     var EX = [
@@ -465,14 +463,15 @@ class Component extends DCLogic {
     var sOff = 'font: inherit; font-size: 13px; padding: 7px 10px; min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: #1C1B19';
     var tog = function (k) { return function () { var o = {}; o[k] = !self.state[k]; self.setState(o); }; };
     return {
-      tabs: T.map(function (t) { return { label: t[1], sel: s.view === t[0] ? 'true' : 'false', style: s.view === t[0] ? on : off, pick: function () { self.setState({ view: t[0] }); } }; }),
+      tabs: T.map(function (t) { return { label: t[1], d: t[2], sel: s.view === t[0] ? 'true' : 'false', style: s.view === t[0] ? on : off, pick: function () { self.setState({ view: t[0] }); } }; }),
+      toggles: [['num', 'Brojevi elemenata', 'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18'], ['dim', 'Kote', 'M3 8v8M21 8v8M3 12h18M6 9.5 3 12l3 2.5M18 9.5l3 2.5-3 2.5'], ['open', 'Smer otvaranja', 'M4 21V3h9v18M13 3l6 3v15l-6-1M10 12h.01'], ['inst', 'Instalacije', 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4']].map(function (t) { var v = !!s[t[0]]; return { label: t[1], tip: t[1] + (v ? ' — sakrij' : ' — prikaži'), d: t[2], on: v ? 'true' : 'false', pick: tog(t[0]) }; }),
       isFront: s.view === 'front', isTop: s.view === 'top', isPdt: s.view === 'pdt',
       viewTitle: titles[s.view][0], viewSub: titles[s.view][1],
       legend: legends[s.view],
       hinges: H.map(function (h) { return { el: h[0], front: h[1], side: h[2] }; }),
       showNum: s.num, showDim: s.dim, showOpen: s.open, showInst: s.inst,
       tNum: tog('num'), tDim: tog('dim'), tOpen: tog('open'), tInst: tog('inst'),
-      styles: ST.map(function (t) { return { label: t[1], sel: s.style === t[0] ? 'true' : 'false', style: s.style === t[0] ? sOn : sOff, pick: function () { self.setState({ style: t[0] }); } }; }),
+      styles: ST.map(function (t) { return { label: t[1], d: t[2], tip: t[3], sel: s.style === t[0] ? 'true' : 'false', style: s.style === t[0] ? sOn : sOff, pick: function () { self.setState({ style: t[0] }); } }; }),
       drawFilter: s.style === 'tech' ? 'grayscale(1) contrast(1.15)' : 'none',
       frameBorder: s.style === 'present' ? '1px solid #DDD8CE' : '2px solid #1C1B19',
       frameRadius: s.style === 'present' ? '8px' : '0',

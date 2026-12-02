@@ -3,6 +3,10 @@
 The user's design requests, written as a prompt for Claude Design. Code follows the design only after the user says the
 design is finished and tells Claude Code to start (user 2026-12-02: "nemoj ti ništa da menjaš bez Claude Design-a").
 
+## 2026-12-02 11:20 · DONE in Claude Design: editor layout (rail left, sidebar right) — see `design/EDITOR_LAYOUT.md`
+
+Items 2 and 4 below are answered by it (tools = left rail with icons + tooltips; Biblioteka is the right sidebar).
+
 ## 2026-12-02 · Prostor (2D plan) and today's additions — WAITING FOR CLAUDE DESIGN
 
 Already in code before this rule (temporary, to be redone from the design): the ⋮ Projekat menu in the project bar,
