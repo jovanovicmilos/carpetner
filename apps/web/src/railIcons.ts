@@ -1,6 +1,8 @@
 // Tool-rail icons (24 × 24, stroke): copied from Claude Design's set design/src/icons/icons.json (board Ikonice, 2026-12-02).
 // One thing = one icon on every screen. Re-copy the JSON when the design changes.
 export const RI = {
+ "konfigurator": "M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4",
+ "sacuvaj": "M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7",
  "tehnicki": "M5 9h14v11H5zM5 4.5h14M5 3v3M19 3v3M9 13h6M9 16.5h4",
  "realni": "M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-3-3zM9 12c-2.2 0-4 1.6-4 4 0 1.6-1 2.6-2.5 3.2 1 .6 2.4.8 3.8.8 3 0 5.2-2.1 5.2-5",
  "kombinovano": "M4 4h16v16H4zM4 20 20 4M4 12l8-8M4 16l12-12",

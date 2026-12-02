@@ -17,7 +17,8 @@ import { PlannerHeader } from './Planner';
 import { Tip } from './help';
 import { useProject } from './store';
 import { useTemplates } from './templates';
-import { APP_FIXED, Choice, IconBtn, SegmentedControl } from './ui';
+import { APP_FIXED, Choice, IconBtn, RailIcon, SegmentedControl } from './ui';
+import { RI } from './railIcons';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Splitter, useStoredSize } from './Splitter';
@@ -226,7 +227,7 @@ export function Configurator({ customer = false }: { customer?: boolean }) {
         <div className="ml-auto flex gap-[8px] flex-wrap">
           <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label="Poništi" disabled={!canUndo} onClick={undo}><Undo2 /></Button></TooltipTrigger><TooltipContent>Poništi (Ctrl+Z)</TooltipContent></Tooltip>
           <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label="Vrati" disabled={!canRedo} onClick={redo}><Redo2 /></Button></TooltipTrigger><TooltipContent>Vrati (Ctrl+Shift+Z)</TooltipContent></Tooltip>
-          {!customer && <Button variant="outline" onClick={() => setSave(`${L.t} ${W} – ${d.rows.length} ${d.rows.length === 1 ? 'red' : 'reda'}`)}>Sačuvaj kao šablon</Button>}
+          {!customer && <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label="Sačuvaj kao šablon" onClick={() => setSave(`${L.t} ${W} – ${d.rows.length} ${d.rows.length === 1 ? 'red' : 'reda'}`)}><RailIcon d={RI.sacuvaj} /></Button></TooltipTrigger><TooltipContent>Sačuvaj kao šablon</TooltipContent></Tooltip>}
           <Button onClick={orig ? saveEdit : addToRoom}>{orig ? 'Sačuvaj izmene' : 'Dodaj u prostor'}</Button>
         </div>
         {notice && <div role="alert" className="basis-full text-sm text-warn-ink">{notice}</div>}

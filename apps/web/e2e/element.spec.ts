@@ -55,12 +55,23 @@ test('splitter: drag, remembered, double click back to 55 %', async ({ page }) =
   await open(page, '/element/D4');
   const sep = page.getByRole('separator', { name: 'Širina crteža' });
   const b = (await sep.boundingBox())!;
-  await page.mouse.move(b.x + b.width / 2, 500); await page.mouse.down(); await page.mouse.move(520, 500, { steps: 8 }); await page.mouse.up();
-  await expect(sep).toHaveAttribute('aria-valuenow', '36');
+  await page.mouse.move(b.x + b.width / 2, 500); await page.mouse.down(); await page.mouse.move(520, 500, { steps: 8 }); await page.mouse.up(); // the split area starts after the 56 px unit rail
+  await expect(sep).toHaveAttribute('aria-valuenow', '34');
   await go(page, '/'); await go(page, '/element/D4'); // signed out preferences last as long as the tab
-  await expect(page.getByRole('separator', { name: 'Širina crteža' })).toHaveAttribute('aria-valuenow', '36');
+  await expect(page.getByRole('separator', { name: 'Širina crteža' })).toHaveAttribute('aria-valuenow', '34');
   await page.getByRole('separator', { name: 'Širina crteža' }).dblclick();
   await expect(page.getByRole('separator', { name: 'Širina crteža' })).toHaveAttribute('aria-valuenow', '55');
+});
+
+test('unit rail: grouped by layer, current dark, Sačuvaj kao šablon as an icon', async ({ page }) => {
+  await open(page, '/element/D4');
+  const rail = page.getByRole('navigation', { name: 'Elementi projekta' });
+  await expect(rail.getByText('Donji')).toBeVisible(); await expect(rail.getByText('Gornji')).toBeVisible();
+  await expect(rail.getByRole('listitem').filter({ hasText: 'D4' })).toHaveAttribute('aria-current', 'page');
+  await rail.getByRole('listitem').filter({ hasText: 'G1' }).click();
+  await expect(page).toHaveURL(/\/element\/G1$/);
+  await rail.getByRole('button', { name: 'Sačuvaj kao šablon' }).click();
+  await expect(page.getByRole('dialog', { name: 'Sačuvaj kao šablon' })).toBeVisible();
 });
 
 test('Otvori u konfiguratoru (not for the dishwasher front); shared plinth note', async ({ page }) => {

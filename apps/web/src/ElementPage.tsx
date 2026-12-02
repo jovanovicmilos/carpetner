@@ -13,7 +13,8 @@ import { fmt, KIND_NAME, num, ownName } from './labels';
 import { useProject } from './store';
 import { workshopMaterials } from './prices';
 import { useEffectivePrices } from './catalogData';
-import { APP_FIXED, Choice, SegmentedControl, STEP_DONE } from './ui';
+import { APP_FIXED, Choice, IconBtn, RAIL, RAIL_SEP, RailIcon, SegmentedControl, STEP_DONE } from './ui';
+import { RI } from './railIcons';
 import { Locked } from './locks';
 import { useTemplates } from './templates';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -21,7 +22,7 @@ import { Splitter, useStoredSize } from './Splitter';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Check, DoorClosed, DoorOpen, Expand, Plus, Printer, Shrink, SlidersHorizontal, X } from 'lucide-react';
+import { DoorClosed, DoorOpen, Expand, Plus, Printer, Shrink, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -41,6 +42,7 @@ const TITLE: Record<Element['kind'], string> = {
 const LAYER: Record<Element['kind'], string> = {
   sink: 'donji', base: 'donji', drawer: 'donji', oven: 'donji', 'corner-blind': 'donji', 'appliance-front': 'donji', filler: 'donji', tall: 'visoki', wall: 'gornji',
 };
+const GROUPS: [string, string[]][] = [['Donji', ['donji']], ['Visoki', ['visoki']], ['Gornji', ['gornji']]];
 const PIPES = new Set(['water', 'drain', 'gas']);
 
 // Layout classes; controls are stock shadcn (docs/SHADCN_EVERYWHERE.md). Sections use the Card look.
@@ -119,24 +121,40 @@ export function ElementPage() {
   return (
     <div className={APP_FIXED}>
       <Header units />
-      <div className="flex flex-wrap items-center gap-2 border-0 border-b border-solid border-border bg-white px-6 py-3">
-        <span className="mr-1.5 text-[13px] text-muted-foreground">Elementi:</span>
-        {project.elements.map(e => (
-          // Confirmed: light green with ✓ (user 2026-11-22), so the open ones stand out.
-          <Tooltip key={e.id}><TooltipTrigger asChild>
-            <Link to={`/element/${e.id}`} aria-current={e.id === el.id ? 'page' : undefined}
-              className={cn(buttonVariants({ variant: e.id === el.id ? 'default' : 'outline', size: 'sm' }), 'font-mono no-underline', e.id !== el.id && (e.confirmedAt ? STEP_DONE : 'text-foreground'))}>
-              {e.confirmedAt && <Check aria-label="potvrđeno" />}{e.label}</Link>
-          </TooltipTrigger><TooltipContent>{e.confirmedAt ? 'Konstrukcija potvrđena' : 'Čeka potvrdu konstrukcije'}</TooltipContent></Tooltip>
-        ))}
-        {/* Step Elementi (docs/TOK_PROJEKTA.md): the construction of each element is confirmed; any later change takes it back. */}
-        {/* Potvrdi konstrukciju lives in the project bar (StepMark), the same place on every step. */}
-        {/* open this unit in the Konfigurator from the top bar too (user 2026-11-26); not for units it cannot take (dishwasher front, filler) */}
+      <div className="flex min-h-0 flex-1 print:h-auto print:overflow-visible">
+      {/* units in a left rail like the tool rails (design Element / ElementMnogo, 2026-12-02): grouped by layer, the list
+          scrolls with a fade at the bottom, the actions stay pinned under it */}
+      <nav aria-label="Elementi projekta" className={cn(RAIL, 'pt-2')}>
+        <div role="list" aria-label="Elementi" className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto pt-0.5 pb-2 [scrollbar-width:thin] mask-[linear-gradient(#000_calc(100%-28px),transparent)]">
+          {GROUPS.map(([g, kinds]) => {
+            const list = project.elements.filter(e => kinds.includes(LAYER[e.kind]));
+            return list.length > 0 && [
+              <span key={g} aria-hidden="true" className="mt-1.5 mb-0.5 text-[9.5px] font-semibold tracking-[.06em] text-muted-foreground uppercase">{g}</span>,
+              ...list.map(e => {
+                // Confirmed: light green with ✓ (user 2026-11-22), so the open ones stand out.
+                const tip = `${e.label} — ${e.confirmedAt ? 'konstrukcija potvrđena' : 'čeka potvrdu konstrukcije'}`;
+                return (
+                  <Tooltip key={e.id} delayDuration={0}><TooltipTrigger asChild>
+                    <Link role="listitem" to={`/element/${e.id}`} aria-current={e.id === el.id ? 'page' : undefined} aria-label={tip}
+                      className={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'relative size-10 flex-none rounded-lg font-mono text-[12.5px] font-semibold text-foreground no-underline',
+                        e.confirmedAt && STEP_DONE, 'aria-[current=page]:border-dark aria-[current=page]:bg-dark aria-[current=page]:text-white')}>
+                      {e.label}
+                      {e.confirmedAt && <span aria-hidden="true" className="absolute -top-[3px] -right-[3px] size-3.5 rounded-full bg-primary text-center text-[9px] leading-3.5 font-bold text-primary-foreground">✓</span>}
+                    </Link>
+                  </TooltipTrigger><TooltipContent side="right" sideOffset={10} arrow={false} className="rounded-md border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md">{tip}</TooltipContent></Tooltip>
+                );
+              }),
+            ];
+          })}
+        </div>
+        <span className={RAIL_SEP} />
+        {/* Potvrdi konstrukciju lives in the project bar (StepMark), the same place on every step (docs/TOK_PROJEKTA.md). */}
+        {/* not for units the Konfigurator cannot take (dishwasher front, filler) */}
         {(el.front?.length || asRows(el)) && (
-          <Button asChild variant="outline" className="ml-auto text-foreground no-underline"><Link to={`/prilagodjeni?element=${el.id}`}><SlidersHorizontal />Otvori u konfiguratoru</Link></Button>
+          <IconBtn side="right" to={`/prilagodjeni?element=${el.id}`} tip="Otvori u konfiguratoru" className="size-10 rounded-lg"><RailIcon d={RI.konfigurator} /></IconBtn>
         )}
-        <Button variant="outline" className={el.front?.length || asRows(el) ? undefined : 'ml-auto'} onClick={() => { setSaved(null); setTpl({ name: `${cap(KIND_NAME[el.kind])} ${el.width}${backCutout(project, el) ? ' sa izrezom' : ''}`, dims: true, mats: true, rules: false }); }}>Sačuvaj kao šablon</Button>
-      </div>
+        <IconBtn side="right" tip="Sačuvaj kao šablon" className="size-10 rounded-lg" onClick={() => { setSaved(null); setTpl({ name: `${cap(KIND_NAME[el.kind])} ${el.width}${backCutout(project, el) ? ' sa izrezom' : ''}`, dims: true, mats: true, rules: false }); }}><RailIcon d={RI.sacuvaj} /></IconBtn>
+      </nav>
 
       <div ref={splitRef} className="flex min-h-0 flex-1 max-[900px]:flex-col print:h-auto print:overflow-visible" key={el.id /* reset uncontrolled inputs per element */}>
         {/* left: the drawing / 3D stays in view; right: everything you read or change scrolls (user 2026-11-26) */}
@@ -276,6 +294,7 @@ export function ElementPage() {
           </Fold>
           </Accordion>
         </div>
+      </div>
       </div>
 
       {/* Part labels: hidden on screen; the print rule in index.css hides everything else. */}

@@ -151,7 +151,7 @@ test('right sidebar resizes up to half the screen; the selection panel covers th
   expect(w1).toBeGreaterThan(w0 + 100);
   expect(w1).toBeLessThanOrEqual(Math.round(vw / 2) + 1);
   await go(page, '/3d'); await go(page, '/projekat'); // a preference (on the server when signed in, the tab when not)
-  await expect.poll(async () => Math.round((await lib.boundingBox())!.width)).toBe(Math.round(w1)); // remembered
+  await expect.poll(async () => Math.round((await lib.boundingBox())?.width ?? 0)).toBe(Math.round(w1)); // remembered
   await page.getByRole('radio', { name: 'Tehnički prikaz' }).click();
   await page.waitForTimeout(500);
   const b = (await page.locator('svg text', { hasText: /^G1/ }).first().boundingBox())!;
