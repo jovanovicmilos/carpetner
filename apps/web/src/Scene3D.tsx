@@ -30,7 +30,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Toggle } from '@/components/ui/toggle';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ShareLink } from './ShareLink';
 import { usePartner } from './partner';
 import { Box, Camera, Columns3, DoorOpen, Expand, Grid2x2, ImageIcon, Info, Moon, MousePointerClick, Move, Plus, Rotate3d, Sun, ZoomIn } from 'lucide-react';
@@ -302,7 +302,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
           </div>
         </main>
         {real ? (
-          <aside aria-label="Izgled za kupca" className={SIDE}>
+          <TooltipProvider delayDuration={500} disableHoverableContent><aside aria-label="Izgled za kupca" className={SIDE}>
             <h2 className={H2}>Izgled za kupca<Tip k="scene.look" align="left" /></h2>
             <div className="flex flex-col gap-[8px]">
               <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">Fronte</span><span className="text-xs text-muted-foreground text-right">{frontIds.length} {frontIds.length === 1 ? 'dekor' : 'dekora'} fronti</span></div>
@@ -343,11 +343,11 @@ export function Scene3D({ customer }: { customer?: boolean }) {
                 <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">{g.title}</span><span className="text-xs text-muted-foreground text-right">{g.cur}</span></div>
                 {g.empty ? KAT_LINE : <div className="flex flex-wrap gap-[6px]">
                   {g.opts.map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={o.name} onClick={o.pick} style={{ background: o.bg }}
-                    className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
+                    className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent sideOffset={8} className="pointer-events-none whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
                   {g.added?.map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={o.name} onClick={o.pick} style={{ background: o.bg }}
-                    className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
+                    className="size-9 rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25" /></TooltipTrigger><TooltipContent sideOffset={8} className="pointer-events-none whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
                   {g.more && <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={`${g.moreLabel ?? MORE} — ${g.title}`} onClick={g.more.open}
-                    className="rounded-lg border-dashed text-muted-foreground"><Plus /></Button></TooltipTrigger><TooltipContent>{g.moreLabel ?? MORE}</TooltipContent></Tooltip>}
+                    className="rounded-lg border-dashed text-muted-foreground"><Plus /></Button></TooltipTrigger><TooltipContent sideOffset={8} className="pointer-events-none">{g.moreLabel ?? MORE}</TooltipContent></Tooltip>}
                 </div>}
                 {g.extra}
               </div>
@@ -376,7 +376,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
               </div>
             </div>
             <div className="border-t border-t-[#DDD8CE] pt-[12px] text-[12px] text-[#5F5A52] leading-[1.5]">Aparati, sudopera i slavina su generički modeli (bez brenda) samo za prikaz. U 2D i nacrtima ostaju simboli.</div>
-          </aside>
+          </aside></TooltipProvider>
         ) : (
           <aside aria-label="Slojevi i materijali" className={SIDE}>
             <h2 className={H2}>Slojevi<Tip k="scene.layers" align="left" /></h2>
@@ -652,9 +652,9 @@ function Swatches({ opts, added, more, moreLabel = MORE, title, small, prefix = 
   const cls = cn('rounded-lg border border-solid border-[#BDB6AA] shadow-xs hover:bg-transparent aria-pressed:border-primary aria-pressed:ring-[3px] aria-pressed:ring-primary/25', small ? 'size-8' : 'size-9');
   return (
     <div className={cn('flex flex-wrap', small ? 'gap-[5px]' : 'gap-[6px]')}>
-      {[...opts, ...added].map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={prefix ? `${title}: ${o.name}` : o.name} onClick={o.pick} style={{ background: o.bg }} className={cls} /></TooltipTrigger><TooltipContent className="whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
+      {[...opts, ...added].map(o => <Tooltip key={o.name}><TooltipTrigger asChild><Button variant="ghost" size="none" aria-pressed={o.on} aria-label={prefix ? `${title}: ${o.name}` : o.name} onClick={o.pick} style={{ background: o.bg }} className={cls} /></TooltipTrigger><TooltipContent sideOffset={8} className="pointer-events-none whitespace-pre-line">{o.tip ?? o.name}</TooltipContent></Tooltip>)}
       <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={`${moreLabel} — ${title}`} onClick={more.open}
-        className={cn('rounded-lg border-dashed text-muted-foreground', small && 'size-8')}><Plus /></Button></TooltipTrigger><TooltipContent>{moreLabel}</TooltipContent></Tooltip>
+        className={cn('rounded-lg border-dashed text-muted-foreground', small && 'size-8')}><Plus /></Button></TooltipTrigger><TooltipContent sideOffset={8} className="pointer-events-none">{moreLabel}</TooltipContent></Tooltip>
     </div>
   );
 }
