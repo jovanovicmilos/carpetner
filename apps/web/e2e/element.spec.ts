@@ -63,15 +63,26 @@ test('splitter: drag, remembered, double click back to 55 %', async ({ page }) =
   await expect(page.getByRole('separator', { name: 'Širina crteža' })).toHaveAttribute('aria-valuenow', '55');
 });
 
-test('unit rail: grouped by layer, current dark, Sačuvaj kao šablon as an icon', async ({ page }) => {
+test('unit rail: grouped by layer, current dark; Sačuvaj kao šablon icon next to Crtež / 3D', async ({ page }) => {
   await open(page, '/element/D4');
   const rail = page.getByRole('navigation', { name: 'Elementi projekta' });
   await expect(rail.getByText('Donji')).toBeVisible(); await expect(rail.getByText('Gornji')).toBeVisible();
   await expect(rail.getByRole('listitem').filter({ hasText: 'D4' })).toHaveAttribute('aria-current', 'page');
   await rail.getByRole('listitem').filter({ hasText: 'G1' }).click();
   await expect(page).toHaveURL(/\/element\/G1$/);
-  await rail.getByRole('button', { name: 'Sačuvaj kao šablon' }).click();
+  await page.getByRole('region', { name: 'Crtež elementa' }).getByRole('button', { name: 'Sačuvaj kao šablon' }).click();
   await expect(page.getByRole('dialog', { name: 'Sačuvaj kao šablon' })).toBeVisible();
+});
+
+test('Potvrdi konstrukciju next to Crtež / 3D, not in the project bar; the rail turns green', async ({ page }) => {
+  await open(page, '/element/D4');
+  await expect(page.getByRole('navigation', { name: 'Koraci projekta' }).getByRole('button', { name: /Potvrdi konstrukciju/ })).toHaveCount(0);
+  const card = page.getByRole('region', { name: 'Crtež elementa' });
+  await card.getByRole('button', { name: 'Potvrdi konstrukciju D4' }).click();
+  await expect(card.getByRole('button', { name: 'D4 potvrđen' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('listitem', { name: 'D4 — konstrukcija potvrđena' })).toBeVisible();
+  await card.getByRole('button', { name: 'D4 potvrđen' }).click();
+  await expect(card.getByRole('button', { name: 'Potvrdi konstrukciju D4' })).toBeVisible();
 });
 
 test('Otvori u konfiguratoru (not for the dishwasher front); shared plinth note', async ({ page }) => {
@@ -80,5 +91,6 @@ test('Otvori u konfiguratoru (not for the dishwasher front); shared plinth note'
   await page.getByRole('link', { name: 'Otvori u konfiguratoru' }).click();
   await expect(page).toHaveURL(/prilagodjeni\?element=D4/);
   await page.goto('/element/D3');
-  await expect(page.getByRole('link', { name: 'Otvori u konfiguratoru' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Otvori u konfiguratoru' })).toHaveCount(0); // greyed button with the reason instead
+  await expect(page.getByRole('button', { name: 'Otvori u konfiguratoru' })).toHaveAttribute('aria-disabled', 'true');
 });

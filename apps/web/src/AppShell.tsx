@@ -217,20 +217,17 @@ export function ProjectBar({ step }: { step?: number }) {
 
 /**
  * The step's own "done" mark, always at the far right of the project bar (user 2026-11-24: one place for Pregledano,
- * Potvrdi konstrukciju, Proverena… instead of a button somewhere on each page). Nothing on steps that finish by themselves.
+ * Proverena… instead of a button somewhere on each page). Nothing on steps that finish by themselves. Exception (user 2026-12-02):
+ * Potvrdi konstrukciju sits on the Element page next to Crtež / 3D.
  */
 function StepMark() {
   const project = useProject(s => s.project);
   const change = useProject(s => s.change);
   const { pathname } = useLocation();
-  const elId = useMatch('/element/:id')?.params.id;
   if (!project) return null;
   const m = project.marks ?? {};
-  const el = elId ? project.elements.find(e => e.id === elId) : undefined;
   const mark: { on: boolean; todo: string; done: string; tip: string; flip: () => void } | null =
     pathname === '/nacrti' ? { on: !!m.drawingsReviewed, todo: 'Pregledano', done: 'Pregledano', tip: 'Nacrti i strane otvaranja su provereni (korak 2 · Nacrti)', flip: () => markProject({ drawingsReviewed: !m.drawingsReviewed }) }
-    : el ? { on: !!el.confirmedAt, todo: `Potvrdi konstrukciju ${el.label}`, done: `${el.label} potvrđen`, tip: el.confirmedAt ? 'Konstrukcija je potvrđena — klik poništava' : 'Potvrdi konstrukciju ovog elementa (korak 4 · Elementi)',
-      flip: () => change(p => ({ ...p, elements: p.elements.map(e => (e.id === el.id ? { ...e, confirmedAt: e.confirmedAt ? undefined : new Date().toISOString() } : e)) })) }
     : pathname === '/krojna-lista' ? { on: !!m.cutListChecked, todo: 'Proverena', done: 'Proverena', tip: 'Krojna lista je proverena (korak 5 · Krojna lista)', flip: () => markProject({ cutListChecked: !m.cutListChecked }) }
     : pathname === '/ponuda' ? { on: !!m.offerSent, todo: 'Označi kao poslatu', done: 'Poslata kupcu', tip: 'Ako si ponudu poslao drugačije (telefonom, lično), označi je ovde', flip: () => markProject({ offerSent: !m.offerSent }) }
     : null;

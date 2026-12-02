@@ -133,3 +133,10 @@ Today „Izgled za kupca“ → Fronte has one row of swatches and changes every
 > - Krojna lista i ponuda: fronte grupisane po dekoru (dva reda „Fronte — W980“, „Fronte — H1145“), svaka sa svojim m² i cenom.
 > - Stanja: jedan dekor (kao danas), dva dekora, tri dekora.
 
+
+## 2026-12-02 · Elementi — actions next to Crtež / 3D — DONE in code at the user's request; redraw the reference
+
+> Na ekranu **Elementi** akcije više nisu u levoj traci ni u traci projekta: u zaglavlju kartice „Konstrukcija“, levo od Crtež / 3D,
+> stoje tri ikonice istog izgleda (outline, okvir): Otvori u konfiguratoru (na svakom elementu; za front mašine za sudove i filer
+> siva sa objašnjenjem u tooltipu) · Sačuvaj kao šablon (disketa) · Potvrdi konstrukciju (krug sa ✓: zeleni okvir = treba
+> potvrditi, puno zeleno = potvrđeno). Leva traka ima samo elemente. Preslikaj to u reference `Element` i `ElementMnogo`.

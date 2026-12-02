@@ -13,7 +13,7 @@ import { fmt, KIND_NAME, num, ownName } from './labels';
 import { useProject } from './store';
 import { workshopMaterials } from './prices';
 import { useEffectivePrices } from './catalogData';
-import { APP_FIXED, Choice, IconBtn, RAIL, RAIL_SEP, RailIcon, SegmentedControl, STEP_DONE } from './ui';
+import { APP_FIXED, Choice, IconBtn, RAIL, RailIcon, SegmentedControl, STEP_DONE, STEP_TODO } from './ui';
 import { RI } from './railIcons';
 import { Locked } from './locks';
 import { useTemplates } from './templates';
@@ -22,7 +22,7 @@ import { Splitter, useStoredSize } from './Splitter';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { DoorClosed, DoorOpen, Expand, Plus, Printer, Shrink, X } from 'lucide-react';
+import { CircleCheck, DoorClosed, DoorOpen, Expand, Plus, Printer, Shrink, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -42,6 +42,8 @@ const TITLE: Record<Element['kind'], string> = {
 const LAYER: Record<Element['kind'], string> = {
   sink: 'donji', base: 'donji', drawer: 'donji', oven: 'donji', 'corner-blind': 'donji', 'appliance-front': 'donji', filler: 'donji', tall: 'visoki', wall: 'gornji',
 };
+// the card's icon actions share the outline of the Potvrdi button (user 2026-12-02)
+const OUTLINED = 'border bg-white shadow-xs hover:bg-accent hover:text-accent-foreground'; // = shadcn outline
 const GROUPS: [string, string[]][] = [['Donji', ['donji']], ['Visoki', ['visoki']], ['Gornji', ['gornji']]];
 const PIPES = new Set(['water', 'drain', 'gas']);
 
@@ -123,7 +125,7 @@ export function ElementPage() {
       <Header units />
       <div className="flex min-h-0 flex-1 print:h-auto print:overflow-visible">
       {/* units in a left rail like the tool rails (design Element / ElementMnogo, 2026-12-02): grouped by layer, the list
-          scrolls with a fade at the bottom, the actions stay pinned under it */}
+          scrolls with a fade at the bottom; the actions sit next to Crtež / 3D (user 2026-12-02) */}
       <nav aria-label="Elementi projekta" className={cn(RAIL, 'pt-2')}>
         <div role="list" aria-label="Elementi" className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto pt-0.5 pb-2 [scrollbar-width:thin] mask-[linear-gradient(#000_calc(100%-28px),transparent)]">
           {GROUPS.map(([g, kinds]) => {
@@ -147,16 +149,9 @@ export function ElementPage() {
             ];
           })}
         </div>
-        <span className={RAIL_SEP} />
-        {/* Potvrdi konstrukciju lives in the project bar (StepMark), the same place on every step (docs/TOK_PROJEKTA.md). */}
-        {/* not for units the Konfigurator cannot take (dishwasher front, filler) */}
-        {(el.front?.length || asRows(el)) && (
-          <IconBtn side="right" to={`/prilagodjeni?element=${el.id}`} tip="Otvori u konfiguratoru" className="size-10 rounded-lg"><RailIcon d={RI.konfigurator} /></IconBtn>
-        )}
-        <IconBtn side="right" tip="Sačuvaj kao šablon" className="size-10 rounded-lg" onClick={() => { setSaved(null); setTpl({ name: `${cap(KIND_NAME[el.kind])} ${el.width}${backCutout(project, el) ? ' sa izrezom' : ''}`, dims: true, mats: true, rules: false }); }}><RailIcon d={RI.sacuvaj} /></IconBtn>
       </nav>
 
-      <div ref={splitRef} className="flex min-h-0 flex-1 max-[900px]:flex-col print:h-auto print:overflow-visible" key={el.id /* reset uncontrolled inputs per element */}>
+      <div ref={splitRef} className="flex min-h-0 min-w-0 flex-1 max-[900px]:flex-col print:h-auto print:overflow-visible" key={el.id /* reset uncontrolled inputs per element */}>
         {/* left: the drawing / 3D stays in view; right: everything you read or change scrolls (user 2026-11-26) */}
         <div className={cn(COL, 'overflow-hidden max-[900px]:flex-[1_1_auto]! max-[900px]:overflow-visible')} style={{ flex: `0 0 ${split}%` }}>
           <div className="flex flex-wrap items-baseline gap-3">
@@ -168,9 +163,24 @@ export function ElementPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className={CARD_H}>{view === 'draw' ? 'Konstrukcija — pogled spreda i presek' : 'Konstrukcija — 3D'}<Tip k="element.drawing" align="right" /></h2>
               {/* exploded 3D of this unit alone, as the site's element pictures (user 2026-11-25) */}
-              <Tabs value={view} onValueChange={v => setView(v as 'draw' | '3d')}>
-                <TabsList aria-label="Prikaz elementa"><TabsTrigger value="draw" className="px-3">Crtež</TabsTrigger><TabsTrigger value="3d" className="px-3">3D</TabsTrigger></TabsList>
-              </Tabs>
+              <div className="flex items-center gap-2">
+                {/* on every unit (user 2026-12-02); the Konfigurator cannot take a dishwasher front or a filler: shown greyed with the reason */}
+                {el.front?.length || asRows(el)
+                  ? <IconBtn to={`/prilagodjeni?element=${el.id}`} tip="Otvori u konfiguratoru" className={cn(OUTLINED, 'text-foreground')}><RailIcon d={RI.konfigurator} /></IconBtn>
+                  : <IconBtn tip={`Otvori u konfiguratoru — ne može za ${el.kind === 'filler' ? 'filer' : 'front mašine za sudove'}; mere menjaš ovde, u „Mere i vrsta“`} aria-label="Otvori u konfiguratoru" aria-disabled="true" className={cn(OUTLINED, 'cursor-not-allowed opacity-50')}><RailIcon d={RI.konfigurator} /></IconBtn>}
+                <IconBtn tip="Sačuvaj kao šablon" className={OUTLINED} onClick={() => { setSaved(null); setTpl({ name: `${cap(KIND_NAME[el.kind])} ${el.width}${backCutout(project, el) ? ' sa izrezom' : ''}`, dims: true, mats: true, rules: false }); }}><RailIcon d={RI.sacuvaj} /></IconBtn>
+                {/* step 4 mark (docs/TOK_PROJEKTA.md): next to Crtež / 3D, not in the project bar (user 2026-12-02); any later change takes it back */}
+                <Tooltip><TooltipTrigger asChild>
+                  {/* an icon like its neighbours (user 2026-12-02): outlined green circle = to confirm, filled green = confirmed */}
+                  <Button variant="outline" size="icon" aria-pressed={!!el.confirmedAt} className={el.confirmedAt ? STEP_DONE : STEP_TODO}
+                    aria-label={el.confirmedAt ? `${el.label} potvrđen` : `Potvrdi konstrukciju ${el.label}`}
+                    onClick={() => patch({ confirmedAt: el.confirmedAt ? undefined : new Date().toISOString() })}>
+                    {el.confirmedAt ? <CircleCheck className="fill-primary text-white" /> : <CircleCheck />}</Button>
+                </TooltipTrigger><TooltipContent>{el.confirmedAt ? `${el.label}: konstrukcija je potvrđena — klik poništava` : `Potvrdi konstrukciju ${el.label} (korak 4 · Elementi)`}</TooltipContent></Tooltip>
+                <Tabs value={view} onValueChange={v => setView(v as 'draw' | '3d')}>
+                  <TabsList aria-label="Prikaz elementa"><TabsTrigger value="draw" className="px-3">Crtež</TabsTrigger><TabsTrigger value="3d" className="px-3">3D</TabsTrigger></TabsList>
+                </Tabs>
+              </div>
             </div>
             {view === 'draw'
               ? <div className="flex min-h-0 flex-1 items-center [&_svg]:h-full [&_svg]:max-h-full max-[900px]:[&_svg]:h-auto"><CarcassDrawing el={el} rules={r} parts={parts} cutout={cutout} /></div>
