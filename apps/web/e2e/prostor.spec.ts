@@ -104,7 +104,7 @@ test('element iznad: a wall unit gets a second one on top up to the ceiling (kla
   await expect(page.getByText('Sve je u redu')).toBeVisible();
   // G1 stays selectable on the plan: its front half (G5 takes clicks at the wall and where it stands out)
   await page.keyboard.press('Escape');
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height + 40);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height + 22); // inside G1 (front half), at the fitted zoom
   await expect(bar).toContainText('G1');
   await go(page, '/element/G5');
   await expect(page.getByText('Fronta kip').first()).toBeVisible();
