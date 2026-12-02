@@ -15,6 +15,8 @@ Work continues from any computer; the only source of state is this git repo (Git
 - Code, comments, commit messages, notes and docs written from now on: **English**.
 - UI text stays Serbian (Latin), per "Jezik" below. The original spec docs in `docs/` stay as they are.
 
+**UI changes wait for Claude Design (user 2026-12-02):** layout / look changes the user asks for are written as a prompt in `docs/CLAUDE_DESIGN_REQUESTS.md`; code changes only after the user says the design is finished and says to start.
+
 Pročitaj pre rada:
 - `docs/SPEC.md` — proizvod, ekrani, uloge, faze (MVP prvo)
 - `docs/SITE_AND_FLOW.md` — NEW DIRECTION (2026-11-20, waits for the user's "kreni"): site first, one role-based planner, public-by-default kitchens (private paid), redo all screens with Tailwind + shadcn

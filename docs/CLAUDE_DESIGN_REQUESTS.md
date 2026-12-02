@@ -1,0 +1,46 @@
+# Requests for Claude Design
+
+The user's design requests, written as a prompt for Claude Design. Code follows the design only after the user says the
+design is finished and tells Claude Code to start (user 2026-12-02: "nemoj ti ništa da menjaš bez Claude Design-a").
+
+## 2026-12-02 · Prostor (2D plan) and today's additions — WAITING FOR CLAUDE DESIGN
+
+Already in code before this rule (temporary, to be redone from the design): the ⋮ Projekat menu in the project bar,
+the vertical drawing tool bar on the left of the plan, X/Y at the very top right. Not started: the narrow library.
+
+### Prompt (paste into Claude Design)
+
+> Redizajn ekrana **Prostor** (2D plan, referenca `design/screens/Main.html`) i dopuna referenci za novine od 2. 12. Ostaje
+> Kroj tema (Tailwind v4 + shadcn/ui new-york, naše boje / radijus / font), sav tekst na srpskom (latinica). Gde god je
+> moguće, **umesto teksta predloži ikonicu sa tooltipom** (npr. Tehnički / Realni, „Odstupanja ×20“, Kote, Legenda,
+> Lepljenje na mrežu, Pravi uglovi, Gornji elementi) — tooltip daje puno ime i prečicu.
+>
+> **1. Meni „Projekat“** — više nije dugme na platnu. Ide kao ikonica (⋮ ili slično) u traci projekta, levo od mm / cm.
+> Stavke: Uklopi prikaz · Učitaj primer · Uvezi prostor (DXF, skener) · — · Novi prazan prostor. **„Brzi start“ se izbacuje
+> iz ovog menija.** (Kupac nema traku projekta: predloži gde je njegov meni — Pošalji stolaru, Složi ponovo iz vodiča.)
+>
+> **2. Alati za crtanje** — **uspravna traka, levo na platnu** (uz biblioteku). Redom: Izaberi i pomeri (V) · Crtaj zidove (W) ·
+> Poništi (Ctrl+Z) · Lepljenje na mrežu 5 cm · Pravi uglovi · Gornji elementi prikaži / sakrij · Legenda · Tehnički / Realni ·
+> Kote i prolazi · Odstupanja zidova ×20 (samo kad zid ima profil) · pomoć (i). Redizajniraj je: grupe, razmaci, aktivno
+> stanje, sve kao ikonice sa tooltipom. Legenda se otvara pored trake. Panel „Provera“ (dole levo) ne sme da prekrije traku.
+>
+> **3. Koordinate kursora** (X · Y mm) i red sa prečicama (Desni klik: opcije · Del: obriši · Ctrl+Z · Esc) — **skroz gore
+> desno** na platnu.
+>
+> **4. Biblioteka (levi sidebar)** — smislenije otvaranje i zatvaranje: **nikad ne nestaje**. Otvorena: kao sada (Elementi /
+> Prepreke, pretraga, Prilagođeni element, Ručke u projektu, dva elementa u redu). **Suzena: uska kolona, jedan element u
+> redu** (sličica + naziv + širina), i dalje se klikne ili prevuče na zid. Jasno dugme za suzi / proširi.
+>
+> **5. Ostale novine od danas, nacrtaj ih u referencama:**
+> - **3D → Izgled za kupca → Pod**: 8 kvadratića — Hrast parket, Svetli hrast, Orah parket, Riblja kost, Bele pločice,
+>   Sive pločice, Bež pločice 30 × 60, Tamne pločice.
+> - **3D → Izgled → Radna ploča**: prekidači „Dodaj radnu ploču na zid A“, „Dodaj radnu ploču na zid B“ (po jedan za svaki
+>   zid sa radnom pločom).
+> - **Krojna lista**: kartica „Radne ploče (zid) 10 mm · dekor radne ploče — N ploča, 4100 × 640 · komadi“; na dnu svake
+>   tabele prazan red za unos novog dela (naziv, kom, dužina, širina, kant, +); u svakom redu korpa; dijalog „Obrisati red
+>   iz krojne liste?“ (Otkaži / Obriši red); traka „Obrisan red „…“ · Poništi“; dugme „Vrati obrisane redove (N)“.
+> - **Ponuda**: upozorenje „Nema cene u cenovniku za: … — ove stavke su računate 0 RSD“ (i za okov, radne ploče (zid), rad).
+> - **Traka projekta**: koraci redom Prostor · 3D · Nacrti · Elementi · Krojna lista · Ponuda.
+>
+> Raniji spisak za tebe (PROGRESS 2026-12-01) i dalje važi: Element iznad (dugme / stavka menija, traka na planu), Dubina i Od
+> poda u Izabrano, kartica obaveštenja o ponudi + link u Moje kuhinje, Novi projekat bez AI taba, Slika za ponudu bez Kvaliteta.
