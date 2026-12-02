@@ -18,7 +18,7 @@ import { DECORS, decorMaterial, decorOf, MAKER_NOTE, WORKTOP_DECORS, worktopDeco
 import { Input } from '@/components/ui/input';
 import { PlannerHeader } from './Planner';
 import { useOfferImage } from './offerImage';
-import { APP_FIXED } from './ui';
+import { APP_FIXED, IconBtn, RAIL, RAIL_PRIM, RAIL_RADIO, RAIL_SEP, RAIL_TOG, RailIcon } from './ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -34,7 +34,7 @@ import { Box, Camera, Columns3, DoorOpen, Expand, Grid2x2, ImageIcon, Info, Moon
 import { Kbd } from '@/components/ui/kbd';
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { LockedButton } from './locks';
+import { LockedButton, useGate } from './locks';
 import { cn } from '@/lib/utils';
 import { useProject } from './store';
 import type { Cam } from './SceneGL';
@@ -72,6 +72,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const project = useProject(s => s.project);
   const change = useProject(s => s.change);
   const partner = usePartner(project?.id); // shared session: the customer edits this kitchen too, no read-only link
+  const gate = useGate(); // Slika za ponudu on the rail: Pro only
   const putImage = useOfferImage(s => s.put);
   const [decors, setDecors] = useState<'front' | 'top' | null>(null);
   // The last chosen view stays (a workshop mostly works in Tehnički); first visit = Realni as the design.
@@ -170,48 +171,46 @@ export function Scene3D({ customer }: { customer?: boolean }) {
         text="Radne ploče 38 mm koje drže stovarišta u Srbiji. Menja se izgled u 3D i na slici za ponudu; cena radne ploče ostaje iz cenovnika."
         onPick={d => { pickTop(d); setDecors(null); }} />
       <div className="flex min-h-0 flex-1 max-md:flex-col max-md:overflow-y-auto">
-        <main className="flex min-h-0 min-w-0 flex-auto flex-col overflow-hidden bg-[#E9E6DF] max-md:h-[70vh] max-md:flex-none">
-          <div className="flex flex-wrap items-center gap-2 border-0 border-b border-solid border-border bg-white px-5 py-3">
-            <h1 className="m-0 mr-2 flex items-center text-[18px] font-semibold">3D prikaz<Tip k="scene.title" align="right" /></h1>
-            <Tabs value={real ? 'real' : 'tech'} onValueChange={v => setReal(v === 'real')}>
-              <TabsList aria-label="Vrsta prikaza"><TabsTrigger value="tech" className="px-3">Tehnički</TabsTrigger><TabsTrigger value="real" className="px-3">Realni</TabsTrigger></TabsList>
-            </Tabs><Tip k="scene.real" />
-            {!real && <>
-                {/* same component as Tehnički / Realni for every one-of-few view choice (user 2026-11-25) */}
-                <Tabs value={solid ? 's' : 'c'} onValueChange={v => setSolid(v === 's')}>
-                  <TabsList aria-label="Način prikaza"><TabsTrigger value="s" className="px-3">Puno</TabsTrigger><TabsTrigger value="c" className="px-3">Providno</TabsTrigger></TabsList>
-                </Tabs>
-                <Label className={cn(SWITCH, 'ml-1')}><Switch checked={inst} onCheckedChange={setInst} />Instalacije</Label>
-              </>}
-            <div className="ml-auto flex flex-wrap gap-1.5">
-              {/* camera presets with icons (user 2026-11-25) */}
-              <Tabs value={cam ?? ''} onValueChange={v => { setCam(v as Cam); setCamN(n => n + 1); }}>
-                <TabsList aria-label="Kamera">
-                  {([['front', 'Pogled spreda', Columns3], ['top', 'Odozgo', Grid2x2], ['iso', 'Izometrija', Box]] as const).map(([k, t, Icon]) => (
-                    // a click on the chosen one does not change the value, so it re-frames here
-                    <TabsTrigger key={k} value={k} className="px-3" onClick={() => { if (cam === k) setCamN(n => n + 1); }}><Icon />{t}</TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-              <LockedButton feature="quote.image" label="Slika za ponudu">
-                <Button onClick={() => { setReal(true); setShot({ cam: 'cur', size: 'fhd', toOffer: true }); setShotState(''); }}><ImageIcon />Slika za ponudu</Button>
-              </LockedButton>
-            </div>
+        {/* tool rail (design Pogled3D, EDITOR_LAYOUT.md): view · Puno / Providno + Instalacije or Dan / Veče · camera · PNG, Slika za ponudu */}
+        <nav aria-label="Alati 3D prikaza" className={RAIL}>
+          <div role="radiogroup" aria-label="Vrsta prikaza" className="flex flex-col gap-1">
+            <IconBtn side="right" role="radio" aria-checked={!real} tip="Tehnički — brz radni prikaz u bojama plana" aria-label="Tehnički prikaz" className={RAIL_RADIO} onClick={() => setReal(false)}><RailIcon d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8" /></IconBtn>
+            <IconBtn side="right" role="radio" aria-checked={real} tip="Realni — materijali, svetlo i senke" aria-label="Realni prikaz" className={RAIL_RADIO} onClick={() => setReal(true)}><RailIcon d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8M7 10.5l3 1.7" /></IconBtn>
           </div>
+          <span className={RAIL_SEP} />
+          {real
+            ? <div role="radiogroup" aria-label="Svetlo" className="flex flex-col gap-1">
+              {([['day', 'Dan', 'Dnevno svetlo', Sun], ['night', 'Veče', 'Večernje svetlo (LED ispod gornjih)', Moon]] as const).map(([v, t, tip, Icon]) => (
+                <IconBtn key={v} side="right" role="radio" aria-checked={(look.light ?? 'day') === v} tip={tip} aria-label={t} className={RAIL_RADIO} onClick={() => setLook({ light: v })}><Icon className="size-5" /></IconBtn>))}
+            </div>
+            : <>
+              <div role="radiogroup" aria-label="Način prikaza" className="flex flex-col gap-1">
+                <IconBtn side="right" role="radio" aria-checked={solid} tip="Puno — neprovidni elementi" aria-label="Puno" className={RAIL_RADIO} onClick={() => setSolid(true)}><RailIcon d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10" /></IconBtn>
+                <IconBtn side="right" role="radio" aria-checked={!solid} tip="Providno — vide se instalacije iza elemenata" aria-label="Providno" className={RAIL_RADIO} onClick={() => setSolid(false)}><RailIcon d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10M4 17l8-4 8 4M12 3v10" /></IconBtn>
+              </div>
+              <IconBtn side="right" aria-pressed={inst} tip="Instalacije: prikaži / sakrij" aria-label="Instalacije" className={RAIL_TOG} onClick={() => setInst(!inst)}><RailIcon d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" /></IconBtn>
+            </>}
+          <span className={RAIL_SEP} />
+          <div role="group" aria-label="Kamera" className="flex flex-col gap-1">
+            {([['front', 'Pogled spreda', 'M4 4h16v16H4zM4 12h16M12 12v8'], ['top', 'Odozgo', 'M3 3h18v18H3zM3 10h7V3'], ['iso', 'Izometrija', 'M12 3 3 8l9 5 9-5zM3 8v8l9 5 9-5V8']] as const).map(([k, t, d]) => (
+              // a click on the chosen one re-frames it
+              <IconBtn key={k} side="right" aria-pressed={cam === k} tip={k === 'top' ? 'Pogled odozgo' : t} aria-label={t} className={RAIL_RADIO.replaceAll('aria-checked', 'aria-pressed')} onClick={() => { setCam(k); setCamN(n => n + 1); }}><RailIcon d={d} /></IconBtn>))}
+          </div>
+          <span className="flex-1" />
+          <IconBtn side="right" tip="Snimak ekrana (PNG)" aria-label="Snimak PNG" className="size-10 rounded-lg" onClick={savePng}><RailIcon d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></IconBtn>
+          <IconBtn side="right" tip={gate.locked('quote.image') ? 'Slika za ponudu — u paketu Pro' : 'Slika za ponudu'} aria-label="Slika za ponudu" className={RAIL_PRIM}
+            onClick={() => { if (gate.locked('quote.image')) { gate.allow('quote.image'); return; } setReal(true); setShot({ cam: 'cur', size: 'fhd', toOffer: true }); setShotState(''); }}><RailIcon d="M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6M15 9h.01" /></IconBtn>
+          {gate.dialog}
+        </nav>
+        <main className="flex min-h-0 min-w-0 flex-auto flex-col overflow-hidden bg-[#E9E6DF] max-md:h-[70vh] max-md:flex-none">
           <div className="relative flex min-h-0 flex-1 items-center justify-center" ref={stageRef} onClick={() => !cam && setSel(null)} onPointerDown={() => !cam && setCam('iso')}>
             {cam || real || explode || opened
               ? <Suspense fallback={null}><SceneGL project={project} cam={cam ?? 'iso'} camKey={camN} solid={real || solid} sel={sel} onSel={setSel} layers={layers} real={real ? pal : undefined} night={night} noOpen={customer} inst={!real && inst} explode={explode ? 80 : 0} open={opened} /></Suspense>
               : <Iso ref={svgRef} project={project} solid={real || solid} inst={!real && inst} sel={real ? null : sel} onSel={setSel} layers={layers} worktopThickness={dims.worktopThickness} pal={pal} />}
+            <h1 className="pointer-events-auto absolute top-4 left-4 z-10 m-0 flex items-center text-[18px] font-semibold" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>3D prikaz<Tip k="scene.title" align="right" /></h1>
             {/* view tools inside the canvas, bottom-right (user 2026-11-25): light (Realni only) + PNG snapshot;
                 the chosen light is dark like the active tool in Prostor (styled by aria-checked: the Tooltip trigger overwrites data-state); clicks must not reach the stage */}
             <div className="absolute right-5 bottom-5 z-10 flex items-center gap-1 rounded-lg border bg-white p-1 shadow-sm" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
-              {real && <ToggleGroup type="single" variant="outline" aria-label="Svetlo" value={look.light ?? 'day'} onValueChange={v => v && setLook({ light: v as 'day' | 'night' })}>
-                {([['day', 'Dan', Sun], ['night', 'Veče', Moon]] as const).map(([v, t, Icon]) => (
-                  <Tooltip key={v}><TooltipTrigger asChild><ToggleGroupItem value={v} aria-label={t} className={v === 'day'
-                    ? 'aria-checked:border-[#3B82C4] aria-checked:bg-[#4A9BE0] aria-checked:text-[#FFD43B] aria-checked:hover:bg-[#4A9BE0]/90 aria-checked:hover:text-[#FFD43B] aria-checked:[&_svg]:fill-[#FFD43B]'
-                    : 'aria-checked:border-dark aria-checked:bg-dark aria-checked:text-[#FFD43B] aria-checked:hover:bg-dark/90 aria-checked:hover:text-[#FFD43B] aria-checked:[&_svg]:fill-[#FFD43B]'}><Icon /></ToggleGroupItem></TooltipTrigger><TooltipContent side="top">{v === 'day' ? 'Dnevno svetlo' : 'Večernje svetlo'}</TooltipContent></Tooltip>
-                ))}
-              </ToggleGroup>}
               {/* exploded view (user 2026-11-25: "dodaj gde misliš da je najbolje") — a view tool, so next to the light and PNG */}
               <Tooltip><TooltipTrigger asChild><Toggle aria-label="Otvori krila i fioke" pressed={opened} onPressedChange={setOpened}
                 className="aria-pressed:bg-dark aria-pressed:text-white aria-pressed:hover:bg-dark/90 aria-pressed:hover:text-white"><DoorOpen /></Toggle></TooltipTrigger>
@@ -219,7 +218,6 @@ export function Scene3D({ customer }: { customer?: boolean }) {
               <Tooltip><TooltipTrigger asChild><Toggle aria-label="Rasklopi" pressed={explode} onPressedChange={setExplode}
                 className="aria-pressed:bg-dark aria-pressed:text-white aria-pressed:hover:bg-dark/90 aria-pressed:hover:text-white"><Expand /></Toggle></TooltipTrigger>
                 <TooltipContent side="top">{explode ? 'Sklopi' : 'Rasklopi — vidi kako se sklapa'}</TooltipContent></Tooltip>
-              <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" aria-label="Snimak PNG" onClick={savePng}><Camera /></Button></TooltipTrigger><TooltipContent side="top">Snimak ekrana (PNG)</TooltipContent></Tooltip>
               {!customer && !partner && <ShareLink />}
               {/* mouse controls: was a card in the bottom-left, now on click (user 2026-11-25) */}
               <Popover>

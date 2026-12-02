@@ -64,3 +64,9 @@ the vertical drawing tool bar on the left of the plan, X/Y at the very top right
 
 > Na 2D planu (Prostor) dole: zum (− 72 % + Uklopi), traka legende (Visoki · Radna ploča · …) i dugme „Sve je u redu“ /
 > „N upozorenja“ su **preveliki** — smanji ih (niže, sitniji tekst i ikonice), da manje zauzimaju crtež.
+
+## 2026-12-02 · Prostor — selected-element panel and the name „Elementi“ — WAITING
+
+> 1. Kad se na 2D planu izabere element, panel sa njegovim merama (sada plutajuća kartica desno na crtežu) neka bude **preko
+>    cele visine prikaza, širok kao desni sidebar**, i neka prelazi i preko menija za zum (dole desno).
+> 2. Desni sidebar „Biblioteka“ se zove **„Elementi“** (naslov, dugmad suzi / proširi, tooltipovi).

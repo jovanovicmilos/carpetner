@@ -26,7 +26,7 @@ test('Realni 3D: once loaded, a still view draws nothing; orbiting draws again',
 
 test('Rasklopi animates the first time too (after the scene sat idle, the first frame used to jump to the end)', async ({ page }) => {
   await open(page, '/3d');
-  await page.getByRole('tab', { name: 'Realni', exact: true }).click().catch(() => {});
+  await page.getByRole('radio', { name: 'Realni prikaz' }).click().catch(() => {});
   await page.waitForTimeout(2500); // idle: frameloop "demand" draws nothing
   await page.getByRole('button', { name: 'Rasklopi' }).click();
   await page.waitForTimeout(150);

@@ -7,7 +7,7 @@ test('pick a tiled floor and put the worktop on wall A: drawn in 3D, listed in K
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await open(page, '/3d');
-  await page.getByRole('tab', { name: 'Realni', exact: true }).click().catch(() => {});
+  await page.getByRole('radio', { name: 'Realni prikaz' }).click().catch(() => {});
   for (const n of ['Hrast parket', 'Riblja kost', 'Bele pločice', 'Bež pločice 30 × 60']) await expect(page.getByRole('button', { name: n, exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Riblja kost', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Riblja kost', exact: true })).toHaveAttribute('aria-pressed', 'true');
