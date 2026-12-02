@@ -8,6 +8,8 @@ import {
   type Hinge, type Point, type Project, type Room, type Unit,
 } from 'engine';
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import fixture from '../../../fixtures/kuhinja-petrovic.json';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { FIELD, FIELD_INPUT, HingeField, LenField, NameField } from './fields';
@@ -44,7 +46,7 @@ import { calibrate, underlaySegments, useUnderlay } from './underlay';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
-import { Minus, Plus, Search } from 'lucide-react';
+import { EllipsisVertical, Minus, Plus, Search } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { RoomImportDialog } from './RoomImportDialog';
 import { FitCheck, FitOverlay, FitPanel } from './FitLayer';
@@ -326,6 +328,9 @@ function EditorScreen() {
   // Nacrti → "Napravi zidove iz crteža" comes here with the dialog open (docs/NERAVNI_ZIDOVI.md §5).
   const importAsked = (useLocation().state as { importRoom?: boolean } | null)?.importRoom === true;
   const [importOpen, setImportOpen] = useState(() => importAsked && !customer);
+  // the project bar's slot for the Projekat menu (AppShell #project-menu); found after the bar mounted
+  const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setMenuSlot(customer ? null : document.getElementById('project-menu')), [customer]);
   const [pendingImport, setPendingImport] = useState<null | { room: Room; elements: Element[] }>(null);
   const applyImport = (r: { room: Room; elements: Element[] }) => {
     change(p => ({ ...p, room: r.room, elements: r.elements })); setSel(null); setView(null); setMode('select'); setPop(null);
@@ -1057,20 +1062,28 @@ function EditorScreen() {
                 onOpacity={opacity => setUnderlay({ ...underlay, opacity })} onRemove={() => { setUnderlay(null); setUlTool(null); }}
                 onLength={mm => { const [a, b] = ulTool!.pts; setUnderlay(calibrate(underlay, a, b, mm)); setUlTool(null); }} />}
               <div className="absolute top-2 right-2 z-30 flex gap-2">
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="bg-white shadow-md data-[state=open]:bg-accent"><Ico d={I.more} w={2.6} /><span>Projekat</span></Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" sideOffset={6} className="w-60" aria-label="Projekat">
-                    <DropdownMenuItem onSelect={() => setView(fitted)}><Ico d={I.fit} /><span className="min-w-0 flex-1">Uklopi prikaz</span></DropdownMenuItem>
-                    {customer && <DropdownMenuItem asChild><Link to="/kupac/posalji"><Ico d="M2 8l12-5-5 12-2-5z" /><span className="min-w-0 flex-1">Pošalji stolaru</span></Link></DropdownMenuItem>}
-                    <DropdownMenuItem asChild><Link to={customer ? '/kupac/vodic' : '/brzi-start'}><Ico d="M9 1.5L3.5 9h4L6.5 14.5 12.5 7h-4z" /><span className="min-w-0 flex-1">{customer ? 'Složi ponovo iz vodiča' : 'Brzi start'}</span></Link></DropdownMenuItem>
-                    {!customer && <DropdownMenuItem onSelect={() => setConfirmReplace('example')}><Ico d="M3.5 2h6l3 3v9h-9zM9.5 2v3h3" /><span className="min-w-0 flex-1">Učitaj primer</span></DropdownMenuItem>}
-                    {!customer && <DropdownMenuItem onSelect={() => setImportOpen(true)}><Ico d="M8 10V2M5 5l3-3 3 3M2.5 13.5h11" /><span className="min-w-0 flex-1">Uvezi prostor (DXF, skener)</span></DropdownMenuItem>}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onSelect={() => setConfirmReplace('new')}><Ico d={I.plus} /><span className="min-w-0 flex-1">Novi prazan prostor</span></DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                {/* "Projekat" menu: an icon in the project bar next to mm/cm (user 2026-12-02); the customer has no project bar, it stays here */}
+                {(() => {
+                  const menu = (
+                    <DropdownMenu modal={false}>
+                      <Tooltip><TooltipTrigger asChild><DropdownMenuTrigger asChild>
+                        {menuSlot
+                          ? <Button variant="outline" size="icon-sm" aria-label="Projekat" className="data-[state=open]:bg-accent"><EllipsisVertical /></Button>
+                          : <Button variant="outline" className="bg-white shadow-md data-[state=open]:bg-accent"><Ico d={I.more} w={2.6} /><span>Projekat</span></Button>}
+                      </DropdownMenuTrigger></TooltipTrigger><TooltipContent side="bottom">Projekat: primer, uvoz, novi prostor</TooltipContent></Tooltip>
+                      <DropdownMenuContent align="end" sideOffset={6} className="w-60" aria-label="Projekat">
+                        <DropdownMenuItem onSelect={() => setView(fitted)}><Ico d={I.fit} /><span className="min-w-0 flex-1">Uklopi prikaz</span></DropdownMenuItem>
+                        {customer && <DropdownMenuItem asChild><Link to="/kupac/posalji"><Ico d="M2 8l12-5-5 12-2-5z" /><span className="min-w-0 flex-1">Pošalji stolaru</span></Link></DropdownMenuItem>}
+                        {customer && <DropdownMenuItem asChild><Link to="/kupac/vodic"><Ico d="M9 1.5L3.5 9h4L6.5 14.5 12.5 7h-4z" /><span className="min-w-0 flex-1">Složi ponovo iz vodiča</span></Link></DropdownMenuItem>}
+                        {!customer && <DropdownMenuItem onSelect={() => setConfirmReplace('example')}><Ico d="M3.5 2h6l3 3v9h-9zM9.5 2v3h3" /><span className="min-w-0 flex-1">Učitaj primer</span></DropdownMenuItem>}
+                        {!customer && <DropdownMenuItem onSelect={() => setImportOpen(true)}><Ico d="M8 10V2M5 5l3-3 3 3M2.5 13.5h11" /><span className="min-w-0 flex-1">Uvezi prostor (DXF, skener)</span></DropdownMenuItem>}
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => setConfirmReplace('new')}><Ico d={I.plus} /><span className="min-w-0 flex-1">Novi prazan prostor</span></DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  );
+                  return menuSlot ? createPortal(menu, menuSlot) : menu;
+                })()}
                 <AlertDialog open={!!confirmReplace} onOpenChange={o => { if (!o) setConfirmReplace(null); }}>
                   <AlertDialogContent>
                     <AlertDialogHeader>
