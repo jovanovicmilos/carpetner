@@ -145,6 +145,7 @@ mergeParts(parts): MergedPart[]          // isti materijal + naziv + mere + kant
 edgeTotals(parts, rules): { edge: EdgeSpec; meters: number; orderMeters: number }[]
 hardware(project): HardwareLine[]
 accessories(project): { plinthMeters; wallStripMeters; worktopConnectors; siliconeTubes }
+wallPanels(project, thickness, depth): WallPanel[]  // 2026-12-02 Project.worktopOnWall?: string[] (wall ids): worktop up the wall, worktop top → wall units' bottom (window: sill, door: gap), into the corner over the other worktop; ZP1…; panelBoards = worktop pieces to buy (Σ length / 4100); no wall trim on those walls
 backCutouts(project): Record<elementId, { w; h; cx; cy; names }>
 sheetEstimate(parts, materials, rules): { materialId; areaM2; sheets }[]
 autoLayout(input: QuickStartInput, preset): Project      // docs/BRZI_START.md

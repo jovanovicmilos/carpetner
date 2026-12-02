@@ -17,7 +17,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { applianceObject, disposeObject } from './appliances3d';
 import { fmt, installationCard, INSTALLATION_MARK, KIND_NAME, ownName } from './labels';
-import type { Palette } from './look';
+import type { FloorSpec, Palette } from './look';
 import { lookOf, ROUGHNESS, textureUrl, useLooks } from './materialLooks';
 import { useWorkshopCatalog } from './catalogData';
 import { useWorkshop } from './workshop';
@@ -128,6 +128,40 @@ function woodTexture(base: string, dark: string, planks = false) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
+/**
+ * Floor from its spec (look.ts FLOOR_SPECS): boards in rows, herringbone or tiles with grout, each board / tile a little
+ * lighter or darker. One texture covers 1.2 m (every board and tile size divides it), the floor's UVs are meters.
+ */
+function floorTexture(f: FloorSpec) {
+  const S = 1024, P = 1200, k = S / P;
+  const c = Object.assign(document.createElement('canvas'), { width: S, height: S }), x = c.getContext('2d')!;
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  x.fillStyle = f.color; x.fillRect(0, 0, S, S);
+  // draws across the edges too, so the texture repeats without seams
+  const wrap = (draw: (dx: number, dy: number) => void) => { for (const dx of [-P, 0, P]) for (const dy of [-P, 0, P]) draw(dx, dy); };
+  const piece = (px: number, py: number, w: number, h: number, wood: boolean) => {
+    if (px > P || py > P || px + w < 0 || py + h < 0) return;
+    const tone = rnd(), lines = wood ? Array.from({ length: 6 }, () => [rnd(), 0.05 + rnd() * 0.08]) : [];
+    wrap((dx, dy) => {
+      const X = (px + dx) * k, Y = (py + dy) * k, W = w * k, H = h * k;
+      x.globalAlpha = wood ? 0.05 + tone * 0.12 : 0.03 + tone * 0.04; x.fillStyle = tone > 0.5 ? '#FFFFFF' : '#000000'; x.fillRect(X, Y, W, H);
+      x.fillStyle = f.line;
+      for (const [at, a] of lines) { x.globalAlpha = a; if (w > h) x.fillRect(X, Y + at * H, W, 0.8); else x.fillRect(X + at * W, Y, 0.8, H); } // grain along the board
+      x.globalAlpha = wood ? 0.55 : 1; x.strokeStyle = f.line; x.lineWidth = wood ? 1.2 : 5 * k; x.strokeRect(X, Y, W, H); // 5 mm grout: thinner fades out at room scale
+    });
+  };
+  if (f.kind === 'tiles') for (let y = 0; y < P; y += f.w) for (let i = 0; i < P; i += f.l) piece(i, y, f.l, f.w, false);
+  else if (f.kind === 'planks') for (let y = 0, r = 0; y < P; y += f.w, r++) { const o = ((r * 0.37) % 1) * f.l; for (let i = -f.l; i < P; i += f.l) piece(i + o, y, f.l, f.w, true); }
+  // herringbone: steps of a long board along x and one along y; the strips repeat every (l, −l) (period 2l = 1.2 m when l = 600)
+  else for (let t = -12; t <= 12; t++) for (let s = -4; s <= 4; s++) { const ox = t * f.w + s * f.l, oy = t * f.w - s * f.l; piece(ox, oy, f.l, f.w, true); piece(ox, oy + f.w, f.w, f.l, true); }
+  x.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  t.repeat.set(1000 / P, 1000 / P);
+  return t;
+}
+
 const WOOD: Record<string, [string, string]> = { 'url(#k-oak)': ['#C99E6E', '#9C7144'], 'url(#k-walnut)': ['#6E4C34', '#43291A'], 'url(#k-oakwt)': ['#BF9466', '#8E6438'], 'url(#k-floor)': ['#BFA081', '#8A6D50'] };
 
 // Built-in appliance bodies (oven, microwave) in the workshop's finish (Admin → Biblioteka → Aparati).
@@ -155,7 +189,7 @@ function realMaterials(pal: Palette): Record<Mat3, THREE.MeshStandardMaterial> {
   const flat = (c: string, fb: string) => (c.startsWith('url') ? fb : c);
   return {
     korpus: m(pal.carcass, 0.75), fronta: pal.frontWood ? grained(pal.frontWood) : m(flat(pal.front, '#C99E6E'), 0.55, 0, pal.front, 1.4), radna: sheen(pal.worktopWood ? grained(pal.worktopWood) : m(flat(pal.worktop, '#BF9466'), 0.45, 0, pal.worktop, 1)),
-    zid: Object.assign(m(pal.wallA, 0.95), { vertexColors: true }), pod: m(flat(pal.floor, '#C8C6C1'), 0.55, 0, pal.floor, 0.4), sokla: m(pal.plinth, 0.7),
+    zid: Object.assign(m(pal.wallA, 0.95), { vertexColors: true }), pod: pal.floorSpec ? (map => new THREE.MeshStandardMaterial({ color: '#FFFFFF', map, roughness: 0.55, bumpMap: map, bumpScale: BUMP }))(floorTexture(pal.floorSpec)) : m(flat(pal.floor, '#C8C6C1'), 0.55, 0, pal.floor, 0.4), sokla: m(pal.plinth, 0.7),
     aparat: m(pal.sink, 0.3, 0.85), rerna: m(app[0], app[1], app[2]), rucka: m(pal.handle, 0.35, 0.8), vodilica: m('#D3D7DB', 0.4, 0.35), prepreka: m('#D6D1C7', 0.9), // obstacles: plastered / concrete; slides: zinc-plated steel (low metalness: without reflections a metal looks black)
     staklo: Object.assign(new THREE.MeshStandardMaterial({ color: '#CFE0F2', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.35, emissive: '#DDEBFA', emissiveIntensity: pal.night ? 0 : 0.6 })),
   };

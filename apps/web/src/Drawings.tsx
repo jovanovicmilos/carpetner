@@ -4,7 +4,7 @@
 // "Sačuvaj kao PDF"), GLB / OBJ+MTL from the engine's 3D model, CSV cut list.
 // Delovi pojedinačno (CNC): engine partsDxf — contours, banded edges, back cutouts, holšraf holes.
 import {
-  backCutout, blindSpan, cutListRows, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, worktops, PRESETS,
+  backCutout, blindSpan, cutListRows, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, wallPanels, worktops, PRESETS,
   type Element, type Installation, type Project, type WallGeom,
 } from 'engine';
 import { Fragment, useEffect, useRef, useState } from 'react';
@@ -419,6 +419,9 @@ export function FrontView({ project, wallId, show }: { project: Project; wallId:
       {low.length > 0 && <>
         <rect x={X(lowRun[0])} y={Y(legs)} width={(lowRun[1] - lowRun[0]) * k} height={legs * k} fill="#EADBC4" stroke={INK} strokeWidth="0.8" />
         <rect x={X(lowRun[0])} y={Y(wtTop)} width={(lowRun[1] - lowRun[0]) * k} height={dims.worktopThickness * k} fill="#C9B79A" stroke={INK} strokeWidth="0.8" data-layer="RADNA_PLOCA" />
+        {/* worktop up the wall (Project.worktopOnWall) */}
+        {wallPanels(project, dims.worktopThickness, dims.worktopDepth).filter(z => z.wallId === wallId).map(z => (
+          <rect key={z.id} x={X(z.from)} y={Y(z.z1)} width={z.length * k} height={z.height * k} fill="#C9B79A" fillOpacity="0.6" stroke={INK} strokeWidth="0.8" data-layer="RADNA_PLOCA" />))}
       </>}
       <g data-layer="FRONTE">{doors}</g>
       <g stroke={INK} strokeWidth="2.5" data-layer="FRONTE">{handles}</g>

@@ -2,7 +2,7 @@
 // cheapest per line and in total, and the best split (sheets + cutting + edging at one shop, worktops at another).
 import { generateParts } from './parts';
 import { cuttingMeters } from './quote';
-import { edgeTotals, sheetEstimate, worktops } from './totals';
+import { edgeTotals, panelBoards, sheetEstimate, wallPanels, worktops } from './totals';
 import type { Project } from './types';
 
 /** Prices in para. An imported list may lack worktop / cutting / delivery: then they are undefined (see `missing`). */
@@ -35,7 +35,7 @@ export const EXAMPLE_SUPPLIERS: Supplier[] = [
 export function compareSuppliers(project: Project, suppliers: Supplier[], worktopDepth = 600): Comparison {
   const parts = generateParts(project);
   const sheets = sheetEstimate(parts, project.materials, project.rules);
-  const tops = worktops(project, worktopDepth).length;
+  const tops = worktops(project, worktopDepth).length + panelBoards(wallPanels(project, undefined, worktopDepth)); // worktop on the wall: same boards
   const cut = cuttingMeters(project);
   const edges = edgeTotals(parts, project.rules);
   const quotes = suppliers.map((supplier): SupplierQuote => {

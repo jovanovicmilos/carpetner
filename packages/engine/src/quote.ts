@@ -2,7 +2,7 @@
 // Money is integer para (1 RSD = 100 para); the UI shows whole dinars.
 import { generateParts } from './parts';
 import { hardware } from './hardware';
-import { accessories, edgeTotals, sheetEstimate, worktops } from './totals';
+import { accessories, edgeTotals, panelBoards, sheetEstimate, wallPanels, worktops } from './totals';
 import type { Project } from './types';
 
 export interface PriceList {
@@ -59,7 +59,7 @@ export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt:
   // 1 · sheets, worktops, saw shop services. Front material gets " — fronte" like the design.
   const front = project.elements[0]?.materials.front;
   const sheets = sheetEstimate(parts, project.materials, project.rules);
-  const tops = worktops(project, worktopDepth);
+  const tops = worktops(project, worktopDepth), panels = wallPanels(project, tops[0]?.thickness, worktopDepth), boards = panelBoards(panels);
   const cut = cuttingMeters(project);
   const edges = edgeTotals(parts, project.rules);
   const s1: QuoteLine[] = [
@@ -68,6 +68,7 @@ export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt:
       return line(`${m?.name ?? s.materialId}${s.materialId === front ? ' — fronte' : ''} (ploča)`, s.sheets.toLocaleString('sr-Latn'), money(p), s.sheets * p);
     }),
     ...(tops.length ? [line(`Radna ploča ${tops[0].thickness} · ${tops.reduce((s, t) => s + t.length, 0)} × ${worktopDepth}`, String(tops.length), money(prices.worktopPiece), tops.length * prices.worktopPiece)] : []),
+    ...(boards ? [line(`Radna ploča na zidu · ${panels.reduce((s, z) => s + z.length, 0)} × ${Math.max(...panels.map(z => z.height))}`, String(boards), money(prices.worktopPiece), boards * prices.worktopPiece)] : []),
     line('Sečenje (dužina reza)', `${cut} m`, money(prices.cuttingPerM), cut * prices.cuttingPerM),
     ...edges.map(e => {
       const p = prices.edgingPerM[String(e.edge.thickness)] ?? 0;

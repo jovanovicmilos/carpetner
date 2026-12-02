@@ -1,7 +1,7 @@
 // Cut list PDF for the saw shop (Krojna lista → "Preuzmi PDF / Excel" and sending): A4 landscape, parts merged per material
 // with edges and cut sizes, edge order meters, worktops with cutouts, hardware — the parts the user ticked in "Šta šaljem".
 import {
-  edgeCode, edgeTotals, format, generateParts, hardware, mergeParts, sheetEstimate, worktops, type Project,
+  edgeCode, edgeTotals, format, generateParts, hardware, mergeParts, sheetEstimate, wallPanels, worktops, type Project,
 } from 'engine';
 import { A4, INK, M, MUTED, pdfWriter } from './pdfKit';
 
@@ -71,6 +71,14 @@ export async function cutListPdf(project: Project, o: CutListPdfOptions): Promis
         text(t.id, M, 10, bold); text(`zid ${t.wallId}`, M + 60, 10, reg, MUTED);
         text(`${f(t.length)} × ${f(t.depth)} × ${f(t.thickness)} ${u}`, M + 120);
         text(fit([t.note, ...t.cutouts.map(c => `izrez ${c.kind === 'sink' ? 'sudopera' : 'ploča'} ${f(c.w)} × ${f(c.h)}, centar ${'centerFromLeft' in c ? `${f(c.centerFromLeft)} od levog kraja` : `${f(c.centerFromJoint)} od spoja`} / ${f(c.centerFromFront)} od prednje ivice`)].filter(Boolean).join(' · '), W - M - (M + 320), 9), M + 320, 9);
+        pdf.y -= 14;
+      }
+      // worktop up the wall (Project.worktopOnWall): same board, stood on the worktop
+      for (const z of wallPanels(project, o.worktopThickness, o.worktopDepth)) {
+        room(14);
+        text(z.id, M, 10, bold); text(`zid ${z.wallId}`, M + 60, 10, reg, MUTED);
+        text(`${f(z.length)} × ${f(z.height)} × ${f(z.thickness)} ${u}`, M + 120);
+        text(`na zidu, od radne ploče do ${f(z.z1)} od poda`, M + 320, 9);
         pdf.y -= 14;
       }
       pdf.y -= 12;

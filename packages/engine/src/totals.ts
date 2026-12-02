@@ -1,4 +1,5 @@
 import { roomWalls } from './geometry';
+import { PRESETS, wallUnitElevation } from './presets';
 import type { ConstructionRules, EdgeSpec, Element, Material, Mm, Part, Project } from './types';
 
 /** Edge banding meters per thickness (carcass / front edge), plus rules.edgeExtra. */
@@ -89,12 +90,66 @@ export function worktops(p: Project, depth: Mm = 600, thickness: Mm = 38): Workt
   });
 }
 
+/** A piece of worktop up the wall (Project.worktopOnWall): `from`..`to` along the wall, `z0`..`z1` from the floor; ZP1… */
+export interface WallPanel { id: string; wallId: string; from: Mm; to: Mm; z0: Mm; z1: Mm; length: Mm; height: Mm; thickness: Mm }
+
+/**
+ * Worktop on the wall (user 2026-12-02, "to je danas popularno"): the same worktop board stood on the worktop's back edge, up to
+ * the wall units. Per worktop run of a chosen wall; at an inside corner it runs over the other wall's worktop to the corner
+ * (less the other wall's panel when that wall has one too). Top = the wall units' bottom over that stretch, elsewhere the lowest
+ * wall unit of the wall (the preset height when the wall has none); a window brings it down to the sill, a door leaves a gap.
+ */
+export function wallPanels(p: Project, thickness: Mm = 38, depth: Mm = 600): WallPanel[] {
+  const on = new Set(p.worktopOnWall ?? []);
+  if (!on.size) return [];
+  const walls = roomWalls(p.room), all = runs(p, x => UNDER_WORKTOP.has(x.kind));
+  const same = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
+  const len = (id: string) => p.room.walls.find(w => w.id === id)!.length;
+  const reaches = (r: typeof all[number], q: { x: number; y: number }) => {
+    const w = walls.find(x => x.id === r.wallId)!;
+    return (same(w.a, q) && r.s === 0) || (same(w.b, q) && r.e === len(r.wallId));
+  };
+  const preset = wallUnitElevation(PRESETS[p.presetId === 'none' ? 'workshop' : p.presetId]);
+  const out: WallPanel[] = [];
+  for (const r of all.filter(x => on.has(x.wallId))) {
+    const w = walls.find(x => x.id === r.wallId)!;
+    let s = r.s, e = r.e;
+    for (const [at, q, gap] of [['start', w.a, r.s], ['end', w.b, len(r.wallId) - r.e]] as const) {
+      const other = gap > 0 && gap <= depth && all.find(o => o !== r && o.wallId !== r.wallId && reaches(o, q));
+      if (other) { const cut = on.has(other.wallId) ? thickness : 0; if (at === 'start') s = cut; else e = len(r.wallId) - cut; }
+    }
+    const z0 = Math.max(...r.els.map(x => legsOf(p, x) + x.height)) + thickness;
+    const ups = p.elements.filter(x => x.wallId === r.wallId && x.kind === 'wall');
+    const base = ups.length ? Math.min(...ups.map(u => u.elevation ?? preset)) : preset;
+    const ops = p.room.openings.filter(o => o.wallId === r.wallId);
+    const cuts = [...new Set([s, e, ...ups.flatMap(u => [u.offset, u.offset + u.width]), ...ops.flatMap(o => [o.offset, o.offset + o.width])])]
+      .filter(x => x >= s && x <= e).sort((a, b) => a - b);
+    let last: WallPanel | undefined;
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const a = cuts[i], b = cuts[i + 1], m = (a + b) / 2, inside = (x: { offset: Mm; width: Mm }) => x.offset < m && m < x.offset + x.width;
+      const over = ups.filter(inside), op = ops.filter(inside);
+      let top = Math.min(over.length ? Math.min(...over.map(u => u.elevation ?? preset)) : base, p.room.height);
+      if (op.some(o => o.kind === 'door')) top = z0;
+      for (const o of op) if (o.kind === 'window') top = Math.min(top, o.sill);
+      if (top - z0 < 50) { last = undefined; continue; }
+      if (last && last.to === a && last.z1 === top) { last.to = b; last.length = b - last.from; continue; }
+      out.push(last = { id: '', wallId: r.wallId, from: a, to: b, z0, z1: top, length: b - a, height: top - z0, thickness });
+    }
+  }
+  out.forEach((x, i) => (x.id = `ZP${i + 1}`));
+  return out;
+}
+
+/** Worktop pieces to buy for the wall panels. shortcut: by length on 4100 mm boards (panels up to the board depth), no nesting. */
+export const panelBoards = (z: WallPanel[]) => Math.ceil(z.reduce((s, x) => s + x.length, 0) / 4100);
+
 /** Plinth, wall trim, worktop connectors and silicone (docs/KONSTRUKCIJA.md counting table). */
 export function accessories(p: Project, depth?: Mm, thickness?: Mm) {
   const tops = worktops(p, depth, thickness);
   return {
     plinthMeters: plinthParts(p).reduce((s, x) => s + x.length * x.qty, 0) / 1000,
-    wallStripMeters: tops.reduce((s, t) => s + t.length, 0) / 1000,
+    // no wall trim where the worktop goes up the wall
+    wallStripMeters: tops.filter(t => !p.worktopOnWall?.includes(t.wallId)).reduce((s, t) => s + t.length, 0) / 1000,
     worktopConnectors: 3 * tops.filter(t => t.note).length,
     siliconeTubes: tops.length,
   };

@@ -29,6 +29,8 @@ export interface Project {
   fit?: Record<string, FitSolution>;
   /** Parts added by hand in the project cut list (user 2026-12-02), e.g. a spare shelf or a panel; cut, priced and exported like the rest. */
   extraParts?: ExtraPart[];
+  /** Walls whose worktop also goes up the wall, worktop to the wall units (user 2026-12-02); ordered and priced as worktop pieces (totals wallPanels). */
+  worktopOnWall?: string[];
 }
 
 /** A cut-list line added by hand: no element, edges are band thicknesses (0 = none) like Part.edges. */

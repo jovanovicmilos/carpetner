@@ -4,7 +4,7 @@
 import { frontLayout } from './fronts';
 import { drawerSet, generateParts, openingOf, partBoxes } from './parts';
 import { sideOf, wallGeoms, wallHeightAt, wallPoint, type WallGeom } from './geometry';
-import { plinthParts } from './totals';
+import { plinthParts, wallPanels } from './totals';
 import type { Element, Project } from './types';
 
 export type Mat3 = 'korpus' | 'fronta' | 'radna' | 'zid' | 'pod' | 'sokla' | 'aparat' | 'rerna' | 'rucka' | 'staklo' | 'vodilica' | 'prepreka';
@@ -157,6 +157,11 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
     }
     slabs.forEach((r, i) => out.push(onWall(`Radna_${g.wall.id}${slabs.length > 1 ? i + 1 : ''}`, 'radna', g, r.sd, r.s, r.e,
       g.th / 2, g.th / 2 + worktopDepth, r.z, r.z + worktopThickness)));
+  }
+  // Worktop on the wall (Project.worktopOnWall): against the wall face, on the worktop, up to the wall units.
+  for (const z of wallPanels(p, worktopThickness, worktopDepth)) {
+    const g = geoms[z.wallId], e = p.elements.find(x => x.wallId === z.wallId && UNDER_WORKTOP.has(x.kind));
+    if (g && e) out.push(onWall(`Radna_${z.id}`, 'radna', g, sideOf(geoms, e), z.from, z.to, g.th / 2, g.th / 2 + z.thickness, z.z0, z.z1));
   }
   return out;
 }

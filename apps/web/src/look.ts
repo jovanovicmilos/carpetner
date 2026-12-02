@@ -20,10 +20,27 @@ export const WTOPS: [string, string, string][] = [
   ['Beton', 'radial-gradient(#8F8B85 2px, transparent 3px) 0 0 / 10px 10px, #A9A59F', '38 mm beton dekor'],
 ];
 export const WALLS: [string, string][] = [['Topla bela', '#EEE9E1'], ['Svetlo siva', '#E1E0DC'], ['Kadulja', '#C8D0BF'], ['Terakota', '#D9B9A3']];
-export const FLOORS: [string, string][] = [
-  ['Hrast parket', 'repeating-linear-gradient(0deg, #C7A07A 0 9px, #8B6744 9px 10px)'],
-  ['Sive pločice', 'linear-gradient(#F2F0EC 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, #F2F0EC 1px, transparent 1px) 0 0 / 10px 10px, #C8C6C1'],
+/**
+ * Floors (user 2026-12-02: parquet and tiles, to choose): how the 3D draws them. planks / herringbone: board `l` × `w` mm;
+ * tiles: tile `l` × `w` mm with grout `line`. Names are stored in Project.look.floor (keep them: saved projects use them).
+ */
+export interface FloorSpec { kind: 'planks' | 'herringbone' | 'tiles'; color: string; line: string; l: number; w: number }
+export const FLOOR_SPECS: [string, FloorSpec][] = [
+  ['Hrast parket', { kind: 'planks', color: '#BFA081', line: '#8A6D50', l: 1200, w: 150 }],
+  ['Svetli hrast', { kind: 'planks', color: '#D8BF9A', line: '#A98D68', l: 1200, w: 200 }],
+  ['Orah parket', { kind: 'planks', color: '#7A5A40', line: '#4E3624', l: 1200, w: 150 }],
+  ['Riblja kost', { kind: 'herringbone', color: '#C49E74', line: '#8E6A47', l: 600, w: 150 }],
+  ['Bele pločice', { kind: 'tiles', color: '#EEECE7', line: '#CFCBC3', l: 600, w: 600 }],
+  ['Sive pločice', { kind: 'tiles', color: '#C8C6C1', line: '#F2F0EC', l: 600, w: 600 }],
+  ['Bež pločice 30 × 60', { kind: 'tiles', color: '#D8CBB5', line: '#B7A990', l: 600, w: 300 }],
+  ['Tamne pločice', { kind: 'tiles', color: '#4A4A4C', line: '#2E2E30', l: 600, w: 600 }],
 ];
+export const floorSpec = (name?: string) => (FLOOR_SPECS.find(f => f[0] === name) ?? FLOOR_SPECS[0])[1];
+/** Swatches: wood floors as boards, tiles as a grid. */
+export const FLOORS: [string, string][] = FLOOR_SPECS.map(([n, f]) => [n, f.kind === 'tiles'
+  ? `linear-gradient(${f.line} 1px, transparent 1px) 0 0 / ${f.l / 60}px ${f.w / 60}px, linear-gradient(90deg, ${f.line} 1px, transparent 1px) 0 0 / ${f.l / 60}px ${f.w / 60}px, ${f.color}`
+  : f.kind === 'herringbone' ? `repeating-linear-gradient(45deg, ${f.color} 0 6px, ${f.line} 6px 7px), ${f.color}`
+  : `repeating-linear-gradient(0deg, ${f.color} 0 ${f.w / 20}px, ${f.line} ${f.w / 20}px ${f.w / 20 + 1}px)`]);
 export const APPS: [NonNullable<NonNullable<Project['look']>['applianceFinish']>, string, string][] = [['inox', 'Inox', '#C9CED3'], ['black', 'Crno staklo', '#1E1F21'], ['white', 'Belo', '#F2F2F0']];
 export const HANDLE_COLORS: ['inox' | 'black' | 'brass', string, string][] = [['inox', 'Inox', '#A7ADB3'], ['black', 'Crna', '#1E1E1E'], ['brass', 'Mesing', '#B08D57']];
 
@@ -40,6 +57,7 @@ export interface Palette {
   carcass: string;                     // carcass board colour (WebGL; the SVG view shades the fronts' colour instead)
   frontWood?: string;                  // catalog wood decor without an image: generated grain in this colour (WebGL)
   worktopWood?: string;                // same for a catalog worktop decor
+  floorSpec?: FloorSpec;               // realistic floor: boards / tiles drawn in the WebGL scene
 }
 export const TECH: Palette = {
   real: false, wallA: '#F6F3EE', wallB: '#ECE8E0', floor: '#D9D2C4', side: '#A9AEB3', top: '#D3D6D9', front: '#BFC3C7', frontB: '#B3B8BD', line: '#1C1B19',
@@ -58,10 +76,10 @@ export function realPalette(p: Project): Palette {
   const wall = WALLS.find(w => w[0] === L.wall)?.[1] ?? WALLS[0][1];
   const handle = HANDLE_COLORS.find(h => h[0] === (p.opening?.color ?? 'black'))?.[2] ?? '#1E1E1E';
   return {
-    real: true, wallA: wall, wallB: shade(wall, 0.95), floor: L.floor === 'Sive pločice' ? 'url(#k-tiles)' : 'url(#k-floor)',
+    real: true, wallA: wall, wallB: shade(wall, 0.95), floor: floorSpec(L.floor).kind === 'tiles' ? 'url(#k-tiles)' : 'url(#k-floor)',
     side: shade(f, 0.86), top: shade(f, 0.95), front: wood ? `url(#${wood})` : f, frontB: wood ? `url(#${wood})` : shade(f, 0.93), line: f === '#3A3C3F' ? '#151515' : '#4A4744',
     worktop: top[0], edge: top[1], edgeB: shade(top[1], 0.88), plinth: wood ? '#2E2D2B' : shade(f, 0.8), sink: app[0] === 'black' ? '#2A2A2C' : '#C9CED3', hob: '#18181A', handle,
-    night: L.light === 'night', carcass: materialColor(p.materials[p.elements[0]?.materials.carcass ?? '']),
+    floorSpec: floorSpec(L.floor), night: L.light === 'night', carcass: materialColor(p.materials[p.elements[0]?.materials.carcass ?? '']),
     ...(!wood && decorOf(frontMat?.name)?.kind === 'wood' && { frontWood: f }),
     ...(wd && !wd.img && wd.kind === 'wood' && { worktopWood: wd.color }),
   };

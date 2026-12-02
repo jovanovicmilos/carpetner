@@ -37,6 +37,9 @@ export const BUNDLED: Record<string, MaterialLook> = {
   'wt:Crni granit': { file: '/textures/rp-granit-crni.jpg', repeat: { w: 800, h: 800 }, grain: 'none', finish: 'gloss', license: 'cc0', source: 'ambientCG Marble006' },
   'wt:Beton': { file: '/textures/rp-beton.jpg', repeat: { w: 1500, h: 1500 }, grain: 'none', finish: 'matte', license: 'cc0', source: 'ambientCG Concrete034' },
   'wt:Kvarc beli': { grain: 'none', finish: 'gloss', license: 'none' },
+  // drawn floors (look.ts FLOOR_SPECS): only the surface; tiles a little glossier than wood
+  ...Object.fromEntries(['Svetli hrast', 'Orah parket', 'Riblja kost'].map(n => [`floor:${n}`, { grain: 'length', finish: 'satin', license: 'none' } as MaterialLook])),
+  ...Object.fromEntries(['Bele pločice', 'Sive pločice', 'Bež pločice 30 × 60', 'Tamne pločice'].map(n => [`floor:${n}`, { grain: 'none', finish: 'satin', license: 'none' } as MaterialLook])),
 };
 const PLAIN: MaterialLook = { grain: 'none', finish: 'matte', license: 'none' };
 

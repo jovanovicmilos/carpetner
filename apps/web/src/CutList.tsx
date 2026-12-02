@@ -2,7 +2,7 @@
 // hardware, appliances and niches, first-sheet cutting layout, order panel (CSV + Excel + PDF: download, e-mail, Viber / WhatsApp).
 import {
   accessories, edgeCode, edgeTotals, edgeType, cutSheets, format, generateParts, hardware, mergeParts, PRESETS, sheetEstimate, worktops,
-  type CutSheet, type Element, type ExtraPart, type HardwareLine, type Part, type Project, fitMaterials, wallFit } from 'engine';
+  type CutSheet, type Element, type ExtraPart, wallPanels, type HardwareLine, type Part, type Project, fitMaterials, wallFit } from 'engine';
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Badge } from '@/components/ui/badge';
@@ -99,7 +99,7 @@ export function CutList() {
   const oneType = edges.every(e => bandType(e) === bandType(edges[0]));
   const hw = hardware(project);
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
-  const tops = worktops(project, dims.worktopDepth, dims.worktopThickness);
+  const tops = worktops(project, dims.worktopDepth, dims.worktopThickness), panels = wallPanels(project, dims.worktopThickness, dims.worktopDepth);
   const acc = accessories(project, dims.worktopDepth, dims.worktopThickness);
   const pieces = parts.reduce((s, p) => s + p.qty, 0);
   const plinth = parts.filter(p => p.name === 'Sokla'), plinthRuns = plinth.filter(p => !project.elements.some(e => e.id === p.elementId));
@@ -209,6 +209,7 @@ export function CutList() {
             <div className={CARD_T}>Radna ploča {dims.worktopThickness} mm</div>
             <div className={CARD_V}>{tops.length} kom</div>
             <div className={CARD_T}>{f(tops.reduce((s, t) => s + t.length, 0))} × {f(dims.worktopDepth)}{tops.some(t => t.note) ? ' · ugaoni spoj' : ''}</div>
+            {panels.length > 0 && <div className={CARD_T}>Na zidu: {panels.length} kom · {panels.map(z => `${f(z.length)} × ${f(z.height)}`).join(', ')}</div>}
           </div>
           {plinth.length > 0 && <div className={CARD}>
             <div className={CARD_T}>Sokla {f(plinth[0].width)} · iz ploče, u krojnoj listi</div>

@@ -2,7 +2,7 @@
 // Projection as the design: 0.14 px/mm, x (wall A) → down-right, y (into the room) → down-left, z up; inner corner A/B at (430, 150).
 // Camera presets switch the stage to the orbit R3F scene (SceneGL); "Snimak PNG" saves the shown view as PNG.
 import {
-  elementBox, layerOf, openingOf, sideOf, wallGeoms, wallHeightAt, wallPoint, PRESETS,
+  elementBox, layerOf, openingOf, sideOf, wallGeoms, wallHeightAt, wallPanels, wallPoint, worktops, PRESETS,
   type Element, type OpeningKind, type Point, type Project, type WallGeom,
 } from 'engine';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
@@ -140,12 +140,20 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const addedFront = [...new Set([...(look.decors?.front ?? []), ...(frontDecor ? [frontDecor.code] : [])])].map(c => DECORS.find(d => d.code === c)).filter((d): d is Decor => !!d);
   const addedTop = [...new Set([...(look.decors?.top ?? []), ...(topDecor ? [worktopKey(topDecor)] : [])])].map(worktopDecor).filter((d): d is Decor => !!d);
   type Swatch = { name: string; bg: string; on: boolean; pick: () => void };
-  const groups: { title: string; cur: string; opts: Swatch[]; added?: Swatch[]; more?: { open: () => void } }[] = [
+  // Worktop up the wall (user 2026-12-02): per wall that has a worktop; ordered and priced with the worktops.
+  const topWalls = [...new Set(worktops(project).map(t => t.wallId))];
+  const onWall = project.worktopOnWall ?? [];
+  const toggleWall = (id: string, v: boolean) => change(p => ({ ...p, worktopOnWall: v ? [...(p.worktopOnWall ?? []).filter(x => x !== id), id].sort() : (p.worktopOnWall ?? []).filter(x => x !== id) }));
+  const wallSwitches = topWalls.length > 0 && (
+    <div className="flex flex-col gap-1.5" role="group" aria-label="Radna ploča na zidu">
+      {topWalls.map(id => <Label key={id} className={SWITCH}><Switch checked={onWall.includes(id)} onCheckedChange={v => toggleWall(id, v)} />{topWalls.length > 1 ? `I na zidu ${id}` : 'I na zidu'}</Label>)}
+    </div>);
+  const groups: { title: string; cur: string; opts: Swatch[]; added?: Swatch[]; more?: { open: () => void }; extra?: React.ReactNode }[] = [
     { title: 'Fronte', cur: matName(mats?.front), more: { open: () => setDecors('front') }, opts: FRONTS.map(([n, bg], i) => ({ name: n, bg, on: i === frontIdx, pick: () => change(p => withFront(p, i)) })),
       added: addedFront.map(d => ({ name: `${d.maker} ${d.code} ${d.name}`, bg: decorBg(d), on: frontDecor?.code === d.code, pick: () => pickFront(d) })) },
     { title: 'Radna ploča', cur: topDecor ? `38 mm ${topDecor.name} ${topDecor.code}` : wt[2], more: { open: () => setDecors('top') },
       opts: WTOPS.map(([n, bg]) => ({ name: n, bg, on: !topDecor && n === wt[0], pick: () => setLook({ worktop: n }) })),
-      added: addedTop.map(d => ({ name: `${d.maker} ${d.code} ${d.name}`, bg: decorBg(d), on: !!topDecor && worktopKey(topDecor) === worktopKey(d), pick: () => pickTop(d) })) },
+      added: addedTop.map(d => ({ name: `${d.maker} ${d.code} ${d.name}`, bg: decorBg(d), on: !!topDecor && worktopKey(topDecor) === worktopKey(d), pick: () => pickTop(d) })), extra: wallSwitches },
     { title: 'Aparati, sudopera, slavina', cur: `${app[1]} · generički`, opts: APPS.map(([k, n, bg]) => ({ name: n, bg, on: k === app[0], pick: () => setLook({ applianceFinish: k }) })) },
     { title: 'Zid', cur: wall[0], opts: WALLS.map(([n, bg]) => ({ name: n, bg, on: n === wall[0], pick: () => setLook({ wall: n }) })) },
     { title: 'Pod', cur: floor[0], opts: FLOORS.map(([n, bg]) => ({ name: n, bg, on: n === floor[0], pick: () => setLook({ floor: n }) })) },
@@ -248,6 +256,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
                   {g.more && <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={`Više dekora (EGGER, Kronospan) — ${g.title}`} onClick={g.more.open}
                     className="rounded-lg border-dashed text-muted-foreground"><Plus /></Button></TooltipTrigger><TooltipContent>Više dekora (EGGER, Kronospan)</TooltipContent></Tooltip>}
                 </div>
+                {g.extra}
               </div>
             ))}
             <div className="flex flex-col gap-[8px]">
@@ -428,6 +437,13 @@ export function Iso({ ref, project, solid, inst, sel, onSel, layers, worktopThic
 
   // Worktops: one slab per contiguous run of base units on a wall, 600 deep, with front edge and visible end.
   const slabs: React.ReactNode[] = [];
+  // worktop up the wall (Project.worktopOnWall): its front face on the wall, behind the slabs
+  for (const z of wallPanels(project, worktopThickness)) {
+    const g = geoms[z.wallId], e = project.elements.find(x => x.wallId === z.wallId && UNDER_WORKTOP.has(x.kind));
+    if (!g || !e) continue;
+    const sd = sideOf(geoms, e), a = wallPoint(g, z.from, g.th / 2 + z.thickness, sd), b = wallPoint(g, z.to, g.th / 2 + z.thickness, sd);
+    slabs.push(<polygon key={`zp-${z.id}`} points={poly([[a.x, a.y, z.z0], [b.x, b.y, z.z0], [b.x, b.y, z.z1], [a.x, a.y, z.z1]])} fill={pal.worktop} stroke={ink} strokeWidth={sw} />);
+  }
   for (const g of Object.values(geoms)) {
     const run = project.elements.filter(e => e.wallId === g.wall.id && UNDER_WORKTOP.has(e.kind)).sort((a, b) => a.offset - b.offset);
     if (!run.length) continue;
@@ -477,8 +493,8 @@ export function Iso({ ref, project, solid, inst, sel, onSel, layers, worktopThic
         <pattern id="k-oak" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="14" height="8" fill="#CBA273" /><rect x="6" width="1" height="8" fill="#C0956A" /></pattern>
         <pattern id="k-walnut" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="14" height="8" fill="#714F37" /><rect x="6" width="1" height="8" fill="#664630" /></pattern>
         <pattern id="k-oakwt" width="14" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="14" height="10" fill="#C49A6C" /><rect y="5" width="14" height="1" fill="#B88E61" /></pattern>
-        <pattern id="k-floor" width="24" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="24" height="16" fill="#CDAA85" /><rect y="15" width="24" height="1" fill="#BC9873" /></pattern>
-        <pattern id="k-tiles" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30) skewX(-30)"><rect width="14" height="14" fill="#C8C6C1" /><path d="M0 0h14M0 0v14" stroke="#F2F0EC" strokeWidth="1" /></pattern>
+        <pattern id="k-floor" width="24" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="24" height="16" fill={pal.floorSpec?.color ?? '#CDAA85'} /><rect y="15" width="24" height="1" fill={pal.floorSpec?.line ?? '#BC9873'} /></pattern>
+        <pattern id="k-tiles" width="14" height={pal.floorSpec ? 14 * pal.floorSpec.w / pal.floorSpec.l : 14} patternUnits="userSpaceOnUse" patternTransform="rotate(30) skewX(-30)"><rect width="14" height="14" fill={pal.floorSpec?.color ?? '#C8C6C1'} /><path d="M0 0h14M0 0v14" stroke={pal.floorSpec?.line ?? '#F2F0EC'} strokeWidth="1" /></pattern>
       </defs>}
       {roomEls}
       <g fillOpacity={solid ? 1 : 0.35}>
