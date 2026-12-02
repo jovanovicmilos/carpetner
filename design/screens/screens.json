@@ -40,6 +40,14 @@
   "data": "fixtures/kuhinja-petrovic.json (ilustracija scene)."
  },
  {
+  "file": "Pogled3DDvaDekora.html",
+  "png": "Pogled3DDvaDekora.png",
+  "title": "3 · 3D — fronte u dva dekora (Kombinacija)",
+  "w": 1440,
+  "h": 920,
+  "data": ""
+ },
+ {
   "file": "Element.html",
   "png": "Element.png",
   "title": "4 · Element + krojna lista elementa",
@@ -438,5 +446,13 @@
   "w": 1440,
   "h": 920,
   "data": "Same as Element with 25 units: the unit list in the left rail scrolls (fade at the bottom), the two actions (Otvori u konfiguratoru, Sačuvaj kao šablon) stay pinned at the bottom of the rail."
+ },
+ {
+  "file": "FronteDekori.html",
+  "png": "FronteDekori.png",
+  "title": "Fronte u više dekora — Izabrano, krojna lista, ponuda (1 / 2 / 3 dekora)",
+  "w": 1440,
+  "h": 1100,
+  "data": ""
  }
 ]

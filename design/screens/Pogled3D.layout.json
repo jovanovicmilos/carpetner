@@ -779,11 +779,11 @@
 "tag": "div",
 "cls": null,
 "aria": null,
-"text": "Izgled za kupca i Fronte MDF 19 lak mat bela Radna ploča 38 ",
+"text": "Izgled za kupca i Fronte 1 dekor fronti Jedan dekor Kombinac",
 "x": 1100,
 "y": 76,
 "w": 320,
-"h": 642,
+"h": 713,
 "style": {
 "display": "flex",
 "flex": null,
@@ -851,11 +851,11 @@
 "tag": "div",
 "cls": null,
 "aria": null,
-"text": "Fronte MDF 19 lak mat bela",
+"text": "Fronte 1 dekor fronti Jedan dekor Kombinacija + MDF 19 lak m",
 "x": 1100,
 "y": 115,
 "w": 320,
-"h": 62,
+"h": 133,
 "style": {
 "display": "flex",
 "flex": null,
@@ -874,10 +874,82 @@
 "depth": 6,
 "tag": "div",
 "cls": null,
-"aria": null,
-"text": "",
+"aria": "Dekor fronti",
+"text": "Dekor fronti",
 "x": 1100,
 "y": 139,
+"w": 320,
+"h": 40,
+"style": {
+"display": "flex",
+"flex": null,
+"dir": "row",
+"gap": "2px",
+"pad": "3px",
+"bg": "#EEEAE2",
+"border": null,
+"radius": "8px",
+"font": "400 16px IBM Plex Sans",
+"color": "#1C1B19",
+"overflow": null
+}
+},
+{
+"depth": 7,
+"tag": "button",
+"cls": null,
+"aria": null,
+"text": "Jedan dekor",
+"x": 1103,
+"y": 142,
+"w": 156,
+"h": 34,
+"style": {
+"display": "block",
+"flex": "1 1 0%",
+"dir": null,
+"gap": null,
+"pad": "0px 14px",
+"bg": "#FFFFFF",
+"border": null,
+"radius": "6px",
+"font": "600 13px IBM Plex Sans",
+"color": "#1C1B19",
+"overflow": null
+}
+},
+{
+"depth": 7,
+"tag": "button",
+"cls": null,
+"aria": null,
+"text": "Kombinacija",
+"x": 1261,
+"y": 142,
+"w": 156,
+"h": 34,
+"style": {
+"display": "block",
+"flex": "1 1 0%",
+"dir": null,
+"gap": null,
+"pad": "0px 14px",
+"bg": null,
+"border": null,
+"radius": "6px",
+"font": "400 13px IBM Plex Sans",
+"color": "#5F5A52",
+"overflow": null
+}
+},
+{
+"depth": 6,
+"tag": "div",
+"cls": null,
+"aria": null,
+"text": "+",
+"x": 1100,
+"y": 187,
 "w": 320,
 "h": 38,
 "style": {
@@ -901,7 +973,7 @@
 "aria": "Bela mat",
 "text": "Bela mat",
 "x": 1100,
-"y": 139,
+"y": 187,
 "w": 38,
 "h": 38,
 "style": {
@@ -925,7 +997,7 @@
 "aria": "Kašmir mat",
 "text": "Kašmir mat",
 "x": 1144,
-"y": 139,
+"y": 187,
 "w": 38,
 "h": 38,
 "style": {
@@ -949,7 +1021,7 @@
 "aria": "Maslinasta mat",
 "text": "Maslinasta mat",
 "x": 1188,
-"y": 139,
+"y": 187,
 "w": 38,
 "h": 38,
 "style": {
@@ -973,7 +1045,7 @@
 "aria": "Antracit mat",
 "text": "Antracit mat",
 "x": 1232,
-"y": 139,
+"y": 187,
 "w": 38,
 "h": 38,
 "style": {
@@ -997,7 +1069,7 @@
 "aria": "Hrast prirodni",
 "text": "Hrast prirodni",
 "x": 1276,
-"y": 139,
+"y": 187,
 "w": 38,
 "h": 38,
 "style": {
@@ -1021,7 +1093,7 @@
 "aria": "Orah",
 "text": "Orah",
 "x": 1320,
-"y": 139,
+"y": 187,
 "w": 38,
 "h": 38,
 "style": {
@@ -1039,13 +1111,37 @@
 }
 },
 {
+"depth": 7,
+"tag": "button",
+"cls": null,
+"aria": "Više dekora",
+"text": "Više dekora",
+"x": 1364,
+"y": 187,
+"w": 38,
+"h": 38,
+"style": {
+"display": "block",
+"flex": null,
+"dir": null,
+"gap": null,
+"pad": "1px 6px",
+"bg": "#FFFFFF",
+"border": "1px #BDB5A6",
+"radius": "8px",
+"font": "400 18px Arial",
+"color": "#5F5A52",
+"overflow": null
+}
+},
+{
 "depth": 5,
 "tag": "div",
 "cls": null,
 "aria": null,
 "text": "Radna ploča 38 mm hrast dekor",
 "x": 1100,
-"y": 195,
+"y": 266,
 "w": 320,
 "h": 62,
 "style": {
@@ -1069,7 +1165,7 @@
 "aria": null,
 "text": "",
 "x": 1100,
-"y": 219,
+"y": 290,
 "w": 320,
 "h": 38,
 "style": {
@@ -1093,7 +1189,7 @@
 "aria": "Hrast",
 "text": "Hrast",
 "x": 1100,
-"y": 219,
+"y": 290,
 "w": 38,
 "h": 38,
 "style": {
@@ -1117,7 +1213,7 @@
 "aria": "Kvarc beli",
 "text": "Kvarc beli",
 "x": 1144,
-"y": 219,
+"y": 290,
 "w": 38,
 "h": 38,
 "style": {
@@ -1141,7 +1237,7 @@
 "aria": "Crni granit",
 "text": "Crni granit",
 "x": 1188,
-"y": 219,
+"y": 290,
 "w": 38,
 "h": 38,
 "style": {
@@ -1165,7 +1261,7 @@
 "aria": "Beton",
 "text": "Beton",
 "x": 1232,
-"y": 219,
+"y": 290,
 "w": 38,
 "h": 38,
 "style": {
@@ -1189,7 +1285,7 @@
 "aria": null,
 "text": "Aparati, sudopera, slavina Inox · generički",
 "x": 1100,
-"y": 275,
+"y": 346,
 "w": 320,
 "h": 62,
 "style": {
@@ -1213,7 +1309,7 @@
 "aria": null,
 "text": "",
 "x": 1100,
-"y": 299,
+"y": 370,
 "w": 320,
 "h": 38,
 "style": {
@@ -1237,7 +1333,7 @@
 "aria": "Inox",
 "text": "Inox",
 "x": 1100,
-"y": 299,
+"y": 370,
 "w": 38,
 "h": 38,
 "style": {
@@ -1261,7 +1357,7 @@
 "aria": "Crno staklo",
 "text": "Crno staklo",
 "x": 1144,
-"y": 299,
+"y": 370,
 "w": 38,
 "h": 38,
 "style": {
@@ -1285,7 +1381,7 @@
 "aria": "Belo",
 "text": "Belo",
 "x": 1188,
-"y": 299,
+"y": 370,
 "w": 38,
 "h": 38,
 "style": {
@@ -1309,7 +1405,7 @@
 "aria": null,
 "text": "Zid Topla bela",
 "x": 1100,
-"y": 355,
+"y": 426,
 "w": 320,
 "h": 62,
 "style": {
@@ -1333,7 +1429,7 @@
 "aria": null,
 "text": "",
 "x": 1100,
-"y": 379,
+"y": 450,
 "w": 320,
 "h": 38,
 "style": {
@@ -1357,7 +1453,7 @@
 "aria": "Topla bela",
 "text": "Topla bela",
 "x": 1100,
-"y": 379,
+"y": 450,
 "w": 38,
 "h": 38,
 "style": {
@@ -1381,7 +1477,7 @@
 "aria": "Svetlo siva",
 "text": "Svetlo siva",
 "x": 1144,
-"y": 379,
+"y": 450,
 "w": 38,
 "h": 38,
 "style": {
@@ -1405,7 +1501,7 @@
 "aria": "Kadulja",
 "text": "Kadulja",
 "x": 1188,
-"y": 379,
+"y": 450,
 "w": 38,
 "h": 38,
 "style": {
@@ -1429,7 +1525,7 @@
 "aria": "Terakota",
 "text": "Terakota",
 "x": 1232,
-"y": 379,
+"y": 450,
 "w": 38,
 "h": 38,
 "style": {
@@ -1453,7 +1549,7 @@
 "aria": null,
 "text": "Pod Hrast parket",
 "x": 1100,
-"y": 435,
+"y": 506,
 "w": 320,
 "h": 62,
 "style": {
@@ -1477,7 +1573,7 @@
 "aria": null,
 "text": "",
 "x": 1100,
-"y": 459,
+"y": 530,
 "w": 320,
 "h": 38,
 "style": {
@@ -1501,7 +1597,7 @@
 "aria": "Hrast parket",
 "text": "Hrast parket",
 "x": 1100,
-"y": 459,
+"y": 530,
 "w": 38,
 "h": 38,
 "style": {
@@ -1525,7 +1621,7 @@
 "aria": "Sive pločice",
 "text": "Sive pločice",
 "x": 1144,
-"y": 459,
+"y": 530,
 "w": 38,
 "h": 38,
 "style": {
@@ -1549,7 +1645,7 @@
 "aria": null,
 "text": "Ručke i otvaranje Šipka Dugme Profil na vrhu Na pritisak Ino",
 "x": 1100,
-"y": 515,
+"y": 586,
 "w": 320,
 "h": 136,
 "style": {
@@ -1573,7 +1669,7 @@
 "aria": "Ručke",
 "text": "Ručke",
 "x": 1100,
-"y": 539,
+"y": 610,
 "w": 320,
 "h": 72,
 "style": {
@@ -1597,7 +1693,7 @@
 "aria": null,
 "text": "Šipka",
 "x": 1100,
-"y": 539,
+"y": 610,
 "w": 158,
 "h": 34,
 "style": {
@@ -1621,7 +1717,7 @@
 "aria": null,
 "text": "Dugme",
 "x": 1262,
-"y": 539,
+"y": 610,
 "w": 158,
 "h": 34,
 "style": {
@@ -1645,7 +1741,7 @@
 "aria": null,
 "text": "Profil na vrhu",
 "x": 1100,
-"y": 577,
+"y": 648,
 "w": 158,
 "h": 34,
 "style": {
@@ -1669,7 +1765,7 @@
 "aria": null,
 "text": "Na pritisak",
 "x": 1262,
-"y": 577,
+"y": 648,
 "w": 158,
 "h": 34,
 "style": {
@@ -1693,7 +1789,7 @@
 "aria": "Boja ručki",
 "text": "Boja ručki",
 "x": 1100,
-"y": 619,
+"y": 690,
 "w": 320,
 "h": 32,
 "style": {
@@ -1717,7 +1813,7 @@
 "aria": null,
 "text": "Inox",
 "x": 1100,
-"y": 619,
+"y": 690,
 "w": 66,
 "h": 32,
 "style": {
@@ -1741,7 +1837,7 @@
 "aria": null,
 "text": "Crna",
 "x": 1172,
-"y": 619,
+"y": 690,
 "w": 69,
 "h": 32,
 "style": {
@@ -1765,7 +1861,7 @@
 "aria": null,
 "text": "Mesing",
 "x": 1247,
-"y": 619,
+"y": 690,
 "w": 84,
 "h": 32,
 "style": {
@@ -1789,7 +1885,7 @@
 "aria": null,
 "text": "Aparati, sudopera i slavina su generički modeli (bez brenda)",
 "x": 1100,
-"y": 669,
+"y": 740,
 "w": 320,
 "h": 49,
 "style": {

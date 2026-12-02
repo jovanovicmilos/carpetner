@@ -119,7 +119,7 @@ construction confirmed, dark = open), then „Otvori u konfiguratoru“ and „S
 >   elemenata, npr. 6 i 25).
 > - Desno ostaje kao sada: crtež / 3D i podešavanja elementa.
 
-## 2026-12-02 · Fronts in two (or more) decors — WAITING (spec: docs/3D.md „Fronte u više dekora“)
+## 2026-12-02 · Fronts in two (or more) decors — DONE in design 2026-12-02 (references Pogled3D, Pogled3DDvaDekora, FronteDekori; spec: docs/3D.md „Fronte u više dekora“)
 
 Today „Izgled za kupca“ → Fronte has one row of swatches and changes every front at once.
 
