@@ -133,6 +133,11 @@ Templates (columns in this order; `*` required):
 
 - PNG / JPG / WebP, up to 5 MB each; the server keeps the original (≤ 2000 px long side) + a 400 px thumbnail (WebP). `FileModel` today; object storage later (same shortcut as photos, see the DB task).
 - Boards: picture = decor scan (repeats in 3D at the given mm size). Without a picture: colour swatch from `boja_hex`, woods get the generated grain (as today).
+- **Same frame for every picture (user 2026-12-02: "jedna slika iverice veća, jedna manja, nesrazmerno"; reference `KatalogPloceSlike`).** Supplier pictures come portrait (533 × 800), square (800 × 800) or with white margins. Everywhere a catalogue picture is shown small — Paleta card, Tabela row, the 3D swatches, Konfigurator / Element pickers — it sits in a fixed box and is cut from the centre, never stretched and never changing the card's height:
+  - Paleta card: box `relative aspect-[4/3] overflow-hidden`, picture `absolute inset-0 size-full object-cover object-center` (an `<img>` inside an aspect-ratio box without `absolute` + `overflow-hidden` lets a portrait picture make the box taller — the bug the user saw). Cards in a grid row keep one height (`items-stretch`, title clamped to 2 lines with a fixed min height).
+  - Tabela row 48 × 36, 3D swatch 36 × 36 / 38 × 38: same `object-cover`, centre.
+  - Thumbnail made in the browser on upload: centre crop to **4 : 3, 480 × 360 WebP** for boards (Ploče) — square 400 for okov / repro / aparati (product on white: `object-contain` on white instead of cover, so the product is never cut). The original (≤ 2000 px) stays and opens large in the item sheet.
+  - Pictures imported before this rule: regenerate the thumbnails once (migration / seed re-run).
 - Okov / repro / aparati: product photo on white; without one: a category icon (line icon, Kroj style), never an empty box.
 - Pictures of makers (EGGER, Kronospan, Blum …): stored for the workshop's own use; the source / license field stays (today's note about myEGGER).
 

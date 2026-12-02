@@ -201,3 +201,7 @@ catalogue state.
 >
 > **Stanja za nacrtati:** `Pogled3DKatalog` = primer kuhinje, katalog sa 6 ploča (Kastor i Pinoles; jedna ploča kod oba),
 > otvoren tooltip na kvadratiću Korpusa; mali isečak praznog kataloga.
+
+## 2026-12-02 · Katalog i cene → Ploče: pictures of different sizes — DONE in design 2026-12-02 (user asked Claude Design directly)
+
+Reference `KatalogPloceSlike`, rule in docs/ADMIN_KATALOG.md §7 „Same frame for every picture“.
