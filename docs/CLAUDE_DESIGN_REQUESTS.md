@@ -59,3 +59,8 @@ the vertical drawing tool bar on the left of the plan, X/Y at the very top right
 > Desni sidebar u editorima (Biblioteka, Izvoz, Izgled za kupca…) treba da može da se **razvuče mišem** (ručica na levoj
 > ivici, kao „Širina podešavanja“ u Konfiguratoru), **najviše do 50 % širine ekrana**; širina se pamti. Nacrtaj ručicu i
 > kako izgleda biblioteka kad je široka (više elemenata u redu).
+
+## 2026-12-02 · Prostor — bottom of the plan smaller — WAITING
+
+> Na 2D planu (Prostor) dole: zum (− 72 % + Uklopi), traka legende (Visoki · Radna ploča · …) i dugme „Sve je u redu“ /
+> „N upozorenja“ su **preveliki** — smanji ih (niže, sitniji tekst i ikonice), da manje zauzimaju crtež.
