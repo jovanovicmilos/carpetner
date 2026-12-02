@@ -19,7 +19,10 @@ test('pick a tiled floor and put the worktop on wall A: drawn in 3D, listed in K
   await expect(page.locator('main canvas')).toBeVisible();
 
   await go(page, '/krojna-lista');
-  await expect(page.getByText(/^Na zidu: 3 kom/)).toBeVisible(); // wall A: beside the window, under it to the sill, beside it
+  // wall A: beside the window, under it to the sill, beside it = 3 pieces, 3260 mm on one 4100 board
+  const card = page.getByText('Zidna obloga 10 mm · dekor radne ploče').locator('..');
+  await expect(card).toContainText('1 ploča');
+  await expect(card).toContainText('4100 × 640 · 3 kom');
   await expect(page.getByText('Zidna lajsna za radnu ploču + završeci')).toBeVisible(); // still there for wall B
   expect(errors).toEqual([]);
 });

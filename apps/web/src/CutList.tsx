@@ -2,7 +2,7 @@
 // hardware, appliances and niches, first-sheet cutting layout, order panel (CSV + Excel + PDF: download, e-mail, Viber / WhatsApp).
 import {
   accessories, edgeCode, edgeTotals, edgeType, cutSheets, format, generateParts, hardware, mergeParts, PRESETS, sheetEstimate, worktops,
-  type CutSheet, type Element, type ExtraPart, wallPanels, type HardwareLine, type Part, type Project, fitMaterials, wallFit } from 'engine';
+  type CutSheet, type Element, type ExtraPart, panelBoards, WALL_BOARD, wallPanels, type HardwareLine, type Part, type Project, fitMaterials, wallFit } from 'engine';
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Badge } from '@/components/ui/badge';
@@ -209,8 +209,13 @@ export function CutList() {
             <div className={CARD_T}>Radna ploča {dims.worktopThickness} mm</div>
             <div className={CARD_V}>{tops.length} kom</div>
             <div className={CARD_T}>{f(tops.reduce((s, t) => s + t.length, 0))} × {f(dims.worktopDepth)}{tops.some(t => t.note) ? ' · ugaoni spoj' : ''}</div>
-            {panels.length > 0 && <div className={CARD_T}>Na zidu: {panels.length} kom zidne obloge {panels[0].thickness} mm · {panels.map(z => `${f(z.length)} × ${f(z.height)}`).join(', ')}</div>}
           </div>
+          {/* worktop on the wall: its own board (zidna obloga), counted in whole boards like the quote */}
+          {panels.length > 0 && <div className={CARD}>
+            <div className={CARD_T}>Zidna obloga {panels[0].thickness} mm · dekor radne ploče</div>
+            <div className={CARD_V}>{panelBoards(panels)} {sheetsWord(panelBoards(panels))}</div>
+            <div className={CARD_T}>{WALL_BOARD.l} × {WALL_BOARD.w} · {panels.length} kom: {panels.map(z => `${f(z.length)} × ${f(z.height)}`).join(', ')}</div>
+          </div>}
           {plinth.length > 0 && <div className={CARD}>
             <div className={CARD_T}>Sokla {f(plinth[0].width)} · iz ploče, u krojnoj listi</div>
             <div className={CARD_V}>{plinth.length} kom</div>
