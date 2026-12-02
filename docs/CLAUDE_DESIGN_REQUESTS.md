@@ -53,3 +53,9 @@ the vertical drawing tool bar on the left of the plan, X/Y at the very top right
 
 > Projekti (Kartice i Tabela) su napravljeni po tvom dizajnu. Jedno dodato: **brisanje projekta** (korpa u dnu kartice i u
 > redu tabele, otvara dijalog sa lozinkom) — u dizajnu ga nema, a funkcija postoji. Predloži gde i kako da stoji.
+
+## 2026-12-02 · Sidebar resize — WAITING
+
+> Desni sidebar u editorima (Biblioteka, Izvoz, Izgled za kupca…) treba da može da se **razvuče mišem** (ručica na levoj
+> ivici, kao „Širina podešavanja“ u Konfiguratoru), **najviše do 50 % širine ekrana**; širina se pamti. Nacrtaj ručicu i
+> kako izgleda biblioteka kad je široka (više elemenata u redu).

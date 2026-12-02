@@ -115,7 +115,7 @@ test('guard (migration step 11): after a session of use nothing of ours stays in
     'kroj-plan': { state: { grants: [{ product: 'start', from: '2026-11-01' }] }, version: 0 },
     'kroj.help': 'off',
   }, '/projekat');
-  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click({ timeout: 15_000 }); // a preference
+  await page.getByRole('radio', { name: 'Tehnički prikaz' }).click({ timeout: 15_000 }); // a preference
   await page.getByRole('button', { name: 'Kote i prolazi' }).click();
   for (const path of ['/3d', '/krojna-lista', '/ponuda', '/admin/katalog/ploce', '/projekti']) {
     await page.getByRole('link').first().waitFor();

@@ -26,7 +26,7 @@ test('a message from the customer shows in the workshop\'s chat dock in Prostor 
   await expect(dock).toContainText('Dobar dan, kada možete da izmerite?', { timeout: 15_000 }); // collapsed: the last message as the preview
   // Shared session: the Izabrano sidebar only while something is selected (user 2026-12-01: no empty sidebar).
   await expect(page.getByRole('complementary', { name: 'Izabrano' })).toBeHidden();
-  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click(); // its unit labels are the click targets
+  await page.getByRole('radio', { name: 'Tehnički prikaz' }).click(); // its unit labels are the click targets
   const b = (await page.locator('svg text', { hasText: /^D2/ }).first().boundingBox())!;
   await page.mouse.click(b.x + b.width / 2, b.y + b.height + 20);
   await expect(page.getByRole('complementary', { name: 'Izabrano' })).toBeVisible();

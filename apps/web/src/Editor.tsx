@@ -61,7 +61,9 @@ const fitAsp = (v: ViewBox, asp: number): ViewBox => {
 // Tailwind classes of design/screens/Main.html (docs/UI_KOMPONENTE.md). z-index per DESIGN_SPEC §3: status 20 · panel 28 · hint 29 ·
 // tools/project/checks/zoom 30 · legend 31 · action bar 35 · menu 50.
 const FLOAT = 'absolute z-30 rounded-lg border bg-white shadow-md';
-const TSEP = 'my-1 h-px w-5 bg-border'; // the drawing tools stand vertical on the left of the plan (user 2026-12-02)
+// Tool rail (design/EDITOR_LAYOUT.md): 56 px, full height on the left of the plan; 40 px icon buttons, tooltips to the right
+const TSEP = 'my-1.5 h-px w-7 flex-none bg-border';
+const RAIL = 'size-10 rounded-lg';
 const BAR_SEP = 'mx-0.5 h-[22px] w-px bg-muted-foreground';
 const TOG = 'aria-pressed:bg-accent-soft aria-pressed:text-accent-ink';
 // menu item = shadcn DropdownMenuItem look (rounded-sm px-2 py-1.5 text-sm)
@@ -161,7 +163,8 @@ function EditorScreen() {
   const [view, setView] = useResumed<ViewBox | null>('editor.view', null);
   useEffect(() => { if (drawWalls) setView({ x: -1000, y: -1000, w: 8000, h: 6000 }); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- empty room: 8 m, as newEmpty
   // Floating UI (docs/EDITOR_2D.md): library shown, measurements panel open, right-click menu, popover (legend / project / checks).
-  const [libOpen, setLibOpen] = useState(true);
+  // Biblioteka on the right (design/EDITOR_LAYOUT.md): full, or narrow with one unit a row — never gone (user 2026-12-02); per project
+  const [libOpen, setLibOpen] = useResumed('editor.lib', true);
   const [libTab, setLibTab] = useState<'el' | 'obs'>('el');
   const [libQ, setLibQ] = useState('');
   const [armMsg, setArmMsg] = useState('');
@@ -810,10 +813,16 @@ function EditorScreen() {
         <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2l7.5 13h-15z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><path d="M9 7v4M9 13v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         <strong>Veza je prekinuta.</strong> Ponovo se povezujem… Tvoje izmene se čuvaju i šalju čim se veza vrati.</div>}
       <div className="flex min-h-0 flex-1 max-[900px]:flex-col">
-        {libOpen && (
-          <aside className="box-border flex min-h-0 flex-[0_0_240px] flex-col gap-3.5 overflow-y-auto border-0 border-r border-solid border-border bg-white px-3 py-3.5 max-[900px]:max-h-[150px] max-[900px]:flex-[0_0_auto] max-[900px]:border-r-0 max-[900px]:border-b" aria-label="Biblioteka">
-            <div className="flex items-center justify-between gap-2"><h2 className="m-0 text-[15px]">Biblioteka</h2>
-              <IconBtn tip="Sakrij biblioteku" className="size-8" onClick={() => setLibOpen(false)}><Ico d="M10 3L5 8l5 5" /></IconBtn></div>
+        {(
+          <aside className={cn('order-3 box-border flex min-h-0 flex-col overflow-y-auto border-0 border-l border-solid border-border bg-white py-3.5 max-[900px]:max-h-[150px] max-[900px]:flex-[0_0_auto] max-[900px]:border-l-0 max-[900px]:border-t',
+            libOpen ? 'flex-[0_0_240px] gap-3.5 px-3' : 'flex-[0_0_112px] gap-2.5 px-2')} aria-label="Biblioteka">
+            {libOpen
+              ? <div className="flex items-center justify-between gap-2"><h2 className="m-0 flex items-center text-[16px] font-semibold">Biblioteka<Tip k="editor.tools" align="left">{libTab === 'el'
+                  ? (targetWall() ? `Klik dodaje element na Zid ${targetWall()} na prvo slobodno mesto. Prevuci za tačno mesto i stranu zida.` : 'Izaberi zid (klik na plan) pa klikni element — doda se na prvo slobodno mesto. Ili prevuci na zid.')
+                  : 'Klikni stavku pa klikni na zid (ili u prostor za stub, kanal, ostalo). Može i prevlačenje.'}</Tip></h2>
+                <IconBtn tip="Suzi biblioteku (jedan element u redu)" aria-label="Suzi biblioteku" className="size-8" onClick={() => setLibOpen(false)}><Ico d="M6 3l5 5-5 5" /></IconBtn></div>
+              : <IconBtn tip="Proširi biblioteku: pretraga, prepreke, ručke" aria-label="Proširi biblioteku" className="h-8 w-full gap-1 text-[13px] font-semibold" onClick={() => setLibOpen(true)}><Ico d="M10 3L5 8l5 5" />Biblioteka</IconBtn>}
+            {libOpen && <>
             <Tabs value={libTab} onValueChange={k => { setLibTab(k as 'el' | 'obs'); setArmed(null); setArmMsg(''); }}>
               <TabsList aria-label="Biblioteka" className="w-full">
                 {([['el', 'Elementi'], ['obs', 'Prepreke']] as const).map(([k, t]) => (
@@ -826,22 +835,20 @@ function EditorScreen() {
               <InputGroupInput type="search" aria-label="Traži u biblioteci" value={libQ} onChange={e => setLibQ(e.target.value)} placeholder="Traži (npr. fioke, frižider)" />
             </InputGroup>
             {libTab === 'el' ? <>
-              <Link to={`${customer ? '/kupac' : ''}/prilagodjeni${targetWall() ? `?zid=${targetWall()}` : ''}`} className={cn(buttonVariants({ variant: 'outline' }), 'border-dashed border-primary bg-accent-lightest text-accent-ink no-underline shadow-none hover:bg-accent-soft hover:text-accent-ink')}><Plus />Prilagođeni element</Link>
               <div className="flex flex-col gap-2"><Label className="flex items-center">Ručke u projektu<Tip k="editor.opening" align="right" /></Label>
                 <Choice label="Ručke u projektu" value={project.opening?.kind ?? NONE} className="w-full"
                   onChange={v => { const k = v === NONE ? '' : v as OpeningKind; change(p => { const { opening: _, ...rest } = p; return k ? { ...rest, opening: { ...(p.opening ?? {}), kind: k } } : rest; }); }}
                   options={[[NONE, 'Ručka 128 mm (dosadašnja)'], ...OPEN_NAME.filter(([k]) => openingUsable(openingOff, k, project.opening?.kind))]} />
               </div>
-              <p className="m-0 text-[12px] text-[#5F5A52] leading-[1.45]">{armMsg || (targetWall()
-                ? `Klik dodaje element na Zid ${targetWall()} na prvo slobodno mesto. Prevuci za tačno mesto i stranu zida.`
-                : 'Izaberi zid (klik na plan) pa klikni element — doda se na prvo slobodno mesto. Ili prevuci na zid.')}</p>
-            </> : <p className="m-0 text-[12px] text-[#5F5A52] leading-[1.45]">Klikni stavku pa klikni na zid (ili u prostor za stub, kanal, ostalo). Može i prevlačenje.</p>}
+            </> : null}
+            </>}
+            {armMsg && <p role="status" className="m-0 rounded-md bg-warn-soft px-2.5 py-1.5 text-[12px] leading-[1.45] text-warn-ink">{armMsg}</p>}
             {(libTab === 'el' ? CATALOG_GROUPS : OBSTACLE_GROUPS).map(group => {
               const items = library.filter(l => l.group === group && (!libQ.trim() || `${l.name} ${l.group}`.toLowerCase().includes(libQ.trim().toLowerCase())));
               return items.length ? (
                 <section key={group} className="flex flex-col gap-[6px]">
                   <h2 className="m-0 flex items-center text-[12px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">{group}<span className="ml-[6px] font-medium text-[11px] leading-[normal] font-mono tracking-[0] text-[#8A8378]">{items.length}</span><Tip k={`editor.group.${group}` as HelpKey} align="right" /></h2>
-                  <div className="grid grid-cols-2 gap-1.5 max-[900px]:w-full max-[900px]:grid-cols-[repeat(auto-fill,minmax(90px,1fr))]">
+                  <div className={cn('grid gap-1.5 max-[900px]:w-full max-[900px]:grid-cols-[repeat(auto-fill,minmax(90px,1fr))]', libOpen ? 'grid-cols-2' : 'grid-cols-1')}>
                     {items.map(l => {
                       const card = (
                         <Button variant={null} size="none" draggable aria-pressed={armed?.key === l.key}
@@ -1017,32 +1024,34 @@ function EditorScreen() {
                 )}
               </div>
 
-              <div data-pop="tb" role="toolbar" aria-label="Alati za crtanje" aria-orientation="vertical" className={cn(FLOAT, 'top-2 left-2 flex w-[84px] flex-col items-center gap-0.5 p-1')}>
-                {!libOpen && <>
-                  <IconBtn tip="Biblioteka elemenata" aria-label="Prikaži biblioteku elemenata" onClick={() => setLibOpen(true)}><Ico d="M2.5 3h11v10h-11zM6.5 3v10" /></IconBtn>
-                  <span className={TSEP} />
-                </>}
-                <IconBtn tip="Izaberi i pomeri (V)" aria-label="Izaberi i pomeri" aria-pressed={mode === 'select'} onClick={() => { setMode('select'); setDraft(null); }}><Ico d="M3 2l9 5-4 1.2L6.5 13z" /></IconBtn>
-                <IconBtn tip="Crtaj zidove (W)" aria-label="Crtaj zidove" aria-pressed={mode === 'wall'} onClick={() => { setMode('wall'); setArmed(null); setSel(null); }}><Ico d="M2 13V3h12" /></IconBtn>
+              <div data-pop="tb" role="toolbar" aria-label="Alati za crtanje" aria-orientation="vertical"
+                className="absolute inset-y-0 left-0 z-30 box-border flex w-14 flex-col items-center gap-1 border-0 border-r border-solid border-border bg-white py-2.5">
+                <IconBtn side="right" tip="Izaberi i pomeri (V)" aria-label="Izaberi i pomeri" className={RAIL} aria-pressed={mode === 'select'} onClick={() => { setMode('select'); setDraft(null); }}><Ico d="M3 2l9 5-4 1.2L6.5 13z" /></IconBtn>
+                <IconBtn side="right" tip="Crtaj zidove (W)" aria-label="Crtaj zidove" className={RAIL} aria-pressed={mode === 'wall'} onClick={() => { setMode('wall'); setArmed(null); setSel(null); }}><Ico d="M2 13V3h12" /></IconBtn>
+                {/* Prilagođeni element left the library for the rail (design 2026-12-02) */}
+                <IconBtn side="right" tip="Prilagođeni element — napravi svoj" aria-label="Prilagođeni element" className={cn(RAIL, 'bg-accent-soft text-accent-ink hover:bg-accent-soft/80')}
+                  to={`${customer ? '/kupac' : ''}/prilagodjeni${targetWall() ? `?zid=${targetWall()}` : ''}`}><Plus className="size-[18px]" strokeWidth={1.9} /></IconBtn>
                 <span className={TSEP} />
-                <IconBtn tip="Poništi (Ctrl+Z)" aria-label="Poništi" onClick={undo} disabled={!past.length}><Ico d={I.undo} /></IconBtn>
+                <IconBtn side="right" tip="Poništi (Ctrl+Z)" aria-label="Poništi" className={RAIL} onClick={undo} disabled={!past.length}><Ico d={I.undo} /></IconBtn>
                 <span className={TSEP} />
-                <IconBtn tip={snap ? "Lepljenje na mrežu: zidovi i elementi se pomeraju u koracima od 5 cm. Klik: slobodno pomeranje (1 mm)" : "Slobodno pomeranje (1 mm). Klik: lepljenje na mrežu od 5 cm"} aria-label="Lepljenje na mrežu od 5 cm" className={TOG} aria-pressed={snap} onClick={() => setSnap(!snap)}><Ico d="M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12" /></IconBtn>
-                <IconBtn tip="Pravi uglovi (0° / 90°)" aria-label="Pravi uglovi" className={TOG} aria-pressed={ortho} onClick={() => setOrtho(!ortho)}><Ico d="M3 2.5V13h10.5M3 9.5h3.5V13" /></IconBtn>
-                <IconBtn tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" className={TOG} aria-pressed={showUp} onClick={() => setShowUp(!showUp)}><Ico d="M2 6l6-3 6 3-6 3zM2 10l6 3 6-3" /></IconBtn>
-                <IconBtn tip="Legenda plana" className={TOG} data-pop="leg" aria-pressed={pop === 'leg'} onClick={() => toggle('leg')}><Ico d={I.leg} /></IconBtn>
+                <IconBtn side="right" tip="Mreža 50 mm" aria-label="Lepljenje na mrežu od 5 cm" className={cn(RAIL, TOG)} aria-pressed={snap} onClick={() => setSnap(!snap)}><Ico d="M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12" /></IconBtn>
+                <IconBtn side="right" tip="Pravi uglovi (0° / 90°)" aria-label="Pravi uglovi" className={cn(RAIL, TOG)} aria-pressed={ortho} onClick={() => setOrtho(!ortho)}><Ico d="M3 2.5V13h10.5M3 9.5h3.5V13" /></IconBtn>
+                <IconBtn side="right" tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" className={cn(RAIL, TOG)} aria-pressed={showUp} onClick={() => setShowUp(!showUp)}><Ico d="M2 6l6-3 6 3-6 3zM2 10l6 3 6-3" /></IconBtn>
+                <IconBtn side="right" tip="Legenda plana" aria-label="Legenda plana" className={cn(RAIL, TOG)} data-pop="leg" aria-pressed={pop === 'leg'} onClick={() => toggle('leg')}><Ico d={I.leg} /></IconBtn>
                 <span className={TSEP} />
-                <Tabs value={real ? 'real' : 'teh'} onValueChange={v => setPref('kroj.plan2d', v)}>
-                  <TabsList aria-label="Prikaz plana" className="h-auto w-[76px] flex-col">
-                    <TabsTrigger value="teh" title="Tehnički plan: linije, za crtanje i proveru" className="w-full text-[12px]">Tehnički</TabsTrigger>
-                    <TabsTrigger value="real" title="Realni plan: materijali, aparati, pod — kako ga vidi kupac" className="w-full text-[12px]">Realni</TabsTrigger>
-                  </TabsList>
-                </Tabs>
-                <IconBtn tip="Kote i prolazi" aria-label="Kote i prolazi" className={TOG} aria-pressed={kote} onClick={() => setPref('kroj.kote', kote ? 'off' : null)}>
+                <div role="radiogroup" aria-label="Prikaz plana" className="flex flex-col gap-1">
+                  <IconBtn side="right" role="radio" aria-checked={!real} tip="Tehnički prikaz — linije, za crtanje i proveru" aria-label="Tehnički prikaz" className={cn(RAIL, 'aria-checked:bg-dark aria-checked:text-white aria-checked:hover:bg-dark/90')}
+                    onClick={() => setPref('kroj.plan2d', 'teh')}><Ico d="M2 2h12v12H2zM2 8h5V2M10 14V9h4" /></IconBtn>
+                  <IconBtn side="right" role="radio" aria-checked={real} tip="Realni prikaz — materijali, aparati, pod" aria-label="Realni prikaz" className={cn(RAIL, 'aria-checked:bg-dark aria-checked:text-white aria-checked:hover:bg-dark/90')}
+                    onClick={() => setPref('kroj.plan2d', 'real')}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M3 9h4v4H3z" fill="currentColor" opacity="0.55" /><path d="M9 3h4v3H9z" fill="currentColor" opacity="0.35" /><circle cx="11" cy="10.5" r="1.6" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg></IconBtn>
+                </div>
+                <IconBtn side="right" tip="Kote i prolazi" aria-label="Kote i prolazi" className={cn(RAIL, TOG)} aria-pressed={kote} onClick={() => setPref('kroj.kote', kote ? 'off' : null)}>
                   <Ico d="M2 5v6M14 5v6M2 8h12M4.5 6.5 2 8l2.5 1.5M11.5 6.5 14 8l-2.5 1.5" /></IconBtn>
-                {room.walls.some(w => w.profile?.length) && <IconBtn tip="Odstupanja zidova ×20" aria-label="Prikaži odstupanja zidova uvećano 20 puta" className={cn(TOG, 'w-auto gap-1.5 px-2.5 text-[13px]')}
-                  aria-pressed={fitEx} onClick={() => setFitEx(!fitEx)}><Ico d="M2 10.5c2-3 4 2 6-1s4 1 6-2" />×20</IconBtn>}
-                <Tip k="editor.tools"><ToolsHelp /></Tip>
+                {room.walls.some(w => w.profile?.length) && <IconBtn side="right" tip="Odstupanja zidova ×20" aria-label="Prikaži odstupanja zidova uvećano 20 puta" className={cn(RAIL, TOG)}
+                  aria-pressed={fitEx} onClick={() => setFitEx(!fitEx)}><Ico d="M2 10.5c2-3 4 2 6-1s4 1 6-2" /></IconBtn>}
+                <span className="flex-1" />
+                <Tip k="editor.tools" align="right"><ToolsHelp /></Tip>
               </div>
               {pop === 'leg' && <Legend real={real} onClose={() => setPop(null)} />}
               {real && (
@@ -1136,7 +1145,7 @@ function EditorScreen() {
                   {inspBody}
                 </aside>
               )}
-              <div className="absolute bottom-2 left-2 z-30">
+              <div className="absolute bottom-2 left-16 z-30">
                 <Popover open={pop === 'chk'} onOpenChange={o => { setPop(o ? 'chk' : null); if (o) setMenu(null); }}>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className={cn('shadow-md', nW ? 'border-warn-line bg-warn-soft text-warn-ink hover:bg-warn-soft hover:text-warn-ink' : 'border-[#B9D8BF] bg-white text-ok hover:text-ok')}>
@@ -1383,7 +1392,7 @@ const REAL_STRIP: [React.CSSProperties | null, string][] = [
 
 function Legend({ real, onClose }: { real: boolean; onClose: () => void }) {
   return (
-    <div data-pop="leg" className="absolute top-2 left-[96px] z-[31] flex max-h-[calc(100%-130px)] w-[280px] flex-col gap-2 overflow-y-auto rounded-md border bg-popover p-4 text-popover-foreground shadow-md">
+    <div data-pop="leg" className="absolute top-2 left-16 z-[31] flex max-h-[calc(100%-130px)] w-[280px] flex-col gap-2 overflow-y-auto rounded-md border bg-popover p-4 text-popover-foreground shadow-md">
       <div className="flex items-center justify-between"><h3 className="m-0 text-[14px]">Legenda plana</h3>
         <IconBtn tip="Zatvori" aria-label="Zatvori legendu" className="size-7" onClick={onClose}><Ico d="M4 4l8 8M12 4l-8 8" /></IconBtn></div>
       {(real ? REAL_LEGEND : LEGEND).map(([st, text, t]) => <div key={text} className="flex items-center gap-2.5 text-[13px] leading-[1.4]"><span className="box-border inline-flex h-[18px] w-[30px] flex-none items-center justify-center font-mono text-[10px] font-bold" style={st}>{t}</span><span>{text}</span></div>)}
@@ -1540,7 +1549,7 @@ function UnderlayBar({ unit, tool, setTool, opacity, onOpacity, onRemove, onLeng
   opacity: number; onOpacity: (o: number) => void; onRemove: () => void; onLength: (mm: number) => void;
 }) {
   return (
-    <div className="absolute top-[60px] left-2 z-[31] flex max-w-[calc(100%-20px)] flex-wrap items-center gap-2 rounded-lg border border-solid border-border bg-white px-2.5 py-1.5 text-[13px] shadow-[0_2px_8px_rgba(28,27,25,0.08)]" role="group" aria-label="Podloga">
+    <div className="absolute top-[60px] left-16 z-[31] flex max-w-[calc(100%-72px)] flex-wrap items-center gap-2 rounded-lg border border-solid border-border bg-white px-2.5 py-1.5 text-[13px] shadow-[0_2px_8px_rgba(28,27,25,0.08)]" role="group" aria-label="Podloga">
       <strong>Podloga</strong>
       {tool ? <>
         {tool.pts.length < 2 ? <span>{UL_STEP[tool.kind][tool.pts.length]}</span>

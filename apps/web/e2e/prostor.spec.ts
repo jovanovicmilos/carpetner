@@ -39,7 +39,7 @@ test('Esc cancels placing an obstacle from the library', async ({ page }) => {
 
 test('double click on a unit opens it in the Konfigurator; back returns to Prostor', async ({ page }) => {
   await open(page, '/projekat');
-  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click(); // its unit labels are the click targets
+  await page.getByRole('radio', { name: 'Tehnički prikaz' }).click(); // its unit labels are the click targets
   await page.waitForTimeout(500);
   // the label text lets clicks through; click the unit body just under it (select first, then double click)
   const b = (await page.locator('svg text', { hasText: /^D2/ }).first().boundingBox())!;
@@ -67,20 +67,20 @@ test('2D plan: Realni + Kote by default, Tehnički and Kote off are remembered',
   await expect(plan.getByText('180,0 cm', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'mm', exact: true }).click();
   await expect(page.getByText('RADNA PLOČA', { exact: true })).toBeVisible(); // legend strip
-  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click();
+  await page.getByRole('radio', { name: 'Tehnički prikaz' }).click();
   await expect(plan.getByText('1800', { exact: true })).toBeVisible();
   await expect(page.getByText('D5 · 600')).toBeVisible();
   await page.getByRole('button', { name: 'Kote i prolazi' }).click();
   await expect(plan.getByText('1800', { exact: true })).toHaveCount(0);
   await page.getByRole('link', { name: /Nacrti/ }).first().click();
   await page.goBack();
-  await expect(page.getByRole('tab', { name: 'Tehnički', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('radio', { name: 'Tehnički prikaz' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('button', { name: 'Kote i prolazi' })).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('element iznad: a wall unit gets a second one on top up to the ceiling (klapna), no overlap warning', async ({ page }) => {
   await open(page, '/projekat');
-  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click();
+  await page.getByRole('radio', { name: 'Tehnički prikaz' }).click();
   await page.waitForTimeout(500);
   const b = (await page.locator('svg text', { hasText: /^G1/ }).first().boundingBox())!;
   await page.mouse.click(b.x + b.width / 2, b.y + b.height + 8);
@@ -119,7 +119,7 @@ test('element iznad: a wall unit gets a second one on top up to the ceiling (kla
 
 test('a wall unit dropped from the library where a wall unit hangs goes on top of it, cut to the ceiling', async ({ page }) => {
   await open(page, '/projekat');
-  await page.getByRole('tab', { name: 'Tehnički', exact: true }).click();
+  await page.getByRole('radio', { name: 'Tehnički prikaz' }).click();
   await page.waitForTimeout(500);
   const g3 = (await page.locator('svg text', { hasText: /^G3/ }).first().boundingBox())!;
   const plan = page.locator('svg').filter({ has: page.locator('text', { hasText: /^G3/ }) }).first(), box = (await plan.boundingBox())!;

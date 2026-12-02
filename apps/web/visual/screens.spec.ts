@@ -91,7 +91,7 @@ const PREP: Record<string, (page: import('@playwright/test').Page) => Promise<vo
   },
   // Main shows "Profil na vrhu fronte" as the project's handles (library select, right-click menu).
   Main: projectHandles,
-  MainTehnicki: async page => { await projectHandles(page); await page.getByRole('tab', { name: 'Tehnički', exact: true }).click(); },
+  MainTehnicki: async page => { await projectHandles(page); await page.getByRole('radio', { name: 'Tehnički prikaz' }).click(); },
   // Konfigurator's references show the same project handles ("Kao projekat (profil)"): set on Prostor, then back.
   Konfigurator: async page => {
     await page.goto('/projekat'); await projectHandles(page);
