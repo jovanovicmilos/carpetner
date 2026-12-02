@@ -173,7 +173,7 @@ until then).
 > sopstvenim dekorom (◆, potvrđen); plus mali isečak: D3 (front MSS) sa sivom ikonicom konfiguratora i otvorenim
 > tooltipom, i ugaoni D1 sa poljem Slepi deo.
 
-## 2026-12-02 · 3D Izgled — Korpus za ceo projekat, ploče samo iz kataloga radionice
+## 2026-12-02 · 3D Izgled — Korpus za ceo projekat, ploče samo iz kataloga radionice — DONE in design 2026-12-02 (references Pogled3DKatalog, Pogled3DPrazanKatalog; source design/src/katalog3d/gen.py)
 
 The user asked where the carcass board is chosen: today only per unit (Element → Korpus, Konfigurator → 5 · Materijali).
 Code already done (no layout change): those fields and 3D Fronte / Radna ploča list only the workshop's catalogue boards

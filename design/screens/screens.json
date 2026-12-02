@@ -48,6 +48,22 @@
   "data": ""
  },
  {
+  "file": "Pogled3DPrazanKatalog.html",
+  "png": "Pogled3DPrazanKatalog.png",
+  "title": "3 · 3D — prazan katalog (isečak)",
+  "w": 400,
+  "h": 300,
+  "data": ""
+ },
+ {
+  "file": "Pogled3DKatalog.html",
+  "png": "Pogled3DKatalog.png",
+  "title": "3 · 3D — ploče iz kataloga radionice (Korpus za ceo projekat)",
+  "w": 1440,
+  "h": 920,
+  "data": ""
+ },
+ {
   "file": "Element.html",
   "png": "Element.png",
   "title": "4 · Element + krojna lista elementa",
