@@ -1150,7 +1150,7 @@ function EditorScreen() {
               {fitPlace && fit && <FitPanel project={project} fit={fit} pl={fitPlace} onClose={() => setFitPick(null)}
                 onChoose={(key, s) => change(p => ({ ...p, fit: { ...p.fit, [key]: s } }))} />}
               {sel && inspOpen && mode === 'select' && !partner && (
-                <aside aria-label="Svojstva izabranog" data-pop="insp" style={{ '--iw': `${Math.max(300, libW)}px` } as React.CSSProperties}
+                <aside aria-label="Svojstva izabranog" data-pop="insp" style={{ '--iw': '320px' } as React.CSSProperties}
                   className="absolute inset-y-0 right-0 z-[40] flex w-[var(--iw)] flex-col gap-3 overflow-y-auto border-0 border-l border-solid border-border bg-card p-4 shadow-[-6px_0_18px_rgba(28,27,25,0.08)] text-card-foreground max-[900px]:top-auto max-[900px]:bottom-[60px] max-[900px]:left-2 max-[900px]:max-h-[48%] max-[900px]:w-auto">
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1"><div className="text-[12px] font-semibold tracking-[0.06em] text-primary uppercase">{inspKind(project, sel)}</div><h2 className="mt-0.5 mb-0 text-[18px]">{inspTitle(project, sel)}</h2></div>

@@ -158,7 +158,7 @@ test('right sidebar resizes up to half the screen; the selection panel covers th
   await page.mouse.click(b.x + b.width / 2, b.y + b.height + 8);
   const insp = page.getByRole('complementary', { name: 'Svojstva izabranog' }), plan = (await page.locator('[data-plan="1"]').boundingBox())!;
   const ib = (await insp.boundingBox())!;
-  expect(Math.round(ib.width)).toBe(Math.round(w1));
+  expect(Math.round(ib.width)).toBe(320); // its own width, not the widened sidebar's (user 2026-12-02)
   expect(Math.abs(ib.y - plan.y)).toBeLessThan(2);
   expect(Math.abs(ib.y + ib.height - (plan.y + plan.height))).toBeLessThan(2);
   await page.screenshot({ path: 'test-results/insp-full.png' });
