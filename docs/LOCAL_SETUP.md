@@ -20,7 +20,7 @@ What the app needs to run on a developer machine, and how to start from a clean 
 
 | Account | Password | What it has |
 |---|---|---|
-| `stolar@kroj.test` | `lozinka123` | workshop "Stolarija Demo" (Beograd, listed in the directory), catalogue + suppliers from `fixtures/import/*.csv`, project "Kuhinja Petrović" (`fixtures/kuhinja-petrovic.json`) |
+| `stolar@kroj.test` | `lozinka123` | workshop "Stolarija Demo" (Beograd, listed in the directory), catalogue + suppliers from `fixtures/import/*.csv` plus the real suppliers Kastor and Pinoles with products and pictures (`fixtures/seed/`, README there), project "Kuhinja Petrović" (`fixtures/kuhinja-petrovic.json`) |
 | `kupac@kroj.test` | `lozinka123` | customer with "Moja kuhinja", sent to Stolarija Demo as a new request (Upiti) |
 
 - The old price list moves into the catalogue on the workshop's first visit (ADMIN_KATALOG step 5), as for any workshop.
