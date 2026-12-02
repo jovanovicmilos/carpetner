@@ -13,190 +13,287 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F3F1EC}
+.k-body{flex-direction:row}
+@media (max-width: 900px){
+.k-body{flex-direction:column}
+.k-lib{flex:0 0 auto !important;max-height:150px;border-right:0 !important;border-bottom:1px solid #DDD8CE}
+.k-props{left:8px !important;width:auto !important;top:auto !important;bottom:60px;max-height:48% !important}
+}
 a{color:#2E6B4E}a:hover{color:#1D4632}
+/* ---- shadcn/ui (new-york, v4) u Kroj temi — iste mere kao ui.shadcn.com, boje iz kroj-theme.css ---- */
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;height:36px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:500 14px/1 'IBM Plex Sans',sans-serif;cursor:pointer;text-decoration:none;box-sizing:border-box;transition:background-color .15s,color .15s,box-shadow .15s;flex:none}
+.ui-btn:has(>svg){padding:0 12px}
+.ui-btn svg{flex:none;width:16px;height:16px}
+.ui-btn:focus-visible,.ui-input:focus-visible,.ui-select:focus-visible,.ui-tab:focus-visible,.ui-tog:focus-visible,.ui-tile:focus-visible{outline:none;border-color:#2E6B4E;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.ui-btn:disabled{opacity:.5;pointer-events:none}
+.ui-default{background:#2E6B4E;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-default:hover{background:rgba(46,107,78,0.90);color:#FFFFFF}
+.ui-outline{background:#FFFFFF;color:#1C1B19;border-color:#DDD8CE;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-outline:hover{background:#F3F1EC;color:#1C1B19}
+.ui-secondary{background:#F3F1EC;color:#1C1B19;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-secondary:hover{background:#EAE6DE}
+.ui-ghost{background:transparent;color:#1C1B19}
+.ui-ghost:hover{background:#F3F1EC}
+.ui-dark{background:#1F2B24;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-dark:hover{background:#2A3A31;color:#FFFFFF}
+.ui-sm{height:32px;padding:0 12px;gap:6px;font-size:13px}
+.ui-sm:has(>svg){padding:0 10px}
+.ui-lg{height:40px;padding:0 24px}
+.ui-icon{width:36px;padding:0 !important}
+.ui-icon.ui-sm{width:32px}
+.ui-w{width:100%}
+.ui-label{flex:none;display:flex;flex-direction:column;gap:8px;font:500 14px/1 'IBM Plex Sans',sans-serif;color:#1C1B19}
+.ui-label>span:first-child{display:flex;align-items:center;min-height:18px}
+.ui-input{flex:none;width:100%;min-width:0;height:36px;padding:4px 12px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.ui-input::placeholder{color:#8A8378}
+.ui-input.ui-num{font-family:'IBM Plex Mono',monospace;font-size:15px}
+.ui-input[aria-invalid="true"]{border-color:#C0262D;box-shadow:0 0 0 3px rgba(192,38,45,0.18)}
+.ui-search{flex:none;position:relative;display:flex;align-items:center}
+.ui-search>svg{position:absolute;left:10px;pointer-events:none}
+.ui-search>.ui-input{padding-left:34px}
+.ui-select{flex:none;appearance:none;-webkit-appearance:none;width:100%;height:36px;padding:0 34px 0 12px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231C1B19' stroke-opacity='0.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);cursor:pointer;box-sizing:border-box}
+.ui-trigger{display:flex;align-items:center;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-trigger[aria-expanded="true"]{border-color:#2E6B4E;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.ui-listbox{position:fixed;z-index:200;max-height:280px;overflow-y:auto;padding:4px;background:#FFFFFF;border:1px solid #DDD8CE;border-radius:6px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.10),0 2px 4px -2px rgba(0,0,0,0.10);box-sizing:border-box;display:flex;flex-direction:column}
+.ui-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:6px 8px;border:0;border-radius:4px;background:transparent;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;text-align:left;cursor:pointer;flex:none}
+.ui-option:hover,.ui-option:focus-visible{background:#F3F1EC;outline:none}
+.ui-option svg{flex:none;width:16px;height:16px}
+.ui-tabs{flex:none;display:flex;align-items:center;height:36px;padding:3px;border-radius:8px;background:#F3F1EC;color:#5F5A52;box-sizing:border-box}
+.ui-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:100%;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#5F5A52;font:500 14px/1 'IBM Plex Sans',sans-serif;white-space:nowrap;cursor:pointer;box-sizing:border-box}
+.ui-tab:hover{color:#1C1B19}
+.ui-tab[aria-selected="true"],.ui-tab[aria-checked="true"],.ui-tab[aria-pressed="true"]{background:#FFFFFF;color:#1C1B19;box-shadow:0 1px 3px rgba(0,0,0,0.10),0 1px 2px -1px rgba(0,0,0,0.10)}
+.ui-tabs.ui-sm{height:32px}.ui-tabs.ui-sm .ui-tab{min-width:0;padding:0 4px;font-size:12.5px}
+.ui-tog{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:32px;padding:0 10px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF;color:#1C1B19;font:500 13px/1 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.ui-tog:hover{background:#F3F1EC}
+.ui-tog[aria-pressed="true"]{background:#E2EFE6;border-color:#8CC5A2;color:#1D4632}
+.ui-tog.ui-mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.ui-tg{display:flex;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-tg>.ui-tog{flex:1;border-radius:0;box-shadow:none;margin-left:-1px}
+.ui-tg>.ui-tog:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.ui-tg>.ui-tog:last-child{border-radius:0 6px 6px 0}
+.ui-tg>.ui-tog[aria-pressed="true"]{position:relative;z-index:1}
+.ui-card{background:#FFFFFF;border:1px solid #DDD8CE;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px -1px rgba(0,0,0,0.08);box-sizing:border-box}
+.ui-pop{background:#FFFFFF;border:1px solid #DDD8CE;border-radius:8px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.10),0 2px 4px -2px rgba(0,0,0,0.10);box-sizing:border-box}
+.ui-sep{width:auto;height:1px;background:#DDD8CE;margin:4px -4px}
+.ui-vsep{width:1px;height:20px;background:#DDD8CE;margin:0 4px;flex:none}
+.ui-mlabel{padding:6px 8px;font:500 13px 'IBM Plex Sans',sans-serif;color:#1C1B19}
+.ui-kbd{display:inline-flex;align-items:center;height:20px;padding:0 5px;border-radius:4px;background:#F3F1EC;color:#5F5A52;font:500 11.5px 'IBM Plex Sans',sans-serif;margin-left:auto}
+.ui-tile{flex:none;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:96px;padding:8px 4px 7px;border:1px solid #DDD8CE;border-radius:8px;background:#FFFFFF;color:#1C1B19;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.ui-tile:hover{border-color:#BDB5A6;background:#FAF8F4}
+.ui-tile .k-ic svg{transition:transform .15s ease}
+.ui-tile:hover .k-ic svg{transform:translateY(-2px)}
+.ui-tile:active{cursor:grabbing}
+.ui-tile[aria-pressed="true"] .k-ic svg{transform:translateY(-2px)}
+.ui-tile[aria-pressed="true"]{border-color:#2E6B4E;background:#F2F8F4;box-shadow:0 0 0 3px rgba(46,107,78,0.25)}
+.ui-alert{display:block;width:100%;text-align:left;font:400 13px/1.45 'IBM Plex Sans',sans-serif;border:1px solid;border-radius:8px;padding:8px 12px;box-sizing:border-box}
+.ui-alert.ui-warn{background:#FBE3D3;border-color:#F0B08C;color:#7C2D0A}
+.ui-alert.ui-okay{background:#E4F1E6;border-color:#B9D8BF;color:#1F5A2A}
+
 .k-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;margin-left:6px;padding:0;border-radius:50%;border:1px solid #8A8378;background:#FFFFFF;color:#5F5A52;font:600 11px 'IBM Plex Sans',sans-serif;cursor:help;vertical-align:middle;flex:none;text-transform:none;letter-spacing:0}
 .k-tip:hover,.k-tip:focus-visible{background:#1F2B24;color:#FFFFFF;border-color:#1C1B19;outline:none}
-.k-tip .k-pop{display:none;position:absolute;z-index:60;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:240px;background:#1F2B24;color:#F3F1EC;font:400 12.5px/1.45 'IBM Plex Sans',sans-serif;text-align:left;padding:8px 10px;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,0.18);white-space:normal;pointer-events:none}
+.k-tip .k-pop{display:none;position:absolute;z-index:60;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:240px;background:#1F2B24;color:#F3F1EC;font:400 12.5px/1.45 'IBM Plex Sans',sans-serif;text-align:left;padding:6px 12px;border-radius:6px;white-space:normal;pointer-events:none}
 .k-tip:hover .k-pop,.k-tip:focus .k-pop{display:block}
 .k-tip.k-up .k-pop{top:auto;bottom:calc(100% + 8px)}
 .k-tip.k-l .k-pop{left:auto;right:-6px;transform:none}
 .k-tip.k-r .k-pop{left:-6px;transform:none}
 .k-helpoff .k-tip{display:none}
+.k-ib{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:36px;height:36px;padding:0;border:0;border-radius:6px;background:transparent;color:#1C1B19;cursor:pointer;font:500 12px 'IBM Plex Mono',monospace;text-decoration:none;box-sizing:border-box;flex:none}
+.k-ib:hover{background:#F3F1EC}
+.k-ib:disabled{color:#BDB6AA;cursor:default;background:transparent}
+.k-ib:focus-visible,.k-mi:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.k-ib[aria-pressed="true"]{background:#E2EFE6;color:#1D4632}
+.k-ib[data-tip]:hover::after,.k-ib[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);background:#1C1B19;color:#FAF8F4;font:400 12px/1.3 'IBM Plex Sans',sans-serif;padding:6px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:90}
+.k-dk{color:#F3F1EC}
+.k-dk:hover{background:#3D3A35}
+.k-dk[data-tip]:hover::after,.k-dk[data-tip]:focus-visible::after{background:#FFFFFF;color:#1C1B19;border:1px solid #DDD8CE}
+.k-mi{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:6px 8px;border:0;border-radius:4px;background:transparent;color:#1C1B19;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.k-mi svg{color:#5F5A52}
+.k-mi:hover{background:#F3F1EC}
+.k-mi:disabled{color:#BDB6AA;cursor:default;background:transparent}
 
+.k-step{position:relative;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:16px;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap;color:#F3F1EC}
+.k-step:hover{background:#2A3A31;color:#FFFFFF}
+.k-step[aria-current="step"],.k-step[aria-current="step"]:hover{background:#F3F1EC;color:#1C1B19}
+.k-step:focus-visible{outline:2px solid #8CC5A2;outline-offset:2px}
+.k-steppop{display:none;position:absolute;z-index:80;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:230px;background:#FFFFFF;color:#1C1B19;border:1px solid #DDD8CE;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.22);padding:10px 12px;font:400 12.5px/1.45 'IBM Plex Sans',sans-serif;white-space:normal;text-align:left;pointer-events:none}
+.k-step:hover .k-steppop,.k-step:focus-visible .k-steppop{display:block}
+.k-stepline{width:14px;height:2px;flex:none;border-radius:1px}
+@media (max-width: 900px){
+.k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
+.k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
+}.k-top{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;font-size:14px;font-weight:500;color:#F3F1EC;text-decoration:none;white-space:nowrap}
+.k-top:hover{background:#2A3A31;color:#FFFFFF}
+.k-top[aria-current="page"],.k-top[aria-current="page"]:hover{background:#F3F1EC;color:#1C1B19}
+.k-step{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:14px;font-size:13px;font-weight:500;color:#1C1B19;text-decoration:none;white-space:nowrap}
+.k-step:hover{background:#E2EFE6;color:#1C1B19}
+.k-step[aria-current="step"],.k-step[aria-current="step"]:hover{background:#1F2B24;color:#FFFFFF}
+.k-mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:14px;color:#1C1B19;text-decoration:none}
+.k-mi:hover{background:#F2F8F4;color:#1C1B19}
+.k-top:focus-visible,.k-step:focus-visible,.k-mi:focus-visible,.k-btn:focus-visible{outline:2px solid #8CC5A2;outline-offset:2px}
+.p-card{display:flex;flex-direction:column;gap:14px;background:#FFFFFF;border:1px solid #DDD8CE;border-radius:12px;padding:18px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.p-card:hover{border-color:#BDB5A6;box-shadow:0 4px 12px rgba(28,27,25,.08)}
+.p-bar{flex:1;height:6px;border-radius:3px;background:#EEEAE2;overflow:hidden}
+.p-badge{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.p-tbl{width:100%;border-collapse:collapse;font-size:14px;background:#FFFFFF}
+.p-tbl th{font-weight:500;font-size:13px;color:#5F5A52;text-align:left;padding:10px 14px;border-bottom:1px solid #DDD8CE;background:#FAF8F4;white-space:nowrap}
+.p-tbl th button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.p-tbl th button:hover{color:#1C1B19}
+.p-tbl td{padding:12px 14px;border-bottom:1px solid #EFEBE4;vertical-align:middle}
+.p-tbl tbody tr{cursor:pointer}
+.p-tbl tbody tr:hover td{background:#FAF8F4}
+.p-mono{font-family:'IBM Plex Mono',monospace;font-size:13px}
 </style>
 </helmet>
-<div class="{{helpClass}}" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; min-height: 1000px; display: flex; flex-direction: column">
-
-<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; background: #1F2B24; color: #F3F1EC">
-  <a href="Projekti.html" aria-label="Kroj — svi projekti" style="display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none">
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M11.2 25.4c1.3-.5 2-1.8 2.1-3.8l.1-4.3h1.2l.1 4.3c.1 2 .8 3.3 2.1 3.8z" fill="#C49A6C"></path><path d="M13.9 18.4 10.6 16M14 18v-2.4M14.4 18.3l3.4-2.5" fill="none" stroke="#C49A6C" stroke-width="1.1" stroke-linecap="round"></path><path d="M9.6 25.4h8.8" stroke="#C49A6C" stroke-width="1.2" stroke-linecap="round"></path><path d="M3.6 15.2a2.6 2.6 0 0 1 .6-4.6a3 3 0 0 1 3.4-4.2a3.4 3.4 0 0 1 5-2.6a3.4 3.4 0 0 1 5.2.6a3 3 0 0 1 4 3.4a2.8 2.8 0 0 1 2.4 4a2.4 2.4 0 0 1-.4 4.2a2.6 2.6 0 0 1-4 .8a2.4 2.4 0 0 1-3.4.4a2.4 2.4 0 0 1-3.6 0a2.4 2.4 0 0 1-3.4-.4a2.6 2.6 0 0 1-4-.8a1.8 1.8 0 0 1-1.8-.8z" fill="#5E9B74"></path><path d="M3.9 12.9a2.6 2.6 0 0 1 .3-2.3a3 3 0 0 1 3.4-4.2a3.4 3.4 0 0 1 5-2.6a3.4 3.4 0 0 1 5.2.6a3 3 0 0 1 4 3.4a2.8 2.8 0 0 1 2.4 4a2.2 2.2 0 0 1-.3 1.4c-1-.7-2.3-.6-3.1.2c-.9-.8-2.4-.8-3.3 0c-1-.9-2.6-.9-3.6 0c-.9-.8-2.4-.8-3.3 0c-.8-.8-2.1-.9-3.1-.2c-.8-.4-1.4-.4-1.9-.2z" fill="#8CC5A2"></path><path d="M7.2 9.2a2.2 2.2 0 0 1 2.4-2.4a2.6 2.6 0 0 1 4.2-1.4a2.4 2.4 0 0 1 2.6.2c-1.6.2-2.6 1-3 2.2c-1.4-.6-3 0-3.6 1.4c-1-.4-2-.4-2.6 0z" fill="#B5DCC2"></path></svg>
-    <span style="font-weight: 700; font-size: 18px; letter-spacing: 0.02em">Kroj</span>
+<div class="{{helpClass}}" style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; min-height: 1000px; display: flex; flex-direction: column" onClick="{{closePop}}">
+<header style="display: flex; align-items: center; gap: 14px; height: 52px; box-sizing: border-box; padding: 0 16px; background: #1F2B24; color: #F3F1EC">
+  <a href="Projekti.html" aria-label="Kroj — projekti" style="display: flex; align-items: center; gap: 9px; color: inherit; text-decoration: none">
+    <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M11.2 25.4c1.3-.5 2-1.8 2.1-3.8l.1-4.3h1.2l.1 4.3c.1 2 .8 3.3 2.1 3.8z" fill="#C49A6C"></path><path d="M13.9 18.4 10.6 16M14 18v-2.4M14.4 18.3l3.4-2.5" fill="none" stroke="#C49A6C" stroke-width="1.1" stroke-linecap="round"></path><path d="M9.6 25.4h8.8" stroke="#C49A6C" stroke-width="1.2" stroke-linecap="round"></path><path d="M3.6 15.2a2.6 2.6 0 0 1 .6-4.6a3 3 0 0 1 3.4-4.2a3.4 3.4 0 0 1 5-2.6a3.4 3.4 0 0 1 5.2.6a3 3 0 0 1 4 3.4a2.8 2.8 0 0 1 2.4 4a2.4 2.4 0 0 1-.4 4.2a2.6 2.6 0 0 1-4 .8a2.4 2.4 0 0 1-3.4.4a2.4 2.4 0 0 1-3.6 0a2.4 2.4 0 0 1-3.4-.4a2.6 2.6 0 0 1-4-.8a1.8 1.8 0 0 1-1.8-.8z" fill="#5E9B74"></path><path d="M3.9 12.9a2.6 2.6 0 0 1 .3-2.3a3 3 0 0 1 3.4-4.2a3.4 3.4 0 0 1 5-2.6a3.4 3.4 0 0 1 5.2.6a3 3 0 0 1 4 3.4a2.8 2.8 0 0 1 2.4 4a2.2 2.2 0 0 1-.3 1.4c-1-.7-2.3-.6-3.1.2c-.9-.8-2.4-.8-3.3 0c-1-.9-2.6-.9-3.6 0c-.9-.8-2.4-.8-3.3 0c-.8-.8-2.1-.9-3.1-.2c-.8-.4-1.4-.4-1.9-.2z" fill="#8CC5A2"></path><path d="M7.2 9.2a2.2 2.2 0 0 1 2.4-2.4a2.6 2.6 0 0 1 4.2-1.4a2.4 2.4 0 0 1 2.6.2c-1.6.2-2.6 1-3 2.2c-1.4-.6-3 0-3.6 1.4c-1-.4-2-.4-2.6 0z" fill="#B5DCC2"></path></svg>
+    <span style="font-weight: 700; font-size: 17px">Kroj</span>
   </a>
-  <nav aria-label="Glavni meni" style="display: flex; gap: 4px; margin-left: 8px">
-    <a href="Projekti.html" aria-current="page" style="padding: 8px 14px; border-radius: 6px; background: #F3F1EC; color: #1C1B19; text-decoration: none; font-size: 14px">Projekti</a>
-    <a href="Cenovnik.html" style="padding: 8px 14px; border-radius: 6px; color: #F3F1EC; text-decoration: none; font-size: 14px">Cenovnik</a>
-    <a href="Biblioteka.html" style="padding: 8px 14px; border-radius: 6px; color: #F3F1EC; text-decoration: none; font-size: 14px">Materijali i katalog</a>
-    <a href="Standardi.html" style="padding: 8px 14px; border-radius: 6px; color: #F3F1EC; text-decoration: none; font-size: 14px">Podešavanja</a>
+  <nav aria-label="Glavni meni" style="display: flex; align-items: center; gap: 2px; margin-left: 6px">
+    <a href="Projekti.html" class="k-top" aria-current="page">Projekti</a>
+    <a href="Main.html" class="k-top"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V2h12" fill="none" stroke="currentColor" stroke-width="1.6"></path><path d="M3.5 3.5h5v3h-5zM3.5 6.5h2.5v6H3.5z" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg>Kuhinja Petrović</a>
+    <a href="Upiti.html" class="k-top">Upiti <span aria-label="3 nova" style="min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #8CC5A2; color: #1C1B19; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">3</span></a>
   </nav>
-  <div style="margin-left: auto; display: flex; align-items: center; gap: 12px">
-    <span style="font-size: 13px; color: #D8D3C9">[Naziv radionice]</span>
-    <button type="button" aria-pressed="{{helpPressed}}" onClick="{{toggleHelp}}" style="{{helpStyle}}" title="Uključi ili isključi objašnjenja (oznake i) na svim ekranima"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 7v4.5M8 4.6v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Pomoć</button>
+  <div style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+    <a href="Pretplata.html" style="font-size: 12.5px; color: #1C1B19; background: #8CC5A2; border-radius: 12px; padding: 4px 10px; text-decoration: none; font-weight: 600">Pro · proba još 12 dana</a>
+    <button type="button" class="k-btn" aria-haspopup="menu" aria-expanded="false" style="min-height: 36px; padding: 0 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 7px; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; background: transparent; color: #F3F1EC; border: 1px solid #F3F1EC">
+      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="7" cy="5" r="2" fill="#1F2B24" stroke="currentColor" stroke-width="1.6"></circle><circle cx="13" cy="10" r="2" fill="#1F2B24" stroke="currentColor" stroke-width="1.6"></circle><circle cx="8" cy="15" r="2" fill="#1F2B24" stroke="currentColor" stroke-width="1.6"></circle></svg>
+      Radionica
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+    </button>
+    <span title="Marko — [Radionica A]" style="width: 32px; height: 32px; border-radius: 50%; background: #6B4A33; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font: 700 13px 'IBM Plex Sans', sans-serif; border: 2px solid #3E5045">M</span>
   </div>
 </header>
-
-<main style="max-width: 1280px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 22px">
-  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
-    <div>
-      <h1 style="margin: 0; font-size: 30px">Projekti</h1>
-      <p style="margin: 4px 0 0; color: #5F5A52; font-size: 15px">Nastavi tamo gde si stao — svaki projekat pamti korak i ekran na kom si bio.</p>
-    </div>
-    <a href="BrziStart.html" style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 6px; background: #2E6B4E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 15px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Novi projekat</a>
+<main style="max-width: 1280px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; align-items: flex-end; gap: 12px">
+    <div style="flex: 1"><h1 style="margin: 0; font-size: 30px">Projekti <span class="p-mono" style="font-size: 16px; color: #8A8378; font-weight: 500">{{total}}</span></h1></div>
+    <a href="BrziStart.html" class="ui-btn ui-default"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Novi projekat</a>
   </div>
-
-  <section aria-label="Poslednji projekat" style="background: #1F2B24; color: #F3F1EC; border-radius: 14px; padding: 22px 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: center">
-    <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-      <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8CC5A2; display: flex; align-items: center">Nastavi gde si stao<button type="button" class="k-tip k-r" aria-label="Kroj pamti za svaki projekat poslednji ekran, izabrani element i prikaz (zum, zid). Nastavi otvara tačno to mesto."><span aria-hidden="true">i</span><span class="k-pop" aria-hidden="true">Kroj pamti za svaki projekat poslednji ekran, izabrani element i prikaz (zum, zid). Nastavi otvara tačno to mesto.</span></button></div>
-      <h2 style="margin: 0; font-size: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{last.name}}</h2>
-      <div style="font-size: 14px; color: #D8D3C9">{{last.meta}}</div>
-      <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 4px">
-        <sc-for list="{{last.steps}}" as="st" hint-placeholder-count="6">
-          <span style="{{st.wrap}}"><span style="{{st.dot}}"><span style="{{st.inner}}"><sc-if value="{{st.done}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#1C1B19" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if><sc-if value="{{st.notDone}}" hint-placeholder-val="{{ false }}">{{st.mark}}</sc-if></span></span><span style="{{st.labStyle}}">{{st.label}}</span></span>
-          <sc-if value="{{st.hasLine}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="{{st.line}}"></span></sc-if>
-        </sc-for>
-      </div>
-    </div>
-    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
-      <div style="display: flex; align-items: baseline; gap: 6px"><span style="font: 600 40px 'IBM Plex Sans', sans-serif; color: #FFFFFF; white-space: nowrap">{{last.pct}}</span><span style="font-size: 14px; color: #D8D3C9">urađeno</span></div>
-      <div role="progressbar" aria-label="Urađeno" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{last.pctNum}}" style="width: 220px; height: 6px; border-radius: 3px; background: #34463B; overflow: hidden"><div style="{{last.bar}}"></div></div>
-      <a href="{{last.href}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 8px; background: #8CC5A2; color: #1C1B19; text-decoration: none; font-weight: 600; font-size: 15px">{{last.cta}} <span aria-hidden="true">→</span></a>
-      <span style="font-size: 12px; color: #BDB6AA">{{last.next}}</span>
-    </div>
+  <section aria-label="Nastavi gde si stao" style="display: flex; align-items: center; gap: 18px; background: #FFFFFF; border: 1px solid #DDD8CE; border-left: 4px solid #2E6B4E; border-radius: 10px; padding: 14px 18px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #2E6B4E">Nastavi gde si stao</span>
+      <span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{last.who}}<span style="font-weight: 400; color: #5F5A52; font-size: 14px; margin-left: 8px">{{last.meta}}</span></span></div>
+    <div style="display: flex; align-items: center; gap: 10px; width: 220px; flex: none"><div role="progressbar" aria-label="Urađeno" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{last.pctNum}}" class="p-bar"><div style="{{last.bar}}"></div></div><span class="p-mono" style="font-weight: 600; min-width: 40px; text-align: right">{{last.pct}}</span></div>
+    <a href="{{last.href}}" class="ui-btn ui-default" style="flex: none">Nastavi <span aria-hidden="true">→</span></a>
   </section>
-
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
-    <div role="tablist" aria-label="Filter projekata" style="display: flex; gap: 3px; padding: 3px; background: #E7E2D8; border-radius: 8px; flex-wrap: wrap">
-      <sc-for list="{{filters}}" as="fl" hint-placeholder-count="4">
-        <button type="button" role="tab" aria-selected="{{fl.sel}}" onClick="{{fl.pick}}" style="{{fl.style}}">{{fl.text}}<span style="margin-left: 6px; font: 12px 'IBM Plex Mono', monospace; opacity: 0.7">{{fl.count}}</span></button>
-      </sc-for>
-    </div>
-    <label style="margin-left: auto; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 8px; padding: 0 12px; min-height: 42px; min-width: 260px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.5 10.5L14 14" fill="none" stroke="#5F5A52" stroke-width="1.6" stroke-linecap="round"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Traži projekat</span><input type="search" value="{{q}}" onInput="{{setQ}}" placeholder="Traži po kupcu ili nazivu" style="flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: 14px; background: transparent"></label>
-    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5F5A52">Redosled
-      <select onChange="{{setSort}}" style="font: inherit; font-size: 14px; min-height: 42px; padding: 0 8px; border: 1px solid #DDD8CE; border-radius: 8px; background: #FFFFFF; color: #1C1B19">
-        <sc-for list="{{sorts}}" as="so" hint-placeholder-count="3"><option value="{{so.v}}" selected="{{so.sel}}">{{so.t}}</option></sc-for>
-      </select>
-    </label>
+  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+    <div role="tablist" aria-label="Filter projekata" class="ui-tabs" style="width: 420px"><sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button type="button" role="tab" class="ui-tab" aria-selected="{{f.sel}}" aria-checked="{{f.sel}}" onClick="{{f.pick}}">{{f.t}} <span class="p-mono" style="font-size: 11.5px; opacity: .7">{{f.n}}</span></button></sc-for></div>
+    <span style="flex: 1"></span>
+    <div class="ui-search" style="width: 280px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><input class="ui-input" type="search" value="{{q}}" onInput="{{setQ}}" placeholder="Traži kupca ili mesto" aria-label="Pretraga projekata"></div>
+    <div style="{{sortSel.wrap}}"><button type="button" role="combobox" aria-haspopup="listbox" aria-label="Redosled" aria-expanded="{{sortSel.open}}" onClick="{{sortSel.toggle}}" onKeyDown="{{sortSel.key}}" class="ui-select ui-trigger">{{sortSel.label}}</button><sc-if value="{{sortSel.isOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" class="ui-listbox" style="{{sortSel.box}}"><sc-for list="{{sortSel.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}" class="ui-option"><span>{{o.t}}</span><sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button></sc-for></div></sc-if></div>
+    <div role="radiogroup" aria-label="Prikaz" class="ui-tabs" style="width: 200px"><sc-for list="{{views}}" as="o" hint-placeholder-count="2"><button type="button" role="radio" class="ui-tab" aria-checked="{{o.sel}}" onClick="{{o.pick}}">{{o.t}}</button></sc-for></div>
   </div>
-
-  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px">
-    <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
-      <article aria-label="{{c.name}}" style="background: #FFFFFF; border: 1px solid #DDD8CE; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-        <div style="display: flex; align-items: flex-start; gap: 10px">
-          <div style="flex: 1; min-width: 0">
-            <h3 style="margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; min-width: 0"><sc-if value="{{c.person}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Fizičko lice" role="img" style="flex: none; color: #5F5A52"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></sc-if><sc-if value="{{c.firm}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Firma" role="img" style="flex: none; color: #5F5A52"><path d="M4 21V5l8-2v18M12 9h8v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span></h3>
-            <div style="font-size: 13px; color: #5F5A52; margin-top: 2px">{{c.meta}}</div>
-          </div>
-          <span style="{{c.badgeStyle}}">{{c.badge}}</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px">
-          <div role="progressbar" aria-label="Urađeno" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{c.pctNum}}" style="flex: 1; height: 6px; border-radius: 3px; background: #EEEAE2; overflow: hidden"><div style="{{c.bar}}"></div></div>
-          <span style="font: 600 14px 'IBM Plex Mono', monospace; min-width: 44px; text-align: right">{{c.pct}}</span>
-        </div>
-        <div role="list" aria-label="Koraci" style="display: flex; align-items: center; gap: 3px">
-          <sc-for list="{{c.steps}}" as="s" hint-placeholder-count="6">
-            <span role="listitem" title="{{s.title}}" aria-label="{{s.title}}" style="{{s.dot}}"><span style="{{s.inner}}"><sc-if value="{{s.done}}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#1C1B19" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if><sc-if value="{{s.notDone}}" hint-placeholder-val="{{ false }}">{{s.mark}}</sc-if></span></span>
-            <sc-if value="{{s.hasLine}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="{{s.line}}"></span></sc-if>
-          </sc-for>
-        </div>
-        <div style="font-size: 13px; color: #3D3A35">{{c.next}}<div style="font-size: 12px; color: #5F5A52; margin-top: 2px">{{c.edited}}</div></div>
-        <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #EEEAE2; padding-top: 12px">
-          <span style="font: 600 14px 'IBM Plex Mono', monospace; color: #1C1B19; white-space: nowrap">{{c.value}}</span>
-          <a href="{{c.href}}" style="{{c.ctaStyle}}">{{c.cta}} <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
+  <sc-if value="{{cardsView}}" hint-placeholder-val="{{ true }}">
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px">
+    <sc-for list="{{list}}" as="c" hint-placeholder-count="6">
+    <article class="p-card" aria-label="{{c.who}}" onClick="{{c.open}}">
+      <div style="display: flex; align-items: flex-start; gap: 10px">
+        <div style="flex: 1; min-width: 0"><h3 style="margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; min-width: 0"><sc-if value="{{c.person}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Fizičko lice" role="img" style="flex: none; color: #5F5A52"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></sc-if><sc-if value="{{c.firm}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Firma" role="img" style="flex: none; color: #5F5A52"><path d="M4 21V5l8-2v18M12 9h8v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.who}}</span></h3>
+          <div style="font-size: 13.5px; color: #5F5A52; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.meta}}</div></div>
+        <span class="p-badge" style="{{c.badgeStyle}}">{{c.badge}}</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px"><div role="progressbar" aria-label="Urađeno" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{c.pctNum}}" class="p-bar" style="{{c.barWrap}}"><div style="{{c.bar}}"></div></div><span class="p-mono" style="font-weight: 600; min-width: 40px; text-align: right">{{c.pct}}</span></div>
+      <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid #EEEAE2; padding-top: 12px; font-size: 13px; color: #5F5A52">
+        <span>{{c.edited}}</span><span style="flex: 1"></span><span class="p-mono" style="font-weight: 600; color: #1C1B19">{{c.value}}</span>
+      </div>
+    </article>
     </sc-for>
   </div>
-  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
-    <p style="margin: 0; font-size: 14px; color: #5F5A52">Nema projekata za ovaj filter. <a href="BrziStart.html">Napravi novi projekat</a>.</p>
   </sc-if>
+  <sc-if value="{{tableView}}" hint-placeholder-val="{{ false }}">
+  <div style="border: 1px solid #DDD8CE; border-radius: 10px; overflow: hidden">
+    <table class="p-tbl">
+      <thead><tr>
+        <th><button type="button" onClick="{{sortWho}}">Kupac {{arrWho}}</button></th>
+        <th>Posao</th><th>Status</th>
+        <th style="width: 220px"><button type="button" onClick="{{sortPct}}">Urađeno {{arrPct}}</button></th>
+        <th style="text-align: right"><button type="button" onClick="{{sortVal}}">Vrednost {{arrVal}}</button></th>
+        <th><button type="button" onClick="{{sortEd}}">Menjano {{arrEd}}</button></th>
+        <th style="width: 110px"></th>
+      </tr></thead>
+      <tbody><sc-for list="{{list}}" as="c" hint-placeholder-count="8"><tr onClick="{{c.open}}">
+        <td><span style="display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap"><sc-if value="{{c.person}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Fizičko lice" role="img" style="flex: none; color: #5F5A52"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></sc-if><sc-if value="{{c.firm}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Firma" role="img" style="flex: none; color: #5F5A52"><path d="M4 21V5l8-2v18M12 9h8v12M3 21h18M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>{{c.who}}</span></td>
+        <td style="color: #5F5A52; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis" title="{{c.meta}}">{{c.meta}}</td>
+        <td><span class="p-badge" style="{{c.badgeStyle}}">{{c.badge}}</span></td>
+        <td><span style="display: flex; align-items: center; gap: 10px"><div role="progressbar" aria-label="Urađeno" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{c.pctNum}}" class="p-bar" style="{{c.barWrap}}"><div style="{{c.bar}}"></div></div><span class="p-mono" style="font-weight: 600; min-width: 40px; text-align: right">{{c.pct}}</span></span></td>
+        <td class="p-mono" style="text-align: right; font-weight: 600; white-space: nowrap">{{c.value}}</td>
+        <td style="color: #5F5A52; white-space: nowrap">{{c.editedShort}}</td>
+        <td style="text-align: right"><a href="{{c.href}}" class="ui-btn ui-outline ui-sm">{{c.cta}}</a></td>
+      </tr></sc-for></tbody>
+    </table>
+  </div>
+  </sc-if>
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5F5A52">Nema projekata za ovaj filter. <a href="BrziStart.html">Napravi novi projekat</a>.</p></sc-if>
 </main>
 </div>
 </script>
 <script type="text/x-dc-logic" id="dc-logic">
-var STEPS = [['Prostor', 'Main'], ['Nacrti', 'Nacrti'], ['3D', 'Pogled3D'], ['Elementi', 'Element'], ['Krojna lista', 'KrojnaLista'], ['Ponuda', 'Obracun']];
-var W = [25, 10, 10, 20, 20, 15];
-// st: d = završeno, p = u toku (deo 0..1), t = nije započeto
+var INIT = {};
+// pct = total progress of the project (weighted steps, docs/TOK_PROJEKTA.md); only the total is shown (user 2026-12-02)
 var PROJ = [
-  { name: 'Kuhinja Petrović — ugaona (L)', client: 'Petrović', who: 'Marko Petrović', firm: false, job: 'Kuhinja', type: 'ugaona, 3200 × 2400', st: ['d', 'd', 'd', 0.69, 't', 't'], last: 'Element', lastLabel: 'Elementi · D2', next: 'Sledeće: potvrdi 4 elementa (D5, G3, G4, V1)', edited: 'danas, 21:48', order: 1, value: '268.066 RSD', state: 'run' },
-  { name: 'Stan Novi Beograd — kuhinja sa ostrvom', client: 'Nikolić', who: 'Nikolić gradnja d.o.o.', firm: true, job: 'Stan Novi Beograd · kuhinja', type: 'sa ostrvom, 4100 × 3000', st: ['d', 'd', 'd', 'd', 'd', 0.4], last: 'Obracun', lastLabel: 'Ponuda', next: 'Sledeće: pošalji ponudu kupcu', edited: 'juče, 17:05', order: 2, value: '[iznos]', state: 'run' },
-  { name: 'Vikendica Zlatibor — prava kuhinja', client: 'Stanković', who: 'Dragan Stanković', firm: false, job: 'Vikendica Zlatibor · kuhinja', type: 'prava, 2600', st: ['d', 'd', 0.5, 't', 't', 't'], last: 'Pogled3D', lastLabel: '3D · realni prikaz', next: 'Sledeće: izaberi fronte i radnu ploču', edited: 'pre 3 dana', order: 3, value: '—', state: 'run' },
-  { name: 'Kuhinja Jovanović — prava 3,2 m', client: 'Jovanović', who: 'Jelena Jovanović', firm: false, job: 'Kuhinja', type: 'prava, 3200', st: ['d', 't', 't', 't', 't', 't'], last: 'Main', lastLabel: 'Prostor', next: 'Sledeće: pregledaj nacrte', edited: 'pre 5 dana', order: 4, value: '—', state: 'run' },
-  { name: 'Kuhinja Ilić — U oblik', client: 'Ilić', who: 'Enterijer Ilić d.o.o.', firm: true, job: 'Kuhinja', type: 'U oblik, 2800 × 3000 × 2800', st: [0.3, 't', 't', 't', 't', 't'], last: 'Main', lastLabel: 'Prostor · Zid B', next: 'Sledeće: zatvori zidove i unesi instalacije', edited: 'pre 1 nedelje', order: 5, value: '—', state: 'run' },
-  { name: 'Kuhinja Marković — paralelna', client: 'Marković', who: 'Ana Marković', firm: false, job: 'Kuhinja', type: 'paralelna, 2 × 2400', st: ['d', 'd', 'd', 'd', 'd', 'd'], last: 'Obracun', lastLabel: 'Ponuda', next: 'Ponuda prihvaćena · krojna lista poslata pilani', edited: '12. 11.', order: 6, value: '[iznos]', state: 'sent' }
+  { who: 'Marko Petrović', firm: false, job: 'Kuhinja', type: 'ugaona, 3200 × 2400', pct: 59, state: 'run', last: 'Main', edited: 'pre 2 h', ord: 1, value: 486500 },
+  { who: 'Nikolić gradnja d.o.o.', firm: true, job: 'Stan Novi Beograd · kuhinja', type: 'sa ostrvom, 4100 × 3000', pct: 91, state: 'sent', last: 'Obracun', edited: 'juče', ord: 2, value: 1124000 },
+  { who: 'Dragan Stanković', firm: false, job: 'Vikendica Zlatibor · kuhinja', type: 'prava, 2600', pct: 30, state: 'run', last: 'Pogled3D', edited: 'pre 3 dana', ord: 3, value: 0 },
+  { who: 'Jelena Jovanović', firm: false, job: 'Kuhinja', type: 'prava, 3200', pct: 25, state: 'run', last: 'Main', edited: 'pre 5 dana', ord: 4, value: 0 },
+  { who: 'Enterijer Ilić d.o.o.', firm: true, job: 'Kuhinja', type: 'U oblik, 2800 × 3000 × 2800', pct: 8, state: 'run', last: 'Main', edited: 'pre 6 dana', ord: 5, value: 0 },
+  { who: 'Ana Marković', firm: false, job: 'Kuhinja', type: 'paralelna, 2 × 2400', pct: 100, state: 'done', last: 'Obracun', edited: '12. 11. 2026', ord: 6, value: 642300 },
+  { who: 'Milica Đorđević', firm: false, job: 'Stan Vračar · kuhinja', type: 'ugaona, 2800 × 1900', pct: 74, state: 'sent', last: 'Obracun', edited: '10. 11. 2026', ord: 7, value: 398700 },
+  { who: 'Hotel Morava d.o.o.', firm: true, job: 'Čajna kuhinja, 3 sobe', type: 'prava, 3 × 1800', pct: 100, state: 'done', last: 'Obracun', edited: '3. 11. 2026', ord: 8, value: 1530000 }
 ];
-function pctOf(st) { var t = 0; st.forEach(function (x, i) { t += W[i] * (x === 'd' ? 1 : x === 't' ? 0 : x); }); return Math.round(t); }
-function curIdx(st) { for (var i = 0; i < st.length; i++) { if (st[i] !== 'd') return i; } return st.length - 1; }
-
+function rsd(p) { return Math.round(p).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' RSD'; }
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { filter: 'all', q: '', sort: 'edited' }; }
-  renderVals0() {
-    var self = this, s = this.state;
-    var dotsFor = function (st, big, dark) {
-      var cur = curIdx(st);
-      return st.map(function (x, i) {
-        var done = x === 'd', part = typeof x === 'number', sz = big ? 24 : 18, lab = STEPS[i][0];
-        var dot = 'width: ' + sz + 'px; height: ' + sz + 'px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font: 600 ' + (big ? 12 : 10) + 'px \'IBM Plex Mono\', monospace; box-sizing: border-box; ';
-        var inner = 'display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; ';
-        if (done) { dot += 'background: #8CC5A2; color: #1C1B19'; inner += 'width: 100%; height: 100%'; }
-        else if (part) { dot += 'background: conic-gradient(#8CC5A2 0 ' + Math.round(x * 100) + '%, ' + (dark ? '#5A6E62' : '#DDD8CE') + ' ' + Math.round(x * 100) + '% 100%)'; inner += 'width: ' + (sz - 6) + 'px; height: ' + (sz - 6) + 'px; background: ' + (dark ? '#1C1B19' : '#FFFFFF') + '; color: ' + (dark ? '#FFFFFF' : '#1C1B19'); }
-        else { dot += 'border: 1.5px solid ' + (dark ? '#5A6E62' : '#BDB6AA') + '; color: ' + (dark ? '#BDB6AA' : '#8A8378'); inner += 'width: 100%; height: 100%'; }
-        if (part && i === cur && dark) inner = inner.replace('background: #1F2B24; color: #FFFFFF', 'background: #F3F1EC; color: #1C1B19');
-        return { label: lab, mark: String(i + 1), done: done, notDone: !done, inner: inner, dot: dot, title: (i + 1) + ' ' + lab + ' — ' + (done ? 'završeno' : part ? 'u toku ' + Math.round(x * 100) + ' %' : 'nije započeto'),
-          wrap: 'display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border-radius: 14px; ' + (i === cur && !done ? 'background: #F3F1EC; color: #1C1B19' : ''),
-          labStyle: 'font-size: 13px; ' + (i === cur && !done ? 'color: #1C1B19; font-weight: 500' : done ? 'color: #F3F1EC' : 'color: #8A8378'),
-          hasLine: i < 5, line: 'width: ' + (big ? 16 : 10) + 'px; height: 2px; flex: none; border-radius: 1px; background: ' + (done ? '#8CC5A2' : dark ? '#3E5045' : '#DDD8CE') };
-      });
-    };
-    var card = function (p) {
-      var pct = pctOf(p.st), done = pct >= 100;
-      return { name: p.who, firm: p.firm, person: !p.firm, meta: p.job + ' · ' + p.type, pct: pct + ' %', pctNum: String(pct), bar: 'width: ' + pct + '%; height: 100%; background: ' + (done ? '#2F7A3E' : '#8CC5A2'),
-        steps: dotsFor(p.st, false, false), next: p.next, edited: 'Menjano ' + p.edited, value: p.value, href: p.last + '.dc.html',
-        cta: done ? 'Otvori' : 'Nastavi: ' + p.lastLabel.split(' · ')[0],
-        ctaStyle: 'margin-left: auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 600; ' + (done ? 'border: 1px solid #1C1B19; color: #1C1B19' : 'background: #1F2B24; color: #FFFFFF'),
-        badge: done ? 'Završen' : p.state === 'sent' ? 'Poslato' : 'U toku', badgeStyle: 'font-size: 12px; padding: 3px 9px; border-radius: 10px; white-space: nowrap; ' + (done ? 'background: #E4F1E6; color: #1F5A2A' : 'background: #E2EFE6; color: #1D4632') };
-    };
-    var q = s.q.trim().toLowerCase();
-    var list = PROJ.filter(function (p) {
-      var pct = pctOf(p.st);
-      if (s.filter === 'run' && pct >= 100) return false;
-      if (s.filter === 'offer' && !(p.st[5] !== 't' && pct < 100)) return false;
-      if (s.filter === 'done' && pct < 100) return false;
-      return !q || (p.who + ' ' + p.name + ' ' + p.job).toLowerCase().indexOf(q) >= 0;
-    }).slice().sort(function (a, b) { return s.sort === 'pct' ? pctOf(b.st) - pctOf(a.st) : s.sort === 'name' ? a.who.localeCompare(b.who, 'sr') : a.order - b.order; });
-    var L = PROJ[0], lp = pctOf(L.st);
-    var cnt = function (f) { return PROJ.filter(function (p) { var pc = pctOf(p.st); return f === 'all' || (f === 'run' && pc < 100) || (f === 'offer' && p.st[5] !== 't' && pc < 100) || (f === 'done' && pc >= 100); }).length; };
-    var fSt = function (on) { return 'font: inherit; font-size: 14px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 6px; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #1C1B19; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.12)' : 'background: transparent; color: #3D3A35'); };
-    return {
-      last: { name: L.who, meta: L.job + ' · ' + L.type + ' · menjano ' + L.edited, steps: dotsFor(L.st, true, true), pct: lp + ' %', pctNum: String(lp), bar: 'width: ' + lp + '%; height: 100%; background: #8CC5A2',
-        href: L.last + '.dc.html', cta: 'Nastavi: ' + L.lastLabel, next: L.next },
-      filters: [['all', 'Svi'], ['run', 'U toku'], ['offer', 'Na ponudi'], ['done', 'Završeni']].map(function (f) { return { text: f[1], count: String(cnt(f[0])), sel: s.filter === f[0] ? 'true' : 'false', style: fSt(s.filter === f[0]), pick: function () { self.setState({ filter: f[0] }); } }; }),
-      q: s.q, setQ: function (ev) { self.setState({ q: ev.target.value }); },
-      sorts: [['edited', 'Poslednje menjano'], ['pct', 'Najviše urađeno'], ['name', 'Po kupcu']].map(function (o) { return { v: o[0], t: o[1], sel: s.sort === o[0] }; }),
-      setSort: function (ev) { self.setState({ sort: ev.target.value }); },
-      cards: list.map(card), empty: list.length === 0
-    };
-  }
-  helpOn() {
-    if (this._help === undefined) { var h = null; try { h = window.localStorage.getItem('kroj.help'); } catch (x) {} this._help = h !== 'off'; }
-    return this._help;
+  constructor(p) {
+    super(p);
+    var v = (INIT && INIT.view) || 'kartice';
+    if (!INIT || !INIT.view) { try { v = window.localStorage.getItem('kroj.projView') === 'tabela' ? 'tabela' : 'kartice'; } catch (x) {} }
+    this.state = { filter: 'all', q: '', sort: 'edited', dir: 1, view: v, pop: null, selRect: null, help: true };
   }
   renderVals() {
-    var self = this, on = this.helpOn();
-    var base = 'font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; min-height: 36px; border-radius: 6px; cursor: pointer; ';
-    return Object.assign(this.renderVals0(), {
-      helpClass: on ? 'k-helpon' : 'k-helpoff', hasHelp: on, helpPressed: on ? 'true' : 'false',
-      helpStyle: base + (on ? 'border: 1px solid #8CC5A2; background: #8CC5A2; color: #1C1B19; font-weight: 600' : 'border: 1px solid #5F5A52; background: transparent; color: #F3F1EC'),
-      toggleHelp: function () { self._help = !self.helpOn(); try { window.localStorage.setItem('kroj.help', self._help ? 'on' : 'off'); } catch (x) {} if (self.forceUpdate) self.forceUpdate(); else self.setState({}); }
+    var self = this, s = this.state, set = function (o) { self.setState(o); };
+    var mkSel = function (key, opts, cur, pick, w) {
+      var isOpen = s.pop === key, c = opts.filter(function (o) { return o[0] === cur; })[0] || opts[0];
+      var r = s.selRect || { left: 0, top: 0, bottom: 0, width: 200 };
+      return { open: isOpen ? 'true' : 'false', isOpen: isOpen, label: c[1], wrap: 'position: relative; width: ' + w + 'px; flex: none',
+        box: 'left: ' + r.left + 'px; width: ' + Math.max(r.width, 180) + 'px; top: ' + (r.bottom + 4) + 'px',
+        toggle: function (e) { if (e && e.stopPropagation) e.stopPropagation(); var b = e.currentTarget.getBoundingClientRect(); set({ pop: isOpen ? null : key, selRect: { left: b.left, top: b.top, bottom: b.bottom, width: b.width } }); },
+        key: function (e) { if (e.key === 'Escape' && isOpen) set({ pop: null }); },
+        opts: opts.map(function (o) { return { t: o[1], sel: o[0] === cur ? 'true' : 'false', on: o[0] === cur, pick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); set({ pop: null }); pick(o[0]); } }; }) };
+    };
+    var badge = function (p) { return p.state === 'done' ? ['Završen', 'background: #E4F1E6; color: #1F5A2A'] : p.state === 'sent' ? ['Ponuda poslata', 'background: #FFF4D6; color: #7A5300'] : ['U toku', 'background: #EEF3F0; color: #1D4632']; };
+    var q = s.q.trim().toLowerCase();
+    var list = PROJ.filter(function (p) {
+      if (s.filter !== 'all' && p.state !== s.filter) return false;
+      return !q || (p.who + ' ' + p.job + ' ' + p.type).toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) {
+      var d = s.sort === 'pct' ? b.pct - a.pct : s.sort === 'name' ? a.who.localeCompare(b.who, 'sr') : s.sort === 'value' ? b.value - a.value : a.ord - b.ord;
+      return d * s.dir;
     });
+    var card = function (p) {
+      var b = badge(p), done = p.pct >= 100;
+      return { who: p.who, firm: p.firm, person: !p.firm, meta: p.job + ' · ' + p.type, pct: p.pct + ' %', pctNum: String(p.pct),
+        bar: 'width: ' + p.pct + '%; height: 100%; border-radius: 3px; background: ' + (done ? '#2F7A3E' : '#2E6B4E'), barWrap: '',
+        badge: b[0], badgeStyle: b[1], edited: 'Menjano ' + p.edited, editedShort: p.edited, value: p.value ? rsd(p.value) : '—',
+        href: p.last + '.dc.html', cta: done ? 'Otvori' : 'Nastavi', open: function () { try { window.location.href = p.last + '.dc.html'; } catch (x) {} } };
+    };
+    var L = PROJ[0];
+    var cnt = function (f) { return PROJ.filter(function (p) { return f === 'all' || p.state === f; }).length; };
+    var sortBy = function (k) { return function (e) { if (e && e.stopPropagation) e.stopPropagation(); set({ sort: k, dir: s.sort === k ? -s.dir : 1 }); }; };
+    var arr = function (k) { return s.sort === k ? (s.dir > 0 ? '↓' : '↑') : ''; };
+    var on = s.help;
+    return {
+      total: String(PROJ.length),
+      last: { who: L.who, meta: L.job + ' · ' + L.type + ' · menjano ' + L.edited, pct: L.pct + ' %', pctNum: String(L.pct), bar: 'width: ' + L.pct + '%; height: 100%; border-radius: 3px; background: #2E6B4E', href: L.last + '.dc.html' },
+      filters: [['all', 'Svi'], ['run', 'U toku'], ['sent', 'Ponuda poslata'], ['done', 'Završeni']].map(function (f) { return { t: f[1], n: String(cnt(f[0])), sel: s.filter === f[0] ? 'true' : 'false', pick: function () { set({ filter: f[0] }); } }; }),
+      q: s.q, setQ: function (e) { set({ q: e.target.value }); },
+      sortSel: mkSel('sort', [['edited', 'Poslednje menjano'], ['pct', 'Najviše urađeno'], ['name', 'Po kupcu'], ['value', 'Najveća vrednost']], s.sort, function (v) { set({ sort: v, dir: 1 }); }, 200),
+      views: [['kartice', 'Kartice'], ['tabela', 'Tabela']].map(function (v) { return { t: v[1], sel: s.view === v[0] ? 'true' : 'false', pick: function () { try { window.localStorage.setItem('kroj.projView', v[0]); } catch (x) {} set({ view: v[0] }); } }; }),
+      cardsView: s.view === 'kartice', tableView: s.view === 'tabela',
+      list: list.map(card), empty: list.length === 0,
+      sortWho: sortBy('name'), sortPct: sortBy('pct'), sortVal: sortBy('value'), sortEd: sortBy('edited'),
+      arrWho: arr('name'), arrPct: arr('pct'), arrVal: arr('value'), arrEd: arr('edited'),
+      closePop: function () { if (s.pop) set({ pop: null }); },
+      helpClass: on ? 'k-helpon' : 'k-helpoff'
+    };
   }
 }
 </script>

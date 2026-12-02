@@ -159,7 +159,7 @@
       "expand": "fill",
       "h": 1000,
       "is_interactive": true,
-      "title": "Projekti · nastavi gde si stao",
+      "title": "Projekti · kartice (nastavi gde si stao)",
       "w": 1440,
       "x": 7600,
       "y": 1040
@@ -492,6 +492,15 @@
       "w": 1440,
       "x": 0,
       "y": -1260
+    },
+    "ProjektiTabela.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Projekti · tabela",
+      "w": 1440,
+      "x": 12160,
+      "y": 1040
     }
   },
   "createdOnFiles": {
@@ -578,6 +587,7 @@
   },
   "order": [
     "Projekti.dc.html",
+    "ProjektiTabela.dc.html",
     "BrziStart.dc.html",
     "Main.dc.html",
     "MainTehnicki.dc.html",

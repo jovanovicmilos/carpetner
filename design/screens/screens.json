@@ -2,10 +2,10 @@
  {
   "file": "Projekti.html",
   "png": "Projekti.png",
-  "title": "Projekti · nastavi gde si stao",
+  "title": "Projekti · kartice",
   "w": 1440,
   "h": 1000,
-  "data": "Primer liste projekata; procenti po težinama koraka iz docs/TOK_PROJEKTA.md (Petrović 59 %)."
+  "data": "Projekti (2026-12-02, user: \"previše je nabacano … samo ukupni progress\"): header = main menu (Projekti current); title + count + Novi projekat; slim \"Nastavi gde si stao\" strip (customer, job, one bar + %, Nastavi); filter tabs Svi / U toku / Ponuda poslata / Završeni with counts, search, Select redosled, Kartice | Tabela (remembered). No per-step dots any more — one total progress per project. Kartice: customer (person / company icon), job · shape, status badge, one progress bar + %, footer Menjano … + value."
  },
  {
   "file": "BrziStart.html",
@@ -414,5 +414,13 @@
   "w": 1440,
   "h": 920,
   "data": "Same screen as Main in the Tehnički view (today's line plan) with the Kote layer on: chains outside the walls and clearances inside; wall length labels are replaced by the chains while Kote is on."
+ },
+ {
+  "file": "ProjektiTabela.html",
+  "png": "ProjektiTabela.png",
+  "title": "Projekti · tabela",
+  "w": 1440,
+  "h": 1000,
+  "data": "Projekti (2026-12-02, user: \"previše je nabacano … samo ukupni progress\"): header = main menu (Projekti current); title + count + Novi projekat; slim \"Nastavi gde si stao\" strip (customer, job, one bar + %, Nastavi); filter tabs Svi / U toku / Ponuda poslata / Završeni with counts, search, Select redosled, Kartice | Tabela (remembered). No per-step dots any more — one total progress per project. Tabela: Kupac, Posao, Status, Urađeno (bar + %), Vrednost, Menjano, Nastavi / Otvori; click a header to sort (arrow shows direction), click a row to open."
  }
 ]
