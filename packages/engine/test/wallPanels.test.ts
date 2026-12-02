@@ -21,7 +21,7 @@ describe('worktop on the wall', () => {
   it('in 3D as worktop, priced as wall boards (own price), no wall trim on those walls', () => {
     expect(sceneBoxes(both).filter(b => b.node.startsWith('Radna_ZP')).map(b => b.mat)).toEqual(['radna', 'radna', 'radna', 'radna']);
     expect(panelBoards(wallPanels(both))).toBe(2);
-    expect(quote(both).sections.flatMap(s => s.lines).find(l => l.name.startsWith('Zidna obloga 10'))?.qty).toBe('2');
+    expect(quote(both).sections.flatMap(s => s.lines).find(l => l.name.startsWith('Radne ploče (zid) 10'))?.qty).toBe('2');
     expect(wallPanels(both).every(z => z.thickness === 10)).toBe(true);
     expect(accessories(both).wallStripMeters).toBe(0);
   });
@@ -40,7 +40,7 @@ describe('corner with a small gap (user 2026-12-02: units 640 from the corner)',
 describe('a needed line without a price is flagged, never silently free (user 2026-12-02)', () => {
   it('wall board, worktop or a hinge without a price → unpriced, line kept at 0', () => {
     const q = quote(both, { ...EXAMPLE_PRICES, wallPanelPiece: 0, hingeSet: 0 });
-    expect(q.unpriced).toEqual(expect.arrayContaining([expect.stringMatching(/^Zidna obloga 10/), 'Šarka sa usporivačem + pločica']));
+    expect(q.unpriced).toEqual(expect.arrayContaining([expect.stringMatching(/^Radne ploče \(zid\) 10/), 'Šarka sa usporivačem + pločica']));
     expect(q.sections[1].lines.find(l => l.name.startsWith('Šarka'))?.amount).toBe(0);
     expect(quote(both).unpriced).toEqual([]);
   });

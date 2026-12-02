@@ -67,7 +67,7 @@ const ROLE_T: Record<string, string> = {
   hingeSet: 'Šarka (komplet)', drawerKit: 'Klizači za fioku', leg: 'Nogica', handle: 'Ručka', liftKit: 'Mehanizam kip krila', pusher: 'Potiskivač',
   hanger: 'Vešaljka za gornji', shelfPin: 'Nosač police', plinthClip: 'Klipsa za soklu', fastenersLump: 'Spojni materijal (paušal)', wallStripPerM: 'Zidna lajsna',
   worktopFittingsLump: 'Spojnice radne ploče, silikon', sinkPad: 'Podloga za sudoperu', cuttingPerM: 'Sečenje', perElement: 'Izrada po elementu',
-  installDay: 'Montaža (dan)', worktopPiece: 'Radna ploča (komad)', wallPanelPiece: 'Zidna obloga (komad)',
+  installDay: 'Montaža (dan)', worktopPiece: 'Radna ploča (komad)', wallPanelPiece: 'Radna ploča (zid), komad',
 };
 export function roleT(role: string) {
   const m = /^(sheets|edgingPerM)\[(.+)\]$/.exec(role);

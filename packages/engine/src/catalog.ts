@@ -13,7 +13,7 @@ type Scalar = Exclude<keyof PriceList, 'currency' | 'sheets' | 'edgingPerM'>;
 /** Scalar roles: name and unit as the old Cenovnik showed them, and where they live in the catalogue. */
 export const PRICE_ROLES: Record<Scalar, { name: string; category: string; sub: string; unit: string }> = {
   worktopPiece: { name: 'Radna ploča (komad)', category: 'board', sub: 'radna-ploca', unit: 'kom' },
-  wallPanelPiece: { name: 'Zidna obloga u dekoru radne ploče (komad)', category: 'board', sub: 'radna-ploca', unit: 'kom' },
+  wallPanelPiece: { name: 'Radna ploča (zid), u dekoru radne ploče (komad)', category: 'board', sub: 'radna-ploca', unit: 'kom' },
   cuttingPerM: { name: 'Sečenje', category: 'service', sub: 'secenje', unit: 'm' },
   hingeSet: { name: 'Šarka sa usporivačem + pločica', category: 'hardware', sub: 'sarka', unit: 'komplet' },
   drawerKit: { name: 'Klizači za fioku', category: 'hardware', sub: 'vodjica', unit: 'par' },

@@ -223,7 +223,7 @@ export function CutList() {
           </div>
           {/* worktop on the wall: its own board (zidna obloga), counted in whole boards like the quote */}
           {panels.length > 0 && <div className={CARD}>
-            <div className={CARD_T}>Zidna obloga {panels[0].thickness} mm · dekor radne ploče</div>
+            <div className={CARD_T}>Radne ploče (zid) {panels[0].thickness} mm · dekor radne ploče</div>
             <div className={CARD_V}>{panelBoards(panels)} {sheetsWord(panelBoards(panels))}</div>
             <div className={CARD_T}>{WALL_BOARD.l} × {WALL_BOARD.w} · {panels.length} kom: {panels.map(z => `${f(z.length)} × ${f(z.height)}`).join(', ')}</div>
           </div>}
