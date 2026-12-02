@@ -48,3 +48,8 @@ the vertical drawing tool bar on the left of the plan, X/Y at the very top right
 >
 > Raniji spisak za tebe (PROGRESS 2026-12-01) i dalje važi: Element iznad (dugme / stavka menija, traka na planu), Dubina i Od
 > poda u Izabrano, kartica obaveštenja o ponudi + link u Moje kuhinje, Novi projekat bez AI taba, Slika za ponudu bez Kvaliteta.
+
+## 2026-12-02 · Projekti — follow-up
+
+> Projekti (Kartice i Tabela) su napravljeni po tvom dizajnu. Jedno dodato: **brisanje projekta** (korpa u dnu kartice i u
+> redu tabele, otvara dijalog sa lozinkom) — u dizajnu ga nema, a funkcija postoji. Predloži gde i kako da stoji.

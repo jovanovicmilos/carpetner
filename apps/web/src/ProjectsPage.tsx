@@ -1,7 +1,7 @@
-// Projekti (design/Projekti.dc.html, docs/TOK_PROJEKTA.md): the start screen after login; logo in every header.
-// "Nastavi gde si stao" = the last edited project, opened on the screen it was left on; cards with progress, filters, search, order.
+// Projekti (design/screens/Projekti.html = Kartice, ProjektiTabela.html = Tabela; docs/TOK_PROJEKTA.md): the start screen after
+// login. "Nastavi gde si stao" = the last edited project, opened on the screen it was left on; one total progress per project.
 import { projectProgress, roomWalls, wallGeoms, type Project, type ProjectProgress, customerKindOf } from 'engine';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { ArrowRight, Plus, SearchIcon, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -10,12 +10,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { Link, useNavigate } from 'react-router';
-import { Tip, useHelp } from './help';
+import { useHelp } from './help';
+import { setPref, usePref } from './prefs';
 import { editedText, useProjects, type StoredProject } from './projects';
 import { useQuotes } from './quotes';
 import { ApiError, useSession } from './session';
@@ -23,8 +25,6 @@ import { useProject } from './store';
 import { deleteProject } from './sync';
 import { WorkshopHeader } from './WorkshopHeader';
 
-type Filter = 'all' | 'run' | 'offer' | 'done';
-type Sort = 'edited' | 'pct' | 'name';
 const SHAPE = ['', 'prava', 'ugaona', 'U oblik'];
 const rsd = (p: number) => `${Math.round(p / 100).toLocaleString('sr-Latn')} RSD`;
 
@@ -58,35 +58,17 @@ function Title({ p, className, onAdd, dark }: { p: Project; className: string; o
   );
 }
 const isDone = (p: Project, pr: ProjectProgress) => pr.percent >= 100 || !!p.marks?.offerAccepted;
-const onOffer = (pr: ProjectProgress) => pr.steps[5].status !== 'todo';
-
-/** Step dots (design dotsFor): done = tick, partial = ring with the number, not started = outline. */
-function Dots({ pr, big, dark }: { pr: ProjectProgress; big?: boolean; dark?: boolean }) {
-  const cur = pr.steps.findIndex(s => s.status !== 'done');
-  const sz = big ? 24 : 18;
-  return <>
-    {pr.steps.map((s, i) => {
-      const part = s.status === 'partial', done = s.status === 'done', pct = Math.round(s.part * 100), here = i === cur && !done;
-      const title = `${i + 1} ${s.name} — ${done ? 'završeno' : part ? `u toku ${pct} %` : 'nije započeto'}`;
-      const mark = (
-        <span className={cn('box-border inline-flex flex-none items-center justify-center rounded-full font-mono font-semibold', big ? 'size-6 text-[12px]' : 'size-[18px] text-[10px]',
-          done && 'bg-accent-on-dark text-foreground', !done && !part && (dark ? 'border-[1.5px] border-solid border-[#5A6E62] text-[#BDB6AA]' : 'border-[1.5px] border-solid border-[#BDB6AA] text-muted-2'))}
-          style={part ? { background: `conic-gradient(#8CC5A2 0 ${pct}%, ${dark ? '#5A6E62' : '#DDD8CE'} ${pct}% 100%)` } : undefined}>
-          <span className={cn('inline-flex items-center justify-center rounded-full', part ? (dark && here ? 'bg-background text-foreground' : dark ? 'bg-dark text-white' : 'bg-white text-foreground') : 'size-full')}
-            style={part ? { width: sz - 6, height: sz - 6 } : undefined}>{done
-            ? <svg width={big ? 12 : 10} height={big ? 12 : 10} viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#1C1B19" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            : i + 1}</span>
-        </span>
-      );
-      const line = i < 5 && <span aria-hidden="true" className={cn('h-0.5 flex-none rounded-[1px]', big ? 'w-4' : 'w-2.5', done ? 'bg-accent-on-dark' : dark ? 'bg-dark-line' : 'bg-border')} />;
-      return big
-        ? <Fragment key={s.key}>
-          <Tooltip><TooltipTrigger asChild><span className={cn('inline-flex items-center gap-1.5 rounded-[14px] py-[3px] pr-2 pl-[3px]', here && 'bg-background text-foreground')}>{mark}
-            <span className={cn('text-[13px]', here ? 'font-medium text-foreground' : done ? 'text-background' : 'text-muted-2')}>{s.name}</span></span></TooltipTrigger><TooltipContent>{title}</TooltipContent></Tooltip>{line}</Fragment>
-        : <Fragment key={s.key}><Tooltip><TooltipTrigger asChild><span role="listitem" aria-label={title} className="inline-flex">{mark}</span></TooltipTrigger><TooltipContent>{title}</TooltipContent></Tooltip>{line}</Fragment>;
-    })}
-  </>;
-}
+type State = 'run' | 'sent' | 'done';
+const stateOf = (p: Project, pr: ProjectProgress): State => (isDone(p, pr) ? 'done' : p.marks?.offerSent ? 'sent' : 'run');
+const BADGE: Record<State, [string, string]> = { done: ['Završen', 'bg-[#E4F1E6] text-[#1F5A2A]'], sent: ['Ponuda poslata', 'bg-[#FFF4D6] text-[#7A5300]'], run: ['U toku', 'bg-[#EEF3F0] text-[#1D4632]'] };
+const StateBadge = ({ st }: { st: State }) => <Badge variant="neutral" className={cn('rounded-full border-0 px-[9px] text-[12px] font-semibold', BADGE[st][1])}>{BADGE[st][0]}</Badge>;
+/** One total progress (user 2026-12-02: "samo ukupni progress, ne za svaku stavku"). */
+const Bar = ({ pct, className }: { pct: number; className?: string }) => (
+  <span className={cn('flex items-center gap-2.5', className)}>
+    <Progress aria-label="Urađeno" value={pct} className={cn('h-1.5 flex-1 bg-[#EEEAE2]', pct >= 100 && '*:data-[slot=progress-indicator]:bg-ok-strong')} />
+    <span className="min-w-10 text-right font-mono text-[13px] font-semibold">{pct} %</span>
+  </span>
+);
 
 /** Delete for good (user 2026-11-24): only after the account password again; accounts without one type the project name; signed out it is this browser's copy only. */
 function DeleteDialog({ p, onClose }: { p: Project | null; onClose: () => void }) {
@@ -128,6 +110,9 @@ function DeleteDialog({ p, onClose }: { p: Project | null; onClose: () => void }
   );
 }
 
+type Sort = 'edited' | 'pct' | 'name' | 'value';
+type Filter = 'all' | State;
+
 export function ProjectsPage() {
   const list = useProjects(s => s.list);
   const quotes = useQuotes(s => s.byProject);
@@ -138,108 +123,132 @@ export function ProjectsPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<Sort>('edited');
+  const [dir, setDir] = useState(1);
   const [del, setDel] = useState<Project | null>(null);
+  // Kartice | Tabela (design Projekti / ProjektiTabela): the user's prefs, on the server when signed in
+  const view = usePref('projekti.view') === 'tabela' ? 'tabela' : 'kartice';
 
-  const all = Object.values(list).map(s => ({ ...s, pr: projectProgress(s.project) }))
+  const all = Object.values(list).map(s => ({ ...s, pr: projectProgress(s.project), value: quotes[s.project.id]?.total ?? 0 }))
+    .map(x => ({ ...x, st: stateOf(x.project, x.pr), meta: meta(x.project) }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const pass = (f: Filter, x: (typeof all)[number]) => f === 'all' || (f === 'run' && !isDone(x.project, x.pr)) || (f === 'offer' && onOffer(x.pr) && !isDone(x.project, x.pr)) || (f === 'done' && isDone(x.project, x.pr));
   const needle = q.trim().toLowerCase();
   const who = (p: Project) => p.customer?.trim() || p.name;
-  const shown = all.filter(x => pass(filter, x) && (!needle || `${x.project.customer ?? ''} ${x.project.name}`.toLowerCase().includes(needle)))
-    .sort((a, b) => (sort === 'pct' ? b.pr.percent - a.pr.percent : sort === 'name' ? who(a.project).localeCompare(who(b.project), 'sr') : 0));
+  const shown = all.filter(x => (filter === 'all' || x.st === filter) && (!needle || `${x.project.customer ?? ''} ${x.project.name} ${x.meta}`.toLowerCase().includes(needle)))
+    .sort((a, b) => dir * (sort === 'pct' ? b.pr.percent - a.pr.percent : sort === 'name' ? who(a.project).localeCompare(who(b.project), 'sr')
+      : sort === 'value' ? b.value - a.value : b.updatedAt.localeCompare(a.updatedAt)));
   const last = all[0];
   const open = (s: StoredProject) => {
     if (current?.id !== s.project.id) setProject(s.project);
     navigate(s.resume?.path ?? '/projekat');
   };
-  const next = (pr: ProjectProgress) => `Sledeće: ${pr.next}`;
+  const sortBy = (k: Sort) => () => { setDir(sort === k ? -dir : 1); setSort(k); };
+  const arrow = (k: Sort) => (sort === k ? (dir > 0 ? ' ↓' : ' ↑') : '');
+  const remove = (x: (typeof all)[number]) => (
+    <Tooltip><TooltipTrigger asChild>
+      <Button variant="ghost" size="icon-sm" aria-label={`Obriši projekat ${x.project.name}`} onClick={e => { e.stopPropagation(); setDel(x.project); }} className="text-muted-foreground hover:text-destructive"><Trash2 aria-hidden="true" /></Button>
+    </TooltipTrigger><TooltipContent>Obriši projekat</TooltipContent></Tooltip>
+  );
+  const TH = 'h-auto bg-[#FAF8F4] px-3.5 py-2.5 text-[13px] font-medium text-muted-foreground';
+  const sortHead = (k: Sort, t: string, right?: boolean) => (
+    <TableHead scope="col" className={cn(TH, right && 'text-right')} aria-sort={sort === k ? (dir > 0 ? 'descending' : 'ascending') : undefined}>
+      <Button variant={null} size="none" className="font-medium text-inherit hover:text-foreground" onClick={sortBy(k)}>{t}{arrow(k)}</Button></TableHead>
+  );
 
   return (
     <div className={cn(help ? 'k-helpon' : 'k-helpoff', 'flex min-h-screen flex-col bg-background font-sans text-foreground')}>
       <WorkshopHeader current="Projekti" />
 
-      <main className="mx-auto box-border flex w-full max-w-[1280px] flex-col gap-[22px] px-6 pt-7 pb-10">
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <h1 className="m-0 text-[30px]">Projekti</h1>
-            <p className="mt-1 mb-0 text-[15px] text-muted-foreground">Nastavi tamo gde si stao — svaki projekat pamti korak i ekran na kom si bio.</p>
-          </div>
-          <Button asChild size="lg" className="ml-auto">
-            <Link to="/brzi-start" className="no-underline"><Plus aria-hidden="true" />Novi projekat</Link>
-          </Button>
+      <main className="mx-auto box-border flex w-full max-w-[1280px] flex-col gap-[18px] px-6 pt-7 pb-10">
+        <div className="flex items-end gap-3">
+          <h1 className="m-0 flex-1 text-[30px]">Projekti <span className="font-mono text-[16px] font-medium text-muted-2">{all.length}</span></h1>
+          <Button asChild><Link to="/brzi-start" className="no-underline"><Plus aria-hidden="true" />Novi projekat</Link></Button>
         </div>
 
         {last && (
-          <section aria-label="Poslednji projekat" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-7 gap-y-[18px] rounded-[14px] bg-dark px-6 py-[22px] text-background">
-            <div className="flex min-w-0 flex-col gap-2.5">
-              <div className="flex items-center text-[12px] font-semibold tracking-[0.08em] text-accent-on-dark uppercase">Nastavi gde si stao<Tip k="projects.resume" align="right" /></div>
-              <h2 className="m-0 min-w-0"><Title p={last.project} className="text-[24px]" dark onAdd={() => open(last)} /></h2>
-              <div className="text-[14px] text-on-dark-muted">{meta(last.project)} · menjano {editedText(last.updatedAt)}</div>
-              <div className="mt-1 flex flex-wrap items-center gap-1"><Dots pr={last.pr} big dark /></div>
+          <section aria-label="Nastavi gde si stao" className="flex items-center gap-[18px] rounded-[10px] border border-l-4 border-solid border-l-primary bg-white px-[18px] py-3.5 max-md:flex-wrap">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[12px] font-semibold tracking-[0.06em] text-primary uppercase">Nastavi gde si stao</span>
+              <span className="flex min-w-0 items-baseline gap-2"><Title p={last.project} className="text-[16px] font-semibold" onAdd={() => open(last)} />
+                <span className="truncate text-[14px] text-muted-foreground">{last.meta} · menjano {editedText(last.updatedAt)}</span></span>
             </div>
-            <div className="flex flex-col items-end gap-2.5">
-              <div className="flex items-baseline gap-1.5"><span className="text-[40px] font-semibold whitespace-nowrap text-white">{last.pr.percent} %</span><span className="text-[14px] text-on-dark-muted">urađeno</span></div>
-              <Progress aria-label="Urađeno" value={last.pr.percent} className="w-[220px] bg-[#34463B]" />
-              <Button size="lg" onClick={() => open(last)} className="bg-accent-on-dark text-foreground hover:bg-accent-on-dark/90">
-                Nastavi: {last.resume?.label ?? 'Prostor'}<ArrowRight aria-hidden="true" /></Button>
-              <span className="text-[12px] text-[#BDB6AA]">{next(last.pr)}</span>
-            </div>
+            <Bar pct={last.pr.percent} className="w-[220px] flex-none" />
+            <Button onClick={() => open(last)} className="flex-none">Nastavi<ArrowRight aria-hidden="true" /></Button>
           </section>
         )}
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Tabs value={filter} onValueChange={v => setFilter(v as Filter)}>
-            {/* on the beige ground the muted strip vanishes (muted = ground); the old reference strip colour */}
-            <TabsList aria-label="Filter projekata" className="bg-[#E7E2D8]">
-              {([['all', 'Svi'], ['run', 'U toku'], ['offer', 'Na ponudi'], ['done', 'Završeni']] as const).map(([f, t]) => (
-                <TabsTrigger key={f} value={f} className="px-3">
-                  {t}<span className="font-mono text-xs opacity-70">{all.filter(x => pass(f, x)).length}</span></TabsTrigger>
+            <TabsList aria-label="Filter projekata" className="w-[420px] max-w-full">
+              {([['all', 'Svi'], ['run', 'U toku'], ['sent', 'Ponuda poslata'], ['done', 'Završeni']] as const).map(([f, t]) => (
+                <TabsTrigger key={f} value={f}>{t}<span className="font-mono text-[11.5px] opacity-70">{all.filter(x => f === 'all' || x.st === f).length}</span></TabsTrigger>
               ))}
             </TabsList>
           </Tabs>
-          <InputGroup className="ml-auto w-[280px] max-w-full bg-white">
+          <span className="flex-1" />
+          <InputGroup className="w-[280px] max-w-full bg-white">
             <InputGroupAddon><SearchIcon aria-hidden="true" /></InputGroupAddon>
-            <InputGroupInput type="search" aria-label="Traži projekat" value={q} onChange={e => setQ(e.target.value)} placeholder="Traži po kupcu ili nazivu" />
+            <InputGroupInput type="search" aria-label="Pretraga projekata" value={q} onChange={e => setQ(e.target.value)} placeholder="Traži kupca ili mesto" />
           </InputGroup>
-          <label className="flex items-center gap-2 text-sm font-medium">Redosled
-            <Select value={sort} onValueChange={v => setSort(v as Sort)}>
-              <SelectTrigger aria-label="Redosled" className="bg-white font-normal"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="edited">Poslednje menjano</SelectItem><SelectItem value="pct">Najviše urađeno</SelectItem><SelectItem value="name">Po kupcu</SelectItem></SelectContent>
-            </Select>
-          </label>
+          <Select value={sort} onValueChange={v => { setSort(v as Sort); setDir(1); }}>
+            <SelectTrigger aria-label="Redosled" className="w-[200px] bg-white font-normal"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="edited">Poslednje menjano</SelectItem><SelectItem value="pct">Najviše urađeno</SelectItem><SelectItem value="name">Po kupcu</SelectItem><SelectItem value="value">Najveća vrednost</SelectItem></SelectContent>
+          </Select>
+          <Tabs value={view} onValueChange={v => setPref('projekti.view', v === 'tabela' ? 'tabela' : null)}>
+            <TabsList aria-label="Prikaz" className="w-[200px]"><TabsTrigger value="kartice">Kartice</TabsTrigger><TabsTrigger value="tabela">Tabela</TabsTrigger></TabsList>
+          </Tabs>
         </div>
 
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(360px,100%),1fr))] gap-4">
-          {shown.map(x => {
-            const done = isDone(x.project, x.pr), issued = quotes[x.project.id];
-            const badge = done ? 'Završen' : x.project.marks?.offerSent ? 'Poslato' : 'U toku';
-            return (
-              <article key={x.project.id} aria-label={x.project.name} className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-sm">
+        {view === 'kartice' ? (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-3.5">
+            {shown.map(x => (
+              // the whole card opens the project where it was left (design: no separate button)
+              <article key={x.project.id} aria-label={who(x.project)} tabIndex={0} onClick={() => open(x)} onKeyDown={e => { if (e.key === 'Enter') open(x); }}
+                className="flex cursor-pointer flex-col gap-3.5 rounded-xl border bg-white p-[18px] transition-[box-shadow,border-color] hover:border-line-strong hover:shadow-[0_4px_12px_rgba(28,27,25,.08)] focus-visible:outline-2 focus-visible:outline-primary">
                 <div className="flex items-start gap-2.5">
                   <div className="min-w-0 flex-1">
                     <h3 className="m-0 min-w-0"><Title p={x.project} className="text-[18px]" onAdd={() => open(x)} /></h3>
-                    <div className="mt-0.5 text-[13px] text-muted-foreground">{meta(x.project)}</div>
+                    <div className="mt-[3px] truncate text-[13.5px] text-muted-foreground">{x.meta}</div>
                   </div>
-                  <Badge variant={done ? 'ok' : 'neutral'} className={cn(!done && 'bg-accent-soft text-accent-ink')}>{badge}</Badge>
+                  <StateBadge st={x.st} />
                 </div>
-                <div className="flex items-center gap-2.5">
-                  <Progress aria-label="Urađeno" value={x.pr.percent} className={cn('flex-1', done && '*:data-[slot=progress-indicator]:bg-ok-strong')} />
-                  <span className="min-w-11 text-right font-mono text-[14px] font-semibold">{x.pr.percent} %</span>
-                </div>
-                <div role="list" aria-label="Koraci" className="flex items-center gap-[3px]"><Dots pr={x.pr} /></div>
-                <div className="text-[13px] text-[#3D3A35]">{next(x.pr)}<div className="mt-0.5 text-[12px] text-muted-foreground">Menjano {editedText(x.updatedAt)}</div></div>
-                <div className="flex items-center gap-2 border-0 border-t border-solid border-line-soft pt-3">
-                  <span className="font-mono text-[14px] font-semibold whitespace-nowrap text-foreground">{issued ? rsd(issued.total) : '—'}</span>
-                  <Tooltip><TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={`Obriši projekat ${x.project.name}`} onClick={() => setDel(x.project)} className="ml-auto text-muted-foreground hover:text-destructive"><Trash2 aria-hidden="true" /></Button>
-                  </TooltipTrigger><TooltipContent>Obriši projekat</TooltipContent></Tooltip>
-                  <Button variant="dark" onClick={() => open(x)}>
-                    {done ? 'Otvori' : `Nastavi: ${(x.resume?.label ?? 'Prostor').split(' · ')[0]}`}<ArrowRight aria-hidden="true" /></Button>
+                <Bar pct={x.pr.percent} />
+                <div className="flex items-center gap-2.5 border-0 border-t border-solid border-[#EEEAE2] pt-3 text-[13px] text-muted-foreground">
+                  <span>Menjano {editedText(x.updatedAt)}</span><span className="flex-1" />
+                  <span className="font-mono font-semibold text-foreground">{x.value ? rsd(x.value) : '—'}</span>
+                  {remove(x)}
                 </div>
               </article>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-[10px] border bg-white">
+            <Table>
+              <TableHeader><TableRow>
+                {sortHead('name', 'Kupac')}
+                <TableHead scope="col" className={TH}>Posao</TableHead>
+                <TableHead scope="col" className={TH}>Status</TableHead>
+                {sortHead('pct', 'Urađeno')}
+                {sortHead('value', 'Vrednost', true)}
+                {sortHead('edited', 'Menjano')}
+                <TableHead scope="col" className={cn(TH, 'w-[130px]')}><span className="sr-only">Otvori</span></TableHead>
+              </TableRow></TableHeader>
+              <TableBody>
+                {shown.map(x => (
+                  <TableRow key={x.project.id} onClick={() => open(x)} className="cursor-pointer hover:bg-[#FAF8F4]">
+                    <TableCell className="px-3.5 py-3"><Title p={x.project} className="text-[14px] font-semibold" onAdd={() => open(x)} /></TableCell>
+                    <TableCell className="max-w-[300px] truncate px-3.5 py-3 text-muted-foreground" title={x.meta}>{x.meta}</TableCell>
+                    <TableCell className="px-3.5 py-3"><StateBadge st={x.st} /></TableCell>
+                    <TableCell className="w-[220px] px-3.5 py-3"><Bar pct={x.pr.percent} /></TableCell>
+                    <TableCell className="px-3.5 py-3 text-right font-mono text-[13px] font-semibold whitespace-nowrap">{x.value ? rsd(x.value) : '—'}</TableCell>
+                    <TableCell className="px-3.5 py-3 whitespace-nowrap text-muted-foreground">{editedText(x.updatedAt)}</TableCell>
+                    <TableCell className="px-3.5 py-3 text-right whitespace-nowrap">{remove(x)}
+                      <Button variant="outline" size="sm" className="ml-1" onClick={e => { e.stopPropagation(); open(x); }}>{x.st === 'done' ? 'Otvori' : 'Nastavi'}</Button></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
         {!shown.length && <p className="m-0 text-[14px] text-muted-foreground">Nema projekata za ovaj filter. <Link to="/brzi-start">Napravi novi projekat</Link>.</p>}
       </main>
       <DeleteDialog p={del} onClose={() => setDel(null)} />
