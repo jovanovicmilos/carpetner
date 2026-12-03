@@ -24,11 +24,12 @@ test('Realni 3D: once loaded, a still view draws nothing; orbiting draws again',
   expect(await drawing).toBeGreaterThan(0);
 });
 
-test('Rasklopi animates the first time too (after the scene sat idle, the first frame used to jump to the end)', async ({ page }) => {
+test('Otvori animates the first time too (after the scene sat idle, the first frame used to jump to the end)', async ({ page }) => {
   await open(page, '/3d');
   await page.getByRole('radio', { name: 'Realni prikaz' }).click().catch(() => {});
+  await expect(page.getByRole('button', { name: 'Rasklopi' })).toHaveCount(0); // whole kitchen: no Rasklopi (user 2026-12-03)
   await page.waitForTimeout(2500); // idle: frameloop "demand" draws nothing
-  await page.getByRole('button', { name: 'Rasklopi' }).click();
+  await page.getByRole('button', { name: 'Otvori krila i fioke' }).click();
   await page.waitForTimeout(150);
   const mid = await page.locator('canvas').first().screenshot();
   await page.waitForTimeout(1200);

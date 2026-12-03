@@ -33,7 +33,7 @@ import { Toggle } from '@/components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ShareLink } from './ShareLink';
 import { usePartner } from './partner';
-import { Box, Camera, Columns3, DoorOpen, Expand, Grid2x2, ImageIcon, Info, Moon, MousePointerClick, Move, Plus, Rotate3d, Sun, ZoomIn } from 'lucide-react';
+import { Box, Camera, Columns3, DoorOpen, Grid2x2, ImageIcon, Info, Moon, MousePointerClick, Move, Plus, Rotate3d, Sun, ZoomIn } from 'lucide-react';
 import { Kbd } from '@/components/ui/kbd';
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -85,7 +85,6 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const [solid, setSolid] = useState(true);
   const [inst, setInst] = useState(true);
   const [opened, setOpened] = useState(false); // "Otvori": doors swing open, drawers pull out (animated, user 2026-11-25)
-  const [explode, setExplode] = useState(false); // "Rasklopi": boards pulled apart, as on the site's element pictures
   const [sel, setSel] = useState<string | null>(null);
   const [layers, setLayers] = useState<Layers>({ walls: true, carcass: true, fronts: true, tops: true, dims: true });
   const [cam, setCam] = useResumed<Cam | null>('scene.cam', null);
@@ -266,19 +265,15 @@ export function Scene3D({ customer }: { customer?: boolean }) {
         </nav>
         <main className="flex min-h-0 min-w-0 flex-auto flex-col overflow-hidden bg-[#E9E6DF] max-md:h-[70vh] max-md:flex-none">
           <div className="relative flex min-h-0 flex-1 items-center justify-center" ref={stageRef} onClick={() => !cam && setSel(null)} onPointerDown={() => !cam && setCam('iso')}>
-            {cam || real || explode || opened
-              ? <Suspense fallback={null}><SceneGL project={project} cam={cam ?? 'iso'} camKey={camN} solid={real || solid} sel={sel} onSel={setSel} layers={layers} real={real ? pal : undefined} night={night} noOpen={customer} inst={!real && inst} explode={explode ? 80 : 0} open={opened} /></Suspense>
+            {cam || real || opened
+              ? <Suspense fallback={null}><SceneGL project={project} cam={cam ?? 'iso'} camKey={camN} solid={real || solid} sel={sel} onSel={setSel} layers={layers} real={real ? pal : undefined} night={night} noOpen={customer} inst={!real && inst} open={opened} /></Suspense>
               : <Iso ref={svgRef} project={project} solid={real || solid} inst={!real && inst} sel={real ? null : sel} onSel={setSel} layers={layers} worktopThickness={dims.worktopThickness} pal={pal} />}
             {/* view tools inside the canvas, bottom-right (user 2026-11-25): light (Realni only) + PNG snapshot;
                 the chosen light is dark like the active tool in Prostor (styled by aria-checked: the Tooltip trigger overwrites data-state); clicks must not reach the stage */}
             <div className="absolute right-5 bottom-5 z-10 flex items-center gap-1 rounded-lg border bg-white p-1 shadow-sm" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
-              {/* exploded view (user 2026-11-25: "dodaj gde misliš da je najbolje") — a view tool, so next to the light and PNG */}
               <Tooltip><TooltipTrigger asChild><Toggle aria-label="Otvori krila i fioke" pressed={opened} onPressedChange={setOpened}
                 className="aria-pressed:bg-dark aria-pressed:text-white aria-pressed:hover:bg-dark/90 aria-pressed:hover:text-white"><DoorOpen /></Toggle></TooltipTrigger>
                 <TooltipContent side="top">{opened ? 'Zatvori krila i fioke' : 'Otvori krila i fioke'}</TooltipContent></Tooltip>
-              <Tooltip><TooltipTrigger asChild><Toggle aria-label="Rasklopi" pressed={explode} onPressedChange={setExplode}
-                className="aria-pressed:bg-dark aria-pressed:text-white aria-pressed:hover:bg-dark/90 aria-pressed:hover:text-white"><Expand /></Toggle></TooltipTrigger>
-                <TooltipContent side="top">{explode ? 'Sklopi' : 'Rasklopi — vidi kako se sklapa'}</TooltipContent></Tooltip>
               {!customer && !partner && <ShareLink />}
               {/* mouse controls: was a card in the bottom-left, now on click (user 2026-11-25) */}
               <Popover>
