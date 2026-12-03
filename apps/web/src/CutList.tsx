@@ -21,7 +21,8 @@ import { Locked } from './locks';
 import { Header } from './Header';
 import { useResumed } from './projects';
 import { Tip } from './help';
-import { KIND_NAME, LAYER_NAME, ownName, parseLength } from './labels';
+import { KIND_NAME, ownName, parseLength } from './labels';
+import { groupOf } from './look';
 import { markProject, useProject } from './store';
 import { downloadFiles, useShare } from './share';
 import { fileSlug, orderFiles } from './orderPackage';
@@ -153,7 +154,7 @@ export function CutList() {
   const edgeSummary = edges.map(e => `${e.orderMeters} m · ${decimal(e.edge.thickness)}${oneType || !bandType(e) ? '' : ` ${bandType(e)}`} ${bandName(e)}`).join(' + ');
   // a front decor's card: its own band and the unit groups it is on
   const frontBand = (id: string) => { const b = frontEdgeFor(project.rules, project.materials[id]); return edges.find(e => e.edge.thickness === b.thickness && e.edge.material === b.material); };
-  const frontGroups = (id: string) => [...new Set(project.elements.filter(e => e.materials.front === id).map(e => LAYER_NAME[e.kind]))].join(' + ');
+  const frontGroups = (id: string) => [...new Set(project.elements.filter(e => e.materials.front === id).map(e => groupOf(e)))].join(' + ');
   const decorCount = new Set(project.elements.map(e => e.materials.front)).size;
 
   // Cutting layout: the carcass material over all sheets; the preview shows sheet 1, like the design.

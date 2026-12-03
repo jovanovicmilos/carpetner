@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { autoMap, EXAMPLE_PRICES, parseCsv, rowsToRecords, type ImportSection } from 'engine';
 import { API, apiUp, browserWith, workshopOwner } from './api';
-import { example, go } from './util';
+import { example, go, stackOnG1 } from './util';
 
 test.beforeAll(async () => { test.skip(!(await apiUp()), 'local API not running'); });
 
@@ -361,4 +361,40 @@ test('Element: Korpus lists the catalogue boards; a picked one joins the project
   await expect(card.getByRole('combobox', { name: 'Korpus' })).toContainText('Iverica 18 bela W10300 (Kastor)');
   await go(page, '/ponuda');
   await expect(page.getByRole('row', { name: /Iverica 18 bela W10300 \(Kastor\) \(ploča\)/ })).toContainText('8.326');
+});
+
+test('Korpus · Po grupama (design Pogled3DIznad): the Iznad group gets its own carcass board, priced in Ponuda; Jedan dekor brings it back', async ({ browser }) => {
+  const session = await owner();
+  const auth = { Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' };
+  const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id as string;
+  const t = parseCsv('sifra;naziv;proizvodjac;vrsta;debljina_mm;duzina_mm;sirina_mm;dekor_sifra;jedinica;cena_rsd\n'
+    + 'W1100;Iverica 18 bela W1100;Egger;iverica;18;2800;2070;W1100;ploca;6000,00\n'
+    + 'U961;Iverica 18 grafit U961;Egger;iverica;18;2800;2070;U961;ploca;7000,00\n');
+  expect((await fetch(`${API}/organizations/${org}/import`, { method: 'POST', headers: auth, body: JSON.stringify({ section: 'ploce', apply: true, rows: rowsToRecords('ploce', t, autoMap('ploce', t[0])) }) })).status).toBe(200);
+  const page = await browserWith(browser, session, { 'kroj-project': { state: { project: example() }, version: 0 } }, '/projekat');
+  await stackOnG1(page);
+  await go(page, '/3d');
+  const look = page.getByRole('complementary', { name: 'Izgled za kupca' });
+  await look.getByRole('button', { name: 'Korpus: Iverica 18 bela W1100' }).click(); // Jedan dekor: every unit
+  await expect(look.getByText('Iverica 18 bela W1100 · svi elementi')).toBeVisible();
+  await look.getByRole('tab', { name: 'Po grupama' }).click();
+  await expect(look.getByText('1 dekor korpusa')).toBeVisible();
+  await look.getByRole('button', { name: /^Iznad.*G5/ }).click();
+  await look.getByRole('button', { name: 'Korpus Iznad: Iverica 18 grafit U961' }).click();
+  await expect(look.getByText('2 dekora korpusa')).toBeVisible();
+  await expect(look.getByRole('button', { name: /^Gornji.*W1100/ })).toBeVisible(); // the other groups keep theirs
+  await page.getByRole('radio', { name: 'Realni prikaz' }).click();
+  await expect(page.locator('main canvas')).toBeVisible();
+
+  await go(page, '/krojna-lista');
+  await expect(page.getByRole('heading', { name: 'Iverica 18 grafit U961 · korpus' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Stranica G5 2 / })).toBeVisible(); // G5's carcass, on its own board
+  await go(page, '/ponuda');
+  await page.waitForURL(/\/ponuda/);
+  await expect(page.getByRole('row', { name: /Iverica 18 grafit U961/ }).first()).toContainText('7.000');
+  await go(page, '/3d');
+  await look.getByRole('tab', { name: 'Jedan dekor' }).nth(1).click(); // Korpus's tabs (Fronte has the first)
+  await expect(look.getByText('Iverica 18 bela W1100 · svi elementi')).toBeVisible();
+  await go(page, '/ponuda');
+  await expect(page.getByRole('row', { name: /Iverica 18 grafit U961/ })).toHaveCount(0);
 });

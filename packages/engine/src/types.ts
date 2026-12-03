@@ -23,6 +23,8 @@ export interface Project {
     /** Izgled za kupca → Fronte (user 2026-12-02): one decor for all fronts, or a combination per group (donji / gornji / visoki).
      *  Only the picker's mode: the decor itself is each element's `materials.front`. */
     frontMode?: 'one' | 'combo';
+    /** Izgled za kupca → Korpus (user 2026-12-03): one board for all, or per group. Only the picker's mode: the board is each element's `materials.carcass`. */
+    carcassMode?: 'one' | 'combo';
   };
   /** What the user marked on the way (docs/TOK_PROJEKTA.md); everything else of the step status is computed from the data. */
   marks?: ProjectMarks;

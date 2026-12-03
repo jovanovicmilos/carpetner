@@ -101,8 +101,10 @@ export function glColors(pal: Palette): Record<string, string> {
 /** Fronts of all elements → the chosen palette material (added to the project with the old front's sheet size). */
 export const withFront = (p: Project, i: number): Project => withFrontMaterial(p, FRONTS[i][2]);
 
-export type FrontGroup = 'donji' | 'gornji' | 'visoki';
-export const FRONT_GROUPS: [FrontGroup, string][] = [['donji', 'Donji'], ['gornji', 'Gornji'], ['visoki', 'Visoki']];
+export type FrontGroup = 'donji' | 'gornji' | 'visoki' | 'iznad';
+export const FRONT_GROUPS: [FrontGroup, string][] = [['donji', 'Donji'], ['gornji', 'Gornji'], ['visoki', 'Visoki'], ['iznad', 'Iznad']];
+/** A unit's group: units stacked on a wall unit (`on`) are their own group „Iznad“ (user 2026-12-03, design Pogled3DIznad). */
+export const groupOf = (e: Pick<Element, 'kind' | 'on'>): FrontGroup => (e.on ? 'iznad' : LAYER_NAME[e.kind]);
 
 /**
  * Fronts → material `m` (palette or decor catalog). Without `group`: every element (Jedan dekor; own decors go back to it).
@@ -114,7 +116,9 @@ export function withFrontMaterial(p: Project, m: Omit<Material, 'sheet'>, group?
   // decor's band comes from its own code (engine frontEdgeFor), the project's band stays.
   const code = m.name.split(' ').at(-1) ?? '', band = p.rules.frontEdge.material;
   const frontEdge = !group && /^[A-Z]?\d{3,4}$/.test(code) && band.startsWith('ABS') ? { ...p.rules.frontEdge, material: `ABS ${code}` } : p.rules.frontEdge;
-  const hit = (e: Element) => !group || (LAYER_NAME[e.kind] === group && !e.ownFront);
+  // Iznad follows Gornji while it has the same decor (design Pogled3DIznad: „prati Gornji“ until chosen otherwise)
+  const upNow = group === 'gornji' && groupFront(p, 'gornji');
+  const hit = (e: Element) => !group || (!e.ownFront && (groupOf(e) === group || (!!upNow && groupOf(e) === 'iznad' && e.materials.front === upNow)));
   return {
     ...p, materials: { ...p.materials, [m.id]: { ...m, ...(old?.sheet && { sheet: old.sheet }) } },
     rules: { ...p.rules, frontEdge },
@@ -124,7 +128,7 @@ export function withFrontMaterial(p: Project, m: Omit<Material, 'sheet'>, group?
 
 /** The decor of a group: what its elements without an own decor have (the first one's). */
 export function groupFront(p: Project, g: FrontGroup): string | undefined {
-  const inGroup = p.elements.filter(e => LAYER_NAME[e.kind] === g);
+  const inGroup = p.elements.filter(e => groupOf(e) === g);
   return (inGroup.find(e => !e.ownFront) ?? inGroup[0])?.materials.front;
 }
 
@@ -132,12 +136,31 @@ export function groupFront(p: Project, g: FrontGroup): string | undefined {
 export function withOwnFront(p: Project, id: string, materialId: string | null): Project {
   return { ...p, elements: p.elements.map(({ ownFront, ...e }) => {
     if (e.id !== id) return { ...e, ...(ownFront && { ownFront }) };
-    const front = materialId ?? groupFront({ ...p, elements: p.elements.filter(x => x.id !== id) }, LAYER_NAME[e.kind]) ?? e.materials.front;
+    const front = materialId ?? groupFront({ ...p, elements: p.elements.filter(x => x.id !== id) }, groupOf(e)) ?? e.materials.front;
     return { ...e, materials: { ...e.materials, front }, ...(materialId !== null && { ownFront: true as const }) };
   }) };
 }
 
-/** Ready combinations (design Pogled3DDvaDekora): name, FRONTS index for donji, gornji, visoki. */
+/**
+ * Carcass per group (user 2026-12-03, design Pogled3DIznad „Korpus · Po grupama“): the board most units of the group (all
+ * units without `g`) have. Units on another board have their own carcass (Element → Korpus).
+ */
+export function groupCarcass(p: Project, g?: FrontGroup): string | undefined {
+  const n = new Map<string, number>();
+  for (const e of p.elements) if (!g || groupOf(e) === g) n.set(e.materials.carcass, (n.get(e.materials.carcass) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+/** Carcass → board `m`: units on the group's (or the project's) carcass move to it, own carcasses stay. */
+export function withCarcass(p: Project, m: Material, g?: FrontGroup): Project {
+  const now = groupCarcass(p, g);
+  return { ...p, materials: { ...p.materials, [m.id]: p.materials[m.id] ?? m },
+    elements: p.elements.map(e => ((!g || groupOf(e) === g) && e.materials.carcass === now ? { ...e, materials: { ...e.materials, carcass: m.id } } : e)) };
+}
+/** Units whose carcass differs from their group's (Po grupama) or from the project's (Jedan dekor). */
+export const ownCarcassCount = (p: Project, perGroup: boolean) => p.elements.filter(e => e.materials.carcass !== groupCarcass(p, perGroup ? groupOf(e) : undefined)).length;
+
+/** Ready combinations (design Pogled3DDvaDekora): name, FRONTS index for donji, gornji, visoki (Iznad takes Gornji's). */
+export const comboFront = (c: (typeof FRONT_COMBOS)[number], g: FrontGroup) => c[{ donji: 1, gornji: 2, visoki: 3, iznad: 2 }[g] as 1 | 2 | 3];
 export const FRONT_COMBOS: [string, number, number, number][] = [
   ['Dvobojno: donji i visoki · gornji', 4, 0, 4], ['Tamno dole, svetlo gore', 3, 0, 3], ['Drvo dole, kašmir gore', 5, 1, 5], ['Tri dekora', 4, 0, 1],
 ];

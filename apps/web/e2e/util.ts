@@ -1,5 +1,5 @@
 // Shared helpers for the functional tests.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 /** The example kitchen (fixtures/kuhinja-petrovic.json, data-model form), fresh for every test. */
@@ -48,3 +48,15 @@ export async function orbit(page: Page, dx: number, scope = 'body') {
   await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2, { steps: 15 }); await page.mouse.up();
   await page.waitForTimeout(600);
 }
+
+/** Prostor: G1 gets a unit on top (G5), as the user does it. */
+export async function stackOnG1(page: Page) {
+  await page.getByRole('radio', { name: 'Tehnički prikaz' }).click();
+  await page.waitForTimeout(500);
+  const b = (await page.locator('svg text', { hasText: /^G1/ }).first().boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height + 8);
+  const bar = page.getByRole('toolbar', { name: 'Akcije za izabrano' });
+  await bar.getByRole('button', { name: 'Dodaj element iznad (do plafona, klapna)' }).click();
+  await expect(bar).toContainText('G5');
+}
+

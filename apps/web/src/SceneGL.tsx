@@ -17,7 +17,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { applianceObject, disposeObject } from './appliances3d';
 import { fmt, installationCard, INSTALLATION_MARK, KIND_NAME, ownName } from './labels';
-import { realPalette, type FloorSpec, type Palette } from './look';
+import { materialColor, realPalette, type FloorSpec, type Palette } from './look';
 import { lookOf, ROUGHNESS, textureUrl, useLooks } from './materialLooks';
 import { useWorkshopCatalog } from './catalogData';
 import { useWorkshop } from './workshop';
@@ -170,14 +170,21 @@ const APPLIANCE = { inox: ['#C9CED3', 0.3, 0.9], black: ['#141416', 0.12, 0.4], 
 /** Relief of wood grain from its picture (bump map): the grain catches the light a little. */
 const BUMP = 0.6;
 
-/** Front boards per front decor of the project (user 2026-12-02: fronts in more decors), by material id. */
+/**
+ * Front boards per front decor (user 2026-12-02: fronts in more decors) by material id, and carcass boards per carcass board
+ * (user 2026-12-03: korpus per group) by `korpus:<id>`.
+ */
 function frontMaterials(project: Project): Map<string, THREE.MeshStandardMaterial> {
-  return new Map([...new Set(project.elements.map(e => e.materials.front))].map(id => [id, realMaterials(realPalette(project, id), true).fronta]));
+  return new Map([
+    ...[...new Set(project.elements.map(e => e.materials.front))].map(id => [id, realMaterials(realPalette(project, id), true).fronta] as const),
+    ...[...new Set(project.elements.map(e => e.materials.carcass))].map(id => [`${KORPUS}${id}`, new THREE.MeshStandardMaterial({ color: materialColor(project.materials[id]), roughness: 0.75 })] as const),
+  ]);
 }
-/** A box's material: a unit's front in its own decor, the rest by material group. */
+const KORPUS = 'korpus:';
+/** A box's material: a unit's front / carcass in its own board, the rest by material group. */
 function boxMaterial(b: { mat: Mat3; node: string }, project: Project, mats: Record<Mat3, THREE.MeshStandardMaterial>, fronts: Map<string, THREE.MeshStandardMaterial> | null) {
-  const el = b.mat === 'fronta' ? project.elements.find(e => e.label === b.node) : undefined;
-  return (el && fronts?.get(el.materials.front)) || mats[b.mat];
+  const el = b.mat === 'fronta' || b.mat === 'korpus' ? project.elements.find(e => e.label === b.node) : undefined;
+  return (el && fronts?.get(b.mat === 'fronta' ? el.materials.front : `${KORPUS}${el.materials.carcass}`)) || mats[b.mat];
 }
 
 function realMaterials(pal: Palette, frontOnly = false): Record<Mat3, THREE.MeshStandardMaterial> {
@@ -211,7 +218,7 @@ function realMaterials(pal: Palette, frontOnly = false): Record<Mat3, THREE.Mesh
 function applyLooks(mats: Record<Mat3, THREE.MeshStandardMaterial>, project: Project, looks: ReturnType<typeof useLooks.getState>['looks'], live = () => true, fronts?: Map<string, THREE.MeshStandardMaterial>) {
   const e0 = project.elements[0]?.materials;
   const keys: [THREE.MeshStandardMaterial, string | undefined][] = [[mats.fronta, e0?.front], [mats.korpus, e0?.carcass], [mats.radna, `wt:${project.look?.worktop ?? 'Hrast'}`], [mats.pod, `floor:${project.look?.floor ?? 'Hrast parket'}`],
-    ...[...(fronts ?? [])].map(([id, m]): [THREE.MeshStandardMaterial, string] => [m, id])]; // one per front decor
+    ...[...(fronts ?? [])].map(([id, m]): [THREE.MeshStandardMaterial, string] => [m, id.replace(KORPUS, '')])]; // one per front decor / carcass board
   return Promise.all(keys.map(([m, key]) => {
     if (!key) return null;
     const look = lookOf(looks, key);
@@ -541,7 +548,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
   }, [project, real, full, noPlinth]);
   const moving = useRef<(THREE.Object3D | null)[]>([]);
   const mats = useMemo(() => (real ? realMaterials(real) : null), [real]);
-  const frontKey = project.elements.map(e => e.materials.front).join('|');
+  const frontKey = project.elements.map(e => `${e.materials.front}/${e.materials.carcass}`).join('|');
   const fronts = useMemo(() => (real ? frontMaterials(project) : null), [real, frontKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const finish = useWorkshop(s => s.applianceFinish);
   const apps = useMemo(() => (real ? applianceSpots(project).map(sp => applianceObject(sp, finish, real.sink)) : []), [project, real, finish]);

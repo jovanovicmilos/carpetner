@@ -3,7 +3,7 @@
 The user's design requests, written as a prompt for Claude Design. Code follows the design only after the user says the
 design is finished and tells Claude Code to start (user 2026-12-02: "nemoj ti ništa da menjaš bez Claude Design-a").
 
-## 2026-12-03 · 3D Izgled — own group "Iznad" (units stacked on wall units): own fronts and own carcass — DONE in design 2026-12-03 (references Pogled3DIznad, IznadIzabrano; source design/src/iznad/gen.py)
+## 2026-12-03 · 3D Izgled — own group "Iznad" (units stacked on wall units): own fronts and own carcass — DONE in design 2026-12-03 (references Pogled3DIznad, IznadIzabrano; source design/src/iznad/gen.py) — IMPLEMENTED 2026-12-03
 
 User 2026-12-03: "ako se dodaju elementi iznad oni mogu da imaju svoj dizajn za fronte i korpus, kao što imaju zasebno
 donji i gornji". Today a stacked unit (`Element.on`, kind `wall`) belongs to the Gornji front group; Korpus is one for the

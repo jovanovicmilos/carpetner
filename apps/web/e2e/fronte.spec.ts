@@ -1,7 +1,7 @@
 // Fronts in more decors (user 2026-12-02, design Pogled3DDvaDekora / FronteDekori): 3D → Izgled za kupca → Fronte →
 // Kombinacija; each decor reaches the cut list (own card, own kant) and the quote; one unit can keep its own decor (◆).
 import { expect, test } from '@playwright/test';
-import { go, open } from './util';
+import { go, open, stackOnG1 } from './util';
 
 test('Kombinacija: donji + visoki oak, gornji white → two front boards with their own kant in Krojna lista and Ponuda', async ({ page }) => {
   const errors: string[] = [];
@@ -54,4 +54,34 @@ test('one unit with its own decor (◆): a group change leaves it; „Kao grupa�
   await page.getByRole('option', { name: /^Kao grupa/ }).click();
   await expect(page.getByRole('combobox', { name: 'Dekor fronte' })).toContainText('Kao grupa · Gornji — Iverica 18 orah H3734');
   await expect(page.getByText('◆ sopstveni dekor')).toHaveCount(0);
+});
+
+test('group Iznad (user 2026-12-03, design Pogled3DIznad): follows Gornji until picked, then its own decor in Krojna lista and Ponuda', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await open(page, '/projekat');
+  await stackOnG1(page);
+  await expect(page.getByText('grupa Iznad')).toBeVisible(); // Prostor → Izabrano → Dekor fronte
+  await expect(page.getByText('Prati dekor grupe Iznad (elementi iznad gornjih)')).toBeVisible();
+  await go(page, '/3d');
+  const look = page.getByRole('complementary', { name: 'Izgled za kupca' });
+  await look.getByRole('tab', { name: 'Kombinacija' }).click();
+  await expect(look.getByText('Iznad · G5')).toBeVisible();
+  await expect(look.getByText(/· prati Gornji/)).toBeVisible();
+  // a Gornji change takes Iznad along while it follows
+  await look.getByRole('button', { name: 'Gornji: Kašmir mat' }).click();
+  await expect(look.getByRole('button', { name: 'Iznad: Kašmir mat' })).toHaveAttribute('aria-pressed', 'true');
+  // its own decor: Gornji no longer moves it
+  await look.getByRole('button', { name: 'Iznad: Antracit mat' }).click();
+  await expect(look.getByText(/· prati Gornji/)).toHaveCount(0);
+  await look.getByRole('button', { name: 'Gornji: Bela mat' }).click();
+  await expect(look.getByRole('button', { name: 'Iznad: Antracit mat' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('radio', { name: 'Realni prikaz' }).click();
+  await expect(page.locator('main canvas')).toBeVisible();
+
+  await go(page, '/krojna-lista');
+  await expect(page.getByText('Iverica 18 antracit U961 · fronte').first().locator('..')).toContainText('iznad');
+  await go(page, '/ponuda');
+  await expect(page.getByText('Iverica 18 antracit U961 — fronte (ploča)')).toBeVisible();
+  expect(errors).toEqual([]);
 });

@@ -12,8 +12,8 @@ import { frontLayout } from './fronts';
 import { Header } from './Header';
 import { useResumed } from './projects';
 import { Tip } from './help';
-import { INSTALLATION_MARK, installationCard, LAYER_NAME, ownName } from './labels';
-import { APPS, FLOORS, FRONT_COMBOS, FRONT_GROUPS, FRONTS, groupFront, HANDLE_COLORS, realPalette, TECH, WALLS, withFrontMaterial, WTOPS, type FrontGroup, type Palette } from './look';
+import { INSTALLATION_MARK, installationCard, ownName } from './labels';
+import { APPS, comboFront, FLOORS, FRONT_COMBOS, FRONT_GROUPS, FRONTS, groupCarcass, groupFront, groupOf, HANDLE_COLORS, ownCarcassCount, withCarcass, realPalette, TECH, WALLS, withFrontMaterial, WTOPS, type FrontGroup, type Palette } from './look';
 import { DECORS, decorMaterial, decorOf, MAKER_NOTE, WORKTOP_DECORS, worktopDecor, worktopKey, type Decor } from './decors';
 import { Input } from '@/components/ui/input';
 import { boardMaterial, catalogBoards, thumbUrl, useCatalog, useWorkshopCatalog, type CatalogBoard } from './catalogData';
@@ -33,7 +33,7 @@ import { Toggle } from '@/components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ShareLink } from './ShareLink';
 import { usePartner } from './partner';
-import { Box, Camera, Columns3, DoorOpen, Grid2x2, ImageIcon, Info, Moon, MousePointerClick, Move, Plus, Rotate3d, Sun, ZoomIn } from 'lucide-react';
+import { Box, Camera, ChevronRight, Columns3, DoorOpen, Grid2x2, ImageIcon, Info, Moon, MousePointerClick, Move, Plus, Rotate3d, Sun, ZoomIn } from 'lucide-react';
 import { Kbd } from '@/components/ui/kbd';
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -79,6 +79,8 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const putImage = useOfferImage(s => s.put);
   const [decors, setDecors] = useState<'front' | 'top' | 'carcass' | null>(null);
   const [frontTarget, setFrontTarget] = useState<FrontGroup | undefined>(); // the group "+" was opened for (Kombinacija)
+  const [carcassTarget, setCarcassTarget] = useState<FrontGroup | undefined>(); // same for Korpus · Po grupama
+  const [carcassOpen, setCarcassOpen] = useState<FrontGroup | null>(null); // Po grupama: the group whose swatch row is open (one at a time)
   // The last chosen view stays (a workshop mostly works in Tehnički); first visit = Realni as the design.
   const real = usePref('kroj.3dview') !== 'tech';
   const setReal = (v: boolean) => setPref('kroj.3dview', v ? 'real' : 'tech');
@@ -164,19 +166,24 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const pickFront = (d: Decor, group?: FrontGroup) => change(p => (d.material ? withFrontMaterial(p, d.material, group) : remember(withFrontMaterial(p, decorMaterial(d), group), 'front', d.code)));
   // Korpus for the whole project (design Pogled3DKatalog): the most used carcass is the project's; picking moves every unit
   // on it to the new board, units changed one by one (Element → Korpus) keep theirs.
-  const carcassOf = (p: Project) => { const n = new Map<string, number>(); for (const e of p.elements) n.set(e.materials.carcass, (n.get(e.materials.carcass) ?? 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''; };
-  const carcassNow = carcassOf(project), ownCarcass = project.elements.filter(e => e.materials.carcass !== carcassNow).length;
+  // Korpus (design Pogled3DKatalog, Pogled3DIznad): Jedan dekor = the board most units have, picking moves every unit on it;
+  // Po grupama = the same per group. Units changed one by one (Element → Korpus) keep theirs.
+  const carcassMode = look.carcassMode ?? 'one', carcassCombo = carcassMode === 'combo';
+  const carcassNow = groupCarcass(project) ?? '', ownCarcass = ownCarcassCount(project, carcassCombo);
   const katCarcass = katFronts.filter(d => (d.material?.thickness ?? 0) >= 16);
-  const pickCarcass = (d: Decor) => change(p => {
-    const m = d.material!, now = carcassOf(p);
-    return { ...p, materials: { ...p.materials, [m.id]: p.materials[m.id] ?? m }, elements: p.elements.map(e => (e.materials.carcass === now ? { ...e, materials: { ...e.materials, carcass: m.id } } : e)) };
+  const pickCarcass = (d: Decor, g?: FrontGroup) => change(p => withCarcass(p, d.material!, g));
+  const setCarcassMode = (m: 'one' | 'combo') => change(p => {
+    const q: Project = { ...p, look: { ...p.look, carcassMode: m } }, main = p.materials[groupCarcass(p) ?? ''];
+    // Jedan dekor: every group's carcass takes the project's
+    return m === 'one' && main ? FRONT_GROUPS.reduce<Project>((r, [g]) => withCarcass(r, main, g), q) : q;
   });
   const pickTop = (d: Decor) => change(p => (d.key ? { ...p, look: { ...p.look, worktop: d.key } } : remember({ ...p, look: { ...p.look, worktop: worktopKey(d) } }, 'top', worktopKey(d))));
   // fronts in more decors (user 2026-12-02, design Pogled3DDvaDekora): Jedan dekor | Kombinacija per group
   const frontIds = [...new Set(project.elements.map(e => e.materials.front))];
   const usedDecors = frontIds.map(id => decorOf(project.materials[id]?.name)?.code).filter((c): c is string => !!c);
   const frontMode = look.frontMode ?? (frontIds.length > 1 ? 'combo' : 'one');
-  const presentGroups = FRONT_GROUPS.filter(([g]) => project.elements.some(e => LAYER_NAME[e.kind] === g));
+  const presentGroups = FRONT_GROUPS.filter(([g]) => project.elements.some(e => groupOf(e) === g));
+  const groupLabel = (g: FrontGroup, label: string) => (g === 'iznad' ? `${label} · ${project.elements.filter(e => groupOf(e) === g).map(e => e.label).join(', ')}` : label);
   const addedFront = [...new Set([...(look.decors?.front ?? []), ...usedDecors])].map(c => DECORS.find(d => d.code === c)).filter((d): d is Decor => !!d);
   const addedTop = [...new Set([...(look.decors?.top ?? []), ...(topDecor ? [worktopKey(topDecor)] : [])])].map(worktopDecor).filter((d): d is Decor => !!d);
   type Swatch = { name: string; bg: string; on: boolean; pick: () => void; tip?: string };
@@ -194,8 +201,8 @@ export function Scene3D({ customer }: { customer?: boolean }) {
     const low = p.materials[groupFront(p, 'donji') ?? p.elements[0]?.materials.front ?? ''];
     return m === 'one' && low ? withFrontMaterial(q, low) : q;
   });
-  const pickCombo = (c: (typeof FRONT_COMBOS)[number]) => change(p => FRONT_GROUPS.reduce<Project>((q, [g], i) => withFrontMaterial(q, FRONTS[c[i + 1] as number][2], g), { ...p, look: { ...p.look, frontMode: 'combo' } }));
-  const comboOn = (c: (typeof FRONT_COMBOS)[number]) => frontMode === 'combo' && presentGroups.every(([g]) => groupFront(project, g) === FRONTS[c[FRONT_GROUPS.findIndex(x => x[0] === g) + 1] as number][2].id);
+  const pickCombo = (c: (typeof FRONT_COMBOS)[number]) => change(p => FRONT_GROUPS.reduce<Project>((q, [g]) => withFrontMaterial(q, FRONTS[comboFront(c, g)][2], g), { ...p, look: { ...p.look, frontMode: 'combo' } }));
+  const comboOn = (c: (typeof FRONT_COMBOS)[number]) => frontMode === 'combo' && presentGroups.every(([g]) => groupFront(project, g) === FRONTS[comboFront(c, g)][2].id);
   // Worktop up the wall (user 2026-12-02): per wall that has a worktop; ordered and priced with the worktops.
   const topWalls = [...new Set(worktops(project).map(t => t.wallId))];
   const onWall = project.worktopOnWall ?? [];
@@ -224,9 +231,9 @@ export function Scene3D({ customer }: { customer?: boolean }) {
         text={`${fromCatalog ? 'Ploče iz tvog kataloga (Katalog i cene → Ploče); ista ploča kod više dobavljača je jedan izbor, cene po dobavljaču su u Poređenju.' : 'Ploče koje drže pilane u Srbiji.'} Izabrani dekor postaje materijal fronti ${frontTarget ? `grupe ${FRONT_GROUPS.find(g => g[0] === frontTarget)![1]}` : 'svih elemenata'} (krojna lista i cena se menjaju).`}
         note={fromCatalog ? undefined : `${MAKER_NOTE} EGGER slike posle prijave na myEGGER možeš da ubaciš u Admin → Biblioteka → Materijali.`} empty={fromCatalog && !katFronts.length ? KAT_EMPTY : undefined}
         onPick={d => { pickFront(d, frontTarget); setDecors(null); }} />
-      {fromCatalog && <DecorPicker open={decors === 'carcass'} onOpenChange={o => setDecors(o ? 'carcass' : null)} current={katCarcass.find(d => d.key === carcassNow)} list={katCarcass} title="Ploče za korpus"
-        text="Ploče iz tvog kataloga (Katalog i cene → Ploče). Izabrana postaje korpus svih elemenata, osim onih kojima je korpus menjan pojedinačno (krojna lista i cena se menjaju)."
-        empty={!katCarcass.length ? KAT_EMPTY : undefined} onPick={d => { pickCarcass(d); setDecors(null); }} />}
+      {fromCatalog && <DecorPicker open={decors === 'carcass'} onOpenChange={o => setDecors(o ? 'carcass' : null)} current={katCarcass.find(d => d.key === (groupCarcass(project, carcassTarget) ?? ''))} list={katCarcass} title="Ploče za korpus"
+        text={`Ploče iz tvog kataloga (Katalog i cene → Ploče). Izabrana postaje korpus ${carcassTarget ? `grupe ${FRONT_GROUPS.find(g => g[0] === carcassTarget)![1]}` : 'svih elemenata'}, osim onih kojima je korpus menjan pojedinačno (krojna lista i cena se menjaju).`}
+        empty={!katCarcass.length ? KAT_EMPTY : undefined} onPick={d => { pickCarcass(d, carcassTarget); setDecors(null); }} />}
       <DecorPicker open={decors === 'top'} onOpenChange={o => setDecors(o ? 'top' : null)} current={fromCatalog ? katTop : topDecor} list={fromCatalog ? katTops : WORKTOP_DECORS} title="Dekori radnih ploča"
         text={fromCatalog ? 'Radne ploče iz tvog kataloga (Katalog i cene → Ploče → Radne ploče). Izabrana ide u 3D, sliku za ponudu i cenu (po metru ili komadu, kako je u katalogu).' : 'Radne ploče 38 mm koje drže stovarišta u Srbiji. Menja se izgled u 3D i na slici za ponudu; cena radne ploče ostaje iz cenovnika.'}
         note={fromCatalog ? undefined : `${MAKER_NOTE} EGGER slike posle prijave na myEGGER možeš da ubaciš u Admin → Biblioteka → Materijali.`} empty={fromCatalog && !katTops.length ? KAT_EMPTY : undefined}
@@ -313,23 +320,49 @@ export function Scene3D({ customer }: { customer?: boolean }) {
                     {FRONT_COMBOS.map(c => <Toggle key={c[0]} variant="outline" size="sm" className="font-normal" pressed={comboOn(c)} onPressedChange={() => pickCombo(c)}>{c[0]}</Toggle>)}
                   </div>}
                   {presentGroups.map(([g, label]) => {
-                    const id = groupFront(project, g);
+                    const id = groupFront(project, g), follows = g === 'iznad' && id === groupFront(project, 'gornji');
                     return (
                       <div key={g} className="flex flex-col gap-[5px] pt-1">
-                        <div className="flex justify-between gap-2 text-[12.5px]"><span className="font-semibold">{label}</span><span className="text-muted-foreground">{FRONTS.find(f => f[2].id === id)?.[0] ?? matName(id)}</span></div>
+                        <div className="flex justify-between gap-2 text-[12.5px]"><span className="font-semibold">{groupLabel(g, label)}</span><span className="text-muted-foreground">{FRONTS.find(f => f[2].id === id)?.[0] ?? matName(id)}{follows && ' · prati Gornji'}</span></div>
                         <Swatches {...frontSwatches(id, g)} title={label} small />
                       </div>
                     );
                   })}
-                  <span className="text-xs leading-snug text-muted-foreground">Pojedinačni element može imati svoj dekor (Prostor → Izabrano → Dekor fronte). Svaki dekor ide u krojnu listu i ponudu posebno.</span>
+                  <span className="text-xs leading-snug text-muted-foreground">{presentGroups.some(([g]) => g === 'iznad') && 'Red „Iznad“ se vidi samo kad u projektu postoji element iznad gornjeg; dok se ne izabere drugačije, prati Gornji. '}Pojedinačni element može imati svoj dekor (Prostor → Izabrano → Dekor fronte). Svaki dekor ide u krojnu listu i ponudu posebno.</span>
                 </>}
               </>}
             </div>
             {fromCatalog && (
               <div className="flex flex-col gap-[8px]">
-                <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">Korpus</span><span className="text-xs text-muted-foreground text-right">{matName(carcassNow)} · svi elementi</span></div>
-                {katCarcass.length ? <Swatches opts={katCarcass.map((d): Swatch => ({ name: d.name, tip: d.tip, bg: decorBg(d), on: d.key === carcassNow, pick: () => pickCarcass(d) }))} added={[]}
-                  more={{ open: () => setDecors('carcass') }} moreLabel={KAT_MORE} title="Korpus" prefix /> : KAT_LINE}
+                <div className="flex justify-between items-baseline gap-2"><span className="text-sm font-medium">Korpus</span><span className="text-xs text-muted-foreground text-right">{carcassCombo
+                  ? (n => `${n} ${n === 1 ? 'dekor' : 'dekora'} korpusa`)(new Set(project.elements.map(e => e.materials.carcass)).size) : `${matName(carcassNow)} · svi elementi`}</span></div>
+                {!katCarcass.length ? KAT_LINE : <>
+                <Tabs value={carcassMode} onValueChange={v => setCarcassMode(v as 'one' | 'combo')}>
+                  <TabsList aria-label="Dekor korpusa" className="w-full"><TabsTrigger value="one">Jedan dekor</TabsTrigger><TabsTrigger value="combo">Po grupama</TabsTrigger></TabsList>
+                </Tabs>
+                {!carcassCombo
+                  ? <Swatches opts={katCarcass.map((d): Swatch => ({ name: d.name, tip: d.tip, bg: decorBg(d), on: d.key === carcassNow, pick: () => pickCarcass(d) }))} added={[]}
+                    more={{ open: () => { setCarcassTarget(undefined); setDecors('carcass'); } }} moreLabel={KAT_MORE} title="Korpus" prefix />
+                  : <div className="flex flex-col overflow-hidden rounded-lg border">
+                    {presentGroups.map(([g, label], i) => {
+                      const id = groupCarcass(project, g) ?? '', open = carcassOpen === g, d = katCarcass.find(x => x.key === id);
+                      return (
+                        <div key={g} className={cn(i > 0 && 'border-t', open && 'bg-[#FAF8F4]')}>
+                          <Button variant="ghost" aria-expanded={open} onClick={() => setCarcassOpen(open ? null : g)} className="h-auto min-h-9 w-full justify-start gap-2 rounded-none px-2.5 py-1.5 text-[12.5px] font-normal hover:bg-transparent">
+                            <span className="size-[22px] flex-none rounded-[5px] border border-[#BDB6AA]" style={{ background: d ? decorBg(d) : undefined }} />
+                            <span className="w-[52px] text-left font-semibold">{label}</span>
+                            <span className="flex-1 truncate text-left text-muted-foreground">{matName(id)}{g === 'iznad' && ` · ${groupLabel(g, label).split(' · ')[1]}`}</span>
+                            <ChevronRight className={cn('text-muted-foreground transition-transform', open && 'rotate-90')} />
+                          </Button>
+                          {open && <div className="pt-0.5 pr-2.5 pb-2.5 pl-10">
+                            <Swatches opts={katCarcass.map((x): Swatch => ({ name: x.name, tip: x.tip, bg: decorBg(x), on: x.key === id, pick: () => pickCarcass(x, g) }))} added={[]}
+                              more={{ open: () => { setCarcassTarget(g); setDecors('carcass'); } }} moreLabel={KAT_MORE} title={`Korpus ${label}`} prefix small />
+                          </div>}
+                        </div>
+                      );
+                    })}
+                  </div>}
+                </>}
                 {ownCarcass > 0 && <span className="text-xs text-muted-foreground">{ownCarcass} {ownCarcass === 1 ? 'element ima' : ownCarcass < 5 ? 'elementa imaju' : 'elemenata ima'} svoj korpus (Element → Korpus)</span>}
               </div>
             )}
