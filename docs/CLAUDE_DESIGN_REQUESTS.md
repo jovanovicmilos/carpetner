@@ -3,6 +3,32 @@
 The user's design requests, written as a prompt for Claude Design. Code follows the design only after the user says the
 design is finished and tells Claude Code to start (user 2026-12-02: "nemoj ti ništa da menjaš bez Claude Design-a").
 
+## 2026-12-03 · 3D Izgled — own group "Iznad" (units stacked on wall units): own fronts and own carcass — WAITING FOR CLAUDE DESIGN
+
+User 2026-12-03: "ako se dodaju elementi iznad oni mogu da imaju svoj dizajn za fronte i korpus, kao što imaju zasebno
+donji i gornji". Today a stacked unit (`Element.on`, kind `wall`) belongs to the Gornji front group; Korpus is one for the
+whole project (per unit only via Element → Korpus). Plan in code after the design: a fourth group `iznad` (= `e.on` set)
+in `look.ts` (FRONT_GROUPS, groupFront, withFrontMaterial) and a carcass per group; cut list / quote / Poređenje already
+follow the element materials, so they need only the end-to-end check.
+
+### Prompt (paste into Claude Design)
+
+> **Pogled 3D → panel „Izgled za kupca“ — nova grupa „Iznad“ za elemente koji stoje na gornjim elementima (do plafona).**
+>
+> **1. Fronte → Kombinacija:** pored Donji / Gornji / Visoki četvrti red **„Iznad“** (isti izgled: naziv levo, ime dekora
+> desno, red malih kvadratića sa „+“). Prikazuje se samo kad u projektu postoji element iznad. Podrazumevano prati Gornji
+> dok se ne izabere drugačije. U režimu „Jedan dekor“ i on uzima taj dekor.
+>
+> **2. Korpus po grupi:** danas jedan red „Korpus · svi elementi“. Predloži kako da korpus može da se bira **posebno za
+> Donji / Gornji / Visoki / Iznad** (npr. isti Tabs „Jedan dekor | Kombinacija“ kao kod Fronti), bez da panel postane
+> mnogo duži. Element sa svojim korpusom (Element → Korpus) i dalje zadržava svoj — sitna napomena ostaje.
+>
+> **3. Prostor → izabran element iznad:** u panelu „Stoji na G3 …“ dodaj red „Dekor fronte · grupa Iznad“ (kao kod
+> ostalih grupa), da se vidi kojoj grupi pripada.
+>
+> **Stanja za nacrtati:** primer kuhinje sa G5 iznad G3; Kombinacija: Donji hrast, Gornji bela mat, Iznad antracit;
+> korpus Iznad antracit, ostali bela.
+
 ## 2026-12-02 11:20 · DONE in Claude Design: editor layout (rail left, sidebar right) — see `design/EDITOR_LAYOUT.md`
 
 Items 2 and 4 below are answered by it (tools = left rail with icons + tooltips; Biblioteka is the right sidebar).
