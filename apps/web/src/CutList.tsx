@@ -188,7 +188,7 @@ export function CutList() {
       const body = `Poštovani,\n\nu prilogu je krojna lista za „${ref}“ (${pieces} delova${sheets.length ? ', ' + sheets.map(s => `${matName(s.materialId)}: ${s.sheets}`).join(', ') : ''}).\nCSV je za program pilane, PDF za pregled.\n\nHvala`;
       markProject({ cutListSent: true }); // downloaded or shared for the saw shop
       if (how !== 'download' && await share({ files, title: subject, text: body })) return;
-      downloadFiles(files);
+      downloadFiles(files, fileSlug(ref)); // several files: one ZIP nalog-xxxxxx.zip
       if (how === 'mail') window.location.href = `mailto:${shop?.email ?? ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(Fajlovi su preuzeti — priložite ih.)')}`;
       if (how === 'chat') setSendMsg('Fajlovi su preuzeti — priloži ih u Viber ili WhatsApp.');
     } catch (err) {

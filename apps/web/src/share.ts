@@ -2,6 +2,7 @@
 // Mail, Viber, WhatsApp…). Safari refuses share() when the tap is too long ago (a PDF took a moment): `ready` then holds the
 // data and a "… pošalji" button sends it on the next tap; if the browser refuses again (desktop Chrome refuses some file types,
 // e.g. XLSX), the files are downloaded and `note` says so. Without file sharing (desktop) the caller downloads instead.
+import { zipSync } from 'fflate';
 import { useState } from 'react';
 
 export function useShare() {
@@ -32,15 +33,18 @@ export function useShare() {
   return { share, ready, retry, note };
 }
 
-/** Downloads files one after another, spaced out: Chrome keeps only the last of several downloads started in the same moment
- *  (user 2026-12-04: with Nalepnice ticked only the labels arrived). The second file makes Chrome ask once to allow multiple downloads. */
-export function downloadFiles(files: File[]) {
-  files.forEach((f, i) => {
-    const go = () => {
-      const url = URL.createObjectURL(f);
-      Object.assign(document.createElement('a'), { href: url, download: f.name }).click();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    };
-    if (i) setTimeout(go, i * 400); else go(); // the first one inside the click
-  });
+/** Downloads the files: one file as it is, several as one ZIP `<folder>.zip` with the files in the folder `<folder>/`
+ *  (user 2026-12-04: „export svega da se exportuje u folderu, ili neki zip“; one download also avoids Chrome keeping only the
+ *  last of several downloads). `folder` defaults to the first file's name without its extension. */
+export function downloadFiles(files: File[], folder?: string) {
+  if (!files.length) return;
+  const save = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    Object.assign(document.createElement('a'), { href: url, download: name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
+  if (files.length === 1) { save(files[0], files[0].name); return; }
+  const dir = folder ?? files[0].name.replace(/\.[^.]+$/, '');
+  void Promise.all(files.map(async f => [`${dir}/${f.name}`, new Uint8Array(await f.arrayBuffer())] as const))
+    .then(entries => save(new Blob([zipSync(Object.fromEntries(entries), { level: 6 }) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), `${dir}.zip`));
 }

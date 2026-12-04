@@ -64,6 +64,7 @@ test('Pošalji narudžbinu: suppliers, saw shop name not customer, Podešavanje 
   const { PDFDocument } = await import('pdf-lib');
   const XLSX = await import('xlsx');
   const fs = await import('node:fs');
+  const { unzipSync } = await import('fflate');
   await open(page, '/krojna-lista');
   const sendBox = page.getByRole('region', { name: 'Slanje' });
   await expect(sendBox).toContainText(/U fajlovima i porukama pilani: Nalog [A-Z0-9]{6} — bez imena kupca\./);
@@ -74,17 +75,18 @@ test('Pošalji narudžbinu: suppliers, saw shop name not customer, Podešavanje 
   const summary = sendBox.getByLabel('Šta šaljem');
   await expect(summary).toContainText('Delovi (sve ploče) · Kant za naručivanje · Radne ploče · Okov i repro materijal');
   await expect(summary).toContainText('bez: nalepnice · sve kolone');
-  /** Clicks Preuzmi and returns the downloads by file name. */
+  /** Clicks Preuzmi: several files come as one ZIP nalog-xxxxxx.zip with the folder nalog-xxxxxx/ (user 2026-12-04); returns the files by name. */
   const grab = async (count: number) => {
-    const got: import('@playwright/test').Download[] = [];
-    const onDl = (d: import('@playwright/test').Download) => got.push(d);
-    page.on('download', onDl);
+    const dl = page.waitForEvent('download');
     await sendBox.getByRole('button', { name: 'Preuzmi PDF / Excel' }).click();
-    await expect.poll(() => got.length).toBe(count);
-    await page.waitForTimeout(1200); // spaced downloads: nothing more comes
-    page.off('download', onDl);
-    expect(got.length).toBe(count);
-    return Object.fromEntries(await Promise.all(got.map(async d => [d.suggestedFilename(), fs.readFileSync((await d.path())!)] as const)));
+    const d = await dl, buf = fs.readFileSync((await d.path())!);
+    if (count === 1) return { [d.suggestedFilename()]: buf };
+    expect(d.suggestedFilename()).toMatch(/^nalog-[a-z0-9]{6}\.zip$/);
+    const dir = d.suggestedFilename().replace('.zip', '');
+    const entries = Object.entries(unzipSync(new Uint8Array(buf)));
+    expect(entries.length).toBe(count);
+    for (const [n] of entries) expect(n.startsWith(`${dir}/`)).toBe(true);
+    return Object.fromEntries(entries.map(([n, b]) => [n.slice(dir.length + 1), Buffer.from(b)] as const));
   };
 
   // default: krojna lista PDF + Excel + CSV, worktops PDF, hardware PDF
