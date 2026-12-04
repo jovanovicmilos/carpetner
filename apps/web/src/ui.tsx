@@ -55,7 +55,7 @@ export function Choice<T extends string | number>({ value, onChange, options, la
 // Icon button of the plan tools and action bar = shadcn Button ghost / icon; active tool dark, its name as an instant tooltip
 // in the help-popover look. `light` is kept for callers (all are light now).
 export const ICON_BTN = 'relative aria-pressed:bg-dark aria-pressed:text-white aria-pressed:hover:bg-dark/90 aria-pressed:hover:text-white';
-export function IconBtn({ tip, light, to, side = 'bottom', className, children, ...p }: ComponentProps<'button'> & { tip: string; light?: boolean; to?: string; side?: 'bottom' | 'right' }) {
+export function IconBtn({ tip, light, to, side = 'bottom', className, children, ...p }: ComponentProps<'button'> & { tip: string; light?: boolean; to?: string; side?: 'bottom' | 'right' | 'left' }) {
   const cls = cn(ICON_BTN, className);
   return (
     <Tooltip delayDuration={0}>
@@ -65,7 +65,7 @@ export function IconBtn({ tip, light, to, side = 'bottom', className, children, 
           : <Button variant="ghost" size="icon" aria-label={tip} className={cls} {...p}>{children}</Button>}
       </TooltipTrigger>
       {/* same look as the help ⓘ popover (user 2026-11-25): white card, border, wrapped text; no arrow (it has no border) */}
-      <TooltipContent side={side} sideOffset={side === 'right' ? 10 : 6} arrow={false} className="max-w-72 rounded-md border bg-popover px-3 py-2 text-sm leading-relaxed text-popover-foreground shadow-md">{tip}</TooltipContent>
+      <TooltipContent side={side} sideOffset={side === 'bottom' ? 6 : 10} arrow={false} className="max-w-72 rounded-md border bg-popover px-3 py-2 text-sm leading-relaxed text-popover-foreground shadow-md">{tip}</TooltipContent>
     </Tooltip>
   );
 }

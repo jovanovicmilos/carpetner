@@ -66,6 +66,9 @@ const FLOAT = 'absolute z-30 rounded-lg border bg-white shadow-md';
 // Tool rail (design/EDITOR_LAYOUT.md): 56 px, full height on the left of the plan; 40 px icon buttons, tooltips to the right
 const TSEP = 'my-1.5 h-px w-7 flex-none bg-border';
 const RAIL = 'size-10 rounded-lg';
+/** Closed library rail: tab, tooltip, icon (design/src/sidebar2d/gen.py). */
+const LIB_RAIL: ['el' | 'obs', string, string][] = [['el', 'Donji elementi', 'M4 11h16v9H4zM4 15h16M12 11v9'], ['el', 'Gornji elementi', 'M4 4h16v8H4zM12 4v8M3 20h18'],
+  ['el', 'Visoki elementi', 'M7 3h10v18H7zM7 12h10'], ['obs', 'Prepreke i instalacije', 'M5 4h6v16H5zM15 8h4M15 12h4M15 16h4']];
 const BAR_SEP = 'mx-0.5 h-[22px] w-px bg-muted-foreground';
 const TOG = 'aria-pressed:bg-accent-soft aria-pressed:text-accent-ink';
 // menu item = shadcn DropdownMenuItem look (rounded-sm px-2 py-1.5 text-sm)
@@ -827,16 +830,13 @@ function EditorScreen() {
       <div className="flex min-h-0 flex-1 max-[900px]:flex-col">
         {libOpen && <Splitter className="order-3" label="Širina biblioteke" size={libW} set={setLibW} range={libRange} step={-20}
           toSize={x => document.documentElement.clientWidth - x} />}
-        {(
-          <aside style={{ '--lw': `${libW}px` } as React.CSSProperties} className={cn('order-3 box-border flex min-h-0 flex-col overflow-y-auto border-0 border-l border-solid border-border bg-white py-3.5 max-[900px]:max-h-[150px] max-[900px]:flex-[0_0_auto] max-[900px]:border-l-0 max-[900px]:border-t',
-            libOpen ? 'flex-[0_0_var(--lw)] gap-3.5 px-3' : 'flex-[0_0_112px] gap-2.5 px-2')} aria-label="Biblioteka">
-            {libOpen
-              ? <div className="flex items-center justify-between gap-2"><h2 className="m-0 flex items-center text-[16px] font-semibold">Biblioteka<Tip k="editor.tools" align="left">{libTab === 'el'
+        {libOpen ? (
+          <aside style={{ '--lw': `${libW}px` } as React.CSSProperties} className="order-3 box-border flex min-h-0 flex-[0_0_var(--lw)] flex-col gap-3.5 overflow-y-auto border-0 border-l border-solid border-border bg-white px-3 py-3.5 max-[900px]:max-h-[150px] max-[900px]:flex-[0_0_auto] max-[900px]:border-l-0 max-[900px]:border-t" aria-label="Biblioteka">
+            {<div className="flex items-center justify-between gap-2"><h2 className="m-0 flex items-center text-[16px] font-semibold">Biblioteka<Tip k="editor.tools" align="left">{libTab === 'el'
                   ? (targetWall() ? `Klik dodaje element na Zid ${targetWall()} na prvo slobodno mesto. Prevuci za tačno mesto i stranu zida.` : 'Izaberi zid (klik na plan) pa klikni element — doda se na prvo slobodno mesto. Ili prevuci na zid.')
                   : 'Klikni stavku pa klikni na zid (ili u prostor za stub, kanal, ostalo). Može i prevlačenje.'}</Tip></h2>
-                <IconBtn tip="Suzi biblioteku (jedan element u redu)" aria-label="Suzi biblioteku" className="size-8" onClick={() => setLibOpen(false)}><Ico d="M6 3l5 5-5 5" /></IconBtn></div>
-              : <IconBtn tip="Proširi biblioteku: pretraga, prepreke, ručke" aria-label="Proširi biblioteku" className="h-8 w-full gap-1 text-[13px] font-semibold" onClick={() => setLibOpen(true)}><Ico d="M10 3L5 8l5 5" />Biblioteka</IconBtn>}
-            {libOpen && <>
+                <IconBtn tip="Sklopi biblioteku" aria-label="Suzi biblioteku" className="size-8" onClick={() => setLibOpen(false)}><Ico d="M6 3l5 5-5 5" /></IconBtn></div>}
+            {<>
             <Tabs value={libTab} onValueChange={k => { setLibTab(k as 'el' | 'obs'); setArmed(null); setArmMsg(''); }}>
               <TabsList aria-label="Biblioteka" className="w-full">
                 {([['el', 'Elementi'], ['obs', 'Prepreke']] as const).map(([k, t]) => (
@@ -862,7 +862,7 @@ function EditorScreen() {
               return items.length ? (
                 <section key={group} className="flex flex-col gap-[6px]">
                   <h2 className="m-0 flex items-center text-[12px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">{group}<span className="ml-[6px] font-medium text-[11px] leading-[normal] font-mono tracking-[0] text-[#8A8378]">{items.length}</span><Tip k={`editor.group.${group}` as HelpKey} align="right" /></h2>
-                  <div className={cn('grid gap-1.5 max-[900px]:w-full max-[900px]:grid-cols-[repeat(auto-fill,minmax(90px,1fr))]', libOpen ? 'grid-cols-[repeat(auto-fill,minmax(100px,1fr))]' : 'grid-cols-1')}>
+                  <div className={cn('grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-1.5 max-[900px]:w-full max-[900px]:grid-cols-[repeat(auto-fill,minmax(90px,1fr))]')}>
                     {items.map(l => {
                       const card = (
                         <Button variant={null} size="none" draggable aria-pressed={armed?.key === l.key}
@@ -906,6 +906,14 @@ function EditorScreen() {
             {libQ.trim() && !library.some(l => (libTab === 'el' ? CATALOG_GROUPS : OBSTACLE_GROUPS).includes(l.group) && `${l.name} ${l.group}`.toLowerCase().includes(libQ.trim().toLowerCase())) && (
               <p className="m-0 text-[13px] text-[#5F5A52]">Nema stavke za „{libQ}". Probaj drugu reč ili napravi <Link to={customer ? '/kupac/prilagodjeni' : '/prilagodjeni'}>prilagođeni element</Link>.</p>
             )}
+          </aside>
+        ) : (
+          // closed = a 56 px rail like the left tool rail (design MainBibliotekaUska); a group button opens the library on its tab
+          <aside aria-label="Biblioteka (sklopljena)" className="order-3 box-border flex flex-[0_0_56px] flex-col items-center gap-1 border-0 border-l border-solid border-border bg-white py-2.5 max-[900px]:flex-[0_0_auto] max-[900px]:flex-row max-[900px]:justify-center max-[900px]:border-l-0 max-[900px]:border-t max-[900px]:px-2">
+            <IconBtn side="left" tip="Proširi biblioteku: pretraga, prepreke, ručke" aria-label="Proširi biblioteku" className={RAIL} onClick={() => setLibOpen(true)}><RailIcon d={RI.biblioteka} /></IconBtn>
+            <span className={cn(TSEP, "max-[900px]:hidden")} />
+            {LIB_RAIL.map(([tab, tip, d]) => <IconBtn key={tip} side="left" tip={tip} aria-label={`Biblioteka: ${tip.toLowerCase()}`} className={RAIL}
+              onClick={() => { setLibTab(tab); setLibOpen(true); }}><RailIcon d={d} /></IconBtn>)}
           </aside>
         )}
 
@@ -1150,10 +1158,11 @@ function EditorScreen() {
               {fitPlace && fit && <FitPanel project={project} fit={fit} pl={fitPlace} onClose={() => setFitPick(null)}
                 onChoose={(key, s) => change(p => ({ ...p, fit: { ...p.fit, [key]: s } }))} />}
               {sel && inspOpen && mode === 'select' && !partner && (
-                <aside aria-label="Svojstva izabranog" data-pop="insp" style={{ '--iw': '320px' } as React.CSSProperties}
-                  className="absolute inset-y-0 right-0 z-[40] flex w-[var(--iw)] flex-col gap-3 overflow-y-auto border-0 border-l border-solid border-border bg-card p-4 shadow-[-6px_0_18px_rgba(28,27,25,0.08)] text-card-foreground max-[900px]:top-auto max-[900px]:bottom-[60px] max-[900px]:left-2 max-[900px]:max-h-[48%] max-[900px]:w-auto">
-                  <div className="flex items-start gap-2">
-                    <div className="min-w-0 flex-1"><div className="text-[12px] font-semibold tracking-[0.06em] text-primary uppercase">{inspKind(project, sel)}</div><h2 className="mt-0.5 mb-0 text-[18px]">{inspTitle(project, sel)}</h2></div>
+                // floating card in the selection colour, apart from the Biblioteka column (design MainIzabrano, user 2026-12-04)
+                <aside aria-label="Svojstva izabranog" data-pop="insp"
+                  className="absolute top-[60px] right-2 z-[40] box-border flex max-h-[calc(100%-112px)] w-[300px] flex-col gap-4 overflow-y-auto rounded-xl border border-t-[3px] border-solid border-[#B9D8BF] border-t-primary bg-card px-4 pb-4 text-card-foreground shadow-[0_12px_28px_-6px_rgba(28,27,25,0.22),0_2px_6px_rgba(28,27,25,0.08)] max-[900px]:top-auto max-[900px]:bottom-[60px] max-[900px]:left-2 max-[900px]:max-h-[48%] max-[900px]:w-auto">
+                  <div className="sticky top-0 z-[1] -mx-4 flex items-start gap-2 rounded-t-[11px] border-0 border-b border-solid border-[#B9D8BF] bg-[#E2EFE6] px-4 py-3">
+                    <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#1D4632] uppercase"><span aria-hidden="true" className="size-2 rounded-[2px] bg-primary" />{inspKind(project, sel)}</div><h2 className="mt-0.5 mb-0 text-[18px] text-foreground">{inspTitle(project, sel)}</h2></div>
                     <IconBtn tip="Sakrij panel (Enter ga vraća)" aria-label="Sakrij panel sa merama" className="size-8" onClick={() => setInspOpen(false)}><Ico d="M4 4l8 8M12 4l-8 8" /></IconBtn>
                   </div>
                   {inspBody}

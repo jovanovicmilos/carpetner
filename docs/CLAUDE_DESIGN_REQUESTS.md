@@ -232,10 +232,15 @@ catalogue state.
 
 Reference `KatalogPloceSlike`, rule in docs/ADMIN_KATALOG.md §7 „Same frame for every picture“.
 
-## 2026-12-04 · Prostor: Svojstva izabranog vs Biblioteka, narrower closed Biblioteka — DONE in design 2026-12-04 (user asked Claude Design directly)
+## 2026-12-04 · Prostor: Svojstva izabranog vs Biblioteka, narrower closed Biblioteka — DONE in design 2026-12-04 (user asked Claude Design directly) — IMPLEMENTED 2026-12-04
 
 References `MainIzabrano`, `MainBibliotekaUska` (+ Main / MainTehnicki updated); source design/src/sidebar2d/gen.py; task in PROGRESS.
 
-## 2026-12-04 · Rename project and customer: pencil, Otkaži / Sačuvaj, no autosave, no empty name — DONE in design 2026-12-04 (user asked Claude Design directly)
+## 2026-12-04 · Rename project and customer: pencil, Otkaži / Sačuvaj, no autosave, no empty name — DONE in design 2026-12-04 (user asked Claude Design directly) — IMPLEMENTED 2026-12-04
 
 References `ProjekatNazivOlovka`, `ProjekatNaziv`, `ProjekatNazivPrazan`; source design/src/projekti/naziv.py; task in PROGRESS.
+
+## 2026-12-04 · For Claude Design to follow (done in code at the user's request)
+
+- 3D Izgled → Fronte → Kombinacija and Korpus → Po grupama: row order is now **Donji, Visoki, Gornji, Iznad** (user: "da ide Donji Visoki Gornji pa tek onda Iznad"). References Pogled3DIznad, Pogled3DDvaDekora, Pogled3DKatalog still show Donji, Gornji, Visoki.
+- 3D Izgled → Zid: 10 colours (Bela, Topla bela, Kredasto bela, Svetlo siva, Bež, Kadulja, Maslinasta, Plavosiva, Terakota, Grafit); Pod: + „Beli pod“, „Beli parket“ (user: "pod belo i zid belo kao osnovno"). Check the swatch rows still read well with 10 wall swatches.

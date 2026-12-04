@@ -140,7 +140,7 @@ test('Novi projekat → Prazan plan opens an empty room ready to draw walls (it 
   await expect(page.getByText(/prvi ugao prostorije/)).toBeVisible(); // wall drawing is on
 });
 
-test('right sidebar resizes up to half the screen; the selection panel covers the plan height at the sidebar width', async ({ page }) => {
+test('right sidebar resizes up to half the screen; selection = floating card beside it; closed library = 56 px rail', async ({ page }) => {
   await open(page, '/projekat');
   const lib = page.locator('aside[aria-label="Biblioteka"]'), handle = page.getByRole('separator', { name: 'Širina biblioteke' });
   const w0 = (await lib.boundingBox())!.width;
@@ -157,9 +157,19 @@ test('right sidebar resizes up to half the screen; the selection panel covers th
   const b = (await page.locator('svg text', { hasText: /^G1/ }).first().boundingBox())!;
   await page.mouse.click(b.x + b.width / 2, b.y + b.height + 8);
   const insp = page.getByRole('complementary', { name: 'Svojstva izabranog' }), plan = (await page.locator('[data-plan="1"]').boundingBox())!;
-  const ib = (await insp.boundingBox())!;
-  expect(Math.round(ib.width)).toBe(320); // its own width, not the widened sidebar's (user 2026-12-02)
-  expect(Math.abs(ib.y - plan.y)).toBeLessThan(2);
-  expect(Math.abs(ib.y + ib.height - (plan.y + plan.height))).toBeLessThan(2);
+  const ib = (await insp.boundingBox())!, lb = (await lib.boundingBox())!;
+  // design MainIzabrano (user 2026-12-04): a 300 px card, 8 px off the Biblioteka, under the Projekat button, above the bottom row
+  expect(Math.round(ib.width)).toBe(300);
+  expect(Math.round(lb.x - (ib.x + ib.width))).toBe(8);
+  expect(Math.round(ib.y - plan.y)).toBe(60);
+  expect(ib.y + ib.height).toBeLessThan(plan.y + plan.height - 40);
+  await expect(insp.locator('div.sticky').first()).toHaveCSS('background-color', 'rgb(226, 239, 230)');
   await page.screenshot({ path: 'test-results/insp-full.png' });
+  // closed: a 56 px rail; a group button opens the library on its tab
+  await page.getByRole('button', { name: 'Suzi biblioteku' }).click();
+  const rail = page.getByRole('complementary', { name: 'Biblioteka (sklopljena)' });
+  expect(Math.round((await rail.boundingBox())!.width)).toBe(56);
+  await page.screenshot({ path: 'test-results/insp-rail.png' });
+  await rail.getByRole('button', { name: 'Biblioteka: prepreke i instalacije' }).click();
+  await expect(lib.getByRole('tab', { name: 'Prepreke' })).toHaveAttribute('aria-selected', 'true');
 });
