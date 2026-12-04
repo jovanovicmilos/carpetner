@@ -17,8 +17,8 @@ export type Mat3 = 'korpus' | 'fronta' | 'radna' | 'zid' | 'pod' | 'sokla' | 'ap
 // hinge: a door front's hinge side seen from the front (L = along 0, T = top: lift-up front, B = bottom: dishwasher front opening
 // top → down) — "Otvori" swings it about that edge
 // swing / slide: explicit opening of an Ugaoni L door (plan mm): swing about the vertical edge at `pivot` (`free` = a point of the
-// free edge, `out` = outward normal, `angle` in degrees); fold = the bi-fold door (the one with the handle): it does not turn,
-// it is only pulled along by the side door at the bi-fold hinge edge at this plan point (front corner where the doors meet)
+// free edge, `out` = outward normal, `angle` in degrees); fold = the bi-fold door (the one with the handle): fixed to the side
+// door at the bi-fold hinge edge at this plan point, it turns with it as one piece (the angle between them stays)
 export interface Box3 {
   node: string; mat: Mat3; corners: [number, number, number][]; drawer?: number; rail?: 0 | 1 | 2; part?: string; hinge?: 'L' | 'R' | 'T' | 'B'; plinth?: true;
   swing?: { pivot: [number, number]; free: [number, number]; out: [number, number]; angle: number }; fold?: [number, number];
@@ -140,8 +140,8 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
       if (detail && !f.hinge && !f.label) tag(inDrawer(z1 - f.y - f.h, z1 - f.y)); // a drawer front (doors have a hinge, others a label)
     }
     if (L) {
-      // Both doors (lFronts): the side door swings 90° about its hinges at the end of its arm, the bi-fold door (handle) is only
-      // pulled along at the bi-fold hinge edge, keeping its direction (user 2026-12-04) (design UgaoniL „Otvori fronte“). Door A is the frontLayout box above.
+      // Both doors (lFronts): the side door swings 90° about its hinges at the end of its arm, the bi-fold door (handle) stays fixed
+      // to it at the bi-fold hinges and turns with it (user 2026-12-04) (design UgaoniL „Otvori fronte“). Door A is the frontLayout box above.
       const doors = lFronts(p, e), D = e.depth, sd = sideOf(geoms, e);
       /** element (along, out) → plan point */
       const w = (a: number, o: number): [number, number] => { const q = wallPoint(g, e.offset + mx(a), g.th / 2 + o, sd); return [q.x, q.y]; };
