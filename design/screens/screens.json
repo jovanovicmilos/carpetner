@@ -96,6 +96,22 @@
   "data": "fixtures/kuhinja-petrovic.json → expected (parts spojeni po materijalu/meri/kantu, sheets, edgeMetersOrder, hardware, accessories)."
  },
  {
+  "file": "KrojnaListaIzvoz.html",
+  "png": "KrojnaListaIzvoz.png",
+  "title": "5 · Krojna lista — Podešavanje izvoza (sekcije, ploče, kolone)",
+  "w": 1440,
+  "h": 1000,
+  "data": ""
+ },
+ {
+  "file": "KrojnaListaIzvozPrazno.html",
+  "png": "KrojnaListaIzvozPrazno.png",
+  "title": "5 · Krojna lista — izvoz: ništa izabrano, Sačuvaj isključen",
+  "w": 1440,
+  "h": 1000,
+  "data": ""
+ },
+ {
   "file": "Obracun.html",
   "png": "Obracun.png",
   "title": "6 · Obračun i ponuda kupcu",
