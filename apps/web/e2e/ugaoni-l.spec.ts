@@ -52,3 +52,11 @@ test('Element D1 · Ugaoni L: arms change the parts and the unfolded front drawi
   await page.getByRole('radio', { name: 'Na kraju kraka B' }).click();
   await expect(row('Krilo uz bok')).toContainText('šarke 170° · krak B');
 });
+
+test('Pogled na zid: A shows arm B in section next to the side door, B the same unit mirrored with the bi-fold door', async ({ page }) => {
+  await open(page, '/zid/A', withL());
+  await expect(page.locator('svg').filter({ hasText: 'u preseku' }).first()).toContainText('krak B');
+  await page.getByRole('tab', { name: /Zid B/ }).click();
+  await expect(page.locator('svg').filter({ hasText: 'u preseku' }).first()).toContainText('krak A');
+  await expect(page.locator('svg').filter({ hasText: 'u preseku' }).first()).toContainText('D1');
+});

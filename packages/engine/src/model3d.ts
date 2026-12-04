@@ -6,6 +6,7 @@ import { drawerSet, generateParts, openingOf, partBoxes } from './parts';
 import { sideOf, wallGeoms, wallHeightAt, wallPoint, type WallGeom } from './geometry';
 import { plinthParts, wallPanels, worktopSpans } from './totals';
 import type { Element, Project } from './types';
+import { armB, lAtEnd, lFronts, withLGhosts } from './cornerL';
 
 export type Mat3 = 'korpus' | 'fronta' | 'radna' | 'zid' | 'pod' | 'sokla' | 'aparat' | 'rerna' | 'rucka' | 'staklo' | 'vodilica' | 'prepreka';
 /** A box: node name, material and 8 corners in plan mm (x, y, z up); corner index = along·4 + out·2 + up. */
@@ -15,7 +16,12 @@ export type Mat3 = 'korpus' | 'fronta' | 'radna' | 'zid' | 'pod' | 'sokla' | 'ap
 // plinth: the plinth board (not the legs) — a unit's own view hides it when the plinth is shared by the run (user 2026-11-26)
 // hinge: a door front's hinge side seen from the front (L = along 0, T = top: lift-up front, B = bottom: dishwasher front opening
 // top → down) — "Otvori" swings it about that edge
-export interface Box3 { node: string; mat: Mat3; corners: [number, number, number][]; drawer?: number; rail?: 0 | 1 | 2; part?: string; hinge?: 'L' | 'R' | 'T' | 'B'; plinth?: true }
+// swing / slide: explicit opening of an Ugaoni L door (plan mm): swing about the vertical edge at `pivot` (`free` = a point of the
+// free edge, `out` = outward normal, `angle` in degrees); slide = straight move to its folded place (the bi-fold door)
+export interface Box3 {
+  node: string; mat: Mat3; corners: [number, number, number][]; drawer?: number; rail?: 0 | 1 | 2; part?: string; hinge?: 'L' | 'R' | 'T' | 'B'; plinth?: true;
+  swing?: { pivot: [number, number]; free: [number, number]; out: [number, number]; angle: number }; slide?: [number, number];
+}
 
 export const MAT_COLORS: Record<Mat3, [number, number, number]> = {
   korpus: [0.95, 0.95, 0.94], fronta: [0.75, 0.77, 0.78], radna: [0.72, 0.61, 0.46], zid: [0.93, 0.91, 0.88],
@@ -103,6 +109,10 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
     const inDrawer = (b0: number, b1: number) => { const m = (b0 + b1) / 2; const k = dz.findIndex(r => r && m >= r[0] - 60 && m <= r[1] + 60); return k < 0 ? undefined : k; };
     if (detail) carcassBoards(p, e, (mat, a0, a1, o0, o1, b0, b1, k, r, pos) => { box(mat, a0, a1, o0, o1, b0, b1); tag(k, b0, b1); if (r !== undefined) out[out.length - 1].rail = r; if (pos) out[out.length - 1].part = pos; }, z0);
     else if (e.kind !== 'filler') box(e.kind === 'appliance-front' ? 'aparat' : 'korpus', 0, e.width, 0, e.depth, z0, z1);
+    const L = e.kind === 'corner-l', mirror = L && lAtEnd(e), mx = (a: number) => (mirror ? e.width - a : a);
+    // Ugaoni L, element coordinates (cornerL.ts): arm B is x 0..D, y D..armB from the corner (mirrored at the wall's end)
+    const lbox = (mat: Mat3, a0: number, a1: number, o0: number, o1: number, b0: number, b1: number) => box(mat, Math.min(mx(a0), mx(a1)), Math.max(mx(a0), mx(a1)), o0, o1, b0, b1);
+    if (L && !detail) lbox('korpus', 0, e.depth, e.depth, armB(e), z0, z1);
     const { fronts, ovenTop } = frontLayout(e, p.rules);
     // Front rect → its cut-list line by size (a front with a top profile is shorter by the profile); each piece used once.
     const frontParts = detail ? allParts.filter(x => x.elementId === e.id && x.materialId === e.materials.front).map(x => ({ ...x, left: x.qty })) : [];
@@ -128,13 +138,45 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
       if (detail && !niche) { const pos = frontPart(f.w, f.h); if (pos) out[out.length - 1].part = pos; }
       if (detail && !f.hinge && !f.label) tag(inDrawer(z1 - f.y - f.h, z1 - f.y)); // a drawer front (doors have a hinge, others a label)
     }
+    if (L) {
+      // Both doors (lFronts): the side door swings 90° about its hinges at the end of its arm, the bi-fold door slides to its
+      // folded place against the side door's back (design UgaoniL „Otvori fronte“). Door A is the frontLayout box above.
+      const doors = lFronts(p, e), D = e.depth, sd = sideOf(geoms, e);
+      /** element (along, out) → plan point */
+      const w = (a: number, o: number): [number, number] => { const q = wallPoint(g, e.offset + mx(a), g.th / 2 + o, sd); return [q.x, q.y]; };
+      const s = doors.find(d => d.side)!, f = doors.find(d => !d.side)!, dB = doors.find(d => d.arm === 'B')!;
+      const zb = z1 - 2 - dB.h, zt = z1 - 2;
+      lbox('fronta', D, D + ft, dB.from, dB.to, zb, zt);
+      const bBox = out[out.length - 1];
+      if (detail) { const pos = frontPart(dB.w, dB.h); if (pos) bBox.part = pos; }
+      const aBox = out.slice(0, -1).reverse().find(b => b.node === e.label && b.mat === 'fronta')!;
+      delete aBox.hinge;
+      const sBox = s.arm === 'A' ? aBox : bBox, fBox = s.arm === 'A' ? bBox : aBox;
+      // local (along, out) points of the side door's hinge edge and free edge, and its outward normal
+      const [pv, fr, nrm]: [[number, number], [number, number], [number, number]] = s.arm === 'A'
+        ? [[s.to, D + ft], [s.from, D + ft], [0, 1]] : [[D + ft, s.to], [D + ft, s.from], [1, 0]];
+      const pw = w(...pv), o0 = w(0, 0), on = w(nrm[0], nrm[1]);
+      sBox.swing = { pivot: pw, free: w(...fr), out: [on[0] - o0[0], on[1] - o0[1]], angle: 90 };
+      // folded: parallel to the opened side door, behind it (towards the carcass), from the inner corner out
+      const d: [number, number] = s.arm === 'A' ? [s.to - 2 * ft - D, D + ft - f.from] : [D + ft - f.from, s.to - 2 * ft - D];
+      const at: [number, number] = f.arm === 'B' ? [D, f.from] : [f.from, D], a = w(...at), b = w(at[0] + d[0], at[1] + d[1]);
+      fBox.slide = [b[0] - a[0], b[1] - a[1]];
+      // handle on the bi-fold door, near its free edge (the end of its arm); door A's handle comes from handles() below
+      if (detail && f.arm === 'B') lbox('rucka', D + ft + 18, D + ft + 30, f.to - 46, f.to - 34, zt - 40 - 160, zt - 40);
+    }
     if (detail) handles(p, e, fronts, (a0, a1, o0, o1, b0, b1) => {
       box('rucka', a0, a1, e.depth + ft + o0, e.depth + ft + o1, z1 - b1, z1 - b0);
       const f = fronts.find(f => !f.hinge && !f.label && z1 - b1 >= z1 - f.y - f.h - 1 && z1 - b0 <= z1 - f.y + 1);
       if (f) tag(inDrawer(z1 - f.y - f.h, z1 - f.y));
     });
     if (ovenTop !== null && !detail) box('rerna', 2, e.width - 2, e.depth, e.depth + FRONT_T, z1 - ovenTop, z1 - 2);
-    if (e.kind !== 'wall' && z0 > 0) {
+    if (L && z0 > 0) {
+      // Ugaoni L plinth along the inner L (as plinthParts): arm A runs through to arm B's plinth back face; 6 legs (hardware)
+      const D = e.depth, back = D - PLINTH_SETBACK, B = armB(e);
+      lbox('sokla', back - FRONT_T, e.width, back - FRONT_T, back, 0, z0); out[out.length - 1].plinth = true;
+      lbox('sokla', back - FRONT_T, back, back, B, 0, z0); out[out.length - 1].plinth = true;
+      if (legs) for (const [x, y] of [[e.width - 90, 50], [e.width - 90, back - FRONT_T - 60], [50, B - 90], [back - FRONT_T - 60, B - 90], [back - FRONT_T - 60, back - FRONT_T - 60], [50, 50]]) lbox('sokla', x, x + 40, y, y + 40, 0, z0);
+    } else if (e.kind !== 'wall' && z0 > 0) {
       const back = e.depth - PLINTH_SETBACK;
       box('sokla', 0, e.width, back - FRONT_T, back, 0, z0);
       out[out.length - 1].plinth = true;
@@ -148,7 +190,7 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
 
   // Worktops: one slab per contiguous run of base units on a wall.
   for (const g of Object.values(geoms)) {
-    const run = p.elements.filter(e => e.wallId === g.wall.id && UNDER_WORKTOP.has(e.kind)).sort((a, b) => a.offset - b.offset);
+    const run = withLGhosts(p).filter(e => e.wallId === g.wall.id && UNDER_WORKTOP.has(e.kind)).sort((a, b) => a.offset - b.offset); // + an Ugaoni L's arm B
     const slabs: { s: number; e: number; z: number; sd: 1 | -1 }[] = [];
     for (const e of run) {
       const last = slabs.at(-1), z = bottom(e) + e.height;

@@ -407,7 +407,12 @@ function motions(boxes: Box3[], off: THREE.Vector3[]): Motion[] {
   }
   const own: Motion[] = boxes.map((b, i) => {
     const m: Motion = { off: off[i] };
-    if (b.hinge) {
+    if (b.swing) {
+      // Ugaoni L side door: explicit hinge edge, free edge and outward normal (engine sceneBoxes)
+      const p = v3([...b.swing.pivot, 0]), free = v3([...b.swing.free, 0]).sub(p), o = v3([...b.swing.out, 0]);
+      m.pivot = p; m.axis = Y; m.sign = Math.sign(free.cross(o).dot(Y)) || 1; m.angle = (b.swing.angle * Math.PI) / 180;
+    } else if (b.slide) m.pull = v3([...b.slide, 0]); // Ugaoni L bi-fold door: folds onto the side door
+    else if (b.hinge) {
       // pivot = the hinge edge on the outer face (corner along·4 + out·2 + up); the front turns so its free edge goes outward.
       // Doors: vertical axis at the L / R edge; kip (T): horizontal axis along the top edge, the bottom edge goes out and up;
       // dishwasher (B): axis along the bottom edge, the top edge comes out and down to level (90°).

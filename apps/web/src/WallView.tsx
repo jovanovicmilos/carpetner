@@ -1,7 +1,7 @@
 // Wall elevation, laid out as design/Zid.dc.html: wall tabs, elevation seen from the room (units with front divisions and
 // handles, worktop, plinth, window, installations, width chain and height chain), installations table, checks, heights.
 import {
-  blindSpan, installationHost, interiorSide, layoutIssues, nextId, outletIssues, PRESETS, roomWalls, sideOf, wallGeoms, wallHeightAt,
+  armB, blindSpan, installationHost, lAtEnd, lCorner, interiorSide, layoutIssues, nextId, outletIssues, PRESETS, roomWalls, sideOf, wallGeoms, wallHeightAt,
   type Element, type Installation, type Project,
 } from 'engine';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -29,7 +29,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 const INST_ITEMS = LIBRARY.flatMap(i => (i.type === 'inst' ? [i] : []));
 
-const UNDER_WORKTOP = new Set(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'appliance-front', 'filler']);
+const UNDER_WORKTOP = new Set(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'corner-l', 'appliance-front', 'filler']);
 const SUFFIX: Partial<Record<Element['kind'], string>> = { sink: 'sudopera', 'appliance-front': 'MSP', oven: 'rerna', tall: 'frižider' };
 const FILL: Partial<Record<Element['kind'], string>> = { filler: '#E0CCAD', oven: '#3A3936', tall: '#D6BE98' };
 const RING: Record<Installation['kind'], string> = { water: '#1E50C8', drain: '#57534E', power: '#1C1B19', power400: '#1C1B19', gas: '#B4440E' };
@@ -64,7 +64,13 @@ export function WallView({ customer }: { customer?: boolean }) {
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
   const here = <T extends { wallId?: string; side?: 1 | -1 }>(x: T) => x.wallId === wall.id && sideOf(geoms, x) === side;
 
-  const els = project.elements.filter(here);
+  // Ugaoni L standing on another wall with its arm B here (design UgaoniL „Pogled na zid B“): drawn as the same unit seen from
+  // this wall — arm B as its width, arm A in section, the arms' doors swapped.
+  const lHere = project.elements.flatMap(e => {
+    const c = e.kind === 'corner-l' ? lCorner(project.room, e) : null;
+    return c && c.wallId === wall.id ? [{ ...e, wallId: wall.id, side: undefined, offset: c.from, width: armB(e), armB: e.width, sideDoor: (e.sideDoor ?? 'A') === 'A' ? 'B' as const : undefined }] : [];
+  });
+  const els = [...project.elements.filter(here), ...lHere.filter(here)];
   const lows = els.filter(e => UNDER_WORKTOP.has(e.kind));
   const talls = els.filter(e => e.kind === 'tall');
   const uppers = els.filter(e => e.kind === 'wall');
@@ -101,6 +107,7 @@ export function WallView({ customer }: { customer?: boolean }) {
     const up = e.kind === 'wall';
     // Handle on the opening side: doors vertical near the top (base, tall) or horizontal at the bottom (wall units); drawers centred.
     const handles = showFronts && e.kind !== 'filler' ? fronts.map((fr, i) => { // a filler has no handle (KONSTRUKCIJA)
+      if (fr.noHandle) return null; // Ugaoni L side door: opened by the bi-fold door's handle
       const fx = x + fr.x * k, fy = top + fr.y * k, fw = fr.w * k, fh = fr.h * k;
       if (!fr.hinge || fr.hinge === 'T') { const hy = fr.hinge === 'T' ? fy + fh - 8 : fy + 8; return <line key={i} x1={fx + fw / 2 - 10} y1={hy} x2={fx + fw / 2 + 10} y2={hy} stroke={INK} strokeWidth={2} />; } // kip: at the bottom
       const openRight = fr.hinge === 'L';
@@ -120,7 +127,18 @@ export function WallView({ customer }: { customer?: boolean }) {
           ? <line key={i} x1={x + fr.x * k} y1={top} x2={x + fr.x * k} y2={top + h} stroke={INK} strokeWidth={1.2} />
           : <line key={i} x1={x} y1={top + fr.y * k} x2={x + w} y2={top + fr.y * k} stroke={INK} strokeWidth={1.2} />))}
         {handles}
-        <text x={span?.[0] === 0 ? x + (blind + w) / 2 : x + (w - blind) / 2} y={top + h / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill={e.kind === 'oven' ? '#FFFFFF' : INK}>{label}</text>{/* label over the open part */}
+        {e.kind === 'corner-l' && (() => {
+          // the other arm in section at the corner (its depth), its door's edge as a thick line where the two doors meet
+          const at = (a: number) => (side > 0 ? x + a * k : x + (e.width - a) * k), [a0, a1] = lAtEnd(e) ? [e.width - e.depth, e.width] : [0, e.depth];
+          const sx = Math.min(at(a0), at(a1)), sw = e.depth * k, edge = at(lAtEnd(e) ? e.width - e.depth : e.depth);
+          return <g>
+            <rect x={sx} y={top} width={sw} height={h} fill="url(#wv-hatch)" stroke={INK} strokeWidth={1.2} />
+            <text x={sx + sw / 2} y={top + h / 2 - 4} textAnchor="middle" fontSize={10} fill={MUTED}>krak {here(project.elements.find(o => o.id === e.id)!) ? 'B' : 'A'}</text>
+            <text x={sx + sw / 2} y={top + h / 2 + 9} textAnchor="middle" fontSize={10} fill={MUTED}>u preseku</text>
+            {showFronts && <line x1={edge} y1={top} x2={edge} y2={top + h} stroke={INK} strokeWidth={3} />}
+          </g>;
+        })()}
+        <text x={e.kind === 'corner-l' ? ((side > 0) === !lAtEnd(e) ? x + (w + e.depth * k) / 2 : x + (w - e.depth * k) / 2) : span?.[0] === 0 ? x + (blind + w) / 2 : x + (w - blind) / 2} y={top + h / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill={e.kind === 'oven' ? '#FFFFFF' : INK}>{label}</text>{/* label over the open part */}
       </g>
     );
   };
