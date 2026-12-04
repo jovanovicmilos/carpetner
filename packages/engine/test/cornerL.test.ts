@@ -20,14 +20,11 @@ describe('Ugaoni L', () => {
     expect(lCorner(project.room, L)).toMatchObject({ at: 'start', angle: 90 });
   });
 
-  it('parts per KONSTRUKCIJA: L bottom / shelf 882 × 882 with the cutout, 4 rails, 2 backs, doors 337 and 319', () => {
+  it('parts per KONSTRUKCIJA: L bottom / top / shelf 882 × 882 with the cutout, no rails, 2 backs, doors 337 and 319', () => {
     expect(lines(withL())).toEqual([
       'Stranica 2 720×560',
       'Pod (L) 1 882×882 · L — izrez 322 × 322',
-      'Vezni komad 1 422×100 · prednji, ide kroz ugao',
-      'Vezni komad 1 322×100 · prednji',
-      'Vezni komad 1 882×100 · zadnji',
-      'Vezni komad 1 782×100 · zadnji',
+      'Plafon (L) 1 882×882 · L — izrez 322 × 322',
       'Fah (L) 1 882×882 · L — izrez 342 × 342 · krak 540',
       'Poleđina 1 898×716',
       'Poleđina 1 895×716 · sudara se u uglu',
@@ -42,8 +39,8 @@ describe('Ugaoni L', () => {
 
   it('edges: the L pieces carry the carcass band on the two cutout edges only; cut list shows „0,8 na izrezu“', () => {
     const p = withL(), parts = generateParts(p);
-    // 2 × 322 (bottom) + 2 × 342 (shelf) = 1328 mm of 0,8 band, rounded to 0,01 m
-    expect(edgeTotals(parts.filter(x => x.lCut), p.rules)).toMatchObject([{ edge: { thickness: 0.8 }, meters: 1.33 }]);
+    // 2 × 322 (bottom) + 2 × 322 (top) + 2 × 342 (shelf) = 1972 mm of 0,8 band, rounded to 0,01 m
+    expect(edgeTotals(parts.filter(x => x.lCut), p.rules)).toMatchObject([{ edge: { thickness: 0.8 }, meters: 1.97 }]);
     const rows = cutListRows(mergeParts(parts.filter(x => x.elementId === 'D1')), p.materials, 'mm', p.rules);
     const pod = rows.find(r => r[1] === 'Pod (L)')!;
     expect([pod[4], pod[5], pod[6], pod[14]]).toEqual(['882', '882', '0,8 na izrezu', 'L — izrez 322 × 322']);
@@ -92,10 +89,10 @@ describe('Ugaoni L', () => {
 });
 
 describe('Ugaoni L screws (joint screw, Petrović)', () => {
-  it('bottom into both sides + 4 rails into their sides + 2 rail-to-rail joints', () => {
+  it('L bottom and L top each into both sides', () => {
     const p = withL(), el = p.elements.find(e => e.id === 'D1')!;
     const n = (len: number) => spread(len, { ...DEFAULT_SCREW, ...p.rules.screw }).length;
     expect(p.rules.joint).toBe('screw');
-    expect(screwCount(p, el)).toBe(2 * n(560) + 4 * n(100) + 2 * n(100));
+    expect(screwCount(p, el)).toBe(4 * n(560));
   });
 });

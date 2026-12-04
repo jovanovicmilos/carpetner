@@ -4,7 +4,7 @@ import { DEFAULT_SCREW, screwCount } from './holes';
 import type { HardwareLine, Project } from './types';
 
 const hingesFor = (doorHeight: number) => (doorHeight <= 900 ? 2 : doorHeight <= 1600 ? 3 : doorHeight <= 2000 ? 4 : 5);
-const PANELS = new Set(['Pod', 'Pod (L)', 'Pod / plafon', 'Pod / plafon / srednja stranica', 'Srednja stranica']);
+const PANELS = new Set(['Pod', 'Pod (L)', 'Plafon (L)', 'Pod / plafon', 'Pod / plafon / srednja stranica', 'Srednja stranica']);
 // Fasteners per joined end: [panel end, rail end] (docs/KONSTRUKCIJA.md "Varijante spoja").
 const JOINT = {
   'dowel+confirmat': { tipl: [3, 2], konfirmat: [2, 1], ekscentar: [0, 0] },

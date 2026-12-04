@@ -29,11 +29,9 @@ export function partHoles(p: Project, el: Element): Hole[] {
   const pilot = (pos: string, piece: number, edge: 'W1' | 'W2', at: Mm, th: Mm) => out.push({ pos, piece, face: 'kant', edge, at: Math.round(at), d: s.pilot, depth: s.length - th });
 
   if (r.joint === 'screw' && el.kind === 'corner-l') {
-    // Ugaoni L (cornerL.ts): the L bottom into both sides (one joint of depth D each); each rail into the side of its arm (spec order
-    // front A, front B, back A, back B); rail B butts into rail A at the corner (screwed through rail A). Fah (L) lies on pins.
-    const sides = boxes.find(b => b.name === 'Stranica')!, rails = boxes.filter(b => b.name === 'Vezni komad');
-    for (const k of [0, 1]) for (const y of spread(D, s)) face(sides.pos, k, t / 2, y, t);
-    rails.forEach((rl, i) => { for (const y of spread(100, s)) { face(sides.pos, i % 2, el.height - t / 2, y, t); if (i % 2 === 0) face(rl.pos, 0, t / 2, y, t); } });
+    // Ugaoni L (cornerL.ts): the L bottom and the L top (plafon) each into both sides (one joint of depth D each). Fah (L) lies on pins.
+    const sides = boxes.find(b => b.name === 'Stranica')!;
+    for (const k of [0, 1]) for (const y of spread(D, s)) { face(sides.pos, k, t / 2, y, t); face(sides.pos, k, el.height - t / 2, y, t); }
   } else if (r.joint === 'screw') {
     const sides = boxes.find(b => b.name === 'Stranica');
     const under = r.bottomMode === 'under';

@@ -1,6 +1,6 @@
 // Ugaoni L („Г“, kind corner-l), docs/KONSTRUKCIJA.md „Ugaoni L element“ + design/screens/UgaoniL: one carcass over the whole
 // inside corner. Arm A runs along the unit's wall (`width`), arm B along the other wall of that corner (`armB`), both `depth` deep;
-// one L bottom + L shelf, 2 front + 2 back rails, two HDF backs meeting in the corner, two doors joined by bi-fold hinges.
+// one L bottom + L top (plafon, user 2026-12-04: no rails) + L shelf, two HDF backs meeting in the corner, two doors joined by bi-fold hinges.
 // Element coordinates (partBoxes): x along wall A from the corner, y out from wall A, z up from the carcass bottom; a unit at the
 // wall's end is mirrored (x → width − x).
 import type { PartBox, Spec } from './parts';
@@ -67,9 +67,9 @@ export const withLGhosts = (p: Project): Element[] =>
 /** Cut-list lines of an L unit (KONSTRUKCIJA table, workshop names). `prof` shortens the doors (top profile), `backNote` = back cutout. */
 export function lSpecs(p: Project, el: Element, prof: Mm, backNote?: string): Spec[] {
   const r = p.rules, t = r.carcassThickness, under = r.bottomMode === 'under';
-  const A = el.width, B = armB(el), D = el.depth, H = el.height, br = r.backReduction, RAIL = 100;
+  const A = el.width, B = armB(el), D = el.depth, H = el.height, br = r.backReduction;
   const tf = p.materials[el.materials.front]?.thickness ?? 18, side = el.sideDoor ?? 'A', doors = lDoors(el, r.frontGap, tf);
-  // 'between': the L panels end at the sides' inner faces; 'under': they run under the sides (A × B) and the sides are shorter.
+  // 'between': the L panels end at the sides' inner faces; 'under': bottom under / top over the sides (A × B), sides shorter by 2t.
   const pa = under ? A : A - t, pb = under ? B : B - t;
   const lPiece = (name: string, qty: number, arm: Mm): Spec => ({ name, qty, length: pa, width: pb, kind: 'carcass', bare: true,
     lCut: { a: pa - arm, b: pb - arm }, note: `L — izrez ${pa - arm} × ${pb - arm}${arm === D ? '' : ` · krak ${arm}`}` });
@@ -79,12 +79,9 @@ export function lSpecs(p: Project, el: Element, prof: Mm, backNote?: string): Sp
     ? { name: 'Krilo uz bok', qty: 1, length: H - 4 - prof, width: doors[k], kind: 'front', note: `šarke 170° · krak ${k}${prNote}` }
     : { name: 'Krilo na krilo', qty: 1, length: H - 4 - prof, width: doors[k], kind: 'front', handle: doors[k], note: `šarke krilo na krilo${prNote}` };
   return [
-    { name: 'Stranica', qty: 2, length: under ? H - t : H, width: D, kind: 'carcass' },
+    { name: 'Stranica', qty: 2, length: under ? H - 2 * t : H, width: D, kind: 'carcass' },
     lPiece('Pod (L)', 1, D),
-    { name: 'Vezni komad', qty: 1, length: A - t - D + RAIL, width: RAIL, kind: 'carcass', note: 'prednji, ide kroz ugao' },
-    { name: 'Vezni komad', qty: 1, length: B - t - D, width: RAIL, kind: 'carcass', note: 'prednji' },
-    { name: 'Vezni komad', qty: 1, length: A - t, width: RAIL, kind: 'carcass', note: 'zadnji', bare: true },
-    { name: 'Vezni komad', qty: 1, length: B - t - RAIL, width: RAIL, kind: 'carcass', note: 'zadnji', bare: true },
+    lPiece('Plafon (L)', 1, D),
     ...(n > 0 ? [lPiece('Fah (L)', n, D - 20)] : []),
     // shortcut: the nailed back's sizes for every back mode (groove / inset18 not worked out for the L yet).
     { name: 'Poleđina', qty: 1, length: A - br / 2, width: H - br, kind: 'back', note: backNote },
@@ -99,17 +96,15 @@ export function lBoxes(p: Project, el: Element, specs: Spec[]): PartBox[][] {
   const mirror = lAtEnd(el), z0 = under ? t : 0;
   const m = (b: PartBox): PartBox => (mirror ? [A - b[1], A - b[0], b[2], b[3], b[4], b[5]] : b);
   const lp = (arm: Mm, z: Mm): PartBox[] => [[0, under ? A : A - t, 0, arm, z, z + t], [0, arm, arm, under ? B : B - t, z, z + t]];
-  let rail = 0, back = 0;
+  let back = 0;
   const n = specs.filter(s => s.name === 'Fah (L)').reduce((a, s) => a + s.qty, 0);
   return specs.map(s => {
     const bs: PartBox[] = [];
-    if (s.name === 'Stranica') bs.push([A - t, A, 0, D, z0, H], [0, D, B - t, B, z0, H]);
+    if (s.name === 'Stranica') { const z1 = under ? H - t : H; bs.push([A - t, A, 0, D, z0, z1], [0, D, B - t, B, z0, z1]); }
     else if (s.name === 'Pod (L)') bs.push(...lp(D, 0));
+    else if (s.name === 'Plafon (L)') bs.push(...lp(D, H - t));
     else if (s.name === 'Fah (L)') for (let k = 1; k <= s.qty; k++) { const z = (H * k) / (n + 1); bs.push(...lp(D - 20, z - t / 2)); }
-    else if (s.name === 'Vezni komad') {
-      const R = 100, top: [Mm, Mm] = [H - t, H];
-      bs.push([[D - R, A - t, D - R, D, ...top], [D - R, D, D, B - t, ...top], [0, A - t, 0, R, ...top], [0, R, R, B - t, ...top]][rail++] as PartBox);
-    } else if (s.name === 'Poleđina') {
+    else if (s.name === 'Poleđina') {
       const zb = (H - s.width) / 2, z1 = zb + s.width;
       bs.push(back++ === 0 ? [0, s.length, 0, 3, zb, z1] : [0, 3, 3, 3 + s.length, zb, z1]);
     }
