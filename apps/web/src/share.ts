@@ -32,11 +32,15 @@ export function useShare() {
   return { share, ready, retry, note };
 }
 
-/** Downloads files one after another (two quick downloads can cancel each other when the URL is revoked at once). */
+/** Downloads files one after another, spaced out: Chrome keeps only the last of several downloads started in the same moment
+ *  (user 2026-12-04: with Nalepnice ticked only the labels arrived). The second file makes Chrome ask once to allow multiple downloads. */
 export function downloadFiles(files: File[]) {
-  for (const f of files) {
-    const url = URL.createObjectURL(f);
-    Object.assign(document.createElement('a'), { href: url, download: f.name }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  }
+  files.forEach((f, i) => {
+    const go = () => {
+      const url = URL.createObjectURL(f);
+      Object.assign(document.createElement('a'), { href: url, download: f.name }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    };
+    if (i) setTimeout(go, i * 400); else go(); // the first one inside the click
+  });
 }
