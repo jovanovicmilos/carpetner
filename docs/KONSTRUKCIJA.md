@@ -9,8 +9,8 @@ Pravila su podrazumevana pravila radionice i moraju biti podesiva (`Construction
 | Korpus | iverica 18, dno IZMEĐU bokova |
 | Leđa | HDF 3 nabijena: `(W − 4) × (H − 4)` |
 | Fuga fronti | 3 mm (između i po obodu: fronta = otvor − 3) |
-| Kant korpusa | običan kant 0,8 (nije ABS; korisnik 2026-11-20) samo prednja (duža vidljiva) ivica → `1D` |
-| Kant fronti | ABS 2 sve 4 ivice → `2D 2K` |
+| Kant korpusa | običan kant 0,8 (nije ABS; korisnik 2026-11-20) samo prednja (duža vidljiva) ivica → `1D`; **boja = dekor ploče korpusa** (korisnik 2026-12-03: „korpus treba da prati boju korpusa“) — W980 → kant „W980“, grafit U961 → „U961“; svaka ploča korpusa svoj kant u krojnoj listi, CSV pilani i ponudi (engine `carcassEdgeFor`) |
+| Kant fronti | ABS 2 sve 4 ivice → `2D 2K`; boja = dekor fronte (`frontEdgeFor`, 2026-12-02). Radna ploča je posebno (nije kant korpusa ni fronte) |
 | Mera za sečenje | gotova − debljina kanta po ivici, samo za kant ≥ 1 mm |
 | Spoj | tipl 8×35 + konfirmat 7×50 |
 

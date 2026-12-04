@@ -8,14 +8,25 @@ import type { ConstructionRules, EdgeSpec, Element, Material, Mm, Part, Project 
  */
 export function frontEdgeFor(rules: Pick<ConstructionRules, 'frontEdge'>, material?: Pick<Material, 'name'>): EdgeSpec {
   if (!material || !rules.frontEdge.material.startsWith('ABS')) return rules.frontEdge;
-  const code = material.name.split(' ').at(-1) ?? '';
-  // a decor without a code is named by its colour ("MDF 19 lak mat bela" → "ABS lak mat bela"), never by another decor's band
-  return { ...rules.frontEdge, material: `ABS ${/^[A-Z]?\d{3,4}$/.test(code) ? code : material.name.replace(/^\S+\s+\d+\s+/, '')}` };
+  return { ...rules.frontEdge, material: `ABS ${decorBand(material)}` };
+}
+/** A board's band colour: its decor code ("Iverica 18 grafit U961" → "U961") or, without one, its colour ("MDF 19 lak mat bela" → "lak mat bela"), never another decor's. */
+const decorBand = (m: Pick<Material, 'name'>) => {
+  const code = m.name.split(' ').at(-1) ?? '';
+  return /^[A-Z]?\d{3,4}$/.test(code) ? code : m.name.replace(/^\S+\s+\d+\s+/, '');
+};
+/**
+ * Edge band of the carcass-thickness edges of one board (user 2026-12-03: "korpus treba da prati boju korpusa"): the band
+ * follows the board's decor; the band type of the rule stays ("ABS bela" → "ABS U961", "Bela" → "U961").
+ */
+export function carcassEdgeFor(rules: Pick<ConstructionRules, 'carcassEdge'>, material?: Pick<Material, 'name'>): EdgeSpec {
+  if (!material) return rules.carcassEdge;
+  return { ...rules.carcassEdge, material: `${rules.carcassEdge.material.startsWith('ABS') ? 'ABS ' : ''}${decorBand(material)}` };
 }
 
 /**
- * Edge banding meters per band (carcass / front edge), plus rules.edgeExtra. With `materials` the front-thickness edges split
- * per board decor (one band colour each, ordered in whole meters each); without it one line per thickness as before.
+ * Edge banding meters per band (carcass / front edge), plus rules.edgeExtra. With `materials` the front- and carcass-thickness
+ * edges split per board decor (one band colour each, ordered in whole meters each); without it one line per thickness as before.
  */
 export function edgeTotals(parts: Part[], rules: ConstructionRules, materials?: Record<string, Material>): { edge: EdgeSpec; meters: number; metersWithExtra: number; orderMeters: number }[] {
   const mm = new Map<string, { edge: EdgeSpec; total: number }>();
@@ -24,7 +35,7 @@ export function edgeTotals(parts: Part[], rules: ConstructionRules, materials?: 
     for (const [t, len] of [[L1, p.length], [L2, p.length], [W1, p.width], [W2, p.width]]) {
       if (!t) continue;
       const edge = t === rules.frontEdge.thickness ? (materials ? frontEdgeFor(rules, materials[p.materialId]) : rules.frontEdge)
-        : t === rules.carcassEdge.thickness ? rules.carcassEdge : { material: `ABS ${t}`, thickness: t };
+        : t === rules.carcassEdge.thickness ? (materials ? carcassEdgeFor(rules, materials[p.materialId]) : rules.carcassEdge) : { material: `ABS ${t}`, thickness: t };
       const k = `${t}|${edge.material}`, cur = mm.get(k) ?? { edge, total: 0 };
       cur.total += len * p.qty; mm.set(k, cur);
     }

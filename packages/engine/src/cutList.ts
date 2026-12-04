@@ -1,6 +1,6 @@
 // Cut list helpers: merging identical parts, edge notation, unit formatting, CSV for the saw shop.
 import type { ConstructionRules, Material, Mm, Part, Unit } from './types';
-import { frontEdgeFor } from './totals';
+import { carcassEdgeFor, frontEdgeFor } from './totals';
 
 export interface MergedPart {
   name: string;          // unique part names joined with ", "
@@ -56,13 +56,13 @@ const csvCell = (v: string | number) => (/[;"\n]/.test(String(v)) ? `"${String(v
 
 /**
  * The band(s) of a part for the saw shop (user 2026-12-02, fronts in more decors): front edges in the part's decor
- * ("ABS H1180"), carcass edges by the carcass rule; "" without rules or edges.
+ * ("ABS H1180"), carcass edges in the part's board decor ("W980", user 2026-12-03); "" without rules or edges.
  */
 function edgeColour(m: Pick<Part, 'edges' | 'materialId'>, materials: Record<string, Material>, rules?: Pick<ConstructionRules, 'carcassEdge' | 'frontEdge'>): string {
   if (!rules) return '';
   const ts = [...new Set([m.edges.L1, m.edges.L2, m.edges.W1, m.edges.W2].filter(Boolean))];
   return ts.map(t => (t === rules.frontEdge.thickness ? frontEdgeFor(rules, materials[m.materialId]).material
-    : t === rules.carcassEdge.thickness ? rules.carcassEdge.material : `ABS ${decimal(t)}`)).join(' / ');
+    : t === rules.carcassEdge.thickness ? carcassEdgeFor(rules, materials[m.materialId]).material : `ABS ${decimal(t)}`)).join(' / ');
 }
 
 /** Header and rows of the saw-shop table; shared by CSV and XLSX export. */
