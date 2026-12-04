@@ -174,3 +174,16 @@ export function LIcon({ size = 58 }: { size?: number }) {
     </svg>
   );
 }
+
+/** Ugaoni (slepi) top view (design UgaoniL, Brzi start choice): carcass along wall A, blind part grey, door green, dashed = the other wall's unit. */
+export function BlindIcon({ size = 58 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} style={{ width: size, height: size }} className="shrink-0" viewBox="-6 -6 112 112" aria-hidden="true">
+      <path d="M-4 -4H104M-4 -4V104" stroke="#5F5A52" strokeWidth="5" fill="none" />
+      <path d="M0 0H100V62H0Z" fill="#EADBC4" stroke="#1C1B19" strokeWidth="2.5" />
+      <path d="M0 62V100H62V62" fill="none" stroke="#1C1B19" strokeWidth="2" strokeDasharray="5 4" />
+      <path d="M44 62H100" stroke="#2E6B4E" strokeWidth="5" />
+      <path d="M0 62H40" stroke="#BDB6AA" strokeWidth="5" />
+    </svg>
+  );
+}

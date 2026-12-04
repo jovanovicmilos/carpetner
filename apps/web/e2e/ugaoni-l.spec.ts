@@ -60,3 +60,21 @@ test('Pogled na zid: A shows arm B in section next to the side door, B the same 
   await expect(page.locator('svg').filter({ hasText: 'u preseku' }).first()).toContainText('krak A');
   await expect(page.locator('svg').filter({ hasText: 'u preseku' }).first()).toContainText('D1');
 });
+
+test('Krojna lista: an L piece is one row of full size with the L mark and the cutout note', async ({ page }) => {
+  await open(page, '/krojna-lista', withL());
+  const row = page.getByRole('region', { name: 'Spisak delova' }).getByRole('row', { name: /Pod \(L\)/ }).first();
+  await expect(row.getByRole('img', { name: 'L komad' })).toBeVisible();
+  await expect(row).toContainText('L — izrez 322 × 322');
+  await expect(row).toContainText('882');
+  await expect(row).toContainText('0,8 na izrezu');
+});
+
+test('Brzi start: Ugaoni element choice for L kitchens builds the kitchen with an Ugaoni L', async ({ page }) => {
+  await page.goto('/brzi-start');
+  const group = page.getByRole('radiogroup', { name: 'Ugaoni element' });
+  await expect(group.getByRole('radio', { name: /Sa slepim delom/ })).toHaveAttribute('aria-checked', 'true');
+  await group.getByRole('radio', { name: /Ugaoni L \(Г\)/ }).click();
+  await expect(group.getByRole('radio', { name: /Ugaoni L \(Г\)/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('img', { name: /^Osnova/ })).toContainText('ugaoni L');
+});

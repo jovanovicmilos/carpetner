@@ -29,6 +29,7 @@ import { newProjectId } from './projects';
 import { RoomImportDialog } from './RoomImportDialog';
 import { pricedProject } from './prices';
 import { useEffectivePrices } from './catalogData';
+import { BlindIcon, LIcon } from './UnitIcon';
 
 type Want = { dw: boolean; fridge: boolean; up: boolean; ceil: boolean; ovenTall: boolean; isl: boolean };
 type Sec = 'proj' | 'shape' | 'walls' | 'inst' | 'want' | 'mat';
@@ -55,6 +56,7 @@ export function QuickStart() {
   const settings = useEffectivePrices();
   const requests = useNewRequests();
   const [shape, setShape] = useState<Shape>('L');
+  const [corner, setCorner] = useState<'blind' | 'l'>('blind');
   const [m, setM] = useState({ a: 3200, b: 2400, c: 2000, h: 2600, water: 1500, power: 900, win: 1100, winW: 1000 });
   const [want, setWant] = useState<Want>({ dw: true, fridge: true, up: true, ceil: false, ovenTall: false, isl: false });
   const [mat, setMat] = useState<(typeof MATS)[number]['id']>('last');
@@ -74,7 +76,7 @@ export function QuickStart() {
 
   const input: QuickStartInput = {
     shape, a: m.a, b: m.b, c: m.c, water: m.water, power400: m.power, window: m.winW > 0 ? { offset: m.win, width: m.winW } : undefined,
-    dishwasher: want.dw, fridge: want.fridge, wallUnits: want.up, island: want.isl, oven: want.ovenTall ? 'tall' : 'under',
+    dishwasher: want.dw, fridge: want.fridge, wallUnits: want.up, island: want.isl, oven: want.ovenTall ? 'tall' : 'under', corner,
   };
   const layout = autoLayout(input, PRESETS[preset], DEFAULT_ELEMENT_MATERIALS);
   const base: Project = {
@@ -162,7 +164,8 @@ export function QuickStart() {
           onChange={setKind} options={[['person', 'Fizičko lice'], ['company', 'Firma']]} />}
       </div>
     )],
-    ['shape', 'Oblik', shapeName + (want.isl ? ' + ostrvo' : ''), (
+    ['shape', 'Oblik', shapeName + (want.isl ? ' + ostrvo' : '') + (L && corner === 'l' ? ' · ugaoni L' : ''), (
+      <>
       <div role="group" aria-label="Oblik" className="grid grid-cols-4 gap-2">
         {SHAPES.map(([id, name, d]) => {
           const on = id === 'O' ? want.isl : shape === id && !(id === 'L' && want.isl);
@@ -175,6 +178,21 @@ export function QuickStart() {
           );
         })}
       </div>
+      {L && (
+        // Corner unit for L and U (design UgaoniL); for U both corners alike, changed later on the plan.
+        <div className="mt-3 flex flex-col gap-2">
+          <span className="text-sm font-medium">Ugaoni element</span>
+          <div role="radiogroup" aria-label="Ugaoni element" className="grid grid-cols-2 gap-2">
+            {([['blind', 'Sa slepim delom', '1100, jedno krilo', <BlindIcon size={44} />], ['l', 'Ugaoni L (Г)', '900 × 900, krilo na krilo', <LIcon size={44} />]] as const).map(([id, t, d, icon]) => (
+              <Toggle key={id} variant="outline" role="radio" aria-checked={corner === id} pressed={corner === id} onPressedChange={() => setCorner(id)} className={cn(TILE, 'justify-start gap-2.5 p-2.5 text-left')}>
+                {icon}<span className="flex flex-col"><span className="text-sm">{t}</span><span className="text-xs text-muted-foreground">{d}</span></span>
+              </Toggle>
+            ))}
+          </div>
+          <span className="text-xs text-muted-foreground">Samo za L i U kuhinju (za U: oba ugla isto, može da se promeni posle na planu).</span>
+        </div>
+      )}
+      </>
     )],
     ['walls', 'Mere prostorije', `A ${fmt(m.a)}${L ? ` · B ${fmt(m.b)}` : ''}${U ? ` · C ${fmt(m.c)}` : ''} · visina ${fmt(m.h)} ${unit}`, (
       <div className="flex flex-col gap-3">

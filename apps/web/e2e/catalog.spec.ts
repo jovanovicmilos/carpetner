@@ -113,7 +113,7 @@ test('item sheet: add with a picture, edit price, make it the default, delete an
   await page.getByRole('option', { name: 'Šarka (komplet)' }).click();
   await edit.getByRole('switch', { name: 'Podrazumevano za ovu ulogu' }).click();
   await edit.getByRole('button', { name: 'Sačuvaj' }).click();
-  await expect(page.getByText(/Nema podrazumevanog artikla za: Klizači/)).toBeVisible();
+  await expect(page.getByText(/Nema podrazumevanog artikla za: .*Klizači/)).toBeVisible();
   await expect(page.getByText(/Nema podrazumevanog artikla za: .*Šarka \(komplet\)/)).toBeHidden();
 
   // Unsaved changes ask before closing.

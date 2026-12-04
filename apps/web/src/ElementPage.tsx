@@ -1,7 +1,7 @@
 // Element page, laid out as design/Element.dc.html: element chips, carcass drawing (front without fronts + section),
 // construction rules, the element's cut list, hardware, dark summary; printable part labels.
 import {
-  armB, asRows, backCutout, lDoors, minArm, blindFor, hasHingedDoors, DEFAULT_DRAWER_DEPTH_RESERVE, openingOf, DEFAULT_SLIDE, drawerSet, edgeCode, edgeTotals, format, SLIDES, frontRows, generateParts, hardware, heightToCeiling, makeElement, PRESETS, sheetEstimate,
+  armB, asRows, backCutout, lCorner, lDoors, minArm, blindFor, hasHingedDoors, DEFAULT_DRAWER_DEPTH_RESERVE, openingOf, DEFAULT_SLIDE, drawerSet, edgeCode, edgeTotals, format, SLIDES, frontRows, generateParts, hardware, heightToCeiling, makeElement, PRESETS, sheetEstimate,
   type ConstructionRules, type Element, type ElementKind, type Part, type Project, type Unit,
 } from 'engine';
 import { lazy, Suspense, useRef, useState } from 'react';
@@ -585,6 +585,7 @@ function LFields({ el, unit, onChange }: { el: Element; unit: Unit; onChange: (p
   const tf = 18, B = armB(el), min = minArm(el.depth), clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
   const doors = lDoors(el, 3, tf), side = el.sideDoor ?? 'A';
   const short = ([['A', el.width], ['B', B]] as const).filter(([, v]) => v < min);
+  const angle = lCorner(useProject(st => st.project)!.room, el)?.angle;
   const bad = (k: 'A' | 'B') => short.some(([x]) => x === k) ? 'border-[#C4320A]' : undefined;
   return <>
     <div className="grid grid-cols-3 gap-3">
@@ -607,6 +608,9 @@ function LFields({ el, unit, onChange }: { el: Element; unit: Unit; onChange: (p
         <strong>Krak {k} {v} je kraći od {min}</strong> (dubina {el.depth} + 300): krilo bi bilo {doors[k]} mm. Povećaj krak ili smanji dubinu. <span className="opacity-80">Upozorenje, unos nije blokiran.</span>
       </p>
     ))}
+    {angle !== undefined && Math.abs(angle - 90) >= 0.5 && (
+      <p role="note" className="m-0 rounded-lg bg-[#FFF4D6] px-2.5 py-2 text-[13px] text-[#7A5300]">Ugao zidova nije 90° ({String(angle).replace('.', ',')}°): L se crta pod pravim uglom, razliku pokriva maska / lajsna.</p>
+    )}
     <p className="m-0 text-[13px] leading-normal text-muted-foreground">Okov: <strong className="text-foreground">2 šarke 170°</strong>, <strong className="text-foreground">2 šarke krilo na krilo</strong>, 1 ručka (na slobodnom krilu), <strong className="text-foreground">6 nogica</strong>, tipl / konfirmat kao korpus.</p>
   </>;
 }

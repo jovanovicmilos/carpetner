@@ -31,7 +31,7 @@ import { fileSlug, orderFiles, orderRef } from './orderPackage';
 import { ExportSettingsDialog, exportSettingsOf, exportSummary } from './ExportSettingsDialog';
 import { useWorkshop } from './workshop';
 
-type Row = { key: string; name: string; who: string; qty: number; length: number; width: number; edges: Part['edges']; lCut?: Part['lCut']; positions: string[] };
+type Row = { key: string; name: string; who: string; qty: number; length: number; width: number; edges: Part['edges']; lCut?: Part['lCut']; note?: string; positions: string[] };
 type Slot = keyof Element['materials'];
 
 const decimal = (n: number, d = 2) => n.toLocaleString('sr-Latn', { maximumFractionDigits: d, minimumFractionDigits: d === 1 ? 1 : 0 });
@@ -288,7 +288,7 @@ export function CutList() {
                   <TableBody>
                     {g.rows.map(r => (
                       <TableRow key={r.key}>
-                        <TableCell className="whitespace-normal">{r.name}</TableCell>
+                        <TableCell className="whitespace-normal">{r.lCut && r.note ? <LName name={r.name.replace(` (${r.note})`, '')} note={r.note} /> : r.name}</TableCell>
                         <TableCell className="font-mono whitespace-normal text-muted-foreground">{r.who}</TableCell>
                         <TableCell className="text-right font-mono">{r.qty}</TableCell>
                         <TableCell className="text-right font-mono">{f(r.length)}</TableCell>
@@ -454,5 +454,15 @@ function AddRow({ unit, materials, edge, onAdd }: { unit: Project['unit']; mater
       </TableCell>
       <TableCell className="py-1.5"><Button size="icon-sm" aria-label="Dodaj deo" title="Dodaj deo (Enter)" disabled={!ok} onClick={add}><Plus /></Button></TableCell>
     </TableRow>
+  );
+}
+
+/** L piece (Ugaoni L, design UgaoniL): small L mark before the name, the cutout note in brown — one row of full board size. */
+function LName({ name, note }: { name: string; note: string }) {
+  return (
+    <>
+      <svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="L komad" className="mr-1 inline-block align-[-2px]"><path d="M1 1H13V6H6V13H1Z" fill="#EADBC4" stroke="#1C1B19" strokeWidth="1.2" /></svg>
+      {name} <span className="text-[#7A5300]">({note})</span>
+    </>
   );
 }

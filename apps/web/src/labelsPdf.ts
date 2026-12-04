@@ -8,7 +8,7 @@ import { A4, INK, MUTED, pdfWriter } from './pdfKit';
 
 const COLS = 3, ROWS = 8, PAD = 8;
 
-export interface Label { unit: string; name: string; size: string; material: string; edges: string; n: string }
+export interface Label { unit: string; name: string; size: string; material: string; edges: string; n: string; l?: true }
 
 /** One entry per piece to cut (qty expanded), in board → unit order. */
 export function labelsOf(project: Project, skipBoards: string[] = []): Label[] {
@@ -17,7 +17,7 @@ export function labelsOf(project: Project, skipBoards: string[] = []): Label[] {
     .sort((a, b) => a.materialId.localeCompare(b.materialId) || unitLabel(a.elementId).localeCompare(unitLabel(b.elementId), 'sr', { numeric: true }));
   return parts.flatMap(p => Array.from({ length: p.qty }, (_, i) => ({
     unit: unitLabel(p.elementId), name: p.name, size: `${format(p.length, u)} × ${format(p.width, u)} ${u}`,
-    material: project.materials[p.materialId]?.name ?? p.materialId, edges: edgeCode(p.edges, project.rules, p.lCut), n: `${i + 1}/${p.qty}`,
+    material: project.materials[p.materialId]?.name ?? p.materialId, edges: edgeCode(p.edges, project.rules, p.lCut), n: `${i + 1}/${p.qty}`, ...(p.lCut ? { l: true as const } : {}),
   })));
 }
 
@@ -44,6 +44,8 @@ export async function labelsPdf(project: Project, ref: string, skipBoards: strin
     line(l.size, 26, 11, bold);
     const beside = (t: string, dy: number) => page.drawText(t, { x: x + PAD, y: top - PAD - dy, size: shrink(t, qx - x - PAD - 4, 7.5), font: reg, color: INK });
     beside(l.material, 40); beside(`Kant: ${l.edges}`, 52); // left of the QR
+    // L piece (Ugaoni L, design UgaoniL): small L drawing left of the QR, between the text and the order line
+    if (l.l) page.drawSvgPath('M1 1H13V6H6V13H1Z', { x: qx - 18, y: qy + 30, scale: 1, color: rgb(0.918, 0.859, 0.769), borderColor: INK, borderWidth: 0.8 });
     page.drawText(`${ref} · ${l.n}`, { x: x + PAD, y: top - lh + PAD, size: 7, font: reg, color: MUTED });
   });
   return doc.save(); // no page numbers: they would print on the labels

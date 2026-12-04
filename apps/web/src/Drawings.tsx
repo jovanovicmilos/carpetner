@@ -5,7 +5,7 @@
 // Delovi pojedinačno (CNC): engine partsDxf — contours, banded edges, back cutouts, holšraf holes.
 import { fileSlug, orderRef } from './orderPackage';
 import {
-  backCutout, blindSpan, cutListRows, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, wallPanels, worktops, PRESETS,
+  backCutout, blindSpan, cutListRows, lDoors, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, wallPanels, worktops, PRESETS,
   type Element, type Installation, type Project, type WallGeom,
 } from 'engine';
 import { useEffect, useRef, useState } from 'react';
@@ -274,6 +274,7 @@ function frontText(e: Element) {
     case 'oven': return 'fioka ispod rerne';
     case 'tall': return `krilo ${door(e.width)} + ${door(e.width)}`;
     case 'corner-blind': return `krilo ${door(e.width - (e.blindWidth ?? 0))}`;
+    case 'corner-l': { const d = lDoors(e, 3, 18); return `krilo na krilo ${d.A} + ${d.B}`; }
     default: return e.doors === 2 ? `2 krila ${Math.floor((e.width - 6) / 2)}` : `krilo ${door(e.width)}`;
   }
 }
