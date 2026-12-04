@@ -276,12 +276,12 @@ Please draw on Krojna lista (`design/screens/KrojnaLista*`), example Kuhinja Pet
 
 Rule 7: whatever is left out must be left out the same way in CSV, Excel, PDF and labels; totals (sheets, edge metres, pieces) in the files must match the boards that were ticked.
 
-## 2026-12-04 · Ugaoni L element („Г“) — library, element page, plan, 3D, wall view — WAITING FOR CLAUDE DESIGN
+## 2026-12-04 · Ugaoni L element („Г“) — library, element page, plan, 3D, wall view — WAITING FOR CLAUDE DESIGN (construction agreed, see docs/KONSTRUKCIJA.md; user 2026-12-04: wait for the design, no code before)
 
 User: "među ovim donjim elementima mora da postoji i ugaoni element koji je iscela ugao, kao u ćirilično Г slovo. znači to je jedan ugaoni element koji ima dva krila gde se oba izvlače sa šarkom krilo na krilo" (picture: L carcass, one L shelf, two doors joined with bi-fold hinges, the outer one hinged to the side). Construction proposal: docs/KONSTRUKCIJA.md „Ugaoni L element“ — default 900 × 900, depth 560, bottom and shelf one L piece, 2 hinges 170° + 2 bi-fold hinges.
 
 Please draw, with the example Kuhinja Petrović where D1 (today a blind corner 1100) is replaced by an L corner 900 × 900:
-- **Prostor → Biblioteka → Donji elementi:** a new card „Ugaoni L (Г)“ next to „Ugaoni“ (blind), with its own small picture (top view L with the two doors folded); drag onto a corner of two walls — what happens when it is dropped away from a corner (hint text).
+- **Prostor → Biblioteka → Donji elementi** (user 2026-12-04: „mora da se pojavi tako ugaoni sa ikonicom u donjim elementima, default da se doda“ — shown by default, not something to switch on in Admin → Biblioteka): a new card „Ugaoni L (Г)“ next to „Ugaoni“ (blind), with its own icon / small picture (top view L with the two doors folded); drag onto a corner of two walls — what happens when it is dropped away from a corner (hint text).
 - **Tlocrt (2D):** the L outline on both walls, the two doors along the inner L, the folding symbol (outer door's arc + the second door folded onto it), the label D1, dimension chains for both arms.
 - **Pogled na zid (A and B):** the arm on each wall with its door; the other arm seen in section at the corner.
 - **3D:** the L carcass with both doors (closed, and how „otvori fronte“ shows them folded).
