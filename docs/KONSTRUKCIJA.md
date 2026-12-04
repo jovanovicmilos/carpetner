@@ -35,6 +35,28 @@ Varijante:
 - `appliance-front` (MSP): samo fronta `(H − 4) × (W − 3)`.
 - `filler`: jedna traka `(H − 4) × (W − 4)` od materijala fronti.
 
+## Ugaoni L element (`corner-l`, „Г“) — PREDLOG 2026-12-04, čeka potvrdu korisnika i dizajn
+Korisnik 2026-12-04: „među donjim elementima mora da postoji i ugaoni element koji je iscela ugao, kao ćirilično Г … jedan ugaoni element koji ima dva krila gde se oba izvlače sa šarkom krilo na krilo“ (slika: L korpus, 1 fah, 2 krila spojena šarkama, 6 nogica).
+Odluke korisnika: **pod i fah = jedan L komad**; podrazumevano **900 × 900**; okov **2 šarke 170° + 2 šarke krilo na krilo**.
+
+Standard: EN 1116 / ISO 3055 ne propisuju ugaone elemente (samo visinu, dubinu i module širine). Katalozi: 880 × 880, **900 × 900** (najčešće), 925, 1000 × 1000; krila oko 285–340; okov: šarka 155° ili 170° na stranicu + šarka za preklopna krila (60° / 135°) između krila (Blum, Amerock).
+
+Mere: `A` = krak duž zida A (od ugla), `B` = krak duž zida B, `D` = dubina oba kraka, `H`, `t` kao gore. Ugao zidova je zadnji ugao elementa.
+| Deo | Kom | Dužina × Širina | Kant | Napomena |
+|---|---|---|---|---|
+| Bok | 2 | `H × D` | 1D 0,8 | na kraju svakog kraka |
+| Dno (L) | 1 | `(A − t) × (B − t)` | 0,8 na dve unutrašnje prednje ivice: `A − t − D` i `B − t − D` | L izrez `(A − t − D) × (B − t − D)`, krak `D`; u krojnoj listi napomena „L — izrez …“ |
+| Vezna letva prednja | 2 | `(A − t − D + 100) × 100` i `(B − t − D) × 100` | 1D 0,8 | prednja A ide kroz ugao, B udara u nju |
+| Vezna letva zadnja | 2 | `(A − t) × 100` i `(B − t − 100) × 100` | — | uz zidove |
+| Fah (L) | n (1) | `(A − t) × (B − t)` | kao dno | krak `D − 20`, izrez `(A − t − D + 20) × (B − t − D + 20)` |
+| Leđa | 2 | `(A − 2) × (H − 4)` i `(B − 5) × (H − 4)` HDF | — | sudaraju se u uglu |
+| Krilo uz bok (šarke 170°) | 1 | `(H − 4) × (A − D − 3)` | 2D 2K 2 | 900 / 560 → 337 |
+| Krilo na krilo | 1 | `(H − 4) × (B − D − t_f − 3)` | 2D 2K 2 | iza debljine prvog krila; 900 / 560 → 319 |
+
+Okov: 2 × šarka 170° (krilo uz bok), 2 × šarka krilo na krilo, 1 ručka (na slobodnom krilu), **6 nogica** (dva kraja po 2, unutrašnji ugao 1, zadnji ugao 1), tipl / konfirmat kao korpus. Sokla prati unutrašnji L (pravilo unutrašnjeg ugla za soklu ispod).
+Krilo uz bok je na kraju kraka **dalje od ugla** (podrazumevano krak A, prebacuje se kao strana šarki). Radna ploča: ugaoni spoj kao i do sada.
+**Za potvrdu (korisnik):** vezne letve (broj i ko ide kroz ugao), leđa (dva komada sudarena u uglu), fuge krila (3) i 6 nogica.
+
 ## Gornji element (`wall`), D = 320
 | Deo | Kom | Mera | Kant |
 |---|---|---|---|
