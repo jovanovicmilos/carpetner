@@ -35,7 +35,7 @@ Varijante:
 - `appliance-front` (MSP): samo fronta `(H − 4) × (W − 3)`.
 - `filler`: jedna traka `(H − 4) × (W − 4)` od materijala fronti.
 
-## Ugaoni L element (`corner-l`, „Г“) — PREDLOG 2026-12-04, čeka potvrdu korisnika i dizajn
+## Ugaoni L element (`corner-l`, „Г“) — dogovoreno 2026-12-04, čeka dizajn
 Korisnik 2026-12-04: „među donjim elementima mora da postoji i ugaoni element koji je iscela ugao, kao ćirilično Г … jedan ugaoni element koji ima dva krila gde se oba izvlače sa šarkom krilo na krilo“ (slika: L korpus, 1 fah, 2 krila spojena šarkama, 6 nogica).
 Odluke korisnika: **pod i fah = jedan L komad**; podrazumevano **900 × 900**; okov **2 šarke 170° + 2 šarke krilo na krilo**.
 
@@ -55,7 +55,7 @@ Mere: `A` = krak duž zida A (od ugla), `B` = krak duž zida B, `D` = dubina oba
 
 Okov: 2 × šarka 170° (krilo uz bok), 2 × šarka krilo na krilo, 1 ručka (na slobodnom krilu), **6 nogica** (dva kraja po 2, unutrašnji ugao 1, zadnji ugao 1), tipl / konfirmat kao korpus. Sokla prati unutrašnji L (pravilo unutrašnjeg ugla za soklu ispod).
 Krilo uz bok je na kraju kraka **dalje od ugla** (podrazumevano krak A, prebacuje se kao strana šarki). Radna ploča: ugaoni spoj kao i do sada.
-**Za potvrdu (korisnik):** vezne letve (broj i ko ide kroz ugao), leđa (dva komada sudarena u uglu), fuge krila (3) i 6 nogica.
+**Potvrđeno (korisnik 2026-12-04):** 2 prednje + 2 zadnje vezne letve, leđa = 2 HDF komada sudarena u uglu, 6 nogica. **Fuga krila 3 mm** (korisnik: „proveri … šta je najčešće“): proizvođači ne daju jednu planiranu fugu za šarku krilo na krilo, nego opseg podešavanja (Blum 79T8500 / 79T8530: fuga F +7,2 / −4,2 mm, fronte 15–23 mm, uz šarku 155° ili 170° na istom krilu; Hettich Sensys 9930 za preklopna krila: 50° / 65°, fronte 15–21 mm, a Hettich planira fugu krila od 3 mm), pa važi fuga radionice 3 mm kao kod ostalih fronti; šarka je podesiva ako treba više. Pravila su dogovorena; element čeka dizajn.
 
 ## Gornji element (`wall`), D = 320
 | Deo | Kom | Mera | Kant |
