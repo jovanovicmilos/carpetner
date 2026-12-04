@@ -231,3 +231,7 @@ catalogue state.
 ## 2026-12-02 · Katalog i cene → Ploče: pictures of different sizes — DONE in design 2026-12-02 (user asked Claude Design directly) — IMPLEMENTED 2026-12-02 (43eeb86)
 
 Reference `KatalogPloceSlike`, rule in docs/ADMIN_KATALOG.md §7 „Same frame for every picture“.
+
+## 2026-12-04 · Prostor: Svojstva izabranog vs Biblioteka, narrower closed Biblioteka — DONE in design 2026-12-04 (user asked Claude Design directly)
+
+References `MainIzabrano`, `MainBibliotekaUska` (+ Main / MainTehnicki updated); source design/src/sidebar2d/gen.py; task in PROGRESS.

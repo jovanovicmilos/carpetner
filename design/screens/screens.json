@@ -464,6 +464,22 @@
   "data": "Same screen as Main in the Tehnički view (today's line plan) with the Kote layer on: chains outside the walls and clearances inside; wall length labels are replaced by the chains while Kote is on."
  },
  {
+  "file": "MainBibliotekaUska.html",
+  "png": "MainBibliotekaUska.png",
+  "title": "1 · Prostor — sklopljena biblioteka (traka 56 px desno)",
+  "w": 1440,
+  "h": 920,
+  "data": ""
+ },
+ {
+  "file": "MainIzabrano.html",
+  "png": "MainIzabrano.png",
+  "title": "1 · Prostor — izabran element uz otvorenu biblioteku (dva panela razdvojena)",
+  "w": 1440,
+  "h": 920,
+  "data": ""
+ },
+ {
   "file": "ProjektiTabela.html",
   "png": "ProjektiTabela.png",
   "title": "Projekti · tabela",
