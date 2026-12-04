@@ -508,6 +508,20 @@ export function TopView({ project, show }: { project: Project; show: Show }) {
       nums.push(<text key={e.id} x={lp.x} y={lp.y} fill={ACC}>{tag(e)}</text>);
       continue;
     }
+    if (e.kind === 'corner-l') {
+      // Ugaoni L: L outline over both walls, the side door's swing from its hinges at the end of its arm, circle = bi-fold hinges
+      const A = e.width, B = armB(e), D = e.depth, end = lAtEnd(e);
+      const L = (a: number, b: number) => pt(g, end ? e.offset + A - a : e.offset + a, face + b * s);
+      const poly = [L(0, 0), L(A, 0), L(A, D), L(D, D), L(D, B), L(0, B)];
+      units.push(<path key={e.id} d={`M${poly.map(q => `${q.x} ${q.y}`).join('L')}Z`} fill="#F3F1EC" stroke={INK} strokeWidth="1.2" />);
+      const dw = lDoors(e, project.rules.frontGap, project.materials[e.materials.front]?.thickness ?? 18), sA = (e.sideDoor ?? 'A') === 'A';
+      const len = 0.6 * (sA ? dw.A : dw.B) / Math.SQRT2, h0 = sA ? L(A, D) : L(D, B), h1 = sA ? L(A - len, D + len) : L(D + len, B - len);
+      swings.push(<line key={`${e.id}-s`} x1={h0.x} y1={h0.y} x2={h1.x} y2={h1.y} />);
+      const cq = L(D, D), bp = L(D / 2, D / 2);
+      units.push(<circle key={`${e.id}-f`} cx={cq.x} cy={cq.y} r="3" fill="#FFFFFF" stroke={INK} strokeWidth="1" />);
+      nums.push(<g key={e.id}><rect x={bp.x - badgeW(e) / 2} y={bp.y - 7.5} width={badgeW(e)} height="15" fill={INK} /><text x={bp.x} y={bp.y + 3.5} fill="#FFFFFF">{tag(e)}</text></g>);
+      continue;
+    }
     units.push(<rect key={e.id} x={x} y={y} width={w} height={h} fill={fill[e.kind] ?? '#F3F1EC'} stroke={INK} strokeWidth="1.2" />);
     if (blindSpan(e) || e.kind === 'tall') {
       const sp = blindSpan(e), b = e.kind === 'tall' ? e.width : sp ? sp[1] - sp[0] : 0;
