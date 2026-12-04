@@ -244,3 +244,18 @@ References `ProjekatNazivOlovka`, `ProjekatNaziv`, `ProjekatNazivPrazan`; source
 
 - 3D Izgled → Fronte → Kombinacija and Korpus → Po grupama: row order is now **Donji, Visoki, Gornji, Iznad** (user: "da ide Donji Visoki Gornji pa tek onda Iznad"). References Pogled3DIznad, Pogled3DDvaDekora, Pogled3DKatalog still show Donji, Gornji, Visoki.
 - 3D Izgled → Zid: 10 colours (Bela, Topla bela, Kredasto bela, Svetlo siva, Bež, Kadulja, Maslinasta, Plavosiva, Terakota, Grafit); Pod: + „Beli pod“, „Beli parket“ (user: "pod belo i zid belo kao osnovno"). Check the swatch rows still read well with 10 wall swatches.
+
+## 2026-12-04 · Poređenje pilana — split the order per board between suppliers — WAITING FOR CLAUDE DESIGN
+
+User: "kad se uporede cene, treba mogućnost da se exportuje krojna lista onoga što želim za jednog dobavljača, a neka iverica koja nam je jeftinija kod drugog, da exportujemo samo tu vrstu za tog drugog od iste kuhinje".
+
+Today „Najbolja kombinacija“ only splits *sheets + cutting + edging* vs *worktops* between two firms. Wanted: per board (material) of the kitchen, choose the supplier, and send each supplier only its part of the cut list.
+
+Please draw on Poređenje (`design/screens/Poredjenje*`), example Kuhinja Petrović with 3 firms:
+- A block „Podela po pločama“ (under the comparison table or in place of today's „Najbolja kombinacija“ card): one row per board of the kitchen (e.g. Iverica 18 W980 bela — korpus, Iverica 18 U708 — fronte, HDF 3 — poleđina, Radne ploče): sheets count, the price of that board *with its cutting and edging* at each firm (cheapest marked), and the chosen firm (a Select, preselected = cheapest; „—“ where the firm has no price).
+- Under it: one line per firm that got something: „[PILANA B] · Iverica 18 U708 · 2 ploče · 24.300 RSD“ with its own send buttons (E-pošta / Viber / Preuzmi), like the send box on Krojna lista. Total of the split vs the best single firm, and a note that each firm adds its delivery.
+- What each firm receives: only the parts of its boards (CSV for the saw program, Excel, PDF), with the edging of those parts; worktops only to the firm chosen for them; hardware never (okovar is separate).
+- Order reference: files and e-mails for saw shops carry „Nalog XXXXXX“ instead of the project / customer name (done in code 2026-12-04, user: "ovde ne smeju da postoje informacije o klijentu"). Show that reference somewhere the workshop sees it (Krojna lista send box, the split lines), so they can match a delivery to the kitchen.
+- Empty states: a firm without a price for a board, only one firm, no catalogue suppliers yet.
+
+Rule 7: the choice per board is stored with the project on the server; Poređenje totals, the split files and the cut list must agree (engine test: Petrović split W980 at A, U708 at B → each file holds only its parts, sheets and edge metres add up to the whole cut list).

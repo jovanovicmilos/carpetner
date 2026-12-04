@@ -20,7 +20,7 @@ import { Tip } from './help';
 import { pricedProject } from './prices';
 import { compareSuppliers as catalogCompare, useCatalog, useEffectivePrices, useWorkshopCatalog } from './catalogData';
 import { useProject } from './store';
-import { fileSlug, orderFiles, type PackageParts } from './orderPackage';
+import { fileSlug, orderFiles, orderRef, type PackageParts } from './orderPackage';
 import { readSheetRows } from './sheetFile';
 import { downloadFiles, useShare } from './share';
 import { supplierPrices, useSuppliers } from './suppliers';
@@ -87,8 +87,8 @@ export function Compare() {
       setMsg('Fajlovi nisu napravljeni. Pokušaj ponovo; ako se ponovi, javi nam.');
     } finally { setBusy(false); }
   };
-  const base = fileSlug(project.name) || 'projekat';
-  const inquiry = () => sendTo(shown, { parts: true, tops: true, hw: false }, `Upit za cenu — ${project.name}`,
+  const ref = orderRef(project), base = fileSlug(ref); // no customer data for the saw shops
+  const inquiry = () => sendTo(shown, { parts: true, tops: true, hw: false }, `Upit za cenu — ${ref}`,
     `Poštovani,\n\nmolim ponudu za sečenje i kantovanje po priloženoj krojnoj listi (${pieces} ${partsWord(pieces)}, ${sheets} ploča, ${edgeM} m kanta${tops ? `, ${tops} radne ploče` : ''}) i rok isporuke.\nCSV je za vaš program, PDF za pregled.\n\nHvala`, `upit-${base}`);
 
   const exportXlsx = async () => {
@@ -188,10 +188,10 @@ export function Compare() {
               <div className="flex items-baseline justify-between border-0 border-t border-solid border-muted-foreground pt-3"><span>Ukupno</span><span className="font-mono text-[28px] text-[#A9D6BA]">{rsd(c.split.total)} RSD</span></div>
               <div className="text-sm text-[#C9C3B8]">{rsd(c.split.saving)} RSD jeftinije od najboljeg pojedinačnog dobavljača — app predlaže podelu samo kada ušteda pokrije dodatnu dostavu.</div>
               {!splitOpen ? <Button size="lg" className={cn(ONDARK, 'mt-1.5 justify-center')} onClick={() => setSplitOpen(true)}>Podeli narudžbinu i pošalji</Button> : <div className="flex flex-col gap-2">
-                <Button size="lg" className={ONDARK} disabled={busy} onClick={() => sendTo([c.split!.sheetsAt], { parts: true, tops: false, hw: false }, `Narudžbina — ${project.name}`,
+                <Button size="lg" className={ONDARK} disabled={busy} onClick={() => sendTo([c.split!.sheetsAt], { parts: true, tops: false, hw: false }, `Narudžbina — ${ref}`,
                   `Poštovani,\n\nnaručujem ploče, sečenje i kantovanje po priloženoj krojnoj listi (${pieces} ${partsWord(pieces)}).\nRadne ploče naručujem posebno.\n\nHvala`, `narudzbina-ploce-${base}`)}>
                   1 · {c.split.sheetsAt.name}: ploče, sečenje, kant</Button>
-                <Button size="lg" className={ONDARK} disabled={busy} onClick={() => sendTo([c.split!.worktopsAt], { parts: false, tops: true, hw: false }, `Narudžbina radnih ploča — ${project.name}`,
+                <Button size="lg" className={ONDARK} disabled={busy} onClick={() => sendTo([c.split!.worktopsAt], { parts: false, tops: true, hw: false }, `Narudžbina radnih ploča — ${ref}`,
                   `Poštovani,\n\nnaručujem radne ploče sa izrezima po prilogu (${tops} kom).\n\nHvala`, `narudzbina-radne-ploce-${base}`)}>
                   2 · {c.split.worktopsAt.name}: radne ploče</Button>
               </div>}

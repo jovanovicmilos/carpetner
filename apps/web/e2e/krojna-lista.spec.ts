@@ -57,3 +57,22 @@ test('add a part on the open line; deleting asks first and can be undone; comput
   await expect.poll(() => pieces(page)).toBe(start);
   await expect(page.getByRole('button', { name: /Vrati obrisane redove/ })).toHaveCount(0);
 });
+
+// Order for the saw shop (user 2026-12-04): no customer data in what goes out (file names, PDF), and the supplier list is real.
+test('Pošalji narudžbinu: suppliers listed, files carry an order reference, not the customer', async ({ page }) => {
+  await open(page, '/krojna-lista');
+  const sendBox = page.getByRole('region', { name: 'Slanje' });
+  await sendBox.getByRole('combobox', { name: 'Pilana / stovarište' }).click();
+  await expect(page.getByRole('option', { name: '[PILANA A]' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Dodaj novog dobavljača…' })).toBeVisible();
+  await page.getByRole('option', { name: '[PILANA B]' }).click();
+  const names: string[] = [];
+  page.on('download', d => names.push(d.suggestedFilename()));
+  const pdf = page.waitForEvent('download', d => d.suggestedFilename().endsWith('.pdf'));
+  await sendBox.getByRole('button', { name: 'Preuzmi PDF / Excel' }).click();
+  const { PDFDocument } = await import('pdf-lib');
+  const doc = await PDFDocument.load((await import('node:fs')).readFileSync((await (await pdf).path())!));
+  await expect.poll(() => names.length).toBeGreaterThanOrEqual(3);
+  for (const n of names) { expect(n).toMatch(/^krojna-lista-nalog-[a-z0-9]+\.(csv|xlsx|pdf)$/); expect(n).not.toMatch(/petrovi/i); }
+  expect(doc.getTitle()).toMatch(/^Krojna lista — Nalog [A-Z0-9]+$/); // the header line uses the same name
+});

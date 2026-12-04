@@ -5,8 +5,11 @@ import { cutListRows, generateParts, hardware, mergeParts, PRESETS, toCsv, wallP
 export interface PackageParts { parts: boolean; tops: boolean; hw: boolean }
 
 export const fileSlug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+/** What a saw shop sees instead of the project name (user 2026-12-04: the customer is the workshop's, not the saw shop's business —
+ *  the name often holds the customer's surname). Same project = same reference, so the workshop matches deliveries. */
+export const orderRef = (p: Pick<Project, 'id'>) => `Nalog ${p.id.replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase()}`;
 
-export async function orderFiles(project: Project, what: PackageParts, base = `krojna-lista-${fileSlug(project.name) || 'projekat'}`): Promise<File[]> {
+export async function orderFiles(project: Project, what: PackageParts, base = `krojna-lista-${fileSlug(orderRef(project))}`): Promise<File[]> {
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
   const rows = cutListRows(mergeParts(generateParts(project)), project.materials, project.unit, project.rules);
   const tops = worktops(project, dims.worktopDepth, dims.worktopThickness), hw = hardware(project);
@@ -24,7 +27,7 @@ export async function orderFiles(project: Project, what: PackageParts, base = `k
     { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   if (what.parts || what.tops || what.hw) {
     const { cutListPdf } = await import('./cutListPdf');
-    const bytes = await cutListPdf(project, { ...what, worktopDepth: dims.worktopDepth, worktopThickness: dims.worktopThickness, date: new Date() });
+    const bytes = await cutListPdf({ ...project, name: orderRef(project), customer: undefined }, { ...what, worktopDepth: dims.worktopDepth, worktopThickness: dims.worktopThickness, date: new Date() });
     files.push(new File([bytes as Uint8Array<ArrayBuffer>], `${base}.pdf`, { type: 'application/pdf' }));
   }
   return files;

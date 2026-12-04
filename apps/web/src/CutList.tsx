@@ -4,7 +4,9 @@ import {
   accessories, edgeCode, edgeTotals, edgeType, frontEdgeFor, cutSheets, format, generateParts, hardware, mergeParts, PRESETS, sheetEstimate, worktops,
   type CutSheet, type Element, type ExtraPart, panelBoards, WALL_BOARD, wallPanels, type HardwareLine, type Part, type Project, fitMaterials, wallFit } from 'engine';
 import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
+import { useCatalog, useWorkshopCatalog } from './catalogData';
+import { useSuppliers } from './suppliers';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -25,7 +27,7 @@ import { KIND_NAME, ownName, parseLength } from './labels';
 import { groupOf } from './look';
 import { markProject, useProject } from './store';
 import { downloadFiles, useShare } from './share';
-import { fileSlug, orderFiles } from './orderPackage';
+import { fileSlug, orderFiles, orderRef } from './orderPackage';
 
 type Row = { key: string; name: string; who: string; qty: number; length: number; width: number; edges: Part['edges']; positions: string[] };
 type Slot = keyof Element['materials'];
@@ -85,6 +87,12 @@ export function CutList() {
   const { project, change } = useProject();
   const [view, setView] = useResumed<'material' | 'element'>('cutlist.tab', 'material');
   const [send, setSend] = useState({ parts: true, tops: true, hw: true, labels: false });
+  // the workshop's suppliers (Katalog i cene → Dobavljači; before the catalogue move, the old list) — was a placeholder
+  useWorkshopCatalog();
+  const catSuppliers = useCatalog(s => s.suppliers), oldSuppliers = useSuppliers(s => s.list), navigate = useNavigate();
+  const shops: { id: string; name: string; email?: string }[] = catSuppliers.some(x => !x.archived) ? catSuppliers.filter(x => !x.archived) : oldSuppliers;
+  const [shopId, setShopId] = useState<string>();
+  const shop = shops.find(x => x.id === shopId) ?? shops[0];
   const [busy, setBusy] = useState(false);
   const [sendMsg, setSendMsg] = useState<string | null>(null);
   const { share, ready, retry, note } = useShare();
@@ -164,19 +172,19 @@ export function CutList() {
     { rotate: !(project.rules.followGrain && project.materials[carcassId]?.grain) }) : null;
   const layout = cut?.sheets[0];
 
-  const fileBase = `krojna-lista-${fileSlug(project.name) || 'projekat'}`;
+  const ref = orderRef(project), fileBase = `krojna-lista-${fileSlug(ref)}`; // no customer data for the saw shop
   // shortcut: "Nalepnice (QR po delu)" produces no file yet (spec: labels later).
   const deliver = async (how: 'download' | 'mail' | 'chat') => {
     setBusy(true); setSendMsg(null);
     try {
       const files = await orderFiles(project, send, fileBase);
       if (!files.length) { setSendMsg('Označi bar jednu stavku u „Šta šaljem“.'); return; }
-      const subject = `Narudžbina — ${project.name}`;
-      const body = `Poštovani,\n\nu prilogu je krojna lista za „${project.name}“ (${pieces} delova${sheets.length ? ', ' + sheets.map(s => `${matName(s.materialId)}: ${s.sheets}`).join(', ') : ''}).\nCSV je za program pilane, PDF za pregled.\n\nHvala`;
+      const subject = `Narudžbina — ${ref}`;
+      const body = `Poštovani,\n\nu prilogu je krojna lista za „${ref}“ (${pieces} delova${sheets.length ? ', ' + sheets.map(s => `${matName(s.materialId)}: ${s.sheets}`).join(', ') : ''}).\nCSV je za program pilane, PDF za pregled.\n\nHvala`;
       markProject({ cutListSent: true }); // downloaded or shared for the saw shop
       if (how !== 'download' && await share({ files, title: subject, text: body })) return;
       downloadFiles(files);
-      if (how === 'mail') window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(Fajlovi su preuzeti — priložite ih.)')}`;
+      if (how === 'mail') window.location.href = `mailto:${shop?.email ?? ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(Fajlovi su preuzeti — priložite ih.)')}`;
       if (how === 'chat') setSendMsg('Fajlovi su preuzeti — priloži ih u Viber ili WhatsApp.');
     } catch (err) {
       console.error(err);
@@ -320,11 +328,10 @@ export function CutList() {
 
           <section className="box-content flex min-w-0 flex-[1_1_420px] flex-col gap-4 rounded-xl bg-dark p-6 text-background shadow-sm" aria-label="Slanje">
             <h2 className={H2}>Pošalji narudžbinu<Tip k="cutList.send" /></h2>
-            {/* shortcut: suppliers and sending come with accounts (MVP 8); the select is a placeholder like in the design. */}
-            <label className="flex flex-col gap-2 text-sm font-medium text-on-dark-muted">Pilana / stovarište
-              <Select defaultValue="saw">
-                <SelectTrigger aria-label="Pilana / stovarište" className="w-full border-muted-foreground bg-dark-2 font-normal text-white [&_svg]:text-white"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="saw">[NAZIV PILANE] — sečenje i kantovanje</SelectItem><SelectItem value="new">Dodaj novog dobavljača…</SelectItem></SelectContent>
+                  <label className="flex flex-col gap-2 text-sm font-medium text-on-dark-muted">Pilana / stovarište
+              <Select value={shop?.id ?? ''} onValueChange={v => (v === 'new' ? navigate('/admin/katalog/dobavljaci') : setShopId(v))}>
+                <SelectTrigger aria-label="Pilana / stovarište" className="w-full border-muted-foreground bg-dark-2 font-normal text-white [&_svg]:text-white"><SelectValue placeholder="Još nema dobavljača" /></SelectTrigger>
+                <SelectContent>{shops.map(x => <SelectItem key={x.id} value={x.id}>{x.name}</SelectItem>)}<SelectItem value="new">Dodaj novog dobavljača…</SelectItem></SelectContent>
               </Select>
             </label>
             <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
