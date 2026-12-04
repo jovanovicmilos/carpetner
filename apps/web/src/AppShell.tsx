@@ -2,13 +2,12 @@
 // signed in (Projekti · the open project; plan chip, Upiti envelope icon, "Radionica" gear-icon menu (user 2026-11-24) where "Pomoć" was, avatar); row 2 = project bar,
 // whenever a project is open, on every workshop screen (user 2026-11-21: also on Cenovnik, Materijali…; a step takes you back). Workshop pages (Cenovnik, Materijali…) sit in AdminLayout under row 1.
 // The old "Pomoć" button is gone: "Pomoć na ekranu" is a switch in the Radionica menu and in the admin side menu.
-import { customerKindOf, projectProgress, type StepProgress, type Unit } from 'engine';
+import { projectProgress, type StepProgress, type Unit } from 'engine';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useMatch, useNavigate } from 'react-router';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AccountMenu, MENU, MENU_ITEM } from './AccountMenu';
-import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { Mail, Settings } from 'lucide-react';
@@ -19,10 +18,11 @@ import { usePartner } from './partner';
 import { ProjectChat } from './SessionPanel';
 import { api, signOut, useSession } from './session';
 import { markProject, useProject } from './store';
-import { SegmentedControl, STEP_DONE, STEP_TODO } from './ui';
+import { STEP_DONE, STEP_TODO } from './ui';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, Pencil } from 'lucide-react';
+import { ProjectInfoForm } from './ProjectInfoForm';
 import { currentPlan, planChip } from './SubscriptionPage';
 import { SECTIONS, useCatalog } from './catalogData';
 
@@ -152,6 +152,8 @@ export function ProjectBar({ step }: { step?: number }) {
   const onElement = useMatch('/element/:id');
   const progress = useMemo(() => (project ? projectProgress(project) : null), [project]);
   const partner = usePartner(project?.id); // shared session: the customer edits this kitchen too
+  const [renaming, setRenaming] = useState(false);
+  const [savedMsg, setSavedMsg] = useState(false);
   if (!project || !progress) return null;
   const firstEl = project.elements[0]?.id;
   const steps: [string, string | null][] = [['Prostor', '/projekat'], ['3D', '/3d'], ['Nacrti', '/nacrti'], ['Elementi', firstEl ? `/element/${firstEl}` : null], ['Krojna lista', '/krojna-lista'], ['Ponuda', '/ponuda']];
@@ -159,22 +161,21 @@ export function ProjectBar({ step }: { step?: number }) {
   return (
     <div className="relative grid h-[50px] flex-none grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-0 border-b border-solid border-border bg-white px-4">
       <div className="flex min-w-0 flex-col leading-[1.25]">
-        {/* user 2026-11-24: rename the project freely and keep the customer's name with it */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <button type="button" title="Promeni naziv projekta i ime kupca" className="min-w-0 cursor-pointer truncate border-0 bg-transparent p-0 text-left font-sans text-[14px] font-semibold text-foreground hover:underline">
-              {project.name || 'Bez naziva'}{project.customer ? <span className="font-normal text-muted-foreground"> · {project.customer}</span> : null}
-            </button>
-          </PopoverTrigger>
-          <PopoverContent align="start" className="flex w-[300px] flex-col gap-3">
-            <label className="flex flex-col gap-1 text-[13px] font-medium">Naziv projekta
-              <Input value={project.name} placeholder="npr. Kuhinja Petrović" onChange={e => change(p => ({ ...p, name: e.target.value }), false)} />
-            </label>
-            <label className="flex flex-col gap-1 text-[13px] font-medium">Kupac
-              <Input value={project.customer ?? ''} placeholder="Ime i prezime ili naziv firme" onChange={e => change(p => ({ ...p, customer: e.target.value }), false)} />
-            </label>
-            <SegmentedControl label="Kupac je" className="w-full" itemClass="flex-1" value={customerKindOf(project)}
-              onChange={k => change(p => ({ ...p, customerKind: k }), false)} options={[['person', 'Fizičko lice'], ['company', 'Firma']]} />
+        {/* rename (design ProjekatNaziv): name and pencil open the same popover; nothing is saved before Sačuvaj */}
+        <Popover open={renaming} onOpenChange={setRenaming}>
+          <span className="flex min-w-0 items-center gap-1">
+            <PopoverTrigger asChild>
+              <button type="button" aria-label="Uredi naziv projekta i kupca" className="min-w-0 cursor-pointer truncate border-0 bg-transparent p-0 text-left font-sans text-[14px] font-semibold text-foreground hover:underline">
+                {project.name || 'Bez naziva'}{project.customer ? <span className="font-normal text-muted-foreground"> · {project.customer}</span> : null}
+              </button>
+            </PopoverTrigger>
+            <Tooltip><TooltipTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label="Uredi naziv i kupca" className="size-7 flex-none text-muted-foreground" onClick={() => setRenaming(true)}><Pencil aria-hidden="true" /></Button>
+            </TooltipTrigger><TooltipContent side="bottom">Uredi naziv i kupca</TooltipContent></Tooltip>
+            {savedMsg && <span role="status" className="flex-none text-[13px] whitespace-nowrap text-primary">✓ Sačuvano</span>}
+          </span>
+          <PopoverContent align="start" className="w-[340px]">
+            <ProjectInfoForm project={project} title="Projekat" onDone={ok => { setRenaming(false); if (ok) { setSavedMsg(true); window.setTimeout(() => setSavedMsg(false), 2000); } }} />
           </PopoverContent>
         </Popover>
         <span className="text-[12px] whitespace-nowrap text-muted-foreground"><strong className="font-semibold text-accent-ink">{progress.percent} % urađeno</strong> · sledeće: {progress.next}</span>

@@ -139,6 +139,9 @@ describe('workshops and projects', () => {
     expect((await call('GET', `/organizations/${orgA.body.id}/projects`, undefined, a.accessToken)).body[0]).toMatchObject({ clientId: 'p1', name: 'Kuhinja Petrović' });
     expect((await call('PUT', `/projects/${p.body.id}`, { data: { ...data, elements: [{ id: 'D1' }] } }, a.accessToken)).status).toBe(200);
     expect((await call('GET', `/projects/${p.body.id}`, undefined, a.accessToken)).body.data.elements).toEqual([{ id: 'D1' }]);
+    // a project name may not be blank (design ProjekatNaziv)
+    expect((await call('PUT', `/projects/${p.body.id}`, { name: '   ' }, a.accessToken)).body).toEqual({ error: 'empty_name' });
+    expect((await call('POST', `/organizations/${orgA.body.id}/projects`, { name: '', data }, a.accessToken)).status).toBe(400);
 
     // Workshop B sees nothing of A: same answer as for a project that does not exist.
     for (const [m, path, body] of [['GET', `/projects/${p.body.id}`], ['PUT', `/projects/${p.body.id}`, { name: 'x' }], ['DELETE', `/projects/${p.body.id}`],

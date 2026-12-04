@@ -49,3 +49,43 @@ test('filters, search, Kartice | Tabela remembered, row opens the project', asyn
   await page.getByRole('row', { name: /Milica Đorđević/ }).click();
   await expect(page).toHaveURL(/\/projekat/);
 });
+
+// Rename (design ProjekatNaziv): pencil on a card opens a dialog (not the project); empty name blocks Sačuvaj; Esc drops the edit;
+// Sačuvaj renames on Projekti, in the project bar and on the server.
+test('rename project and customer: pencil, validation, Esc, Sačuvaj', async ({ browser }) => {
+  const shop = await workshopOwner();
+  const auth = { 'Content-Type': 'application/json', Authorization: `Bearer ${shop.accessToken}` };
+  const org = (await fetch(`${API}/organizations`, { headers: auth }).then(r => r.json()))[0].id as string;
+  await fetch(`${API}/organizations/${org}/projects`, { method: 'POST', headers: auth,
+    body: JSON.stringify({ name: 'Kuhinja', customer: 'Marko Petrović', data: { ...fromDataModel(example()), id: 'p-rename', name: 'Kuhinja', customer: 'Marko Petrović' } }) });
+  const page = await browserWith(browser, shop, {}, '/projekti');
+  const card = page.getByRole('article', { name: 'Marko Petrović' });
+  await card.getByRole('button', { name: /^Uredi naziv i kupca/ }).click();
+  await expect(page).toHaveURL(/\/projekti/); // the pencil does not open the project
+  const dlg = page.getByRole('dialog');
+  const name = dlg.getByRole('textbox', { name: /Naziv projekta/ });
+  const save = dlg.getByRole('button', { name: 'Sačuvaj' });
+  await expect(save).toBeDisabled(); // nothing changed yet
+  await name.fill('   ');
+  await expect(dlg.getByRole('alert')).toHaveText('Upiši naziv projekta.');
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await expect(save).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(dlg).toHaveCount(0);
+  await expect(card).toContainText('Kuhinja'); // dropped
+  await card.getByRole('button', { name: /^Uredi naziv i kupca/ }).click();
+  await name.fill('  Kuhinja   Novi Sad ');
+  await dlg.getByRole('textbox', { name: /Kupac/ }).fill('Ana Petrović');
+  await save.click();
+  const renamed = page.getByRole('article', { name: 'Ana Petrović' });
+  await expect(renamed).toContainText('Kuhinja Novi Sad');
+  await renamed.click();
+  await expect(page.getByRole('button', { name: 'Uredi naziv projekta i kupca' })).toHaveText('Kuhinja Novi Sad · Ana Petrović');
+  // project bar: pencil opens the popover, Sačuvaj shows ✓ Sačuvano
+  await page.getByRole('button', { name: 'Uredi naziv i kupca', exact: true }).click();
+  await page.getByRole('textbox', { name: /Naziv projekta/ }).fill('Kuhinja NS');
+  await page.getByRole('textbox', { name: /Naziv projekta/ }).press('Enter');
+  await expect(page.getByRole('status').filter({ hasText: '✓ Sačuvano' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Uredi naziv projekta i kupca' })).toContainText('Kuhinja NS');
+  await expect.poll(async () => (await fetch(`${API}/organizations/${org}/projects`, { headers: auth }).then(r => r.json())).find((p: { clientId: string }) => p.clientId === 'p-rename')?.name, { timeout: 10_000 }).toBe('Kuhinja NS');
+});

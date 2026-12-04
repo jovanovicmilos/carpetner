@@ -21,13 +21,19 @@ export const WTOPS: [string, string, string][] = [
   ['Crni granit', 'radial-gradient(#8D8D92 1px, transparent 1.5px) 0 0 / 5px 5px, #2A2A2C', '30 mm granit crni'],
   ['Beton', 'radial-gradient(#8F8B85 2px, transparent 3px) 0 0 / 10px 10px, #A9A59F', '38 mm beton dekor'],
 ];
-export const WALLS: [string, string][] = [['Topla bela', '#EEE9E1'], ['Svetlo siva', '#E1E0DC'], ['Kadulja', '#C8D0BF'], ['Terakota', '#D9B9A3']];
+// user 2026-12-04: plain white and shades of white first, more wall colours; names are stored in Project.look.wall (keep them)
+export const WALLS: [string, string][] = [['Bela', '#F7F7F5'], ['Topla bela', '#EEE9E1'], ['Kredasto bela', '#F2EFE8'], ['Svetlo siva', '#E1E0DC'], ['Bež', '#E4D9C6'],
+  ['Kadulja', '#C8D0BF'], ['Maslinasta', '#B5B596'], ['Plavosiva', '#C5CED4'], ['Terakota', '#D9B9A3'], ['Grafit', '#5B5E61']];
+/** Default when a project has not picked one (unchanged, so older projects look the same). */
+export const DEFAULT_WALL = WALLS[1];
 /**
  * Floors (user 2026-12-02: parquet and tiles, to choose): how the 3D draws them. planks / herringbone: board `l` × `w` mm;
  * tiles: tile `l` × `w` mm with grout `line`. Names are stored in Project.look.floor (keep them: saved projects use them).
  */
 export interface FloorSpec { kind: 'planks' | 'herringbone' | 'tiles'; color: string; line: string; l: number; w: number }
 export const FLOOR_SPECS: [string, FloorSpec][] = [
+  ['Beli pod', { kind: 'tiles', color: '#F4F3F0', line: '#E6E3DD', l: 1200, w: 1200 }], // user 2026-12-04: a plain white floor (large-format tiles, faint joints)
+  ['Beli parket', { kind: 'planks', color: '#EDE6DA', line: '#CFC4B2', l: 1200, w: 200 }],
   ['Hrast parket', { kind: 'planks', color: '#BFA081', line: '#8A6D50', l: 1200, w: 150 }],
   ['Svetli hrast', { kind: 'planks', color: '#D8BF9A', line: '#A98D68', l: 1200, w: 200 }],
   ['Orah parket', { kind: 'planks', color: '#7A5A40', line: '#4E3624', l: 1200, w: 150 }],
@@ -37,7 +43,8 @@ export const FLOOR_SPECS: [string, FloorSpec][] = [
   ['Bež pločice 30 × 60', { kind: 'tiles', color: '#D8CBB5', line: '#B7A990', l: 600, w: 300 }],
   ['Tamne pločice', { kind: 'tiles', color: '#4A4A4C', line: '#2E2E30', l: 600, w: 600 }],
 ];
-export const floorSpec = (name?: string) => (FLOOR_SPECS.find(f => f[0] === name) ?? FLOOR_SPECS[0])[1];
+export const DEFAULT_FLOOR = 'Hrast parket'; // unchanged default, so older projects look the same
+export const floorSpec = (name?: string) => (FLOOR_SPECS.find(f => f[0] === (name ?? DEFAULT_FLOOR)) ?? FLOOR_SPECS.find(f => f[0] === DEFAULT_FLOOR)!)[1];
 /** Swatches: wood floors as boards, tiles as a grid. */
 export const FLOORS: [string, string][] = FLOOR_SPECS.map(([n, f]) => [n, f.kind === 'tiles'
   ? `linear-gradient(${f.line} 1px, transparent 1px) 0 0 / ${f.l / 60}px ${f.w / 60}px, linear-gradient(90deg, ${f.line} 1px, transparent 1px) 0 0 / ${f.l / 60}px ${f.w / 60}px, ${f.color}`
@@ -81,7 +88,7 @@ export function realPalette(p: Project, frontId?: string): Palette {
   const wd = worktopDecor(wt);
   const kc = catalogColor(wt), top = kc ? [kc, shade(kc, 0.8)] : wd ? [wd.color, shade(wd.color, 0.8)] : { Hrast: ['url(#k-oakwt)', '#9C744A'], 'Kvarc beli': ['#ECEAE5', '#CFCBC3'], 'Crni granit': ['#2A2A2C', '#1C1C1E'], Beton: ['#A9A59F', '#8E8A84'] }[wt] ?? ['url(#k-oakwt)', '#9C744A'];
   const app = APPS.find(a => a[0] === (L.applianceFinish ?? 'inox'))!;
-  const wall = WALLS.find(w => w[0] === L.wall)?.[1] ?? WALLS[0][1];
+  const wall = (WALLS.find(w => w[0] === L.wall) ?? DEFAULT_WALL)[1];
   const handle = HANDLE_COLORS.find(h => h[0] === (p.opening?.color ?? 'black'))?.[2] ?? '#1E1E1E';
   return {
     real: true, wallA: wall, wallB: shade(wall, 0.95), floor: floorSpec(L.floor).kind === 'tiles' ? 'url(#k-tiles)' : 'url(#k-floor)',
@@ -102,7 +109,7 @@ export function glColors(pal: Palette): Record<string, string> {
 export const withFront = (p: Project, i: number): Project => withFrontMaterial(p, FRONTS[i][2]);
 
 export type FrontGroup = 'donji' | 'gornji' | 'visoki' | 'iznad';
-export const FRONT_GROUPS: [FrontGroup, string][] = [['donji', 'Donji'], ['gornji', 'Gornji'], ['visoki', 'Visoki'], ['iznad', 'Iznad']];
+export const FRONT_GROUPS: [FrontGroup, string][] = [['donji', 'Donji'], ['visoki', 'Visoki'], ['gornji', 'Gornji'], ['iznad', 'Iznad']];
 /** A unit's group: units stacked on a wall unit (`on`) are their own group „Iznad“ (user 2026-12-03, design Pogled3DIznad). */
 export const groupOf = (e: Pick<Element, 'kind' | 'on'>): FrontGroup => (e.on ? 'iznad' : LAYER_NAME[e.kind]);
 

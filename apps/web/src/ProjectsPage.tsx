@@ -2,7 +2,7 @@
 // login. "Nastavi gde si stao" = the last edited project, opened on the screen it was left on; one total progress per project.
 import { projectProgress, roomWalls, wallGeoms, type Project, type ProjectProgress, customerKindOf } from 'engine';
 import { useState } from 'react';
-import { ArrowRight, Plus, SearchIcon, Trash2 } from 'lucide-react';
+import { ArrowRight, Pencil, Plus, SearchIcon, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,6 +24,7 @@ import { ApiError, useSession } from './session';
 import { useProject } from './store';
 import { deleteProject } from './sync';
 import { WorkshopHeader } from './WorkshopHeader';
+import { ProjectInfoForm } from './ProjectInfoForm';
 
 const SHAPE = ['', 'prava', 'ugaona', 'U oblik'];
 const rsd = (p: number) => `${Math.round(p / 100).toLocaleString('sr-Latn')} RSD`;
@@ -125,6 +126,7 @@ export function ProjectsPage() {
   const [sort, setSort] = useState<Sort>('edited');
   const [dir, setDir] = useState(1);
   const [del, setDel] = useState<Project | null>(null);
+  const [edit, setEdit] = useState<Project | null>(null);
   // Kartice | Tabela (design Projekti / ProjektiTabela): the user's prefs, on the server when signed in
   const view = usePref('projekti.view') === 'tabela' ? 'tabela' : 'kartice';
 
@@ -143,11 +145,15 @@ export function ProjectsPage() {
   };
   const sortBy = (k: Sort) => () => { setDir(sort === k ? -dir : 1); setSort(k); };
   const arrow = (k: Sort) => (sort === k ? (dir > 0 ? ' ↓' : ' ↑') : '');
-  const remove = (x: (typeof all)[number]) => (
+  // pencil left of the trash (design ProjekatNaziv): edits name / customer in a dialog, does not open the project
+  const remove = (x: (typeof all)[number]) => (<>
+    <Tooltip><TooltipTrigger asChild>
+      <Button variant="ghost" size="icon-sm" aria-label={`Uredi naziv i kupca ${x.project.name}`} onClick={e => { e.stopPropagation(); setEdit(x.project); }} className="text-muted-foreground"><Pencil aria-hidden="true" /></Button>
+    </TooltipTrigger><TooltipContent>Uredi naziv i kupca</TooltipContent></Tooltip>
     <Tooltip><TooltipTrigger asChild>
       <Button variant="ghost" size="icon-sm" aria-label={`Obriši projekat ${x.project.name}`} onClick={e => { e.stopPropagation(); setDel(x.project); }} className="text-muted-foreground hover:text-destructive"><Trash2 aria-hidden="true" /></Button>
     </TooltipTrigger><TooltipContent>Obriši projekat</TooltipContent></Tooltip>
-  );
+  </>);
   const TH = 'h-auto bg-[#FAF8F4] px-3.5 py-2.5 text-[13px] font-medium text-muted-foreground';
   const sortHead = (k: Sort, t: string, right?: boolean) => (
     <TableHead scope="col" className={cn(TH, right && 'text-right')} aria-sort={sort === k ? (dir > 0 ? 'descending' : 'ascending') : undefined}>
@@ -252,6 +258,12 @@ export function ProjectsPage() {
         {!shown.length && <p className="m-0 text-[14px] text-muted-foreground">Nema projekata za ovaj filter. <Link to="/brzi-start">Napravi novi projekat</Link>.</p>}
       </main>
       <DeleteDialog p={del} onClose={() => setDel(null)} />
+      <Dialog open={!!edit} onOpenChange={o => { if (!o) setEdit(null); }}>
+        <DialogContent className="sm:max-w-[400px]" aria-describedby={undefined} onClick={e => e.stopPropagation()}>
+          <DialogTitle className="sr-only">Uredi projekat</DialogTitle>
+          {edit && <ProjectInfoForm project={edit} title="Uredi projekat" onDone={() => setEdit(null)} />}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

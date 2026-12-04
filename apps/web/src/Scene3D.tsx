@@ -13,7 +13,7 @@ import { Header } from './Header';
 import { useResumed } from './projects';
 import { Tip } from './help';
 import { INSTALLATION_MARK, installationCard, ownName } from './labels';
-import { APPS, comboFront, FLOORS, FRONT_COMBOS, FRONT_GROUPS, FRONTS, groupCarcass, groupFront, groupOf, HANDLE_COLORS, ownCarcassCount, withCarcass, realPalette, TECH, WALLS, withFrontMaterial, WTOPS, type FrontGroup, type Palette } from './look';
+import { APPS, comboFront, DEFAULT_FLOOR, DEFAULT_WALL, FLOORS, FRONT_COMBOS, FRONT_GROUPS, FRONTS, groupCarcass, groupFront, groupOf, HANDLE_COLORS, ownCarcassCount, withCarcass, realPalette, TECH, WALLS, withFrontMaterial, WTOPS, type FrontGroup, type Palette } from './look';
 import { DECORS, decorMaterial, decorOf, MAKER_NOTE, WORKTOP_DECORS, worktopDecor, worktopKey, type Decor } from './decors';
 import { Input } from '@/components/ui/input';
 import { boardMaterial, catalogBoards, thumbUrl, useCatalog, useWorkshopCatalog, type CatalogBoard } from './catalogData';
@@ -157,7 +157,7 @@ export function Scene3D({ customer }: { customer?: boolean }) {
   const matName = (id?: string) => (id ? project.materials[id]?.name ?? id : '—');
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
   const wt = WTOPS.find(w => w[0] === (look.worktop ?? 'Hrast')) ?? WTOPS[0], topDecor = worktopDecor(look.worktop), app = APPS.find(a => a[0] === (look.applianceFinish ?? 'inox'))!;
-  const wall = WALLS.find(w => w[0] === look.wall) ?? WALLS[0], floor = FLOORS.find(f => f[0] === look.floor) ?? FLOORS[0];
+  const wall = WALLS.find(w => w[0] === look.wall) ?? DEFAULT_WALL, floor = FLOORS.find(f => f[0] === look.floor) ?? FLOORS.find(f => f[0] === DEFAULT_FLOOR)!;
   const frontNow = (frontTarget ? groupFront(project, frontTarget) : mats?.front) ?? '';
   const frontDecor = fromCatalog ? katFronts.find(d => d.key === frontNow) : decorOf(project.materials[frontNow]?.name); // the decor the picker opens on
   const katTop = fromCatalog ? katTops.find(d => d.key === look.worktop) : undefined;

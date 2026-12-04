@@ -9,6 +9,13 @@ test('pick a tiled floor and put the worktop on wall A: drawn in 3D, listed in K
   await open(page, '/3d');
   await page.getByRole('radio', { name: 'Realni prikaz' }).click().catch(() => {});
   for (const n of ['Hrast parket', 'Riblja kost', 'Bele pločice', 'Bež pločice 30 × 60']) await expect(page.getByRole('button', { name: n, exact: true })).toBeVisible();
+  // user 2026-12-04: white floor and walls (and shades) to pick; the default stays Topla bela / Hrast parket
+  await expect(page.getByRole('button', { name: 'Topla bela', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Hrast parket', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  for (const n of ['Beli pod', 'Bela']) {
+    await page.getByRole('button', { name: n, exact: true }).click();
+    await expect(page.getByRole('button', { name: n, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  }
   await page.getByRole('button', { name: 'Riblja kost', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Riblja kost', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Bele pločice', exact: true }).click();

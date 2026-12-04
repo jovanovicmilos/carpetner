@@ -66,6 +66,11 @@ function projectFields(body: Record<string, unknown> | undefined, create: boolea
   for (const k of ['resume', 'progress'] as const) if (body?.[k] !== undefined) out[k] = body[k];
   return out;
 }
+/** A project name may not be blank (design ProjekatNaziv); `was` = the stored name: older projects already blank still sync. */
+function nameOk(fields: Record<string, unknown>, was = 'new') {
+  if (typeof fields.name === 'string' && !fields.name.trim() && was.trim()) throw new HttpError(400, 'empty_name');
+  return fields;
+}
 
 const listItem = (p: { id: string; clientId?: string | null; name: string; customer: string; status: string; resume?: unknown; progress?: unknown; updatedAt?: Date }) => ({ id: p.id, clientId: p.clientId, name: p.name, customer: p.customer, status: p.status, resume: p.resume, progress: p.progress, updatedAt: p.updatedAt });
 
@@ -182,7 +187,7 @@ export function workshopRouter() {
 
   r.post('/organizations/:org/projects', async (req, res) => {
     const m = await memberOf(req.user!, req.params.org);
-    const p = await ProjectModel.create({ ...projectFields(req.body, true), organizationId: m.organizationId });
+    const p = await ProjectModel.create({ ...nameOk(projectFields(req.body, true)), organizationId: m.organizationId });
     res.status(201).send({ ...listItem(p), data: p.data });
   });
 
@@ -192,7 +197,7 @@ export function workshopRouter() {
   });
 
   r.post('/me/projects', async (req, res) => {
-    const p = await ProjectModel.create({ ...projectFields(req.body, true), ownerUserId: req.user!._id });
+    const p = await ProjectModel.create({ ...nameOk(projectFields(req.body, true)), ownerUserId: req.user!._id });
     res.status(201).send({ ...listItem(p), data: p.data });
   });
 
@@ -205,6 +210,7 @@ export function workshopRouter() {
   r.put('/projects/:id', async (req, res) => {
     const p = await projectFor(req.user!, req.params.id);
     const fields = projectFields(req.body, false);
+    nameOk(fields, p.name ?? '');
     if (!p.organizationId && String(p.ownerUserId) !== String(req.user!._id)) delete fields.resume; // the workshop's last screen is not the customer's
     // `base` = the updatedAt this edit started from: saved only if nobody saved since (shared session), else 409 and the
     // client merges (engine merge3) and sends again. Atomic, so two saves at once cannot both pass.
