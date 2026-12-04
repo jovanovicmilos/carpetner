@@ -2,14 +2,21 @@
 // CSV for the saw shop program, an Excel workbook and the cut-list PDF, from the same project data.
 import { cutListRows, generateParts, hardware, mergeParts, PRESETS, toCsv, wallPanels, worktops, type Project } from 'engine';
 
-export interface PackageParts { parts: boolean; tops: boolean; hw: boolean }
+export interface PackageParts { parts: boolean; tops: boolean; hw: boolean; labels?: boolean }
 
 export const fileSlug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
 /** What a saw shop sees instead of the project name (user 2026-12-04: the customer is the workshop's, not the saw shop's business —
  *  the name often holds the customer's surname). Same project = same reference, so the workshop matches deliveries. */
-export const orderRef = (p: Pick<Project, 'id'>) => `Nalog ${p.id.replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase()}`;
+// A hash of the id, never a piece of it: ids can hold the name ("kuhinja-petrovic" gave "TROVIC").
+export const orderRef = (p: Pick<Project, 'id'>) => {
+  let h = 0x811c9dc5; // FNV-1a
+  for (const ch of p.id) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  return `Nalog ${h.toString(36).toUpperCase().padStart(6, '0').slice(-6)}`;
+};
 
-export async function orderFiles(project: Project, what: PackageParts, base = `krojna-lista-${fileSlug(orderRef(project))}`): Promise<File[]> {
+/** `to` = the saw shop's name, printed on the PDF instead of anything about the customer. */
+export async function orderFiles(project: Project, what: PackageParts, base = `krojna-lista-${fileSlug(orderRef(project))}`, to?: string): Promise<File[]> {
+  const ref = orderRef(project);
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
   const rows = cutListRows(mergeParts(generateParts(project)), project.materials, project.unit, project.rules);
   const tops = worktops(project, dims.worktopDepth, dims.worktopThickness), hw = hardware(project);
@@ -27,8 +34,12 @@ export async function orderFiles(project: Project, what: PackageParts, base = `k
     { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   if (what.parts || what.tops || what.hw) {
     const { cutListPdf } = await import('./cutListPdf');
-    const bytes = await cutListPdf({ ...project, name: orderRef(project), customer: undefined }, { ...what, worktopDepth: dims.worktopDepth, worktopThickness: dims.worktopThickness, date: new Date() });
+    const bytes = await cutListPdf(project, { ...what, worktopDepth: dims.worktopDepth, worktopThickness: dims.worktopThickness, date: new Date(), ref, to });
     files.push(new File([bytes as Uint8Array<ArrayBuffer>], `${base}.pdf`, { type: 'application/pdf' }));
+  }
+  if (what.labels) {
+    const { labelsPdf } = await import('./labelsPdf');
+    files.push(new File([await labelsPdf(project, ref) as Uint8Array<ArrayBuffer>], `nalepnice-${fileSlug(ref)}.pdf`, { type: 'application/pdf' }));
   }
   return files;
 }

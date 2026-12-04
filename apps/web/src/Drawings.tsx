@@ -3,6 +3,7 @@
 // Exports (docs/NACRTI_I_IZVOZ.md): DXF and SVG of the shown drawing, PDF = print of all sheets (A3, vector via the browser's
 // "Sačuvaj kao PDF"), GLB / OBJ+MTL from the engine's 3D model, CSV cut list.
 // Delovi pojedinačno (CNC): engine partsDxf — contours, banded edges, back cutouts, holšraf holes.
+import { fileSlug, orderRef } from './orderPackage';
 import {
   backCutout, blindSpan, cutListRows, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, wallPanels, worktops, PRESETS,
   type Element, type Installation, type Project, type WallGeom,
@@ -139,7 +140,8 @@ export function Drawings() {
       download(`${slug}.mtl`, mtl, 'text/plain');
       download(saved = `${slug}.obj`, obj, 'text/plain');
       saved += ` + ${slug}.mtl`;
-    } else if (fmt === 'CSV') download(saved = `${slug}_krojna-lista.csv`, '\uFEFF' + toCsv(cutListRows(mergeParts(generateParts(project)), project.materials, project.unit, project.rules)), 'text/csv;charset=utf-8');
+    // the cut list goes to the saw shop: no customer data in the file name (user 2026-12-04)
+    } else if (fmt === 'CSV') download(saved = `krojna-lista-${fileSlug(orderRef(project))}.csv`, '\uFEFF' + toCsv(cutListRows(mergeParts(generateParts(project)), project.materials, project.unit, project.rules)), 'text/csv;charset=utf-8');
     setToast(saved ? `Preuzeto: ${saved}` : `${fmt} (${name}) još nije gotov — dolazi u sledećoj verziji.`);
   };
 

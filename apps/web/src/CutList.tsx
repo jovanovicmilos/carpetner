@@ -173,11 +173,10 @@ export function CutList() {
   const layout = cut?.sheets[0];
 
   const ref = orderRef(project), fileBase = `krojna-lista-${fileSlug(ref)}`; // no customer data for the saw shop
-  // shortcut: "Nalepnice (QR po delu)" produces no file yet (spec: labels later).
   const deliver = async (how: 'download' | 'mail' | 'chat') => {
     setBusy(true); setSendMsg(null);
     try {
-      const files = await orderFiles(project, send, fileBase);
+      const files = await orderFiles(project, send, fileBase, shop?.name);
       if (!files.length) { setSendMsg('Označi bar jednu stavku u „Šta šaljem“.'); return; }
       const subject = `Narudžbina — ${ref}`;
       const body = `Poštovani,\n\nu prilogu je krojna lista za „${ref}“ (${pieces} delova${sheets.length ? ', ' + sheets.map(s => `${matName(s.materialId)}: ${s.sheets}`).join(', ') : ''}).\nCSV je za program pilane, PDF za pregled.\n\nHvala`;

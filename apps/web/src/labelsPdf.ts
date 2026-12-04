@@ -1,0 +1,46 @@
+// Part labels for the saw shop / workshop (Krojna lista → Šta šaljem → „Nalepnice za delove (QR po delu)“): one label per piece,
+// A4 sheet of 3 × 8 labels 70 × 37 mm (the common self-adhesive sheet), sorted by board then unit. The QR holds the same text as the
+// label, so a phone reads it without the app. No customer data (order reference only, user 2026-12-04).
+import { edgeCode, format, generateParts, type Project } from 'engine';
+import qrcode from 'qrcode-generator';
+import { rgb } from 'pdf-lib';
+import { A4, INK, MUTED, pdfWriter } from './pdfKit';
+
+const COLS = 3, ROWS = 8, PAD = 8;
+
+export interface Label { unit: string; name: string; size: string; material: string; edges: string; n: string }
+
+/** One entry per piece to cut (qty expanded), in board → unit order. */
+export function labelsOf(project: Project): Label[] {
+  const u = project.unit, unitLabel = (id: string) => project.elements.find(e => e.id === id)?.label ?? id;
+  const parts = generateParts(project).filter(p => p.qty > 0)
+    .sort((a, b) => a.materialId.localeCompare(b.materialId) || unitLabel(a.elementId).localeCompare(unitLabel(b.elementId), 'sr', { numeric: true }));
+  return parts.flatMap(p => Array.from({ length: p.qty }, (_, i) => ({
+    unit: unitLabel(p.elementId), name: p.name, size: `${format(p.length, u)} × ${format(p.width, u)} ${u}`,
+    material: project.materials[p.materialId]?.name ?? p.materialId, edges: edgeCode(p.edges, project.rules), n: `${i + 1}/${p.qty}`,
+  })));
+}
+
+export async function labelsPdf(project: Project, ref: string): Promise<Uint8Array> {
+  const pdf = await pdfWriter(`Nalepnice — ${ref}`, A4.portrait);
+  const { doc, reg, bold, W, H } = pdf;
+  const lw = W / COLS, lh = H / ROWS, labels = labelsOf(project);
+  labels.forEach((l, i) => {
+    const k = i % (COLS * ROWS);
+    if (i && !k) pdf.page = doc.addPage([W, H]);
+    const x = (k % COLS) * lw, top = H - Math.floor(k / COLS) * lh, page = pdf.page;
+    const qr = qrcode(0, 'L');
+    qr.addData(`${ref} | ${l.unit} ${l.name} | ${l.size} | ${l.n}`.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, d => (d === 'đ' ? 'dj' : 'Dj')));
+    qr.make();
+    const n = qr.getModuleCount(), side = 54, cell = side / n, qx = x + lw - PAD - side, qy = top - lh + PAD; // bottom right, the text keeps the width
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) page.drawRectangle({ x: qx + c * cell, y: qy + (n - 1 - r) * cell, width: cell, height: cell, color: rgb(0, 0, 0) });
+    const tw = lw - 2 * PAD, line = (t: string, dy: number, sz: number, font = reg, color = INK) =>
+      page.drawText(pdf.fit(t, tw, sz, font), { x: x + PAD, y: top - PAD - dy, size: sz, font, color });
+    line(`${l.unit} · ${l.name}`, 10, 10, bold);
+    line(l.size, 26, 11, bold);
+    const beside = (t: string, dy: number) => page.drawText(pdf.fit(t, qx - x - PAD - 4, 7.5, reg), { x: x + PAD, y: top - PAD - dy, size: 7.5, font: reg, color: INK });
+    beside(l.material, 40); beside(`Kant: ${l.edges}`, 52); // left of the QR
+    page.drawText(`${ref} · ${l.n}`, { x: x + PAD, y: top - lh + PAD, size: 7, font: reg, color: MUTED });
+  });
+  return doc.save(); // no page numbers: they would print on the labels
+}

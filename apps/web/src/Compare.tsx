@@ -77,7 +77,7 @@ export function Compare() {
   const sendTo = async (to: Supplier[], what: PackageParts, subject: string, body: string, base: string) => {
     setBusy(true); setMsg(null);
     try {
-      const files = await orderFiles(project, what, base);
+      const files = await orderFiles(project, what, base, to.length === 1 ? to[0].name : undefined);
       if (await share({ files, title: subject, text: body })) return;
       downloadFiles(files);
       const mails = to.map(s => s.email).filter(Boolean).join(',');
