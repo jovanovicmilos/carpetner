@@ -29,6 +29,8 @@ export async function labelsPdf(project: Project, ref: string): Promise<Uint8Arr
     const k = i % (COLS * ROWS);
     if (i && !k) pdf.page = doc.addPage([W, H]);
     const x = (k % COLS) * lw, top = H - Math.floor(k / COLS) * lh, page = pdf.page;
+    // dashed cut line around each label (user 2026-12-04: plain paper is cut by hand)
+    page.drawRectangle({ x, y: top - lh, width: lw, height: lh, borderColor: MUTED, borderWidth: 0.5, borderDashArray: [3, 2] });
     const qr = qrcode(0, 'L');
     qr.addData(`${ref} | ${l.unit} ${l.name} | ${l.size} | ${l.n}`.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, d => (d === 'đ' ? 'dj' : 'Dj')));
     qr.make();
