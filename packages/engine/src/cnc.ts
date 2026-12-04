@@ -16,11 +16,12 @@ export function partsDxf(p: Project): string {
   const ents: string[] = [];
   const f = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
   const line = (layer: string, x0: Mm, y0: Mm, x1: Mm, y1: Mm) => ents.push('0', 'LINE', '8', layer, '10', f(x0), '20', f(y0), '30', '0.0', '11', f(x1), '21', f(y1), '31', '0.0');
-  const rect = (layer: string, x0: Mm, y0: Mm, x1: Mm, y1: Mm) => {
+  const poly = (layer: string, pts: [Mm, Mm][]) => {
     ents.push('0', 'POLYLINE', '8', layer, '66', '1', '70', '1');
-    for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) ents.push('0', 'VERTEX', '8', layer, '10', f(x), '20', f(y), '30', '0.0');
+    for (const [x, y] of pts) ents.push('0', 'VERTEX', '8', layer, '10', f(x), '20', f(y), '30', '0.0');
     ents.push('0', 'SEQEND', '8', layer);
   };
+  const rect = (layer: string, x0: Mm, y0: Mm, x1: Mm, y1: Mm) => poly(layer, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
   const circle = (layer: string, x: Mm, y: Mm, d: Mm) => ents.push('0', 'CIRCLE', '8', layer, '10', f(x), '20', f(y), '30', '0.0', '40', f(d / 2));
   const holes = new Map<string, Hole[]>();
   for (const e of p.elements) for (const h of partHoles(p, e)) { const k = `${h.pos}/${h.piece}`; holes.set(k, [...(holes.get(k) ?? []), h]); }
@@ -36,7 +37,13 @@ export function partsDxf(p: Project): string {
       const L = part.cutLength, W = part.cutWidth;
       if (x > 0 && x + L > ROW_W) { x = 0; y -= rowH + GAP + 40; rowH = 0; }
       const top = y, bottom = y - W;
-      rect('KONTURA', x, bottom, x + L, top);
+      const lc = part.lCut;
+      if (lc) {
+        // Ugaoni L piece: the a × b cutout at the front corner away from the W1 end; band on the two cutout edges only
+        const cx = x + L - lc.a, cy = bottom + lc.b;
+        poly('KONTURA', [[x, bottom], [cx, bottom], [cx, cy], [x + L, cy], [x + L, top], [x, top]]);
+        line('KANT', cx - 5, bottom, cx - 5, cy + 5); line('KANT', cx - 5, cy + 5, x + L, cy + 5);
+      } else rect('KONTURA', x, bottom, x + L, top);
       // Banded edges: L1 = front (bottom side here), L2 = back, W1 / W2 = the ends.
       const e = part.edges, i = 5;
       if (e.L1) line('KANT', x, bottom + i, x + L, bottom + i);

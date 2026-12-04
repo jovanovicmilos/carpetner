@@ -2,7 +2,7 @@
 // — parts, edges on the cutout, hardware, quote prices, worktop / plinth through the corner, checks, Brzi start (rule 7).
 import { describe, expect, it } from 'vitest';
 import {
-  autoLayout, cutListRows, DEFAULT_SCREW, edgeTotals, screwCount, spread, generateParts, hardware, layoutIssues, lCorner, mergeParts, plinthParts, PRESETS, quote, worktops,
+  autoLayout, cutListRows, partsDxf, DEFAULT_SCREW, edgeTotals, screwCount, spread, generateParts, hardware, layoutIssues, lCorner, mergeParts, plinthParts, PRESETS, quote, worktops,
   type Element, type Project,
 } from '../src';
 import { project } from './fixtureProject';
@@ -94,5 +94,18 @@ describe('Ugaoni L screws (joint screw, Petrović)', () => {
     const n = (len: number) => spread(len, { ...DEFAULT_SCREW, ...p.rules.screw }).length;
     expect(p.rules.joint).toBe('screw');
     expect(screwCount(p, el)).toBe(4 * n(560));
+  });
+});
+
+describe('Ugaoni L in the CNC parts DXF', () => {
+  it('each L piece (bottom, top, shelf) is one 6-vertex KONTURA outline with the cutout', () => {
+    const dxf = partsDxf(withL()).split('\r\n');
+    // count the VERTEX entries of each KONTURA polyline
+    const sizes: number[] = [];
+    for (let i = 0; i < dxf.length - 3; i++) if (dxf[i] === 'POLYLINE' && dxf[i + 2] === 'KONTURA') {
+      let n = 0; for (let j = i + 1; dxf[j] !== 'SEQEND'; j++) if (dxf[j] === 'VERTEX') n++;
+      sizes.push(n);
+    }
+    expect(sizes.filter(n => n === 6)).toHaveLength(3);
   });
 });
