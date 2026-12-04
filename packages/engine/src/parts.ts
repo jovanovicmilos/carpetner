@@ -2,12 +2,14 @@
 import type { Element, FrontRow, Installation, Mm, OpeningSpec, Part, Project } from './types';
 import { plinthParts } from './totals';
 import { blindSpan, cornerMask } from './geometry';
+import { lBoxes, lSpecs } from './cornerL';
 import { boxHeight, DEFAULT_DRAWER_DEPTH_RESERVE, drawerBox, INNER_DRAWER_HEIGHT, slideOf, type DrawerBox, type Slide } from './slides';
 
 type Kind = 'carcass' | 'front' | 'back' | 'drawerBottom';
 // bare: no edge banding; handle: width across the front of one piece that carries a handle / top profile (docs/OTVARANJE.md)
 // edgeTop: one long edge banded with the carcass edge (top of a drawer box side / panel)
-export type Spec = { name: string; qty: number; length: Mm; width: Mm; kind: Kind; note?: string; bare?: boolean; handle?: Mm; edgeTop?: boolean };
+// lCut: L piece (Ugaoni L), see Part.lCut
+export type Spec = { name: string; qty: number; length: Mm; width: Mm; kind: Kind; note?: string; bare?: boolean; handle?: Mm; edgeTop?: boolean; lCut?: { a: Mm; b: Mm } };
 
 /** Handles of an element: its own choice, else the project's; undefined = the plain 128 mm handle (fixture). */
 export const openingOf = (p: Project, el: Element): OpeningSpec | undefined => el.opening ?? p.opening;
@@ -78,7 +80,8 @@ function drawerSpecs(p: Project, el: Element): Spec[] {
 const LETTER: Record<Installation['kind'], string> = { water: 'V', drain: 'O', power: 'S', power400: 'T', gas: 'G' };
 // shortcut: only base-layer carcasses get a cutout, like tools/make_fixture.py (the spec says every unit with a back, which would
 // also cut V1 for the fridge outlet S4); revisit when the design settles it.
-const CUTOUT_KINDS = new Set<Element['kind']>(['base', 'sink', 'drawer', 'corner-blind']);
+// shortcut: Ugaoni L — only installations behind arm A (its own wall) cut its back.
+const CUTOUT_KINDS = new Set<Element['kind']>(['base', 'sink', 'drawer', 'corner-blind', 'corner-l']);
 
 export interface BackCutout { w: Mm; h: Mm; cx: Mm; cy: Mm; names: string }
 
@@ -143,6 +146,7 @@ export function elementSpecs(p: Project, el: Element): Spec[] {
     ...drawerSpecs(p, el),
   ];
 
+  if (el.kind === 'corner-l') return lSpecs(p, el, prof, note);
   if (el.front?.length) return rowSpecs();
 
   switch (el.kind) {
@@ -237,7 +241,7 @@ export function generateParts(p: Project, orient = true, withDeleted = false): P
     const materialId = el.materials[s.kind];
     if (!materialId) throw new Error(`${el.label}: missing material "${s.kind}"`);
     if (orient && s.width > s.length && !(r.followGrain && p.materials[materialId]?.grain)) {
-      s = { ...s, length: s.width, width: s.length };
+      s = { ...s, length: s.width, width: s.length, ...(s.lCut ? { lCut: { a: s.lCut.b, b: s.lCut.a } } : {}) };
       edges = { L1: edges.W1, L2: edges.W2, W1: edges.L1, W2: edges.L2 };
     }
     // line changed by hand (Element.overrides): another count (0 = deleted) and the workshop's note
@@ -249,6 +253,7 @@ export function generateParts(p: Project, orient = true, withDeleted = false): P
       cutLength: Math.round(s.length - cut(edges.W1) - cut(edges.W2)),
       cutWidth: Math.round(s.width - cut(edges.L1) - cut(edges.L2)),
       ...(note ? { note } : {}),
+      ...(s.lCut ? { lCut: s.lCut } : {}),
       ...(qty !== s.qty ? { planned: s.qty } : {}),
     };
   })).filter(x => withDeleted || x.qty > 0), ...plinthParts(p), ...extraParts(p, orient)];
@@ -316,6 +321,10 @@ export function partBoxes(p: Project, el: Element): { pos: string; name: string;
   const backBox = (s: Spec, [b0, b1]: [Mm, Mm]): PartBox => { const m = (b0 + b1) / 2; return across(s, 0, backT, m - s.width / 2, m + s.width / 2); };
   let backRun = 0, shelf = 0, divider = 0;
   const nShelves = el.interior?.shelves ?? el.shelves ?? 0;
+  if (el.kind === 'corner-l') {
+    const specs = elementSpecs(p, el), bs = lBoxes(p, el, specs);
+    return specs.map((s, i) => ({ pos: `${el.label}-${i + 1}`, name: s.name, kind: s.kind, boxes: bs[i] }));
+  }
 
   return elementSpecs(p, el).map((s, i) => {
     const boxes: PartBox[] = [], drawers: number[] = []; // drawers[i] = drawer index (top → bottom) of boxes[i], drawer box parts only

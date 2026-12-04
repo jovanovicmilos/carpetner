@@ -22,6 +22,7 @@ export interface QuickStartInput {
   oven?: 'under' | 'tall' | 'none';  // under the hob (default) / in a tall unit next to the fridge / none; the hob stays either way
   fridgeType?: 'built' | 'free';     // built = tall unit (default), free = free-standing fridge (an obstacle in quickStartRoom)
   dishwasherWidth?: 450 | 600;       // default 600
+  corner?: 'blind' | 'l';            // L / U corner unit: blind 1100 (default) or Ugaoni L 900 × 900 (design UgaoniL)
 }
 
 /** Tall unit with a built-in oven (catalog "Rerna + fioke", tallOF). */
@@ -104,10 +105,11 @@ export function autoLayout(input: QuickStartInput, dims: Dimensions, materials: 
     if (input.fridge && input.fridgeType !== 'free') slots.push({ wall, x, w: 600, kind: 'tall' });
   };
   // Corner unit 1100 (user 2026-11-25: 1000 with a 400 blind part hit the unit in the other corner): blind 628 + door 469.
-  const CW = 1100;
+  // Ugaoni L (user 2026-12-04): 900 on wall A, its arm B 900 on the other wall, so that wall's units start at 900.
+  const ck: ElementKind = input.corner === 'l' ? 'corner-l' : 'corner-blind', CW = ck === 'corner-l' ? 900 : 1100, other = ck === 'corner-l' ? 900 : 600;
   const aStart = shape === 'I' ? 0 : CW;
   const aEnd = shape === 'U' ? a - CW : a;
-  if (shape !== 'I') slots.push({ wall: 'A', x: 0, w: CW, kind: 'corner-blind' });
+  if (shape !== 'I') slots.push({ wall: 'A', x: 0, w: CW, kind: ck });
   let fridgeA = shape === 'I' && endReserve > 0;
   if (fridgeA && !isFree('A', a - endReserve, a)) { fridgeA = false; warnings.push(`Nema mesta za ${endWhat} na kraju zida A (prepreka).`); }
   const aLimit = fridgeA ? a - endReserve : aEnd;
@@ -136,19 +138,19 @@ export function autoLayout(input: QuickStartInput, dims: Dimensions, materials: 
     if (msp && next?.kind === 'base' && next.x === x && next.w >= 400) next.kind = 'drawer';
   }
   if (fridgeA) placeEnd('A', a);
-  if (shape === 'U') slots.push({ wall: 'A', x: a - CW, w: CW, kind: 'corner-blind' });
+  if (shape === 'U') slots.push({ wall: 'A', x: a - CW, w: CW, kind: ck });
   if (sinkSeg && water && (water < sx || water > sx + 800))
     warnings.push(`Voda (${water} mm) nije iza sudopere — sudopera je na ${sx}–${sx + 800} mm. Pomeri sudoperu ili produži dovod.`);
   if (shape !== 'I') {
     let fridgeB = endReserve > 0;
     if (fridgeB && !isFree('B', b - endReserve, b)) { fridgeB = false; warnings.push(`Nema mesta za ${endWhat} na kraju zida B (prepreka).`); }
-    const bSegs = subtract([[600, fridgeB ? b - endReserve : b]], baseBlocks('B'));
+    const bSegs = subtract([[other, fridgeB ? b - endReserve : b]], baseBlocks('B'));
     const ovenSeg = pick(bSegs, power400, 600);
     if (!ovenSeg) warnings.push(`Nema mesta za ${ovenMode === 'under' ? 'rernu' : 'ploču za kuvanje'} na zidu B.`);
     for (const seg of bSegs) seg === ovenSeg ? ovenRun('B', seg[0], seg[1], power400) : fill('B', seg[0], seg[1]);
     if (fridgeB) placeEnd('B', b);
   }
-  if (shape === 'U') for (const [s0, s1] of subtract([[600, c]], baseBlocks('C'))) fill('C', s0, s1);
+  if (shape === 'U') for (const [s0, s1] of subtract([[other, c]], baseBlocks('C'))) fill('C', s0, s1);
   if (input.island) { const n = slots.length; fill('O', 0, islandOf(a).len); if (slots[n]?.kind === 'base') slots[n].kind = 'drawer'; }
 
   // Wall units on wall A: segments clear of the window (±100), the tall unit and obstacles.
@@ -215,6 +217,7 @@ export function makeElement(kind: ElementKind, wallId: string, offset: Mm, width
   switch (kind) {
     // Blind part = depth of the unit in front of it (same preset) + front + mask (docs/KONSTRUKCIJA.md "Ugaoni elementi").
     case 'corner-blind': return { ...el, ...lower, shelves: 1, doors: 1, blindWidth: blindFor(d.baseCarcassDepth) };
+    case 'corner-l': return { ...el, ...lower, shelves: 1, armB: width }; // Ugaoni L: square by default (900 × 900)
     case 'sink': return { ...el, ...lower, shelves: 0, doors: 2 };
     case 'base': return { ...el, ...lower, shelves: 1, doors: width > 600 ? 2 : 1 };
     case 'drawer': { // 176 on top, the other two share the rest (720 → 176 / 266 / 266); 4 mm off the top and between fronts

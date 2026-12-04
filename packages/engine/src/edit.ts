@@ -2,6 +2,7 @@
 import { frontLayout } from './fronts';
 import { PRESETS } from './presets';
 import { planDimensions } from './kote';
+import { lCorner, withLGhosts } from './cornerL';
 import { blindFor, boxesOverlap, elementBox, faceBox, isSloped, layerOf, layersMeet, obstacleBox, sideOf, wallGeoms, wallHeightAt, wallPoint, type Box, type WallGeom } from './geometry';
 import type { Element, Installation, Mm, Obstacle, Project } from './types';
 
@@ -59,9 +60,13 @@ export function layoutIssues(p: Project): LayoutIssue[] {
   const geoms = wallGeoms(p.room);
   const els = p.elements;
   const label = (id: string) => els.find(e => e.id === id)?.label ?? id;
-  const boxes = els.map(e => ({ e, box: elementBox(geoms, e), layer: layerOf(e) }));
+  // An Ugaoni L's arm B stands on the other wall (its ghost): it collides there and stops that wall's fronts; it never checks itself.
+  const boxes = withLGhosts(p).map(e => ({ e, box: elementBox(geoms, e), layer: layerOf(e), ghost: !els.includes(e) }));
 
-  for (const { e } of boxes) {
+  for (const { e, ghost } of boxes) {
+    if (ghost) continue;
+    if (e.kind === 'corner-l' && !lCorner(p.room, e))
+      add(`${e.label}: Ugaoni L nije u uglu — stoji samo uz zid ${e.wallId}; premesti ga u ugao ili zameni sa „Ugaoni (slepi)“.`, e.id);
     const g = geoms[e.wallId];
     if (!g) add(`${e.label} je na zidu ${e.wallId} koji ne postoji.`, e.id);
     else if (e.offset < 0 || e.offset + e.width > g.inner) add(`${e.label} izlazi van zida ${e.wallId}.`, e.id);
@@ -70,6 +75,7 @@ export function layoutIssues(p: Project): LayoutIssue[] {
       add(`${e.label} ne staje ${isSloped(p.room, g.wall) ? 'ispod kosine' : 'ispod plafona'} (zid ${e.wallId}): vrh ${top}, plafon ${c} — fali ${top - c} mm.`, e.id);
   }
   boxes.forEach((A, i) => boxes.slice(i + 1).forEach(B => {
+    if (A.e.id === B.e.id) return;
     if (A.box && B.box && layersMeet(A.layer, B.layer) && boxesOverlap(A.box, B.box) && overlaps(...verticalRange(A.e), ...verticalRange(B.e))) add(`${A.e.label} i ${B.e.label} se preklapaju.`, A.e.id, B.e.id);
   }));
 
@@ -91,7 +97,7 @@ export function layoutIssues(p: Project): LayoutIssue[] {
   };
   for (const X of boxes) {
     const g = geoms[X.e.wallId];
-    if (!g || !X.box) continue;
+    if (!g || !X.box || X.ghost) continue;
     const top = verticalRange(X.e)[1];
     const hit = new Set<string>();
     for (const f of frontLayout(X.e, p.rules).fronts) {
@@ -99,7 +105,7 @@ export function layoutIssues(p: Project): LayoutIssue[] {
       const zone = band(g, X.e.offset + f.x, f.w, X.e.depth, X.e.depth + ft(X.e) + 30, sideOf(geoms, X.e));
       for (const Y of boxes) {
         const gy = geoms[Y.e.wallId];
-        if (Y === X || hit.has(Y.e.id) || Y.e.wallId === X.e.wallId || !gy || !Y.box || !layersMeet(X.layer, Y.layer) || boxesOverlap(X.box, Y.box)) continue;
+        if (Y === X || Y.e.id === X.e.id || hit.has(Y.e.id) || Y.e.wallId === X.e.wallId || !gy || !Y.box || !layersMeet(X.layer, Y.layer) || boxesOverlap(X.box, Y.box)) continue;
         if (!overlaps(top - f.y - f.h, top - f.y, ...verticalRange(Y.e))) continue;
         if (!boxesOverlap(zone, faceBox(gy, Y.e.offset, Y.e.width, Y.e.depth + ft(Y.e), sideOf(geoms, Y.e)))) continue;
         hit.add(Y.e.id);

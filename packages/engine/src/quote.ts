@@ -14,7 +14,10 @@ export interface PriceList {
   wallPanelPiece: number;                  // per wall board in the worktop decor (totals WALL_BOARD)
   cuttingPerM: number;
   edgingPerM: Record<string, number>;      // by edge thickness ("0.8", "2")
-  hingeSet: number; drawerKit: number; leg: number; plinthClip: number; handle: number; hanger: number; shelfPin: number;
+  hingeSet: number;
+  /** Ugaoni L: 170° hinge with its plate, and the bi-fold hinge between its doors (user 2026-12-04). */
+  hinge170Set: number; hingeFold: number;
+  drawerKit: number; leg: number; plinthClip: number; handle: number; hanger: number; shelfPin: number;
   plinthPerM: number; wallStripPerM: number; fastenersLump: number; worktopFittingsLump: number; sinkPad: number;
   profilePerM: number; pusher: number; liftKit: number; glassFrame: number;
   perElement: number; installDay: number;
@@ -40,7 +43,10 @@ export const EXAMPLE_PRICES: PriceList = {
   currency: 'RSD',
   sheets: { 'iv18-w980': 6500 * RSD, 'iv18-u708': 8900 * RSD, hdf3: 2400 * RSD, 'iv16-w980': 5900 * RSD },
   worktopPiece: 14500 * RSD, wallPanelPiece: 9500 * RSD, cuttingPerM: 90 * RSD, edgingPerM: { '0.8': 110 * RSD, '2': 190 * RSD },
-  hingeSet: 420 * RSD, drawerKit: 3900 * RSD, leg: 60 * RSD, plinthClip: 25 * RSD, handle: 350 * RSD, hanger: 450 * RSD, shelfPin: 10 * RSD,
+  hingeSet: 420 * RSD,
+  // shortcut: example prices of our own for the L corner hinges; the workshop sets real ones in Katalog i cene.
+  hinge170Set: 1100 * RSD, hingeFold: 900 * RSD,
+  drawerKit: 3900 * RSD, leg: 60 * RSD, plinthClip: 25 * RSD, handle: 350 * RSD, hanger: 450 * RSD, shelfPin: 10 * RSD,
   plinthPerM: 900 * RSD, wallStripPerM: 700 * RSD, fastenersLump: 1900 * RSD, worktopFittingsLump: 1500 * RSD, sinkPad: 450 * RSD,
   // shortcut: example prices of our own (the design has none for these); the workshop sets real ones in Cenovnik.
   profilePerM: 1200 * RSD, pusher: 250 * RSD, liftKit: 4500 * RSD, glassFrame: 6000 * RSD,
@@ -99,10 +105,12 @@ export function quote(project: Project, prices: PriceList = EXAMPLE_PRICES, opt:
   // 2 · hardware and consumables.
   const hw = hardware(project), acc = accessories(project, worktopDepth);
   const q = (pre: string) => hw.filter(h => h.sku.startsWith(pre)).reduce((s, h) => s + h.qty, 0);
-  const hinges = q('sarka'), drawers = q('klizac-'), legs = q('nogica-'), clips = q('klipsa'), handles = q('rucka'), hangers = q('vesaljka'), pins = q('nosac-police'), pads = q('alu-podloga');
+  const hinges = q('sarka'), h170 = q('l-sarka-170'), hFold = q('l-sarka-preklop'), drawers = q('klizac-'), legs = q('nogica-'), clips = q('klipsa'), handles = q('rucka'), hangers = q('vesaljka'), pins = q('nosac-police'), pads = q('alu-podloga');
   const profileM = Math.ceil(q('profil-vrh') * 10 - 1e-9) / 10, pushers = q('potiskivac'), lifts = q('kip-mehanizam'), frames = q('alu-ram-staklo');
   const s2: QuoteLine[] = [
     line('Šarka sa usporivačem + pločica', String(hinges), money(prices.hingeSet), hinges * prices.hingeSet, [[hinges, prices.hingeSet]]),
+    ...(h170 || hFold ? [line('Šarka 170° sa usporivačem + pločica', String(h170), money(prices.hinge170Set), h170 * prices.hinge170Set, [[h170, prices.hinge170Set]]),
+      line('Šarka krilo na krilo', String(hFold), money(prices.hingeFold), hFold * prices.hingeFold, [[hFold, prices.hingeFold]])] : []),
     // drawerKit = one pair of slides; the drawer box boards are in the sheets (docs/KONSTRUKCIJA.md "Fioke i klizači").
     line('Klizači za fioke (par)', String(drawers), money(prices.drawerKit), drawers * prices.drawerKit, [[drawers, prices.drawerKit]]),
     line('Nogice + klipse', `${legs} + ${clips}`, `${money(prices.leg)} / ${money(prices.plinthClip)}`, legs * prices.leg + clips * prices.plinthClip, [[legs, prices.leg], [clips, prices.plinthClip]]),

@@ -16,6 +16,8 @@ export const PRICE_ROLES: Record<Scalar, { name: string; category: string; sub: 
   wallPanelPiece: { name: 'Radna ploča (zid), u dekoru radne ploče (komad)', category: 'board', sub: 'radna-ploca', unit: 'kom' },
   cuttingPerM: { name: 'Sečenje', category: 'service', sub: 'secenje', unit: 'm' },
   hingeSet: { name: 'Šarka sa usporivačem + pločica', category: 'hardware', sub: 'sarka', unit: 'komplet' },
+  hinge170Set: { name: 'Šarka 170° sa usporivačem + pločica', category: 'hardware', sub: 'sarka', unit: 'komplet' },
+  hingeFold: { name: 'Šarka krilo na krilo', category: 'hardware', sub: 'sarka', unit: 'kom' },
   drawerKit: { name: 'Klizači za fioku', category: 'hardware', sub: 'vodjica', unit: 'par' },
   leg: { name: 'Nogica 100 mm', category: 'hardware', sub: 'nogica', unit: 'kom' },
   plinthClip: { name: 'Klipsa za soklu', category: 'hardware', sub: 'sokla', unit: 'kom' },

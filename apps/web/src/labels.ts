@@ -2,14 +2,14 @@
 import { format, type ElementKind, type Installation, type Obstacle, type Unit } from 'engine';
 
 export const KIND_NAME: Record<ElementKind, string> = {
-  'corner-blind': 'ugaoni', base: 'donji', sink: 'sudopera', drawer: 'fiokar', 'appliance-front': 'MSP',
+  'corner-blind': 'ugaoni', 'corner-l': 'ugaoni L', base: 'donji', sink: 'sudopera', drawer: 'fiokar', 'appliance-front': 'MSP',
   oven: 'rerna', filler: 'filer', tall: 'visoki', wall: 'gornji',
 };
 
 /** " · <own name>" when the user named the element, else empty. */
 /** The unit's layer (group) in the UI: donji / gornji / visoki. */
 export const LAYER_NAME: Record<ElementKind, 'donji' | 'gornji' | 'visoki'> = {
-  sink: 'donji', base: 'donji', drawer: 'donji', oven: 'donji', 'corner-blind': 'donji', 'appliance-front': 'donji', filler: 'donji', tall: 'visoki', wall: 'gornji',
+  sink: 'donji', base: 'donji', drawer: 'donji', oven: 'donji', 'corner-blind': 'donji', 'corner-l': 'donji', 'appliance-front': 'donji', filler: 'donji', tall: 'visoki', wall: 'gornji',
 };
 export const ownName = (e: { name?: string }) => (e.name ? ` · ${e.name}` : '');
 

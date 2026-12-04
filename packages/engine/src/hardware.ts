@@ -4,7 +4,7 @@ import { DEFAULT_SCREW, screwCount } from './holes';
 import type { HardwareLine, Project } from './types';
 
 const hingesFor = (doorHeight: number) => (doorHeight <= 900 ? 2 : doorHeight <= 1600 ? 3 : doorHeight <= 2000 ? 4 : 5);
-const PANELS = new Set(['Pod', 'Pod / plafon', 'Pod / plafon / srednja stranica', 'Srednja stranica']);
+const PANELS = new Set(['Pod', 'Pod (L)', 'Pod / plafon', 'Pod / plafon / srednja stranica', 'Srednja stranica']);
 // Fasteners per joined end: [panel end, rail end] (docs/KONSTRUKCIJA.md "Varijante spoja").
 const JOINT = {
   'dowel+confirmat': { tipl: [3, 2], konfirmat: [2, 1], ekscentar: [0, 0] },
@@ -30,10 +30,14 @@ export function hardware(p: Project): HardwareLine[] {
     const own = parts.filter(x => x.elementId === el.id);
     const count = (pred: (name: string) => boolean) => own.filter(x => pred(x.name)).reduce((s, x) => s + x.qty, 0);
 
-    const hinges = own.filter(x => x.name.startsWith('Krilo')).reduce((s, x) => s + x.qty * hingesFor(x.length), 0);
-    const legs = el.legs && !NO_LEGS.has(el.kind) ? 4 : 0;
+    // Ugaoni L (docs/KONSTRUKCIJA.md): 170° hinges on the side door, bi-fold hinges between the doors (by door height, like the rest), 6 legs.
+    const L = el.kind === 'corner-l', byHeight = (pred: (n: string) => boolean) => own.filter(x => pred(x.name)).reduce((s, x) => s + x.qty * hingesFor(x.length), 0);
+    const hinges = L ? 0 : byHeight(n => n.startsWith('Krilo'));
+    const hinges170 = L ? byHeight(n => n === 'Krilo uz bok') : 0, hingesFold = L ? byHeight(n => n === 'Krilo na krilo') : 0;
+    const legs = el.legs && !NO_LEGS.has(el.kind) ? (L ? 6 : 4) : 0;
     const panels = count(n => PANELS.has(n));
     const rails = count(n => n === 'Vezni komad');
+    const allHinges = hinges + hinges170 + hingesFold;
     const op = openingOf(p, el), push = op?.kind === 'push';
     const handled = elementSpecs(p, el).filter(s => s.handle);
     const fronts = handled.reduce((s, x) => s + x.qty, 0);
@@ -45,10 +49,12 @@ export function hardware(p: Project): HardwareLine[] {
     // Push to open (docs/OTVARANJE.md): hinges without a spring, one pusher per door, push-open drawer slides, no handles.
     add(push ? 'sarka-push' : 'sarka', push ? 'Šarka 110° bez opruge' : 'Šarka 110° sa usporivačem', 'kom', hinges + glassHinges, el.id);
     add('plocica-sarke', 'Montažna pločica za šarku', 'kom', hinges + glassHinges, el.id);
+    add('l-sarka-170', 'Šarka 170° sa usporivačem + pločica', 'kom', hinges170, el.id);
+    add('l-sarka-preklop', 'Šarka krilo na krilo', 'kom', hingesFold, el.id);
     add('potiskivac', 'Potiskivač za krilo (mehanički)', 'kom', push ? count(n => n.startsWith('Krilo')) : 0, el.id);
     add(`nogica-${el.legs}`, `Nogica ${el.legs} mm, podesiva`, 'kom', legs, el.id);
     add('klipsa-sokla', 'Klipsa za soklu', 'kom', legs ? 2 : 0, el.id);
-    add('nosac-police', 'Nosač faha', 'kom', 4 * count(n => n === 'Fah'), el.id);
+    add('nosac-police', 'Nosač faha', 'kom', 4 * count(n => n === 'Fah' || n === 'Fah (L)'), el.id);
     add('vesaljka-par', 'Vešaljka za gornji', 'par', el.kind === 'wall' ? 1 : 0, el.id);
     // One pair of slides per drawer, length from the carcass depth (docs/KONSTRUKCIJA.md "Fioke i klizači"); push-to-open takes the slide's push variant.
     const { slide, box } = ds;
@@ -63,7 +69,7 @@ export function hardware(p: Project): HardwareLine[] {
     // Holšraf (user 2026-11-25): drawer boxes always, the carcass with joint 'screw' — one per countersunk hole (holes.ts).
     const sc = { ...DEFAULT_SCREW, ...p.rules.screw };
     add(`holsraf-${sc.d}x${sc.length}`, `Holšraf ${sc.d} × ${sc.length} (upušten, glava Ø ${sc.head})`, 'kom', screwCount(p, el), el.id);
-    add('sraf-3.5x16', 'Šraf 3,5 × 16', 'kom', hinges * 2 + hinges * 2 + legs * 4, el.id);
+    add('sraf-3.5x16', 'Šraf 3,5 × 16', 'kom', allHinges * 2 + allHinges * 2 + legs * 4, el.id);
     const backs = own.filter(x => x.name.startsWith('Poleđina'));
     add('klamerica', 'Klamerica za poleđinu', 'kom', p.rules.backMode === 'nailed'
       ? backs.reduce((s, x) => s + x.qty * Math.floor(2 * (x.length + x.width) / p.rules.staplePitch), 0) : 0, el.id);

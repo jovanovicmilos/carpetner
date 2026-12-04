@@ -43,7 +43,7 @@ const MATS = [
 ] as const;
 const FILL: Partial<Record<Element['kind'], string>> = { sink: '#C9DAF2', oven: '#3A3936', filler: '#E0CCAD', tall: '#D6BE98', 'appliance-front': '#FFFFFF' };
 const isOvenTall = (e: Element) => e.kind === 'tall' && !!e.front?.some(r => r.appliance?.startsWith('oven'));
-const NAME = (e: Element) => isOvenTall(e) ? 'rerna' : ({ 'corner-blind': 'ugaoni', base: 'donji', drawer: 'fiokar', sink: 'sudopera', 'appliance-front': 'MSP', oven: 'rerna', filler: 'filer', tall: 'frižider', wall: 'gornji' } as const)[e.kind];
+const NAME = (e: Element) => isOvenTall(e) ? 'rerna' : ({ 'corner-blind': 'ugaoni', 'corner-l': 'ugaoni L', base: 'donji', drawer: 'fiokar', sink: 'sudopera', 'appliance-front': 'MSP', oven: 'rerna', filler: 'filer', tall: 'frižider', wall: 'gornji' } as const)[e.kind];
 // Card-like toggle tile (shape, materials): rounded-lg border shadow-xs, pressed = primary border + ring (design rule).
 const TILE = 'h-auto rounded-lg bg-white font-normal whitespace-normal data-[state=on]:border-primary data-[state=on]:bg-accent-lightest data-[state=on]:text-foreground data-[state=on]:ring-[3px] data-[state=on]:ring-primary/25';
 // Plan in SVG units (viewBox 700 × 560), corner of walls A and B at (X0, Y0).

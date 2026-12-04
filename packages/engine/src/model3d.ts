@@ -23,7 +23,7 @@ export const MAT_COLORS: Record<Mat3, [number, number, number]> = {
   vodilica: [0.78, 0.8, 0.82], prepreka: [0.8, 0.78, 0.74],
 };
 const MATS = Object.keys(MAT_COLORS) as Mat3[];
-const UNDER_WORKTOP = new Set<Element['kind']>(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'appliance-front', 'filler']);
+const UNDER_WORKTOP = new Set<Element['kind']>(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'corner-l', 'appliance-front', 'filler']);
 const FRONT_T = 18, PLINTH_SETBACK = 50;
 
 /** Box on a wall: `along` from the inner wall start, `out` from the wall axis (towards side `sd`), z from the floor; `z1` may be a function of `along` (sloped wall top). */
@@ -247,7 +247,7 @@ function handles(p: Project, e: Element, fronts: ReturnType<typeof frontLayout>[
   const op = openingOf(p, e), k = op?.kind ?? 'bar', up = e.kind === 'wall';
   if (k === 'push' || e.kind === 'filler') return;
   for (const f of fronts) {
-    if (f.label && f.label !== 'frižider' && f.label !== 'MSP') continue;
+    if ((f.label && f.label !== 'frižider' && f.label !== 'MSP') || f.noHandle) continue;
     if (k === 'profile') { const y = up || f.hinge === 'T' ? f.y + f.h - 20 : f.y; box(f.x, f.x + f.w, -2, 4, y, y + 20); continue; }
     const len = k === 'knob' ? 20 : (op?.spacing ?? 128) + 32, d = k === 'knob' ? 25 : 30, th = k === 'knob' ? 20 : 12;
     // lift-up front (kip): horizontal, at the bottom edge — it opens bottom → up (user 2026-11-26); drawer front: horizontal at the top

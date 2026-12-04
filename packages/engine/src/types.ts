@@ -95,7 +95,7 @@ export interface Installation {
   side?: 1 | -1;
 }
 
-export type ElementKind = 'base' | 'sink' | 'drawer' | 'oven' | 'corner-blind' | 'appliance-front' | 'filler' | 'wall' | 'tall';
+export type ElementKind = 'base' | 'sink' | 'drawer' | 'oven' | 'corner-blind' | 'corner-l' | 'appliance-front' | 'filler' | 'wall' | 'tall';
 
 export interface Element {
   id: string; label: string; kind: ElementKind;
@@ -112,6 +112,10 @@ export interface Element {
   doors?: 0 | 1 | 2;
   drawerFronts?: Mm[];
   blindWidth?: Mm;
+  /** Ugaoni L (`corner-l`, docs/KONSTRUKCIJA.md „Ugaoni L element“): `width` = arm A along `wallId` from the corner, `armB` = arm B
+   *  along the other wall of that corner (default 900); `sideDoor` = the arm whose door is hinged to the side (170°), default 'A'. */
+  armB?: Mm;
+  sideDoor?: 'A' | 'B';
   /** The user's own name, shown after the label and kind ("D2 · Sudopera · Kod prozora"). */
   name?: string;
   note?: string;
@@ -183,6 +187,9 @@ export interface Part {
   edges: { L1: number; L2: number; W1: number; W2: number };
   cutLength: Mm; cutWidth: Mm;
   note?: string;
+  /** L piece (Ugaoni L bottom / shelf): the rectangle length × width less a corner cutout a (along length) × b; the two cutout edges
+   *  carry the carcass band (edges L1…W2 stay 0). */
+  lCut?: { a: Mm; b: Mm };
   /** set when the count was changed by hand (Element.overrides): the count the rules gave; qty is what is cut and priced */
   planned?: number;
 }

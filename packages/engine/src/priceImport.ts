@@ -3,7 +3,7 @@
 // match is returned in `unknown` for the user to see. Pure: rows in, prices out.
 import type { Material } from './types';
 
-export type PriceKey = 'worktopPiece' | 'wallPanelPiece' | 'cuttingPerM' | 'delivery' | 'hingeSet' | 'drawerKit' | 'leg' | 'plinthClip' | 'handle'
+export type PriceKey = 'worktopPiece' | 'wallPanelPiece' | 'cuttingPerM' | 'delivery' | 'hingeSet' | 'hinge170Set' | 'hingeFold' | 'drawerKit' | 'leg' | 'plinthClip' | 'handle'
   | 'hanger' | 'shelfPin' | 'plinthPerM' | 'wallStripPerM' | 'sinkPad'
   | 'profilePerM' | 'pusher' | 'liftKit' | 'glassFrame';
 export interface ImportedPrices {
@@ -32,7 +32,7 @@ export function parseMoney(v: string | number): number | null {
 const ITEMS: [PriceKey, RegExp][] = [
   ['wallPanelPiece', /zidna obloga|zidne obloge|radn[ae] ploc[ae] \(?zid/], ['worktopPiece', /radna ploca|radne ploce/], ['cuttingPerM', /secenje|krojenje|\brez\b/], ['delivery', /dostava|prevoz|isporuka/],
   ['pusher', /potiskivac/], ['liftKit', /\bkip|lift|podizn/], ['glassFrame', /ram .*stakl|alu ram/], ['profilePerM', /profil(?!.*sokl)/],
-  ['hingeSet', /sark/], ['drawerKit', /fiok|vodilic/], ['plinthClip', /klips/], ['leg', /nogic/], ['handle', /ruck/],
+  ['hingeFold', /sark.*(krilo na krilo|preklop|bi-?fold)/], ['hinge170Set', /sark.*\b(155|170)\b/], ['hingeSet', /sark/], ['drawerKit', /fiok|vodilic/], ['plinthClip', /klips/], ['leg', /nogic/], ['handle', /ruck/],
   ['hanger', /vesaljk/], ['shelfPin', /nosac (faha|police)|nosaci (faha|polica)/], ['plinthPerM', /sokl/], ['wallStripPerM', /lajsn/], ['sinkPad', /podlog/],
 ];
 

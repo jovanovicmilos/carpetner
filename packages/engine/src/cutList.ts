@@ -10,6 +10,7 @@ export interface MergedPart {
   edges: Part['edges'];
   cutLength: Mm; cutWidth: Mm;
   note?: string;
+  lCut?: Part['lCut'];
   positions: string[];   // e.g. ["D1-1", "D2-1"]
   elementIds: string[];
 }
@@ -23,7 +24,7 @@ export function mergeParts(parts: Part[]): MergedPart[] {
     const m = out.get(key);
     if (!m) {
       out.set(key, { name: p.name, materialId: p.materialId, qty: p.qty, length: p.length, width: p.width, edges: p.edges,
-        cutLength: p.cutLength, cutWidth: p.cutWidth, note: p.note, positions: [p.pos], elementIds: [p.elementId] });
+        cutLength: p.cutLength, cutWidth: p.cutWidth, note: p.note, ...(p.lCut ? { lCut: p.lCut } : {}), positions: [p.pos], elementIds: [p.elementId] });
       continue;
     }
     m.qty += p.qty;
@@ -38,8 +39,9 @@ export const edgeType = (material: string) => /^(ABS|PVC)\b/.exec(material)?.[1]
 
 const decimal = (n: number | string) => String(n).replace('.', ',');
 
-/** Edge notation: "1D · 0,8", "2D 2K · 2", "—". D = long edge, K = short edge. */
-export function edgeCode(edges: Part['edges'], rules?: Pick<ConstructionRules, 'carcassEdge' | 'frontEdge'>): string {
+/** Edge notation: "1D · 0,8", "2D 2K · 2", "—". D = long edge, K = short edge. An L piece (`lCut`): "0,8 na izrezu" (design UgaoniL). */
+export function edgeCode(edges: Part['edges'], rules?: Pick<ConstructionRules, 'carcassEdge' | 'frontEdge'>, lCut?: Part['lCut']): string {
+  if (lCut) return `${decimal(rules?.carcassEdge.thickness ?? 0.8)} na izrezu`;
   const d = [edges.L1, edges.L2].filter(Boolean), k = [edges.W1, edges.W2].filter(Boolean);
   if (!d.length && !k.length) return '—';
   const ts = [...new Set([...d, ...k])];
@@ -58,9 +60,9 @@ const csvCell = (v: string | number) => (/[;"\n]/.test(String(v)) ? `"${String(v
  * The band(s) of a part for the saw shop (user 2026-12-02, fronts in more decors): front edges in the part's decor
  * ("ABS H1180"), carcass edges in the part's board decor ("W980", user 2026-12-03); "" without rules or edges.
  */
-function edgeColour(m: Pick<Part, 'edges' | 'materialId'>, materials: Record<string, Material>, rules?: Pick<ConstructionRules, 'carcassEdge' | 'frontEdge'>): string {
+function edgeColour(m: Pick<Part, 'edges' | 'materialId' | 'lCut'>, materials: Record<string, Material>, rules?: Pick<ConstructionRules, 'carcassEdge' | 'frontEdge'>): string {
   if (!rules) return '';
-  const ts = [...new Set([m.edges.L1, m.edges.L2, m.edges.W1, m.edges.W2].filter(Boolean))];
+  const ts = [...new Set([m.edges.L1, m.edges.L2, m.edges.W1, m.edges.W2, m.lCut ? rules.carcassEdge.thickness : 0].filter(Boolean))];
   return ts.map(t => (t === rules.frontEdge.thickness ? frontEdgeFor(rules, materials[m.materialId]).material
     : t === rules.carcassEdge.thickness ? carcassEdgeFor(rules, materials[m.materialId]).material : `ABS ${decimal(t)}`)).join(' / ');
 }
@@ -72,7 +74,7 @@ export function cutListRows(merged: MergedPart[], materials: Record<string, Mate
     `Za sečenje dužina (${u})`, `Za sečenje širina (${u})`, 'Napomena'];
   const rows = merged.map(m => [
     materials[m.materialId]?.name ?? m.materialId, m.name, m.elementIds.join(', '), m.qty,
-    format(m.length, u), format(m.width, u), edgeCode(m.edges, rules), edgeColour(m, materials, rules),
+    format(m.length, u), format(m.width, u), edgeCode(m.edges, rules, m.lCut), edgeColour(m, materials, rules),
     decimal(m.edges.L1), decimal(m.edges.L2), decimal(m.edges.W1), decimal(m.edges.W2),
     format(m.cutLength, u), format(m.cutWidth, u), m.note ?? '',
   ]);

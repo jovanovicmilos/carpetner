@@ -94,7 +94,7 @@ every key of `PriceList` is a **role**; the catalogue item marked *Podrazumevano
 | `worktopDecors[boardId]` (2026-12-02, no role: built from every `radna-ploca` item) | Radne ploče | m or komad |
 | `edgingPerM["0.8" / "2"]` | Kant by thickness | m |
 | `cuttingPerM` | Usluge: sečenje | m |
-| `hingeSet`, `drawerKit`, `leg`, `plinthClip`, `handle`, `hanger`, `shelfPin`, `pusher`, `liftKit`, `glassFrame`, `sinkPad` | Okov / Repro | kom / par / komplet |
+| `hingeSet`, `hinge170Set`, `hingeFold`, `drawerKit`, `leg`, `plinthClip`, `handle`, `hanger`, `shelfPin`, `pusher`, `liftKit`, `glassFrame`, `sinkPad` | Okov / Repro | kom / par / komplet |
 | `plinthPerM`, `wallStripPerM`, `profilePerM` | Sokla, zidna lajsna, alu profil | m |
 | `fastenersLump`, `worktopFittingsLump` | Repro (paušal) | paušal |
 | `perElement`, `installDay` | Usluge i rad | element / dan |

@@ -36,7 +36,7 @@ const SceneGL = lazy(() => import('./SceneGL').then(m => ({ default: m.SceneGL }
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const decimal = (n: number, d = 2) => n.toLocaleString('sr-Latn', { maximumFractionDigits: d });
 const TITLE: Record<Element['kind'], string> = {
-  sink: 'Element za sudoperu', base: 'Donji element', drawer: 'Fiokar', oven: 'Element za rernu', 'corner-blind': 'Ugaoni element',
+  sink: 'Element za sudoperu', base: 'Donji element', drawer: 'Fiokar', oven: 'Element za rernu', 'corner-blind': 'Ugaoni element', 'corner-l': 'Ugaoni L (Г)',
   'appliance-front': 'Fronta MSP', filler: 'Filer', tall: 'Visoki element', wall: 'Gornji element',
 };
 // the card's icon actions share the outline of the Potvrdi button (user 2026-12-02)
@@ -224,7 +224,7 @@ export function ElementPage() {
                       className={cn('cursor-pointer', selPart === p.pos ? '[&>td]:bg-ok-soft [&>td]:font-semibold' : p.note && '[&>td]:bg-[#FBF3EC]', !p.qty && '[&>td]:text-muted-foreground [&>td:nth-child(2)]:line-through')}>
                       <TableCell className={MONO}>{p.pos}</TableCell><TableCell>{p.name}</TableCell><TableCell>{matName(p.materialId)}</TableCell>
                       <TableCell className={NUM}>{p.qty}{p.planned !== undefined ? <div className="font-sans text-xs whitespace-nowrap text-warn-ink">{p.qty ? `bilo ${p.planned}` : 'obrisan'}</div> : null}</TableCell><TableCell className={NUM}>{f(p.length)}</TableCell><TableCell className={NUM}>{f(p.width)}</TableCell>
-                      <TableCell className={MONO}>{edgeCode(p.edges, r)}</TableCell>
+                      <TableCell className={MONO}>{edgeCode(p.edges, r, p.lCut)}</TableCell>
                       <TableCell className={NUM}>{f(p.cutLength)} × {f(p.cutWidth)}</TableCell>
                       <TableCell className="text-muted-foreground">{p.note ?? (r.followGrain && project.materials[p.materialId]?.grain ? 'šara ↑' : '')}</TableCell>
                     </TableRow>
@@ -310,7 +310,7 @@ export function ElementPage() {
           <div key={`${p.pos}-${p.n}`} className="break-inside-avoid border border-solid border-black p-[3mm] text-[10pt]">
             <strong>{p.pos}</strong> {p.qty > 1 && <span>({p.n}/{p.qty})</span>}
             <div>{p.name} · {matName(p.materialId)}</div>
-            <div className="font-mono">{f(p.length)} × {f(p.width)} · {edgeCode(p.edges, r)}</div>
+            <div className="font-mono">{f(p.length)} × {f(p.width)} · {edgeCode(p.edges, r, p.lCut)}</div>
             <div className="text-[12px]">{project.name}{p.note ? ` · ${p.note}` : ''}</div>
           </div>
         ))}

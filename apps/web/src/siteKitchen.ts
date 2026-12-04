@@ -60,7 +60,7 @@ export function unitCutout(p: Project) {
 }
 
 export const partRows = (p: Project) => mergeParts(generateParts(p)).map(x => ({
-  name: x.name, qty: x.qty, length: x.length, width: x.width, edges: x.edges, edgeCode: edgeCode(x.edges, p.rules),
+  name: x.name, qty: x.qty, length: x.length, width: x.width, edges: x.edges, edgeCode: edgeCode(x.edges, p.rules, x.lCut),
   material: p.materials[x.materialId]?.name ?? x.materialId, positions: x.positions,
 }));
 

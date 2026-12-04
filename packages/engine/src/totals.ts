@@ -1,4 +1,5 @@
 import { roomWalls } from './geometry';
+import { withLGhosts } from './cornerL';
 import { PRESETS, wallUnitElevation } from './presets';
 import type { ConstructionRules, EdgeSpec, Element, ExportSettings, Material, Mm, Part, Project } from './types';
 
@@ -31,8 +32,9 @@ export function carcassEdgeFor(rules: Pick<ConstructionRules, 'carcassEdge'>, ma
 export function edgeTotals(parts: Part[], rules: ConstructionRules, materials?: Record<string, Material>): { edge: EdgeSpec; meters: number; metersWithExtra: number; orderMeters: number }[] {
   const mm = new Map<string, { edge: EdgeSpec; total: number }>();
   for (const p of parts) {
-    const { L1, L2, W1, W2 } = p.edges;
-    for (const [t, len] of [[L1, p.length], [L2, p.length], [W1, p.width], [W2, p.width]]) {
+    const { L1, L2, W1, W2 } = p.edges, c = rules.carcassEdge.thickness;
+    // L piece: the carcass band on its two cutout edges
+    for (const [t, len] of [[L1, p.length], [L2, p.length], [W1, p.width], [W2, p.width], ...(p.lCut ? [[c, p.lCut.a], [c, p.lCut.b]] : [])]) {
       if (!t) continue;
       const edge = t === rules.frontEdge.thickness ? (materials ? frontEdgeFor(rules, materials[p.materialId]) : rules.frontEdge)
         : t === rules.carcassEdge.thickness ? (materials ? carcassEdgeFor(rules, materials[p.materialId]) : rules.carcassEdge) : { material: `ABS ${t}`, thickness: t };
@@ -61,7 +63,7 @@ export function sheetEstimate(parts: Part[], materials: Record<string, Material>
   });
 }
 
-const UNDER_WORKTOP = new Set(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'appliance-front', 'filler']);
+const UNDER_WORKTOP = new Set(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'corner-l', 'appliance-front', 'filler']);
 // shortcut: fixed sink / hob cutout sizes until appliances get their own data.
 const SINK = { w: 780, h: 480 }, HOB = { w: 560, h: 490 };
 
@@ -70,11 +72,12 @@ export type WorktopCutout =
   | { kind: 'sink' | 'hob'; centerFromJoint: Mm; centerFromFront: Mm; w: Mm; h: Mm };
 export interface Worktop { id: string; wallId: string; length: Mm; depth: Mm; thickness: Mm; note?: string; cutouts: WorktopCutout[] }
 
-/** Contiguous runs [start, end] of the given elements per wall, with the elements in order. */
+/** Contiguous runs [start, end] of the given elements per wall, with the elements in order (an Ugaoni L's arm B counts on its wall). */
 function runs(p: Project, keep: (e: Element) => boolean) {
+  const all = withLGhosts(p);
   return p.room.walls.flatMap(wall => {
     const out: { wallId: string; s: Mm; e: Mm; els: Element[] }[] = [];
-    for (const el of p.elements.filter(x => x.wallId === wall.id && keep(x)).sort((x, y) => x.offset - y.offset)) {
+    for (const el of all.filter(x => x.wallId === wall.id && keep(x)).sort((x, y) => x.offset - y.offset)) {
       const last = out.at(-1);
       if (last && el.offset <= last.e) { last.e = Math.max(last.e, el.offset + el.width); last.els.push(el); }
       else out.push({ wallId: wall.id, s: el.offset, e: el.offset + el.width, els: [el] });

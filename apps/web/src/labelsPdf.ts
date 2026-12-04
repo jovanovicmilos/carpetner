@@ -17,7 +17,7 @@ export function labelsOf(project: Project, skipBoards: string[] = []): Label[] {
     .sort((a, b) => a.materialId.localeCompare(b.materialId) || unitLabel(a.elementId).localeCompare(unitLabel(b.elementId), 'sr', { numeric: true }));
   return parts.flatMap(p => Array.from({ length: p.qty }, (_, i) => ({
     unit: unitLabel(p.elementId), name: p.name, size: `${format(p.length, u)} × ${format(p.width, u)} ${u}`,
-    material: project.materials[p.materialId]?.name ?? p.materialId, edges: edgeCode(p.edges, project.rules), n: `${i + 1}/${p.qty}`,
+    material: project.materials[p.materialId]?.name ?? p.materialId, edges: edgeCode(p.edges, project.rules, p.lCut), n: `${i + 1}/${p.qty}`,
   })));
 }
 

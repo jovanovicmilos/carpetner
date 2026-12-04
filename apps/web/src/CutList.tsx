@@ -31,7 +31,7 @@ import { fileSlug, orderFiles, orderRef } from './orderPackage';
 import { ExportSettingsDialog, exportSettingsOf, exportSummary } from './ExportSettingsDialog';
 import { useWorkshop } from './workshop';
 
-type Row = { key: string; name: string; who: string; qty: number; length: number; width: number; edges: Part['edges']; positions: string[] };
+type Row = { key: string; name: string; who: string; qty: number; length: number; width: number; edges: Part['edges']; lCut?: Part['lCut']; positions: string[] };
 type Slot = keyof Element['materials'];
 
 const decimal = (n: number, d = 2) => n.toLocaleString('sr-Latn', { maximumFractionDigits: d, minimumFractionDigits: d === 1 ? 1 : 0 });
@@ -293,7 +293,7 @@ export function CutList() {
                         <TableCell className="text-right font-mono">{r.qty}</TableCell>
                         <TableCell className="text-right font-mono">{f(r.length)}</TableCell>
                         <TableCell className="text-right font-mono">{f(r.width)}</TableCell>
-                        <TableCell className="font-mono">{edgeCode(r.edges, project.rules)}</TableCell>
+                        <TableCell className="font-mono">{edgeCode(r.edges, project.rules, r.lCut)}</TableCell>
                         <TableCell className="py-0">
                           {/* plinth follows the Sokla setting, it is not deleted line by line */}
                           {!r.positions.every(x => /^S\d/.test(x)) && <Button variant="ghost" size="icon-sm" aria-label={`Obriši red ${r.name}`} title="Obriši red" onClick={() => setAsked(r)}><Trash2 /></Button>}
