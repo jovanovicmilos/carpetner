@@ -1,8 +1,6 @@
-// The order package for a saw shop (Krojna lista "Šta šaljem", Poređenje inquiries / split orders):
-// CSV for the saw shop program, an Excel workbook and the cut-list PDF, from the same project data.
-import { cutListRows, generateParts, hardware, mergeParts, PRESETS, toCsv, wallPanels, worktops, type Project } from 'engine';
-
-export interface PackageParts { parts: boolean; tops: boolean; hw: boolean; labels?: boolean }
+// The order package for a saw shop (Krojna lista "Šta šaljem" / Podešavanje izvoza, Poređenje inquiries / split orders), from the same project data.
+import { cutListRows, edgeTotals, exportParts, generateParts, hardware, mergeParts, PRESETS, toCsv, wallPanels, worktops, type ExportSettings, type Project } from 'engine';
+import type { CutListPdfOptions } from './cutListPdf';
 
 export const fileSlug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
 /** What a saw shop sees instead of the project name (user 2026-12-04: the customer is the workshop's, not the saw shop's business —
@@ -14,32 +12,39 @@ export const orderRef = (p: Pick<Project, 'id'>) => {
   return `Nalog ${h.toString(36).toUpperCase().padStart(6, '0').slice(-6)}`;
 };
 
-/** `to` = the saw shop's name, printed on the PDF instead of anything about the customer. */
-export async function orderFiles(project: Project, what: PackageParts, base = `krojna-lista-${fileSlug(orderRef(project))}`, to?: string): Promise<File[]> {
-  const ref = orderRef(project);
+/** The files for `s` (Podešavanje izvoza, user 2026-12-04): krojna lista PDF + Excel (parts and / or edging, chosen boards and
+ *  columns), the saw-program CSV (chosen boards, always every column), worktops and hardware in their own PDFs, labels.
+ *  `to` = the saw shop's name, printed on the PDFs instead of anything about the customer. */
+export async function orderFiles(project: Project, s: ExportSettings, base = `krojna-lista-${fileSlug(orderRef(project))}`, to?: string): Promise<File[]> {
+  const ref = orderRef(project), slug = fileSlug(ref);
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
-  const rows = cutListRows(mergeParts(generateParts(project)), project.materials, project.unit, project.rules);
-  const tops = worktops(project, dims.worktopDepth, dims.worktopThickness), hw = hardware(project);
-  const files: File[] = [];
-  if (what.parts) files.push(new File(['﻿' + toCsv(rows)], `${base}.csv`, { type: 'text/csv;charset=utf-8' }));
-  const XLSX = await import('xlsx');
-  const wb = XLSX.utils.book_new();
-  if (what.parts) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Krojna lista');
-  if (what.tops && tops.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Ploča', 'Zid', 'Dužina', 'Dubina', 'Debljina', 'Napomena'],
-    ...tops.map(t => [t.id, t.wallId, t.length, t.depth, t.thickness, t.note ?? '']),
-    ...wallPanels(project, dims.worktopThickness, dims.worktopDepth).map(z => [z.id, z.wallId, z.length, z.height, z.thickness, `radna ploča (zid), do ${z.z1} od poda`])]), 'Radne ploče');
-  if (what.hw) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Šifra', 'Naziv', 'Količina', 'Jedinica', 'Elementi'],
-    ...hw.map(h => [h.sku, h.name, h.qty, h.unit, h.elementIds.join(', ')])]), 'Okov');
-  if (wb.SheetNames.length) files.push(new File([XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer], `${base}.xlsx`,
-    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-  if (what.parts || what.tops || what.hw) {
+  const parts = exportParts(generateParts(project), s);
+  const rows = cutListRows(mergeParts(parts), project.materials, project.unit, project.rules);
+  const pdfFile = async (o: Pick<CutListPdfOptions, 'parts' | 'edge' | 'tops' | 'hw' | 'heading'>, name: string) => {
     const { cutListPdf } = await import('./cutListPdf');
-    const bytes = await cutListPdf(project, { ...what, worktopDepth: dims.worktopDepth, worktopThickness: dims.worktopThickness, date: new Date(), ref, to });
-    files.push(new File([bytes as Uint8Array<ArrayBuffer>], `${base}.pdf`, { type: 'application/pdf' }));
+    const bytes = await cutListPdf(project, { ...o, skipBoards: s.skipBoards, hideCols: s.hideCols, worktopDepth: dims.worktopDepth, worktopThickness: dims.worktopThickness, date: new Date(), ref, to });
+    return new File([bytes as Uint8Array<ArrayBuffer>], name, { type: 'application/pdf' });
+  };
+  const files: File[] = [];
+  const cutting = parts.length > 0 && (s.parts || s.edge);
+  if (cutting) {
+    files.push(await pdfFile({ parts: s.parts, edge: s.edge, tops: false, hw: false }, `${base}.pdf`));
+    const XLSX = await import('xlsx'), { partCols } = await import('./cutListPdf');
+    const wb = XLSX.utils.book_new(), cols = partCols(s.hideCols), u = project.unit;
+    if (s.parts) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Ploča', ...cols.map(c => c.t(u))],
+      ...rows.slice(1).map((r, i) => [r[0], ...cols.map(c => c.v(r, i, !!(project.rules.followGrain && Object.values(project.materials).find(m => m.name === r[0])?.grain)))])]), 'Krojna lista');
+    if (s.edge) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Kant', 'Debljina (mm)', 'Za naručivanje (m)'],
+      ...edgeTotals(parts, project.rules, project.materials).map(e => [e.edge.material, e.edge.thickness, e.orderMeters])]), 'Kant');
+    files.push(new File([XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer], `${base}.xlsx`,
+      { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   }
-  if (what.labels) {
+  if (s.parts && parts.length) files.push(new File(['\uFEFF' + toCsv(rows)], `${base}.csv`, { type: 'text/csv;charset=utf-8' }));
+  if (s.tops && (worktops(project, dims.worktopDepth, dims.worktopThickness).length || wallPanels(project, dims.worktopThickness, dims.worktopDepth).length))
+    files.push(await pdfFile({ parts: false, edge: false, tops: true, hw: false, heading: 'Radne ploče' }, `radne-ploce-${slug}.pdf`));
+  if (s.hw && hardware(project).length) files.push(await pdfFile({ parts: false, edge: false, tops: false, hw: true, heading: 'Okov i repro materijal' }, `okov-${slug}.pdf`));
+  if (s.labels && parts.length) {
     const { labelsPdf } = await import('./labelsPdf');
-    files.push(new File([await labelsPdf(project, ref) as Uint8Array<ArrayBuffer>], `nalepnice-${fileSlug(ref)}.pdf`, { type: 'application/pdf' }));
+    files.push(new File([await labelsPdf(project, ref, s.skipBoards) as Uint8Array<ArrayBuffer>], `nalepnice-${slug}.pdf`, { type: 'application/pdf' }));
   }
   return files;
 }

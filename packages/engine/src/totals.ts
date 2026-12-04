@@ -1,6 +1,6 @@
 import { roomWalls } from './geometry';
 import { PRESETS, wallUnitElevation } from './presets';
-import type { ConstructionRules, EdgeSpec, Element, Material, Mm, Part, Project } from './types';
+import type { ConstructionRules, EdgeSpec, Element, ExportSettings, Material, Mm, Part, Project } from './types';
 
 /**
  * Edge band of the fronts of one decor (user 2026-12-02: fronts in more decors, each with its kant in that decor): an ABS band
@@ -259,3 +259,7 @@ export function plinthParts(p: Project): Part[] {
   }
   return out;
 }
+
+export const EXPORT_DEFAULT: ExportSettings = { parts: true, edge: true, tops: true, hw: true, labels: false, skipBoards: [], hideCols: [] };
+/** The parts that go into the saw-shop files: the boards left ticked in Podešavanje izvoza. */
+export const exportParts = (parts: Part[], s: Pick<ExportSettings, 'skipBoards'>) => parts.filter(p => !s.skipBoards.includes(p.materialId));

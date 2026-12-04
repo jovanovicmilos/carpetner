@@ -1,29 +1,50 @@
 // Cut list PDF for the saw shop (Krojna lista → "Preuzmi PDF / Excel" and sending): A4 landscape, parts merged per material
 // with edges and cut sizes, edge order meters, worktops with cutouts, hardware — the parts the user ticked in "Šta šaljem".
 import {
-  cutListRows, edgeTotals, format, generateParts, hardware, mergeParts, sheetEstimate, wallPanels, worktops, type Project,
+  cutListRows, edgeTotals, exportParts, format, generateParts, hardware, mergeParts, sheetEstimate, wallPanels, worktops, type Project,
 } from 'engine';
 import { A4, INK, M, MUTED, pdfWriter } from './pdfKit';
 
+/** Columns of the part table in the PDF and Excel (Podešavanje izvoza can hide all but Deo, Kom, Dužina, Širina); `r` = a cutListRows line. */
+export const PART_COLS: { id: string; t: (u: string) => string; w: number; right?: boolean; bold?: boolean; fixed?: boolean; v: (r: (string | number)[], i: number, grain: boolean) => string | number }[] = [
+  { id: 'nr', t: () => 'Br.', w: 28, right: true, v: (_, i) => i + 1 },
+  { id: 'deo', t: () => 'Deo', w: 140, fixed: true, v: r => r[1] },
+  { id: 'el', t: () => 'Elementi', w: 100, v: r => r[2] },
+  { id: 'kom', t: () => 'Kom', w: 36, right: true, bold: true, fixed: true, v: r => r[3] },
+  { id: 'l', t: u => `Dužina (${u})`, w: 62, right: true, fixed: true, v: r => r[4] },
+  { id: 'w', t: u => `Širina (${u})`, w: 62, right: true, fixed: true, v: r => r[5] },
+  { id: 'kant', t: () => 'Kant', w: 62, v: r => r[6] },
+  { id: 'boja', t: () => 'Boja kanta', w: 82, v: r => r[7] },
+  { id: 'cut', t: u => `Za sečenje (${u})`, w: 92, right: true, v: r => `${r[12]} × ${r[13]}` },
+  { id: 'nap', t: () => 'Napomena', w: 0, v: (r, _, grain) => r[14] || (grain ? 'šara ↑' : '') },
+];
+export const partCols = (hide: string[]) => PART_COLS.filter(c => c.fixed || !hide.includes(c.id));
+
 export interface CutListPdfOptions {
-  parts: boolean; tops: boolean; hw: boolean; worktopDepth: number; worktopThickness: number; date: Date;
+  parts: boolean; edge: boolean; tops: boolean; hw: boolean; worktopDepth: number; worktopThickness: number; date: Date;
+  /** Boards left out and part-table columns hidden (Podešavanje izvoza). */
+  skipBoards?: string[]; hideCols?: string[];
+  /** Document heading: „Krojna lista“, or „Radne ploče“ / „Okov i repro materijal“ for their own files. */
+  heading?: string;
   /** The order reference and the saw shop it goes to (user 2026-12-04: no customer data, the chosen saw shop's name instead). */
   ref: string; to?: string;
 }
 
 export async function cutListPdf(project: Project, o: CutListPdfOptions): Promise<Uint8Array> {
-  const pdf = await pdfWriter(`Krojna lista — ${o.to ? `${o.to} · ` : ''}${o.ref}`, A4.landscape);
+  const heading = o.heading ?? 'Krojna lista';
+  const pdf = await pdfWriter(`${heading} — ${o.to ? `${o.to} · ` : ''}${o.ref}`, A4.landscape);
   const { reg, bold, W, text, right, rule, room, table } = pdf;
   const u = project.unit, f = (mm: number) => format(mm, u);
-  const parts = generateParts(project), merged = mergeParts(parts);
+  const parts = exportParts(generateParts(project), { skipBoards: o.skipBoards ?? [] }), merged = mergeParts(parts);
   const sheets = sheetEstimate(parts, project.materials, project.rules);
   const matName = (id: string) => project.materials[id]?.name ?? id;
   const pieces = parts.reduce((s, p) => s + p.qty, 0);
 
-  text(o.to ? `Krojna lista za ${o.to}` : 'Krojna lista', M, 22, bold);
+  text(o.to ? `${heading} za ${o.to}` : heading, M, 22, bold);
   right(o.date.toLocaleDateString('sr-Latn'), W - M, 10, reg, MUTED);
   pdf.y -= 20;
-  text(`${o.ref} · ${project.elements.length} elemenata · ${pieces} delova · mere u ${u === 'mm' ? 'milimetrima' : 'centimetrima'}, gotove mere sa kantom`, M, 11, reg, MUTED);
+  const mm = `mere u ${u === 'mm' ? 'milimetrima' : 'centimetrima'}`;
+  text([o.ref, o.parts || o.edge ? `${pieces} delova · ${mm}, gotove mere sa kantom` : o.tops ? mm : ''].filter(Boolean).join(' · '), M, 11, reg, MUTED);
   pdf.y -= 12; rule(INK, 1); pdf.y -= 22;
 
   const head = (t: string, extra?: string) => {
@@ -42,12 +63,12 @@ export async function cutListPdf(project: Project, o: CutListPdfOptions): Promis
       if (!mine.length) continue;
       const grain = project.rules.followGrain && project.materials[s.materialId]?.grain;
       head(name, `${s.sheets.toLocaleString('sr-Latn')} ${s.sheets === 1 ? 'ploča' : s.sheets < 5 ? 'ploče' : 'ploča'} · ${mine.reduce((a, r) => a + Number(r[3]), 0)} kom`);
-      table([{ t: 'Br.', w: 28, right: true }, { t: 'Deo', w: 140 }, { t: 'Elementi', w: 100 }, { t: 'Kom', w: 36, right: true, bold: true },
-        { t: `Dužina (${u})`, w: 62, right: true }, { t: `Širina (${u})`, w: 62, right: true }, { t: 'Kant', w: 62 }, { t: 'Boja kanta', w: 82 },
-        { t: `Za sečenje (${u})`, w: 92, right: true }, { t: 'Napomena', w: 0 }],
-        mine.map((r, i) => [i + 1, r[1], r[2], r[3], r[4], r[5], r[6], r[7], `${r[12]} × ${r[13]}`, r[14] || (grain ? 'šara ↑' : '')]));
+      const cols = partCols(o.hideCols ?? []);
+      table(cols.map((c, i) => ({ t: c.t(u), w: i === cols.length - 1 ? 0 : c.w, right: c.right, bold: c.bold })), mine.map((r, i) => cols.map(c => c.v(r, i, !!grain))));
       gap();
     }
+  }
+  if (o.edge) {
     head('Kant za naručivanje');
     table([{ t: 'Kant', w: 300 }, { t: 'Debljina (mm)', w: 90, right: true }, { t: 'Za naručivanje (m)', w: 120, right: true, bold: true }, { t: '', w: 0 }],
       edgeTotals(parts, project.rules, project.materials).map(e => [e.edge.material, String(e.edge.thickness).replace('.', ','), e.orderMeters, '']));

@@ -73,3 +73,20 @@ describe('cut list', () => {
     expect(cutSheets([p(3000, 600)], { l: 2800, w: 2070 }).tooBig).toEqual(['X 3000×600']);
   });
 });
+
+// Podešavanje izvoza (user 2026-12-04): only the ticked boards go out; sheets, pieces and edging of the files = those boards' own.
+describe('export settings: boards left out', () => {
+  it('Petrović with W980 18 + U708 only: files hold exactly those boards', async () => {
+    const { edgeTotals, exportParts, sheetEstimate } = await import('../src');
+    const kept = exportParts(parts, { skipBoards: ['hdf3', 'iv16-w980'] });
+    expect(new Set(kept.map(p => p.materialId))).toEqual(new Set(['iv18-w980', 'iv18-u708']));
+    const of = (id: string) => parts.filter(p => p.materialId === id);
+    expect(kept.reduce((s, p) => s + p.qty, 0)).toBe([...of('iv18-w980'), ...of('iv18-u708')].reduce((s, p) => s + p.qty, 0));
+    const sheets = (ps: typeof parts) => sheetEstimate(ps, project.materials, project.rules).reduce((s, x) => s + x.sheets, 0);
+    expect(sheets(kept)).toBe(sheets(of('iv18-w980')) + sheets(of('iv18-u708')));
+    const raw = (ps: typeof parts) => edgeTotals(ps, project.rules, project.materials).reduce((s, e) => s + e.meters, 0);
+    expect(raw(kept)).toBeCloseTo(raw(of('iv18-w980')) + raw(of('iv18-u708')), 1);
+    expect(raw(kept)).toBeLessThan(raw(parts)); // the drawer board's edging is gone
+    expect(exportParts(parts, { skipBoards: [] })).toEqual(parts);
+  });
+});

@@ -1,7 +1,7 @@
 // Part labels for the saw shop / workshop (Krojna lista → Šta šaljem → „Nalepnice za delove (QR po delu)“): one label per piece,
 // A4 sheet of 3 × 8 labels 70 × 37 mm (the common self-adhesive sheet), sorted by board then unit. The QR holds the same text as the
 // label, so a phone reads it without the app. No customer data (order reference only, user 2026-12-04).
-import { edgeCode, format, generateParts, type Project } from 'engine';
+import { edgeCode, exportParts, format, generateParts, type Project } from 'engine';
 import qrcode from 'qrcode-generator';
 import { rgb } from 'pdf-lib';
 import { A4, INK, MUTED, pdfWriter } from './pdfKit';
@@ -11,9 +11,9 @@ const COLS = 3, ROWS = 8, PAD = 8;
 export interface Label { unit: string; name: string; size: string; material: string; edges: string; n: string }
 
 /** One entry per piece to cut (qty expanded), in board → unit order. */
-export function labelsOf(project: Project): Label[] {
+export function labelsOf(project: Project, skipBoards: string[] = []): Label[] {
   const u = project.unit, unitLabel = (id: string) => project.elements.find(e => e.id === id)?.label ?? id;
-  const parts = generateParts(project).filter(p => p.qty > 0)
+  const parts = exportParts(generateParts(project), { skipBoards }).filter(p => p.qty > 0)
     .sort((a, b) => a.materialId.localeCompare(b.materialId) || unitLabel(a.elementId).localeCompare(unitLabel(b.elementId), 'sr', { numeric: true }));
   return parts.flatMap(p => Array.from({ length: p.qty }, (_, i) => ({
     unit: unitLabel(p.elementId), name: p.name, size: `${format(p.length, u)} × ${format(p.width, u)} ${u}`,
@@ -21,10 +21,10 @@ export function labelsOf(project: Project): Label[] {
   })));
 }
 
-export async function labelsPdf(project: Project, ref: string): Promise<Uint8Array> {
+export async function labelsPdf(project: Project, ref: string, skipBoards: string[] = []): Promise<Uint8Array> {
   const pdf = await pdfWriter(`Nalepnice — ${ref}`, A4.portrait);
   const { doc, reg, bold, W, H } = pdf;
-  const lw = W / COLS, lh = H / ROWS, labels = labelsOf(project);
+  const lw = W / COLS, lh = H / ROWS, labels = labelsOf(project, skipBoards);
   labels.forEach((l, i) => {
     const k = i % (COLS * ROWS);
     if (i && !k) pdf.page = doc.addPage([W, H]);

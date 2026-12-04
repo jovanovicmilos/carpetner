@@ -260,7 +260,7 @@ Please draw on Poređenje (`design/screens/Poredjenje*`), example Kuhinja Petrov
 
 Rule 7: the choice per board is stored with the project on the server; Poređenje totals, the split files and the cut list must agree (engine test: Petrović split W980 at A, U708 at B → each file holds only its parts, sheets and edge metres add up to the whole cut list).
 
-## 2026-12-04 · Krojna lista — export settings: choose sections, boards and table columns — DONE in design 2026-12-04 (references KrojnaLista, KrojnaListaIzvoz, KrojnaListaIzvozPrazno; source design/src/izvoz/gen.py)
+## 2026-12-04 · Krojna lista — export settings: choose sections, boards and table columns — DONE in design 2026-12-04 (references KrojnaLista, KrojnaListaIzvoz, KrojnaListaIzvozPrazno; source design/src/izvoz/gen.py) — IMPLEMENTED 2026-12-04
 
 User: "mora takođe da ima podešavanje za export da mogu da se izbace neke kolone iz tabele ukoliko želimo, takođe i cela sekcija, recimo radne ploče, možemo da exportujemo samo jednu vrstu iverice ukoliko želimo, ili samo radne ploče, ili samo okov. To mora da postoji ili kao dialog koji iskoči sa checkbox-ovima pa da biramo".
 

@@ -1,7 +1,7 @@
 // Saw-shop comparison (design/screens/Poredjenje.html), a sub-screen of Krojna lista.
 // Firms come from suppliers.ts (the design's examples + firms added with their price list). Inquiries and split orders
 // send the cut-list package (orderPackage.ts) through the share sheet, or download + e-mail on a computer.
-import { compareSuppliers, cuttingMeters, edgeTotals, generateParts, importPrices, PRESETS, sheetEstimate, worktops, type Project, type Supplier } from 'engine';
+import { compareSuppliers, cuttingMeters, edgeTotals, EXPORT_DEFAULT, generateParts, importPrices, PRESETS, sheetEstimate, worktops, type ExportSettings, type Project, type Supplier } from 'engine';
 import { useMemo, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -20,7 +20,7 @@ import { Tip } from './help';
 import { pricedProject } from './prices';
 import { compareSuppliers as catalogCompare, useCatalog, useEffectivePrices, useWorkshopCatalog } from './catalogData';
 import { useProject } from './store';
-import { fileSlug, orderFiles, orderRef, type PackageParts } from './orderPackage';
+import { fileSlug, orderFiles, orderRef } from './orderPackage';
 import { readSheetRows } from './sheetFile';
 import { downloadFiles, useShare } from './share';
 import { supplierPrices, useSuppliers } from './suppliers';
@@ -74,10 +74,10 @@ export function Compare() {
   const missing = c.quotes.filter(q => q.missing.length).map(q => `${q.supplier.name}: nema cene za ${q.missing.map(missingName).join(', ')}${incomplete(q) ? ' — ne ulazi u poređenje dok se ne dopuni.' : '.'}`);
 
   /** Sends a package to firms: share sheet with the files, else download + e-mail with the firms' addresses. */
-  const sendTo = async (to: Supplier[], what: PackageParts, subject: string, body: string, base: string) => {
+  const sendTo = async (to: Supplier[], what: Partial<ExportSettings>, subject: string, body: string, base: string) => {
     setBusy(true); setMsg(null);
     try {
-      const files = await orderFiles(project, what, base, to.length === 1 ? to[0].name : undefined);
+      const files = await orderFiles(project, { ...EXPORT_DEFAULT, ...what }, base, to.length === 1 ? to[0].name : undefined);
       if (await share({ files, title: subject, text: body })) return;
       downloadFiles(files);
       const mails = to.map(s => s.email).filter(Boolean).join(',');
@@ -88,7 +88,7 @@ export function Compare() {
     } finally { setBusy(false); }
   };
   const ref = orderRef(project), base = fileSlug(ref); // no customer data for the saw shops
-  const inquiry = () => sendTo(shown, { parts: true, tops: true, hw: false }, `Upit za cenu — ${ref}`,
+  const inquiry = () => sendTo(shown, { hw: false }, `Upit za cenu — ${ref}`,
     `Poštovani,\n\nmolim ponudu za sečenje i kantovanje po priloženoj krojnoj listi (${pieces} ${partsWord(pieces)}, ${sheets} ploča, ${edgeM} m kanta${tops ? `, ${tops} radne ploče` : ''}) i rok isporuke.\nCSV je za vaš program, PDF za pregled.\n\nHvala`, `upit-${base}`);
 
   const exportXlsx = async () => {
@@ -188,10 +188,10 @@ export function Compare() {
               <div className="flex items-baseline justify-between border-0 border-t border-solid border-muted-foreground pt-3"><span>Ukupno</span><span className="font-mono text-[28px] text-[#A9D6BA]">{rsd(c.split.total)} RSD</span></div>
               <div className="text-sm text-[#C9C3B8]">{rsd(c.split.saving)} RSD jeftinije od najboljeg pojedinačnog dobavljača — app predlaže podelu samo kada ušteda pokrije dodatnu dostavu.</div>
               {!splitOpen ? <Button size="lg" className={cn(ONDARK, 'mt-1.5 justify-center')} onClick={() => setSplitOpen(true)}>Podeli narudžbinu i pošalji</Button> : <div className="flex flex-col gap-2">
-                <Button size="lg" className={ONDARK} disabled={busy} onClick={() => sendTo([c.split!.sheetsAt], { parts: true, tops: false, hw: false }, `Narudžbina — ${ref}`,
+                <Button size="lg" className={ONDARK} disabled={busy} onClick={() => sendTo([c.split!.sheetsAt], { tops: false, hw: false }, `Narudžbina — ${ref}`,
                   `Poštovani,\n\nnaručujem ploče, sečenje i kantovanje po priloženoj krojnoj listi (${pieces} ${partsWord(pieces)}).\nRadne ploče naručujem posebno.\n\nHvala`, `narudzbina-ploce-${base}`)}>
                   1 · {c.split.sheetsAt.name}: ploče, sečenje, kant</Button>
-                <Button size="lg" className={ONDARK} disabled={busy} onClick={() => sendTo([c.split!.worktopsAt], { parts: false, tops: true, hw: false }, `Narudžbina radnih ploča — ${ref}`,
+                <Button size="lg" className={ONDARK} disabled={busy} onClick={() => sendTo([c.split!.worktopsAt], { parts: false, edge: false, hw: false }, `Narudžbina radnih ploča — ${ref}`,
                   `Poštovani,\n\nnaručujem radne ploče sa izrezima po prilogu (${tops} kom).\n\nHvala`, `narudzbina-radne-ploce-${base}`)}>
                   2 · {c.split.worktopsAt.name}: radne ploče</Button>
               </div>}

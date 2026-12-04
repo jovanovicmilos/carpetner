@@ -13,7 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Check, Plus, Trash2, X } from 'lucide-react';
+import { Check, Plus, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -28,6 +28,8 @@ import { groupOf } from './look';
 import { markProject, useProject } from './store';
 import { downloadFiles, useShare } from './share';
 import { fileSlug, orderFiles, orderRef } from './orderPackage';
+import { ExportSettingsDialog, exportSettingsOf, exportSummary } from './ExportSettingsDialog';
+import { useWorkshop } from './workshop';
 
 type Row = { key: string; name: string; who: string; qty: number; length: number; width: number; edges: Part['edges']; positions: string[] };
 type Slot = keyof Element['materials'];
@@ -86,7 +88,8 @@ const SEND_MAIN = 'flex-[1_1_140px] bg-accent-on-dark text-foreground hover:bg-a
 export function CutList() {
   const { project, change } = useProject();
   const [view, setView] = useResumed<'material' | 'element'>('cutlist.tab', 'material');
-  const [send, setSend] = useState({ parts: true, tops: true, hw: true, labels: false });
+  const [exportOpen, setExportOpen] = useState(false);
+  const workshopCols = useWorkshop(s => s.exportHideCols);
   // the workshop's suppliers (Katalog i cene → Dobavljači; before the catalogue move, the old list) — was a placeholder
   useWorkshopCatalog();
   const catSuppliers = useCatalog(s => s.suppliers), oldSuppliers = useSuppliers(s => s.list), navigate = useNavigate();
@@ -173,11 +176,14 @@ export function CutList() {
   const layout = cut?.sheets[0];
 
   const ref = orderRef(project), fileBase = `krojna-lista-${fileSlug(ref)}`; // no customer data for the saw shop
+  // Podešavanje izvoza: every board of the files (slot boards first, then those only hand-added parts use)
+  const boards = [...new Set([...slots.map(([id]) => id), ...parts.map(p => p.materialId)])].map(id => ({ id, t: `${matName(id)} — ${ROLE[slots.find(([m]) => m === id)?.[1] ?? 'carcass']}` }));
+  const send = exportSettingsOf(project, workshopCols ?? []), summary = exportSummary(send, boards.length);
   const deliver = async (how: 'download' | 'mail' | 'chat') => {
     setBusy(true); setSendMsg(null);
     try {
       const files = await orderFiles(project, send, fileBase, shop?.name);
-      if (!files.length) { setSendMsg('Označi bar jednu stavku u „Šta šaljem“.'); return; }
+      if (!files.length) { setSendMsg('Ništa za slanje — izaberi sekcije i ploče u „Podesi izvoz…“.'); return; }
       const subject = `Narudžbina — ${ref}`;
       const body = `Poštovani,\n\nu prilogu je krojna lista za „${ref}“ (${pieces} delova${sheets.length ? ', ' + sheets.map(s => `${matName(s.materialId)}: ${s.sheets}`).join(', ') : ''}).\nCSV je za program pilane, PDF za pregled.\n\nHvala`;
       markProject({ cutListSent: true }); // downloaded or shared for the saw shop
@@ -333,12 +339,14 @@ export function CutList() {
                 <SelectContent>{shops.map(x => <SelectItem key={x.id} value={x.id}>{x.name}</SelectItem>)}<SelectItem value="new">Dodaj novog dobavljača…</SelectItem></SelectContent>
               </Select>
             </label>
-            <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
-              <legend className="mb-3 text-sm font-medium text-on-dark-muted">Šta šaljem</legend>
-              {([['parts', 'Krojna lista + kantovanje (CSV za pilanu i PDF)'], ['tops', 'Radne ploče sa izrezima'], ['hw', 'Okov i repro materijal (posebno, okovaru)'], ['labels', 'Nalepnice za delove (QR po delu)']] as const).map(([key, t]) => (
-                <Label key={key} className="cursor-pointer font-normal"><Checkbox className="border-muted-foreground data-[state=checked]:border-accent-on-dark data-[state=checked]:bg-accent-on-dark data-[state=checked]:text-foreground" checked={send[key]} onCheckedChange={v => setSend({ ...send, [key]: v === true })} />{t}</Label>
-              ))}
-            </fieldset>
+            <p className="m-0 -mt-1 text-[12.5px] text-[#BDB6AA]">U fajlovima i porukama pilani: <strong className="font-mono font-semibold text-white">{ref}</strong> — bez imena kupca.</p>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium text-on-dark-muted">Šta šaljem</span>
+              <div className="flex items-start gap-2.5 rounded-lg border border-solid border-[#3A4A40] bg-dark-2 px-3 py-2.5" aria-label="Šta šaljem">
+                <div className="flex min-w-0 flex-1 flex-col gap-[3px]"><span className="text-sm text-white">{summary.main}</span><span className="text-[12.5px] text-[#BDB6AA]">{summary.sub}</span></div>
+                <Button variant="outline" className="flex-none border-muted-foreground bg-transparent text-background hover:bg-dark hover:text-background" onClick={() => setExportOpen(true)}><SlidersHorizontal />Podesi izvoz…</Button>
+              </div>
+            </div>
             <div className="flex flex-wrap gap-2">
               <Button size="lg" className={SEND_MAIN} disabled={busy} onClick={() => deliver('mail')}>Pošalji e-poštom</Button>
               <Button size="lg" variant="outline" className={SEND} disabled={busy} onClick={() => deliver('chat')}>Viber / WhatsApp</Button>
@@ -351,6 +359,7 @@ export function CutList() {
         </div>
         </Locked>
       </main>
+      <ExportSettingsDialog project={project} boards={boards} open={exportOpen} onOpenChange={setExportOpen} onSave={x => change(q => ({ ...q, exportSettings: x }))} />
       <AlertDialog open={!!asked} onOpenChange={o => { if (!o) setAsked(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
