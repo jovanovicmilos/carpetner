@@ -8,13 +8,13 @@ import { A4, INK, M, MUTED, pdfWriter } from './pdfKit';
 /** Columns of the part table in the PDF and Excel (Podešavanje izvoza can hide all but Deo, Kom, Dužina, Širina); `r` = a cutListRows line. */
 export const PART_COLS: { id: string; t: (u: string) => string; w: number; right?: boolean; bold?: boolean; fixed?: boolean; v: (r: (string | number)[], i: number, grain: boolean) => string | number }[] = [
   { id: 'nr', t: () => 'Br.', w: 28, right: true, v: (_, i) => i + 1 },
-  { id: 'deo', t: () => 'Deo', w: 140, fixed: true, v: r => r[1] },
+  { id: 'deo', t: () => 'Deo', w: 125, fixed: true, v: r => r[1] },
   { id: 'el', t: () => 'Elementi', w: 100, v: r => r[2] },
   { id: 'kom', t: () => 'Kom', w: 36, right: true, bold: true, fixed: true, v: r => r[3] },
   { id: 'l', t: u => `Dužina (${u})`, w: 62, right: true, fixed: true, v: r => r[4] },
   { id: 'w', t: u => `Širina (${u})`, w: 62, right: true, fixed: true, v: r => r[5] },
-  { id: 'kant', t: () => 'Kant', w: 62, v: r => r[6] },
-  { id: 'boja', t: () => 'Boja kanta', w: 82, v: r => r[7] },
+  { id: 'kant', t: () => 'Kant', w: 92, v: r => r[6] },
+  { id: 'boja', t: () => 'Boja kanta', w: 75, v: r => r[7] },
   { id: 'cut', t: u => `Za sečenje (${u})`, w: 92, right: true, v: r => `${r[12]} × ${r[13]}` },
   { id: 'nap', t: () => 'Napomena', w: 0, v: (r, _, grain) => r[14] || (grain ? 'šara ↑' : '') },
 ];

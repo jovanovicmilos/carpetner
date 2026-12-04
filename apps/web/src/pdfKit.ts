@@ -24,7 +24,7 @@ export async function pdfWriter(title: string, size: readonly [number, number] =
     doc, reg, bold, W, H, y: H - M, page: doc.addPage([W, H]) as PDFPage,
     text(t: string, x: number, sz = 10, font: PDFFont = reg, color = INK) { w.page.drawText(t, { x, y: w.y, size: sz, font, color }); },
     right(t: string, x: number, sz = 10, font: PDFFont = reg, color = INK) { w.text(t, x - font.widthOfTextAtSize(t, sz), sz, font, color); },
-    /** Text cut with "…" to `max` points wide. */
+    /** Text cut with "…" to `max` points wide — only where space is fixed and the text is a hint (montažni list); never in saw-shop files. */
     fit(t: string, max: number, sz = 10, font: PDFFont = reg) {
       if (font.widthOfTextAtSize(t, sz) <= max) return t;
       while (t && font.widthOfTextAtSize(t + '…', sz) > max) t = t.slice(0, -1);
@@ -33,23 +33,46 @@ export async function pdfWriter(title: string, size: readonly [number, number] =
     rule(color = LINE, t = 0.6) { w.page.drawLine({ start: { x: M, y: w.y }, end: { x: W - M, y: w.y }, thickness: t, color }); },
     /** New page when fewer than `need` points are left; returns true when it broke. */
     room(need: number) { if (w.y - need < M) { w.page = doc.addPage([W, H]); w.y = H - M; return true; } return false; },
-    /** A bordered table: header row with the column names (repeated after a page break), one row per line, text cut to the cell. */
+    /** Text broken into lines of at most `max` points (at spaces; a word longer than a line is split) — nothing is cut off. */
+    wrap(t: string, max: number, sz = 10, font: PDFFont = reg) {
+      const out: string[] = [];
+      let line = '';
+      for (const word of t.split(' ')) {
+        let wd = word;
+        while (font.widthOfTextAtSize(wd, sz) > max && wd.length > 1) { // a word wider than the cell: split it
+          let k = wd.length - 1;
+          while (k > 1 && font.widthOfTextAtSize(wd.slice(0, k), sz) > max) k--;
+          if (line) { out.push(line); line = ''; }
+          out.push(wd.slice(0, k)); wd = wd.slice(k);
+        }
+        const next = line ? `${line} ${wd}` : wd;
+        if (line && font.widthOfTextAtSize(next, sz) > max) { out.push(line); line = wd; } else line = next;
+      }
+      out.push(line);
+      return out;
+    },
+    /** A bordered table: header row with the column names (repeated after a page break), one row per line; long text wraps in its
+     *  cell and the row grows (user 2026-12-04: kant codes like „2D 2K“ must never be cut with „…“). */
     table(cols: { t: string; w: number; right?: boolean; bold?: boolean }[], rows: (string | number)[][]) {
-      const RH = 16, sz = 8.5, fixed = cols.slice(0, -1).reduce((a, k) => a + k.w, 0);
+      const sz = 8.5, LH = 10.5, PAD = 5, fixed = cols.slice(0, -1).reduce((a, k) => a + k.w, 0);
       const widths = cols.map((c, i) => (i === cols.length - 1 ? W - 2 * M - fixed : c.w)); // the last column takes the rest
-      const line = (cells: string[], head: boolean) => {
+      const fontOf = (i: number, head: boolean) => (head || cols[i].bold ? bold : reg);
+      const layout = (cells: string[], head: boolean) => widths.map((cw, i) => w.wrap(cells[i] ?? '', cw - 8, sz, fontOf(i, head)));
+      const height = (lines: string[][]) => Math.max(...lines.map(l => l.length)) * LH + 2 * PAD - (LH - sz);
+      const line = (lines: string[][], head: boolean) => {
+        const rh = height(lines);
         let x = M;
         widths.forEach((cw, i) => {
-          w.page.drawRectangle({ x, y: w.y - RH, width: cw, height: RH, borderColor: LINE, borderWidth: 0.6, ...(head && { color: HEAD }) });
-          const font = head || cols[i].bold ? bold : reg, t = w.fit(cells[i] ?? '', cw - 8, sz, font);
-          w.page.drawText(t, { x: cols[i].right ? x + cw - 4 - font.widthOfTextAtSize(t, sz) : x + 4, y: w.y - RH + 5, size: sz, font, color: INK });
+          w.page.drawRectangle({ x, y: w.y - rh, width: cw, height: rh, borderColor: LINE, borderWidth: 0.6, ...(head && { color: HEAD }) });
+          const font = fontOf(i, head);
+          lines[i].forEach((t, k) => w.page.drawText(t, { x: cols[i].right ? x + cw - 4 - font.widthOfTextAtSize(t, sz) : x + 4, y: w.y - PAD - sz + 1.5 - k * LH, size: sz, font, color: INK }));
           x += cw;
         });
-        w.y -= RH;
+        w.y -= rh;
       };
-      const head = () => line(cols.map(c => c.t), true);
-      w.room(RH * 3); head();
-      for (const r of rows) { if (w.room(RH)) head(); line(r.map(String), false); }
+      const headLines = layout(cols.map(c => c.t), true), head = () => line(headLines, true);
+      w.room(height(headLines) + 40); head();
+      for (const r of rows) { const l = layout(r.map(String), false); if (w.room(height(l))) head(); line(l, false); }
     },
     /** Page numbers "n / total" and the bytes. */
     async save() {

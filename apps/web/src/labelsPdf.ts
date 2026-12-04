@@ -36,11 +36,13 @@ export async function labelsPdf(project: Project, ref: string, skipBoards: strin
     qr.make();
     const n = qr.getModuleCount(), side = 54, cell = side / n, qx = x + lw - PAD - side, qy = top - lh + PAD; // bottom right, the text keeps the width
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) page.drawRectangle({ x: qx + c * cell, y: qy + (n - 1 - r) * cell, width: cell, height: cell, color: rgb(0, 0, 0) });
+    // the whole text always (user 2026-12-04: nothing cut with „…“): a long line gets smaller letters instead
+    const shrink = (t: string, max: number, sz: number, font = reg) => Math.min(sz, (sz * max) / Math.max(1, font.widthOfTextAtSize(t, sz)));
     const tw = lw - 2 * PAD, line = (t: string, dy: number, sz: number, font = reg, color = INK) =>
-      page.drawText(pdf.fit(t, tw, sz, font), { x: x + PAD, y: top - PAD - dy, size: sz, font, color });
+      page.drawText(t, { x: x + PAD, y: top - PAD - dy, size: shrink(t, tw, sz, font), font, color });
     line(`${l.unit} · ${l.name}`, 10, 10, bold);
     line(l.size, 26, 11, bold);
-    const beside = (t: string, dy: number) => page.drawText(pdf.fit(t, qx - x - PAD - 4, 7.5, reg), { x: x + PAD, y: top - PAD - dy, size: 7.5, font: reg, color: INK });
+    const beside = (t: string, dy: number) => page.drawText(t, { x: x + PAD, y: top - PAD - dy, size: shrink(t, qx - x - PAD - 4, 7.5), font: reg, color: INK });
     beside(l.material, 40); beside(`Kant: ${l.edges}`, 52); // left of the QR
     page.drawText(`${ref} · ${l.n}`, { x: x + PAD, y: top - lh + PAD, size: 7, font: reg, color: MUTED });
   });
