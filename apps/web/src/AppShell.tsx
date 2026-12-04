@@ -155,7 +155,7 @@ export function ProjectBar({ step }: { step?: number }) {
   const [renaming, setRenaming] = useState(false);
   const [savedMsg, setSavedMsg] = useState(false);
   if (!project || !progress) return null;
-  const firstEl = project.elements[0]?.id;
+  const firstEl = [...project.elements].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0]?.id; // D1 first, as the Elementi list
   const steps: [string, string | null][] = [['Prostor', '/projekat'], ['3D', '/3d'], ['Nacrti', '/nacrti'], ['Elementi', firstEl ? `/element/${firstEl}` : null], ['Krojna lista', '/krojna-lista'], ['Ponuda', '/ponuda']];
   const cur = step ?? steps.findIndex(([, to], i) => to === pathname || (i === 3 && !!onElement) || PARENT.some(([p, n]) => n === i && pathname.startsWith(p)));
   return (

@@ -127,7 +127,7 @@ export function ElementPage() {
       <nav aria-label="Elementi projekta" className={cn(RAIL, 'pt-2')}>
         <div role="list" aria-label="Elementi" className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto pt-0.5 pb-2 [scrollbar-width:thin] mask-[linear-gradient(#000_calc(100%-28px),transparent)]">
           {GROUPS.map(([g, kinds]) => {
-            const list = project.elements.filter(e => kinds.includes(LAYER_NAME[e.kind]));
+            const list = project.elements.filter(e => kinds.includes(LAYER_NAME[e.kind])).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true })); // D1, D2 … D10, not order added
             return list.length > 0 && [
               <span key={g} aria-hidden="true" className="mt-1.5 mb-0.5 text-[9.5px] font-semibold tracking-[.06em] text-muted-foreground uppercase">{g}</span>,
               ...list.map(e => {

@@ -5,7 +5,7 @@
 // Delovi pojedinačno (CNC): engine partsDxf — contours, banded edges, back cutouts, holšraf holes.
 import { fileSlug, orderRef } from './orderPackage';
 import {
-  backCutout, blindSpan, cutListRows, lDoors, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, wallPanels, worktops, PRESETS,
+  armB, backCutout, blindSpan, lAtEnd, lCorner, cutListRows, lDoors, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, wallPanels, worktops, PRESETS,
   type Element, type Installation, type Project, type WallGeom,
 } from 'engine';
 import { useEffect, useRef, useState } from 'react';
@@ -329,7 +329,12 @@ export function FrontView({ project, wallId, show }: { project: Project; wallId:
   const h0 = wallHeightAt(project.room, g, 0), h1 = wallHeightAt(project.room, g, g.inner), H = Math.max(h0, h1), W = g.inner;
   const k = Math.min(640 / W, 520 / H);
   const x0 = 120, floor = 600, X = (mm: number) => x0 + mm * k, Y = (mm: number) => floor - mm * k;
-  const els = project.elements.filter(here);
+  // Ugaoni L standing on the other wall: its arm B on this wall as a unit with the arms swapped (as WallView lHere)
+  const lHere = project.elements.flatMap(e => {
+    const c = e.kind === 'corner-l' ? lCorner(project.room, e) : null;
+    return c && c.wallId === wallId ? [{ ...e, wallId, side: undefined, offset: c.from, width: armB(e), armB: e.width, sideDoor: (e.sideDoor ?? 'A') === 'A' ? 'B' as const : undefined }] : [];
+  });
+  const els = [...project.elements.filter(here), ...lHere.filter(here)];
   const low = els.filter(e => e.kind !== 'wall'), up = els.filter(e => e.kind === 'wall');
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
   // Fronts without a carcass (MSP, filler) stand on the plinth of their run.
@@ -370,7 +375,16 @@ export function FrontView({ project, wallId, show }: { project: Project; wallId:
         handles.push(<line key={`${e.id}-h${i}`} x1={fx + fw / 2 - 15} y1={fy + 7.4} x2={fx + fw / 2 + 15} y2={fy + 7.4} />);
       }
     });
-    const cx = span?.[0] === 0 ? ex + blind + (ew - blind) / 2 : ex + (ew - blind) / 2;
+    // Ugaoni L: the other arm in section at the corner (its depth, hatched), its door's edge as a thick line (design UgaoniL)
+    const lsec = e.kind === 'corner-l' ? (lAtEnd(e) ? [ex + ew - e.depth * k, e.depth * k] : [ex, e.depth * k]) : null;
+    if (lsec) {
+      const [sx, sw] = lsec, edge = lAtEnd(e) ? sx : sx + sw, mine = project.elements.some(o => o.id === e.id && o.wallId === wallId);
+      doors.push(<rect key={`${e.id}-l`} x={sx} y={ey} width={sw} height={eh} fill="url(#hatchF)" stroke={INK} strokeWidth="0.8" />);
+      doors.push(<line key={`${e.id}-le`} x1={edge} y1={ey} x2={edge} y2={ey + eh} stroke={INK} strokeWidth="3" />);
+      nums.push(<text key={`${e.id}-ls`} x={sx + sw / 2} y={ey + eh / 2 - 2} fontWeight="500" fill={MUTED}>krak {mine ? 'B' : 'A'}</text>);
+      nums.push(<text key={`${e.id}-ls2`} x={sx + sw / 2} y={ey + eh / 2 + 10} fontWeight="500" fill={MUTED}>u preseku</text>);
+    }
+    const cx = lsec ? (lAtEnd(e) ? ex + (ew - lsec[1]) / 2 : ex + lsec[1] + (ew - lsec[1]) / 2) : span?.[0] === 0 ? ex + blind + (ew - blind) / 2 : ex + (ew - blind) / 2;
     const bw = badgeW(e);
     if (e.kind === 'wall') nums.push(<g key={e.id}><rect x={ex + 8} y={ey + 6} width={bw} height="15" fill={INK} /><text x={ex + 8 + bw / 2} y={ey + 17} fill="#FFFFFF">{tag(e)}</text></g>);
     else nums.push(<g key={e.id}><rect x={cx - bw / 2} y={Y(bottom(e)) - 20} width={bw} height="15" fill={INK} /><text x={cx} y={Y(bottom(e)) - 9} fill="#FFFFFF">{tag(e)}</text></g>);
