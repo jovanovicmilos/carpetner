@@ -2,7 +2,7 @@
 // — parts, edges on the cutout, hardware, quote prices, worktop / plinth through the corner, checks, Brzi start (rule 7).
 import { describe, expect, it } from 'vitest';
 import {
-  autoLayout, cutListRows, edgeTotals, generateParts, hardware, layoutIssues, lCorner, mergeParts, plinthParts, PRESETS, quote, worktops,
+  autoLayout, cutListRows, DEFAULT_SCREW, edgeTotals, screwCount, spread, generateParts, hardware, layoutIssues, lCorner, mergeParts, plinthParts, PRESETS, quote, worktops,
   type Element, type Project,
 } from '../src';
 import { project } from './fixtureProject';
@@ -88,5 +88,14 @@ describe('Ugaoni L', () => {
     expect(c).toMatchObject({ wallId: 'A', offset: 0, width: 900, armB: 900 });
     const onB = r.elements.filter(e => e.wallId === 'B');
     expect(Math.max(...onB.map(e => e.offset + e.width))).toBeLessThanOrEqual(2400 - 900);
+  });
+});
+
+describe('Ugaoni L screws (joint screw, Petrović)', () => {
+  it('bottom into both sides + 4 rails into their sides + 2 rail-to-rail joints', () => {
+    const p = withL(), el = p.elements.find(e => e.id === 'D1')!;
+    const n = (len: number) => spread(len, { ...DEFAULT_SCREW, ...p.rules.screw }).length;
+    expect(p.rules.joint).toBe('screw');
+    expect(screwCount(p, el)).toBe(2 * n(560) + 4 * n(100) + 2 * n(100));
   });
 });

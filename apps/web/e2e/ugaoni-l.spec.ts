@@ -1,6 +1,15 @@
 // Ugaoni L („Г“, user 2026-12-04, design UgaoniL): library card in Donji, only into a corner, its own drawing on the plan.
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './util';
+import { example, open } from './util';
+
+/** Petrović with D1 as an L 900 × 900 (wall A units 200 back, D6 out, D5 at 900 on wall B: arm B takes 1500…2400 of wall B). */
+export const withL = () => {
+  const p = example();
+  p.elements = p.elements.filter((e: { id: string }) => e.id !== 'D6').map((e: Record<string, unknown>) =>
+    e.id === 'D1' ? { ...e, kind: 'corner-l', width: 900, armB: 900, blindWidth: undefined, hinge: undefined, doors: undefined }
+    : e.id === 'D5' ? { ...e, offset: 900 } : e.wallId === 'A' && e.kind !== 'wall' && (e.offset as number) >= 1100 ? { ...e, offset: (e.offset as number) - 200 } : e);
+  return p;
+};
 
 const plan = (page: Page) => page.locator('svg[aria-label^="Tlocrt"]');
 /** Drops the library card at a point of the viewport (HTML5 drag and drop onto the plan). */
@@ -23,4 +32,23 @@ test('Biblioteka → Donji: Ugaoni L card; dropped away from a corner nothing is
   await drop(page, 870, 330); // top right: the corner of walls A and C
   await expect(plan(page)).toHaveAttribute('aria-label', /D7 ugaoni L 900/);
   await expect(plan(page).locator('title', { hasText: 'D7 · ugaoni L 900 × 900' })).toHaveCount(1);
+});
+
+test('Element D1 · Ugaoni L: arms change the parts and the unfolded front drawing; a short arm warns, side door switches arms', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page, '/element/D1', withL());
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('D1 · Ugaoni L (Г)');
+  const drawing = page.getByRole('img', { name: 'Fronte razvijene: krilo na krilo i krilo uz bok' });
+  await expect(drawing).toContainText('716 × 319');
+  await expect(drawing).toContainText('716 × 337');
+  const row = (name: string) => page.getByRole('row').filter({ hasText: name }).first();
+  await expect(row('Pod (L)')).toContainText('882');
+  const a = page.getByRole('textbox', { name: 'Krak A' });
+  await a.fill('800'); await a.press('Enter');
+  await expect(page.getByRole('alert').filter({ hasText: 'Krak A 800 je kraći od 860' })).toContainText('krilo bi bilo 237 mm');
+  await expect(drawing).toContainText('716 × 237');
+  await a.fill('900'); await a.press('Enter');
+  await expect(page.getByRole('alert').filter({ hasText: 'Krak A' })).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Na kraju kraka B' }).click();
+  await expect(row('Krilo uz bok')).toContainText('šarke 170° · krak B');
 });

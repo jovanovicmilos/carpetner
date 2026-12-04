@@ -1,10 +1,11 @@
 // Element page, laid out as design/Element.dc.html: element chips, carcass drawing (front without fronts + section),
 // construction rules, the element's cut list, hardware, dark summary; printable part labels.
 import {
-  asRows, backCutout, blindFor, hasHingedDoors, DEFAULT_DRAWER_DEPTH_RESERVE, openingOf, DEFAULT_SLIDE, drawerSet, edgeCode, edgeTotals, format, SLIDES, frontRows, generateParts, hardware, heightToCeiling, makeElement, PRESETS, sheetEstimate,
+  armB, asRows, backCutout, lDoors, minArm, blindFor, hasHingedDoors, DEFAULT_DRAWER_DEPTH_RESERVE, openingOf, DEFAULT_SLIDE, drawerSet, edgeCode, edgeTotals, format, SLIDES, frontRows, generateParts, hardware, heightToCeiling, makeElement, PRESETS, sheetEstimate,
   type ConstructionRules, type Element, type ElementKind, type Part, type Project, type Unit,
 } from 'engine';
 import { lazy, Suspense, useRef, useState } from 'react';
+import { LFrontDrawing } from './LFront';
 import { Link, Navigate, useParams } from 'react-router';
 import { FIELD, FrontDecorField, LenField, NameField } from './fields';
 import { Header } from './Header';
@@ -153,7 +154,7 @@ export function ElementPage() {
         <div className={cn(COL, 'overflow-hidden max-[900px]:flex-[1_1_auto]! max-[900px]:overflow-visible')} style={{ flex: `0 0 ${split}%` }}>
           <div className="flex flex-wrap items-baseline gap-3">
             <h1 className="m-0 text-2xl font-semibold">{el.label} · {TITLE[el.kind]}{ownName(el)}</h1>
-            <span className="font-mono text-sm text-muted-foreground">{f(el.width)} × {f(el.height)} × {f(el.depth)} {unit} · {LAYER_NAME[el.kind]} · zid {el.wallId}</span>
+            <span className="font-mono text-sm text-muted-foreground">{el.kind === 'corner-l' ? `krak ${f(el.width)} × ${f(armB(el))} · ${f(el.height)} × ${f(el.depth)}` : `${f(el.width)} × ${f(el.height)} × ${f(el.depth)}`} {unit} · {LAYER_NAME[el.kind]} · zid {el.wallId}</span>
           </div>
 
           <section className={cn(CARD, 'min-h-0 flex-1! max-[900px]:flex-none!')} aria-label="Crtež elementa">
@@ -180,7 +181,10 @@ export function ElementPage() {
               </div>
             </div>
             {view === 'draw'
-              ? <div className="flex min-h-0 flex-1 items-center [&_svg]:h-full [&_svg]:max-h-full max-[900px]:[&_svg]:h-auto"><CarcassDrawing el={el} rules={r} parts={parts} cutout={cutout} /></div>
+              ? el.kind === 'corner-l'
+                // Ugaoni L (design UgaoniL): the two doors unfolded; the carcass is in the 3D tab and the parts table
+                ? <div className="flex min-h-0 flex-1 items-center rounded-lg border border-[#EEEAE2] bg-[#FAF8F4] p-2.5"><LFrontDrawing el={el} parts={parts} /></div>
+                : <div className="flex min-h-0 flex-1 items-center [&_svg]:h-full [&_svg]:max-h-full max-[900px]:[&_svg]:h-auto"><CarcassDrawing el={el} rules={r} parts={parts} cutout={cutout} /></div>
               : <div className="relative min-h-[360px] flex-1 overflow-hidden rounded-lg print:hidden">
                   {/* assembled and closed first; "Otvori" swings the doors / pulls the drawers, "Rasklopi" takes it apart (user 2026-11-25) */}
                   <div className="absolute bottom-3 right-3 z-10 flex gap-2">
@@ -450,7 +454,7 @@ export function CarcassDrawing({ el, rules, parts, cutout }: {
 
 // "Mere i vrsta" (design/screens/Element.html, DESIGN_SPEC §10).
 const KINDS: [ElementKind, string][] = [
-  ['base', 'Donji'], ['sink', 'Sudopera'], ['drawer', 'Fiokar'], ['oven', 'Rerna'], ['corner-blind', 'Ugaoni (slepi)'],
+  ['base', 'Donji'], ['sink', 'Sudopera'], ['drawer', 'Fiokar'], ['oven', 'Rerna'], ['corner-blind', 'Ugaoni (slepi)'], ['corner-l', 'Ugaoni L (Г)'],
   ['appliance-front', 'Fronta aparata'], ['filler', 'Filer'], ['wall', 'Gornji'], ['tall', 'Visoki'],
 ];
 const NO_SHELVES = new Set<ElementKind>(['sink', 'filler', 'appliance-front']); // as the design
@@ -481,6 +485,7 @@ function MeasureCard({ el, unit, materials, onChange, onKind, toCeiling, sharedP
         <span className="inline-flex items-center">Vrsta</span>
         <SegmentedControl className="flex-wrap" variant="outline" size="sm" spacing={1} itemClass="font-normal" options={KINDS} value={el.kind} onChange={onKind} />
       </div>
+      {el.kind === 'corner-l' ? <LFields el={el} unit={unit} onChange={onChange} /> : <>
       <div className="grid grid-cols-3 gap-3">
         <LenField label="Širina" value={el.width} unit={unit} onCommit={w => onChange({ width: Math.max(50, Math.min(1200, w)) })} />
         <LenField label="Visina korpusa" value={el.height} unit={unit} onCommit={v => onChange({ height: v })} />
@@ -497,6 +502,7 @@ function MeasureCard({ el, unit, materials, onChange, onKind, toCeiling, sharedP
             onCommit={v => onChange(v > 0 ? { blindWidth: Math.min(v, el.width - 200), doors: 1 } : { blindWidth: undefined })} />
         )}
       </div>
+      </>}
       {!up && sharedPlinth && (el.legs ?? 0) > 0 && (
         <p className="m-0 text-sm text-muted-foreground">Sokla je zajednička za ceo niz (podešavanje projekta „po nizu“): seče se u krojnoj listi kuhinje, pa nije u krojnoj listi ovog elementa i ne prikazuje se u njegovom 3D.</p>
       )}
@@ -572,4 +578,35 @@ function MeasureCard({ el, unit, materials, onChange, onKind, toCeiling, sharedP
       </label>
     </Fold>
   );
+}
+
+/** Ugaoni L measures (design UgaoniL): arms, depth, height, legs, shelves, the side door's arm; a short arm warns (never blocks). */
+function LFields({ el, unit, onChange }: { el: Element; unit: Unit; onChange: (p: Partial<Element>) => void }) {
+  const tf = 18, B = armB(el), min = minArm(el.depth), clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const doors = lDoors(el, 3, tf), side = el.sideDoor ?? 'A';
+  const short = ([['A', el.width], ['B', B]] as const).filter(([, v]) => v < min);
+  const bad = (k: 'A' | 'B') => short.some(([x]) => x === k) ? 'border-[#C4320A]' : undefined;
+  return <>
+    <div className="grid grid-cols-3 gap-3">
+      <LenField label="Krak A" value={el.width} unit={unit} inputClass={bad('A')} onCommit={v => onChange({ width: clamp(v, 600, 1400) })} />
+      <LenField label="Krak B" value={B} unit={unit} inputClass={bad('B')} onCommit={v => onChange({ armB: clamp(v, 600, 1400) })} />
+      <LenField label="Dubina" value={el.depth} unit={unit} onCommit={v => onChange({ depth: clamp(v, 300, 700) })} />
+      <LenField label="Visina korpusa" value={el.height} unit={unit} onCommit={v => onChange({ height: clamp(v, 500, 1000) })} />
+      <LenField label="Nogice (od poda)" value={el.legs} unit={unit} onCommit={v => onChange({ legs: v || undefined })} />
+      <label className={FIELD}>Broj fahova
+        <Input type="text" className="font-mono font-normal" inputMode="numeric" value={el.shelves ?? 1} onChange={e => onChange({ shelves: Math.min(3, num(e.target.value)) })} />
+      </label>
+    </div>
+    <div role="group" aria-label="Krilo uz bok" className={GROUP}>
+      <span className="inline-flex items-center">Krilo uz bok (šarke 170°)</span>
+      <SegmentedControl label="Strana šarki" variant="outline" size="sm" spacing={1} itemClass="font-normal" value={side} onChange={k => onChange({ sideDoor: k === 'A' ? undefined : k })}
+        options={[['A', 'Na kraju kraka A'], ['B', 'Na kraju kraka B']] as const} />
+    </div>
+    {short.map(([k, v]) => (
+      <p key={k} role="alert" className="m-0 rounded-lg bg-[#FBE3D3] px-2.5 py-2 text-[13px] text-[#7C2D0A]">
+        <strong>Krak {k} {v} je kraći od {min}</strong> (dubina {el.depth} + 300): krilo bi bilo {doors[k]} mm. Povećaj krak ili smanji dubinu. <span className="opacity-80">Upozorenje, unos nije blokiran.</span>
+      </p>
+    ))}
+    <p className="m-0 text-[13px] leading-normal text-muted-foreground">Okov: <strong className="text-foreground">2 šarke 170°</strong>, <strong className="text-foreground">2 šarke krilo na krilo</strong>, 1 ručka (na slobodnom krilu), <strong className="text-foreground">6 nogica</strong>, tipl / konfirmat kao korpus.</p>
+  </>;
 }
