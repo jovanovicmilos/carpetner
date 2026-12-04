@@ -276,7 +276,7 @@ Please draw on Krojna lista (`design/screens/KrojnaLista*`), example Kuhinja Pet
 
 Rule 7: whatever is left out must be left out the same way in CSV, Excel, PDF and labels; totals (sheets, edge metres, pieces) in the files must match the boards that were ticked.
 
-## 2026-12-04 · Ugaoni L element („Г“) — library, element page, plan, 3D, wall view — WAITING FOR CLAUDE DESIGN (construction agreed, see docs/KONSTRUKCIJA.md; user 2026-12-04: wait for the design, no code before)
+## 2026-12-04 · Ugaoni L element („Г“) — library, element page, plan, 3D, wall view — DONE in design 2026-12-04 (reference UgaoniL; source design/src/ugaonil/gen.py) (construction agreed, see docs/KONSTRUKCIJA.md; user 2026-12-04: wait for the design, no code before)
 
 User: "među ovim donjim elementima mora da postoji i ugaoni element koji je iscela ugao, kao u ćirilično Г slovo. znači to je jedan ugaoni element koji ima dva krila gde se oba izvlače sa šarkom krilo na krilo" (picture: L carcass, one L shelf, two doors joined with bi-fold hinges, the outer one hinged to the side). Construction proposal: docs/KONSTRUKCIJA.md „Ugaoni L element“ — default 900 × 900, depth 560, bottom and shelf one L piece, 2 hinges 170° + 2 bi-fold hinges.
 
