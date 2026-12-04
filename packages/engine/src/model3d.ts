@@ -17,10 +17,11 @@ export type Mat3 = 'korpus' | 'fronta' | 'radna' | 'zid' | 'pod' | 'sokla' | 'ap
 // hinge: a door front's hinge side seen from the front (L = along 0, T = top: lift-up front, B = bottom: dishwasher front opening
 // top → down) — "Otvori" swings it about that edge
 // swing / slide: explicit opening of an Ugaoni L door (plan mm): swing about the vertical edge at `pivot` (`free` = a point of the
-// free edge, `out` = outward normal, `angle` in degrees); slide = straight move to its folded place (the bi-fold door)
+// free edge, `out` = outward normal, `angle` in degrees); fold = the bi-fold door: turns with the side door of its unit and folds
+// back onto the side door's back about the bi-fold hinge edge at this plan point (inner corner of the doors' backs)
 export interface Box3 {
   node: string; mat: Mat3; corners: [number, number, number][]; drawer?: number; rail?: 0 | 1 | 2; part?: string; hinge?: 'L' | 'R' | 'T' | 'B'; plinth?: true;
-  swing?: { pivot: [number, number]; free: [number, number]; out: [number, number]; angle: number }; slide?: [number, number];
+  swing?: { pivot: [number, number]; free: [number, number]; out: [number, number]; angle: number }; fold?: [number, number];
 }
 
 export const MAT_COLORS: Record<Mat3, [number, number, number]> = {
@@ -139,8 +140,8 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
       if (detail && !f.hinge && !f.label) tag(inDrawer(z1 - f.y - f.h, z1 - f.y)); // a drawer front (doors have a hinge, others a label)
     }
     if (L) {
-      // Both doors (lFronts): the side door swings 90° about its hinges at the end of its arm, the bi-fold door slides to its
-      // folded place against the side door's back (design UgaoniL „Otvori fronte“). Door A is the frontLayout box above.
+      // Both doors (lFronts): the side door swings 90° about its hinges at the end of its arm, the bi-fold door turns with it and
+      // folds onto the side door's back on the bi-fold hinges at the inner corner (design UgaoniL „Otvori fronte“). Door A is the frontLayout box above.
       const doors = lFronts(p, e), D = e.depth, sd = sideOf(geoms, e);
       /** element (along, out) → plan point */
       const w = (a: number, o: number): [number, number] => { const q = wallPoint(g, e.offset + mx(a), g.th / 2 + o, sd); return [q.x, q.y]; };
@@ -157,10 +158,7 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
         ? [[s.to, D + ft], [s.from, D + ft], [0, 1]] : [[D + ft, s.to], [D + ft, s.from], [1, 0]];
       const pw = w(...pv), o0 = w(0, 0), on = w(nrm[0], nrm[1]);
       sBox.swing = { pivot: pw, free: w(...fr), out: [on[0] - o0[0], on[1] - o0[1]], angle: 90 };
-      // folded: parallel to the opened side door, behind it (towards the carcass), from the inner corner out
-      const d: [number, number] = s.arm === 'A' ? [s.to - 2 * ft - D, D + ft - f.from] : [D + ft - f.from, s.to - 2 * ft - D];
-      const at: [number, number] = f.arm === 'B' ? [D, f.from] : [f.from, D], a = w(...at), b = w(at[0] + d[0], at[1] + d[1]);
-      fBox.slide = [b[0] - a[0], b[1] - a[1]];
+      fBox.fold = w(D, D);
       // handle on the bi-fold door, near its free edge (the end of its arm); door A's handle comes from handles() below
       if (detail && f.arm === 'B') lbox('rucka', D + ft + 18, D + ft + 30, f.to - 46, f.to - 34, zt - 40 - 160, zt - 40);
     }

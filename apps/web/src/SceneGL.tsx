@@ -390,7 +390,9 @@ const OPEN_ANGLE = (100 * Math.PI) / 180; // doors swing to 100° (a usual cup h
 const DRAWER_OUT = 0.9;                    // drawers come out by 90 % of their box length (full-extension slide, a bit held back)
 const Y = new THREE.Vector3(0, 1, 0);
 /** How a box moves (three coords, m): `off` full explode shift; `pivot` / `sign` door swing about its hinge edge; `pull` full drawer opening. */
-type Motion = { off: THREE.Vector3; pivot?: THREE.Vector3; axis?: THREE.Vector3; sign?: number; angle?: number; pull?: THREE.Vector3 };
+type Motion = { off: THREE.Vector3; pivot?: THREE.Vector3; axis?: THREE.Vector3; sign?: number; angle?: number; pull?: THREE.Vector3;
+  /** Ugaoni L bi-fold door: hinge edge + index of the side door it hangs on */
+  fold?: { at: THREE.Vector3; door: number } };
 
 /** Door swings and drawer pulls of the scene, for "Otvori" (user 2026-11-25). Handles follow their front. */
 function motions(boxes: Box3[], off: THREE.Vector3[]): Motion[] {
@@ -411,7 +413,7 @@ function motions(boxes: Box3[], off: THREE.Vector3[]): Motion[] {
       // Ugaoni L side door: explicit hinge edge, free edge and outward normal (engine sceneBoxes)
       const p = v3([...b.swing.pivot, 0]), free = v3([...b.swing.free, 0]).sub(p), o = v3([...b.swing.out, 0]);
       m.pivot = p; m.axis = Y; m.sign = Math.sign(free.cross(o).dot(Y)) || 1; m.angle = (b.swing.angle * Math.PI) / 180;
-    } else if (b.slide) m.pull = v3([...b.slide, 0]); // Ugaoni L bi-fold door: folds onto the side door
+    } else if (b.fold) m.fold = { at: v3([...b.fold, 0]), door: boxes.findIndex(d => d.node === b.node && d.swing) };
     else if (b.hinge) {
       // pivot = the hinge edge on the outer face (corner along·4 + out·2 + up); the front turns so its free edge goes outward.
       // Doors: vertical axis at the L / R edge; kip (T): horizontal axis along the top edge, the bottom edge goes out and up;
@@ -469,6 +471,13 @@ function Motions({ explode, open, instant, parts, refs, focus }: {
         const a = m.sign * (m.angle ?? OPEN_ANGLE) * o;
         g.quaternion.setFromAxisAngle(m.axis, a);
         g.position.add(m.pivot).sub(tmp.copy(m.pivot).applyAxisAngle(m.axis, a)); // turn about the pivot, not the origin
+      }
+      if (m.fold) {
+        // turns with the side door (a about its hinges) and folds back-to-back onto it (-3a about the bi-fold edge: 90° → 360°):
+        // world = R(a)(R(-3a)(x - f) + f - p) + p
+        const d = parts[m.fold.door], a = (d.sign ?? 1) * (d.angle ?? OPEN_ANGLE) * o, p = d.pivot!, f = m.fold.at;
+        g.quaternion.setFromAxisAngle(Y, -2 * a);
+        g.position.add(p).sub(tmp.copy(p).applyAxisAngle(Y, a)).add(tmp.copy(f).applyAxisAngle(Y, a)).sub(tmp.copy(f).applyAxisAngle(Y, -2 * a));
       }
       if (m.pull) g.position.addScaledVector(m.pull, o);
     });
