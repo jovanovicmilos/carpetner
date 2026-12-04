@@ -42,7 +42,7 @@ interface Props extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
   bad?: Set<string>;
   /** Drop preview; `inWall` items (window, door, installation) sit in the wall thickness. */
   /** Where a dragged / armed item would land: on a wall (placement) or, for a free obstacle, its top-left corner (at). */
-  ghost?: { placement?: Placement; at?: Point; width: number; depth: number; inWall?: boolean } | null;
+  ghost?: { placement?: Placement; at?: Point; width: number; depth: number; inWall?: boolean; el?: Element } | null;
   draft?: { from: Point; to: Point } | null;
   /** Pointer down on an item (select / start drag). Absent → read-only plan. */
   onItemDown?: (sel: Selection, ev: React.PointerEvent) => void;
@@ -95,10 +95,15 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
    * label in the corner square, doors as thick lines along the inner L, the side door's dashed swing around its hinges with the
    * bi-fold door folded beside it, white circle = bi-fold hinges.
    */
-  const lShape = (e: Element, g: WallGeom) => {
+  /** L frame of a Ugaoni L: origin in the wall corner, u along arm A, v along arm B; `outline` = the L path (also the drop ghost). */
+  const lFrame = (e: Element, g: WallGeom) => {
     const side = sideOf(geoms, e), end = lAtEnd(e), A = e.width, B = armB(e), D = e.depth;
     const o = wallPoint(g, end ? e.offset + A : e.offset, g.th / 2, side), u = end ? { x: -g.ux, y: -g.uy } : { x: g.ux, y: g.uy }, v = { x: g.nx * side, y: g.ny * side };
     const L = (a: number, b: number) => ({ x: o.x + u.x * a + v.x * b, y: o.y + u.y * a + v.y * b }), pt = (a: number, b: number) => { const q = L(a, b); return `${q.x} ${q.y}`; };
+    return { A, B, D, u, v, L, pt, outline: `M${pt(0, 0)}L${pt(A, 0)}L${pt(A, D)}L${pt(D, D)}L${pt(D, B)}L${pt(0, B)}Z` };
+  };
+  const lShape = (e: Element, g: WallGeom) => {
+    const { A, B, D, u, v, L, pt, outline } = lFrame(e, g);
     const F = (k: 'A' | 'B', a: number, b: number) => (k === 'A' ? pt(a, b) : pt(b, a));
     const selected = isSel('el', e.id), wrong = bad?.has(e.id), theirs = remote?.ids.includes(e.id);
     const doors = lFronts(project, e), s = doors.find(d => d.side)!, f = doors.find(d => !d.side)!, len = (k: 'A' | 'B') => (k === 'A' ? A : B);
@@ -106,7 +111,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
     return (
       <g key={e.id} {...on({ kind: 'el', id: e.id })} className={cls}>
         <title>{`${e.label} · ${KIND_NAME[e.kind]} ${A} × ${B}${ownName(e)}`}</title>
-        <path d={`M${pt(0, 0)}L${pt(A, 0)}L${pt(A, D)}L${pt(D, D)}L${pt(D, B)}L${pt(0, B)}Z`}
+        <path d={outline}
           fill={real ? (selected ? 'rgba(46,107,78,0.12)' : wrong ? 'rgba(192,38,45,0.16)' : 'transparent') : wrong ? '#F6D5D3' : selected ? '#E2EFE6' : KIND_FILL[e.kind]}
           stroke={theirs ? remote!.color : selected ? ACCENT : wrong ? BAD : real ? 'transparent' : INK} strokeWidth={(theirs ? 3 : selected ? 2.5 : wrong ? 2 : 1.2) * P} />
         {!real && <>
@@ -325,7 +330,11 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
         <rect x={ghost.at.x} y={ghost.at.y} width={ghost.width} height={ghost.depth} pointerEvents="none"
           fill="rgba(140,197,162,0.25)" stroke={ACCENT} strokeWidth={2 * P} strokeDasharray={`${4 * P} ${3 * P}`} />
       )}
-      {ghost?.placement && geoms[ghost.placement.wallId] && (() => {
+      {ghost?.el && geoms[ghost.el.wallId] && (
+        <path d={lFrame(ghost.el, geoms[ghost.el.wallId]).outline} pointerEvents="none"
+          fill="rgba(140,197,162,0.25)" stroke={ACCENT} strokeWidth={2 * P} strokeDasharray={`${4 * P} ${3 * P}`} />
+      )}
+      {!ghost?.el && ghost?.placement && geoms[ghost.placement.wallId] && (() => {
         const g = geoms[ghost.placement!.wallId], side = ghost.placement!.side;
         return (
           <g transform={onWall(g)} pointerEvents="none">

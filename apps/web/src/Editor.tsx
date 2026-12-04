@@ -714,10 +714,16 @@ function EditorScreen() {
     if (item && p) place(item, p);
   }
 
+  /** Ugaoni L drop preview: the L outline where place() would put it (snapped into the corner), none away from a corner (L_HINT on drop). */
+  const lGhost = (item: Extract<LibItem, { type: 'el' }>, pl: Placement) => {
+    const offset = lSpot(pl.wallId, item.width, pl.offset);
+    return offset === null ? null : { width: item.width, depth: 0, el: newElement(item, pl.wallId, offset, 'ghost') };
+  };
   const ghostItem = libDrag.current ?? armed;
   const freeItem = ghostItem?.type === 'obs' && ghostItem.free ? ghostItem : null;
   const ghost = freeItem ? (cursor ? { at: { x: snapV(cursor.x - freeItem.width / 2), y: snapV(cursor.y - freeItem.depth / 2) }, width: freeItem.width, depth: freeItem.depth } : null) // as place()
     : !dragOverPlacement || !ghostItem ? null
+    : ghostItem.type === 'el' && ghostItem.kind === 'corner-l' ? lGhost(ghostItem, dragOverPlacement)
     : ghostItem.type === 'el' ? { placement: dragOverPlacement, width: ghostItem.width, depth: elementPlacement(ghostItem, { x: 0, y: 0 }).depth }
     : ghostItem.type === 'opening' ? { placement: dragOverPlacement, width: ghostItem.width, depth: 0, inWall: true }
     : ghostItem.type === 'inst' ? { placement: { ...dragOverPlacement, offset: dragOverPlacement.offset - 50 }, width: 100, depth: 0, inWall: true }
@@ -1522,7 +1528,7 @@ function ElementPanel({ el, unit, inner, fit, toCeiling, installations, types, p
           <Button variant="outline" size="sm" onClick={() => onChange({ height: toCeiling })}>Podigni do plafona</Button>
         </div>
       )}
-      <FrontThumb el={el} opening={el.opening?.kind ?? projectOpening} big />
+      {el.kind === 'corner-l' ? <div className="flex justify-center"><LIcon size={110} /></div> : <FrontThumb el={el} opening={el.opening?.kind ?? projectOpening} big />}
       <label className={FIELD}><span className="inline-flex items-center">Vrsta<Tip k="editor.kind" align="right" /></span>
         <Choice label="Vrsta" className={SEL} value={types.some(t => t.key === el.catalogKey) ? el.catalogKey! : NONE} onChange={k => { const t = types.find(x => x.key === k); if (t) onType(t); }}
           options={[...(types.some(t => t.key === el.catalogKey) ? [] : [[NONE, `${KIND_NAME[el.kind]} (postojeći)`] as const]),
