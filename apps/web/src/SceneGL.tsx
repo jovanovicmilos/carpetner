@@ -473,11 +473,9 @@ function Motions({ explode, open, instant, parts, refs, focus }: {
         g.position.add(m.pivot).sub(tmp.copy(m.pivot).applyAxisAngle(m.axis, a)); // turn about the pivot, not the origin
       }
       if (m.fold) {
-        // turns with the side door (a about its hinges) and folds back-to-back onto it (-3a about the bi-fold edge: 90° → 360°):
-        // world = R(a)(R(-3a)(x - f) + f - p) + p
+        // pulled along by the side door (a about its hinges) at the bi-fold edge f, without turning: shift = R(a)(f - p) + p - f
         const d = parts[m.fold.door], a = (d.sign ?? 1) * (d.angle ?? OPEN_ANGLE) * o, p = d.pivot!, f = m.fold.at;
-        g.quaternion.setFromAxisAngle(Y, -2 * a);
-        g.position.add(p).sub(tmp.copy(p).applyAxisAngle(Y, a)).add(tmp.copy(f).applyAxisAngle(Y, a)).sub(tmp.copy(f).applyAxisAngle(Y, -2 * a));
+        g.position.add(tmp.copy(f).sub(p).applyAxisAngle(Y, a)).add(p).sub(f);
       }
       if (m.pull) g.position.addScaledVector(m.pull, o);
     });
