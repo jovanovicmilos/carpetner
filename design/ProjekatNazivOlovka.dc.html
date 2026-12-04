@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<title>Olovka i tooltip · Naziv projekta i kupac — izmena</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F1EC}
+.k-body{flex-direction:row}
+@media (max-width: 900px){
+.k-body{flex-direction:column}
+.k-lib{flex:0 0 auto !important;max-height:150px;border-right:0 !important;border-bottom:1px solid #DDD8CE}
+.k-props{left:8px !important;width:auto !important;top:auto !important;bottom:60px;max-height:48% !important}
+}
+a{color:#2E6B4E}a:hover{color:#1D4632}
+/* ---- shadcn/ui (new-york, v4) u Kroj temi — iste mere kao ui.shadcn.com, boje iz kroj-theme.css ---- */
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;height:36px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:500 14px/1 'IBM Plex Sans',sans-serif;cursor:pointer;text-decoration:none;box-sizing:border-box;transition:background-color .15s,color .15s,box-shadow .15s;flex:none}
+.ui-btn:has(>svg){padding:0 12px}
+.ui-btn svg{flex:none;width:16px;height:16px}
+.ui-btn:focus-visible,.ui-input:focus-visible,.ui-select:focus-visible,.ui-tab:focus-visible,.ui-tog:focus-visible,.ui-tile:focus-visible{outline:none;border-color:#2E6B4E;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.ui-btn:disabled{opacity:.5;pointer-events:none}
+.ui-default{background:#2E6B4E;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-default:hover{background:rgba(46,107,78,0.90);color:#FFFFFF}
+.ui-outline{background:#FFFFFF;color:#1C1B19;border-color:#DDD8CE;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-outline:hover{background:#F3F1EC;color:#1C1B19}
+.ui-secondary{background:#F3F1EC;color:#1C1B19;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-secondary:hover{background:#EAE6DE}
+.ui-ghost{background:transparent;color:#1C1B19}
+.ui-ghost:hover{background:#F3F1EC}
+.ui-dark{background:#1F2B24;color:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-dark:hover{background:#2A3A31;color:#FFFFFF}
+.ui-sm{height:32px;padding:0 12px;gap:6px;font-size:13px}
+.ui-sm:has(>svg){padding:0 10px}
+.ui-lg{height:40px;padding:0 24px}
+.ui-icon{width:36px;padding:0 !important}
+.ui-icon.ui-sm{width:32px}
+.ui-w{width:100%}
+.ui-label{flex:none;display:flex;flex-direction:column;gap:8px;font:500 14px/1 'IBM Plex Sans',sans-serif;color:#1C1B19}
+.ui-label>span:first-child{display:flex;align-items:center;min-height:18px}
+.ui-input{flex:none;width:100%;min-width:0;height:36px;padding:4px 12px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.ui-input::placeholder{color:#8A8378}
+.ui-input.ui-num{font-family:'IBM Plex Mono',monospace;font-size:15px}
+.ui-input[aria-invalid="true"]{border-color:#C0262D;box-shadow:0 0 0 3px rgba(192,38,45,0.18)}
+.ui-search{flex:none;position:relative;display:flex;align-items:center}
+.ui-search>svg{position:absolute;left:10px;pointer-events:none}
+.ui-search>.ui-input{padding-left:34px}
+.ui-select{flex:none;appearance:none;-webkit-appearance:none;width:100%;height:36px;padding:0 34px 0 12px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231C1B19' stroke-opacity='0.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);cursor:pointer;box-sizing:border-box}
+.ui-trigger{display:flex;align-items:center;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-trigger[aria-expanded="true"]{border-color:#2E6B4E;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.ui-listbox{position:fixed;z-index:200;max-height:280px;overflow-y:auto;padding:4px;background:#FFFFFF;border:1px solid #DDD8CE;border-radius:6px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.10),0 2px 4px -2px rgba(0,0,0,0.10);box-sizing:border-box;display:flex;flex-direction:column}
+.ui-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:6px 8px;border:0;border-radius:4px;background:transparent;color:#1C1B19;font:400 14px 'IBM Plex Sans',sans-serif;text-align:left;cursor:pointer;flex:none}
+.ui-option:hover,.ui-option:focus-visible{background:#F3F1EC;outline:none}
+.ui-option svg{flex:none;width:16px;height:16px}
+.ui-tabs{flex:none;display:flex;align-items:center;height:36px;padding:3px;border-radius:8px;background:#F3F1EC;color:#5F5A52;box-sizing:border-box}
+.ui-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:100%;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#5F5A52;font:500 14px/1 'IBM Plex Sans',sans-serif;white-space:nowrap;cursor:pointer;box-sizing:border-box}
+.ui-tab:hover{color:#1C1B19}
+.ui-tab[aria-selected="true"],.ui-tab[aria-checked="true"],.ui-tab[aria-pressed="true"]{background:#FFFFFF;color:#1C1B19;box-shadow:0 1px 3px rgba(0,0,0,0.10),0 1px 2px -1px rgba(0,0,0,0.10)}
+.ui-tabs.ui-sm{height:32px}.ui-tabs.ui-sm .ui-tab{min-width:0;padding:0 4px;font-size:12.5px}
+.ui-tog{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:32px;padding:0 10px;border:1px solid #DDD8CE;border-radius:6px;background:#FFFFFF;color:#1C1B19;font:500 13px/1 'IBM Plex Sans',sans-serif;box-shadow:0 1px 2px rgba(0,0,0,0.05);cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.ui-tog:hover{background:#F3F1EC}
+.ui-tog[aria-pressed="true"]{background:#E2EFE6;border-color:#8CC5A2;color:#1D4632}
+.ui-tog.ui-mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.ui-tg{display:flex;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.ui-tg>.ui-tog{flex:1;border-radius:0;box-shadow:none;margin-left:-1px}
+.ui-tg>.ui-tog:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.ui-tg>.ui-tog:last-child{border-radius:0 6px 6px 0}
+.ui-tg>.ui-tog[aria-pressed="true"]{position:relative;z-index:1}
+.ui-card{background:#FFFFFF;border:1px solid #DDD8CE;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px -1px rgba(0,0,0,0.08);box-sizing:border-box}
+.ui-pop{background:#FFFFFF;border:1px solid #DDD8CE;border-radius:8px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.10),0 2px 4px -2px rgba(0,0,0,0.10);box-sizing:border-box}
+.ui-sep{width:auto;height:1px;background:#DDD8CE;margin:4px -4px}
+.ui-vsep{width:1px;height:20px;background:#DDD8CE;margin:0 4px;flex:none}
+.ui-mlabel{padding:6px 8px;font:500 13px 'IBM Plex Sans',sans-serif;color:#1C1B19}
+.ui-kbd{display:inline-flex;align-items:center;height:20px;padding:0 5px;border-radius:4px;background:#F3F1EC;color:#5F5A52;font:500 11.5px 'IBM Plex Sans',sans-serif;margin-left:auto}
+.ui-tile{flex:none;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:96px;padding:8px 4px 7px;border:1px solid #DDD8CE;border-radius:8px;background:#FFFFFF;color:#1C1B19;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.ui-tile:hover{border-color:#BDB5A6;background:#FAF8F4}
+.ui-tile .k-ic svg{transition:transform .15s ease}
+.ui-tile:hover .k-ic svg{transform:translateY(-2px)}
+.ui-tile:active{cursor:grabbing}
+.ui-tile[aria-pressed="true"] .k-ic svg{transform:translateY(-2px)}
+.ui-tile[aria-pressed="true"]{border-color:#2E6B4E;background:#F2F8F4;box-shadow:0 0 0 3px rgba(46,107,78,0.25)}
+.ui-alert{display:block;width:100%;text-align:left;font:400 13px/1.45 'IBM Plex Sans',sans-serif;border:1px solid;border-radius:8px;padding:8px 12px;box-sizing:border-box}
+.ui-alert.ui-warn{background:#FBE3D3;border-color:#F0B08C;color:#7C2D0A}
+.ui-alert.ui-okay{background:#E4F1E6;border-color:#B9D8BF;color:#1F5A2A}
+
+.k-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;margin-left:6px;padding:0;border-radius:50%;border:1px solid #8A8378;background:#FFFFFF;color:#5F5A52;font:600 11px 'IBM Plex Sans',sans-serif;cursor:help;vertical-align:middle;flex:none;text-transform:none;letter-spacing:0}
+.k-tip:hover,.k-tip:focus-visible{background:#1F2B24;color:#FFFFFF;border-color:#1C1B19;outline:none}
+.k-tip .k-pop{display:none;position:absolute;z-index:60;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:240px;background:#1F2B24;color:#F3F1EC;font:400 12.5px/1.45 'IBM Plex Sans',sans-serif;text-align:left;padding:6px 12px;border-radius:6px;white-space:normal;pointer-events:none}
+.k-tip:hover .k-pop,.k-tip:focus .k-pop{display:block}
+.k-tip.k-up .k-pop{top:auto;bottom:calc(100% + 8px)}
+.k-tip.k-l .k-pop{left:auto;right:-6px;transform:none}
+.k-tip.k-r .k-pop{left:-6px;transform:none}
+.k-helpoff .k-tip{display:none}
+.k-ib{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:36px;height:36px;padding:0;border:0;border-radius:6px;background:transparent;color:#1C1B19;cursor:pointer;font:500 12px 'IBM Plex Mono',monospace;text-decoration:none;box-sizing:border-box;flex:none}
+.k-ib:hover{background:#F3F1EC}
+.k-ib:disabled{color:#BDB6AA;cursor:default;background:transparent}
+.k-ib:focus-visible,.k-mi:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(46,107,78,0.30)}
+.k-ib[aria-pressed="true"]{background:#E2EFE6;color:#1D4632}
+.k-ib[data-tip]:hover::after,.k-ib[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);background:#1C1B19;color:#FAF8F4;font:400 12px/1.3 'IBM Plex Sans',sans-serif;padding:6px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:90}
+.k-dk{color:#F3F1EC}
+.k-dk:hover{background:#3D3A35}
+.k-dk[data-tip]:hover::after,.k-dk[data-tip]:focus-visible::after{background:#FFFFFF;color:#1C1B19;border:1px solid #DDD8CE}
+.k-mi{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:6px 8px;border:0;border-radius:4px;background:transparent;color:#1C1B19;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.k-mi svg{color:#5F5A52}
+.k-mi:hover{background:#F3F1EC}
+.k-mi:disabled{color:#BDB6AA;cursor:default;background:transparent}
+
+.k-step{position:relative;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:16px;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap;color:#F3F1EC}
+.k-step:hover{background:#2A3A31;color:#FFFFFF}
+.k-step[aria-current="step"],.k-step[aria-current="step"]:hover{background:#F3F1EC;color:#1C1B19}
+.k-step:focus-visible{outline:2px solid #8CC5A2;outline-offset:2px}
+.k-steppop{display:none;position:absolute;z-index:80;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:230px;background:#FFFFFF;color:#1C1B19;border:1px solid #DDD8CE;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.22);padding:10px 12px;font:400 12.5px/1.45 'IBM Plex Sans',sans-serif;white-space:normal;text-align:left;pointer-events:none}
+.k-step:hover .k-steppop,.k-step:focus-visible .k-steppop{display:block}
+.k-stepline{width:14px;height:2px;flex:none;border-radius:1px}
+@media (max-width: 900px){
+.k-hdr{grid-template-columns:minmax(0,1fr) auto !important}
+.k-hdr nav{grid-column:1 / -1;grid-row:2;justify-content:flex-start !important}
+}.k-top{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;font-size:14px;font-weight:500;color:#F3F1EC;text-decoration:none;white-space:nowrap}
+.k-top:hover{background:#2A3A31;color:#FFFFFF}
+.k-top[aria-current="page"],.k-top[aria-current="page"]:hover{background:#F3F1EC;color:#1C1B19}
+.k-step{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:14px;font-size:13px;font-weight:500;color:#1C1B19;text-decoration:none;white-space:nowrap}
+.k-step:hover{background:#E2EFE6;color:#1C1B19}
+.k-step[aria-current="step"],.k-step[aria-current="step"]:hover{background:#1F2B24;color:#FFFFFF}
+.k-mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:14px;color:#1C1B19;text-decoration:none}
+.k-mi:hover{background:#F2F8F4;color:#1C1B19}
+.k-top:focus-visible,.k-step:focus-visible,.k-mi:focus-visible,.k-btn:focus-visible{outline:2px solid #8CC5A2;outline-offset:2px}.n-pen{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:#BDB6AA;cursor:pointer;flex:none}
+.n-pen:hover,.n-pen[aria-expanded="true"]{background:rgba(255,255,255,.12);color:#FFFFFF}
+.n-pen.n-lt{color:#5F5A52}.n-pen.n-lt:hover{background:#F3F1EC;color:#1C1B19}.n-pen.n-del:hover{color:#B42318}
+.n-pen[data-tip]:hover::after,.n-pen.n-show::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);background:#1C1B19;color:#FAF8F4;font:400 12px/1.3 'IBM Plex Sans',sans-serif;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:90;pointer-events:none}
+.n-name{border:0;background:transparent;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n-name:hover strong{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.5)}
+.n-err{border-color:#B42318 !important;box-shadow:0 0 0 3px rgba(180,35,24,.12) !important}
+.n-pop{position:absolute;z-index:60;width:340px;background:#FFFFFF;border:1px solid #DDD8CE;border-radius:12px;box-shadow:0 12px 28px -6px rgba(28,27,25,.22),0 2px 6px rgba(28,27,25,.08);padding:16px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;color:#1C1B19}
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1C1B19; background: #F3F1EC; min-height: 900px; position: relative" onClick="{{closeAll}}">
+<header style="height: 56px; background: #1F2B24; color: #FFFFFF; display: flex; align-items: center; gap: 18px; padding: 0 16px">
+  <span style="display: flex; align-items: center; gap: 10px; flex: none"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M11.2 25.4c1.3-.5 2-1.8 2.1-3.8l.1-4.3h1.2l.1 4.3c.1 2 .8 3.3 2.1 3.8z" fill="#C49A6C"></path><circle cx="14" cy="10" r="7" fill="#8CC5A2"></circle></svg><span style="font-weight: 700; font-size: 18px">Kroj</span></span>
+  <div style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3">
+    <span style="display: flex; align-items: center; gap: 4px; min-width: 0">
+      <button type="button" class="n-name" onClick="{{openHdr}}" aria-label="Uredi naziv projekta i kupca" style="font-size: 14px; color: #D8D3C9">Projekat: <strong style="color: #FFFFFF; font-weight: 600">{{saved.name}}</strong><span style="color: #BDB6AA"> · {{saved.custShow}}</span></button>
+      <button type="button" class="{{hdrPenCls}}" aria-label="Uredi naziv i kupca" aria-expanded="{{hdrOpen}}" data-tip="Uredi naziv i kupca" onClick="{{openHdr}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+    </span>
+    <span style="font-size: 12px; color: #BDB6AA"><strong style="color: #8CC5A2; font-weight: 600">59 % urađeno</strong> · sledeće: potvrdi 4 elementa</span>
+  </div>
+  <span style="flex: 1; text-align: center; font-size: 13px; color: #8A9A90">Prostor › Nacrti › 3D › Elementi › Krojna lista › Ponuda</span>
+  <sc-if value="{{savedMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #8CC5A2">✓ Sačuvano</span></sc-if>
+</header>
+<sc-if value="{{h.isOpen}}" hint-placeholder-val="{{ false }}">
+  <div class="n-pop" role="dialog" aria-label="Uredi projekat" style="{{h.box}}" onClick="{{stop}}">
+    <strong style="font-size: 16px">{{h.title}}</strong>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Naziv projekta <span style="font-weight: 400; color: #5F5A52; font-size: 12px">obavezno</span>
+      <input type="text" class="{{h.nameCls}}" value="{{h.name}}" onInput="{{h.setName}}" onKeyDown="{{h.key}}" placeholder="npr. Kuhinja Petrović" maxLength="80" aria-invalid="{{h.nameBad}}">
+      <sc-if value="{{h.showErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12.5px; color: #B42318; font-weight: 400">{{h.err}}</span></sc-if>
+      <sc-if value="{{h.showCount}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #8A8378; font-weight: 400; align-self: flex-end">{{h.count}}</span></sc-if>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Kupac <span style="font-weight: 400; color: #5F5A52; font-size: 12px">ime i prezime ili naziv firme — može i kasnije</span>
+      <input type="text" class="ui-input" value="{{h.cust}}" onInput="{{h.setCust}}" onKeyDown="{{h.key}}" placeholder="npr. Marko Petrović" maxLength="80">
+    </label>
+    <sc-if value="{{h.hasCust}}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-label="Kupac je" class="ui-tabs"><button type="button" role="radio" class="ui-tab" aria-checked="{{h.personSel}}" onClick="{{h.setPerson}}">Fizičko lice</button><button type="button" role="radio" class="ui-tab" aria-checked="{{h.firmSel}}" onClick="{{h.setFirm}}">Firma</button></div></sc-if>
+    <sc-if value="{{h.dup}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; color: #7A5300; background: #FFF4D6; border-radius: 6px; padding: 6px 9px">Već postoji projekat sa ovim nazivom — može, ali ih je lakše razlikovati po kupcu.</span></sc-if>
+    <div style="display: flex; align-items: center; gap: 8px; padding-top: 4px; border-top: 1px solid #EEEAE2">
+      <span style="flex: 1; font-size: 12px; color: #8A8378">{{h.hint}}</span>
+      <button type="button" class="ui-btn ui-outline" onClick="{{h.cancel}}">Otkaži</button>
+      <button type="button" class="ui-btn ui-default" disabled="{{h.saveOff}}" onClick="{{h.save}}">Sačuvaj</button>
+    </div>
+  </div>
+</sc-if>
+<div style="padding: 24px 32px; display: grid; grid-template-columns: 380px 1fr; gap: 32px; align-items: start">
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #5F5A52">Projekti → kartica</span>
+    <article class="ui-card" aria-label="{{saved.who}}" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; position: relative">
+      <div style="display: flex; align-items: flex-start; gap: 6px">
+        <div style="flex: 1; min-width: 0"><h3 style="margin: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{saved.who}}</h3><div style="font-size: 13.5px; color: #5F5A52; margin-top: 2px">{{saved.sub}}</div></div>
+        <button type="button" class="n-pen n-lt" aria-label="Uredi naziv i kupca" data-tip="Uredi naziv i kupca" onClick="{{openCard}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+        <button type="button" class="n-pen n-lt n-del" aria-label="Obriši projekat" data-tip="Obriši projekat"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
+      </div>
+      <div style="height: 6px; border-radius: 3px; background: #EEEAE2"><div style="width: 59%; height: 100%; border-radius: 3px; background: #2E6B4E"></div></div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5F5A52"><span>59 % · u izradi</span><span>pre 2 h</span></div>
+    </article>
+    <span style="font-size: 12px; color: #8A8378">Isto u Tabeli: olovka levo od kante u poslednjoj koloni. Klik na karticu i dalje otvara projekat; olovka i kanta ga ne otvaraju.</span>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 10px; max-width: 560px">
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #5F5A52">Pravila (isto u zaglavlju i na Projektima)</span>
+    <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: #3A3732">
+      <li>Ništa se ne čuva dok se ne klikne <strong>Sačuvaj</strong> (ili Enter). Otkaži, Esc ili klik van prozora odbacuju izmene.</li>
+      <li><strong>Sačuvaj</strong> je isključen dok nema izmene ili dok naziv nije ispravan.</li>
+      <li>Naziv projekta je obavezan: razmaci na početku i kraju se brišu, prazan naziv nije dozvoljen („Upiši naziv projekta.“), najviše 80 znakova (brojač od 60).</li>
+      <li>Kupac nije obavezan; i on se čisti od razmaka. „Fizičko lice / Firma“ se vidi tek kad je kupac upisan.</li>
+      <li>Isti naziv kao drugi projekat: samo upozorenje, ne blokira.</li>
+      <li>Posle čuvanja: „✓ Sačuvano“ kratko u zaglavlju; ime se menja svuda (Projekti, ponuda, PDF).</li>
+    </ul>
+  </section>
+</div>
+<sc-if value="{{c.isOpen}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(28,27,25,0.35); z-index: 55"></div></sc-if>
+<sc-if value="{{c.isOpen}}" hint-placeholder-val="{{ false }}">
+  <div class="n-pop" role="dialog" aria-label="Uredi projekat" style="{{c.box}}" onClick="{{stop}}">
+    <strong style="font-size: 16px">{{c.title}}</strong>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Naziv projekta <span style="font-weight: 400; color: #5F5A52; font-size: 12px">obavezno</span>
+      <input type="text" class="{{c.nameCls}}" value="{{c.name}}" onInput="{{c.setName}}" onKeyDown="{{c.key}}" placeholder="npr. Kuhinja Petrović" maxLength="80" aria-invalid="{{c.nameBad}}">
+      <sc-if value="{{c.showErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12.5px; color: #B42318; font-weight: 400">{{c.err}}</span></sc-if>
+      <sc-if value="{{c.showCount}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #8A8378; font-weight: 400; align-self: flex-end">{{c.count}}</span></sc-if>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Kupac <span style="font-weight: 400; color: #5F5A52; font-size: 12px">ime i prezime ili naziv firme — može i kasnije</span>
+      <input type="text" class="ui-input" value="{{c.cust}}" onInput="{{c.setCust}}" onKeyDown="{{c.key}}" placeholder="npr. Marko Petrović" maxLength="80">
+    </label>
+    <sc-if value="{{c.hasCust}}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-label="Kupac je" class="ui-tabs"><button type="button" role="radio" class="ui-tab" aria-checked="{{c.personSel}}" onClick="{{c.setPerson}}">Fizičko lice</button><button type="button" role="radio" class="ui-tab" aria-checked="{{c.firmSel}}" onClick="{{c.setFirm}}">Firma</button></div></sc-if>
+    <sc-if value="{{c.dup}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; color: #7A5300; background: #FFF4D6; border-radius: 6px; padding: 6px 9px">Već postoji projekat sa ovim nazivom — može, ali ih je lakše razlikovati po kupcu.</span></sc-if>
+    <div style="display: flex; align-items: center; gap: 8px; padding-top: 4px; border-top: 1px solid #EEEAE2">
+      <span style="flex: 1; font-size: 12px; color: #8A8378">{{c.hint}}</span>
+      <button type="button" class="ui-btn ui-outline" onClick="{{c.cancel}}">Otkaži</button>
+      <button type="button" class="ui-btn ui-default" disabled="{{c.saveOff}}" onClick="{{c.save}}">Sačuvaj</button>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+
+var INIT = null;
+var OTHER = ['Kuhinja', 'Stan Novi Beograd · kuhinja', 'Vikendica Zlatibor · kuhinja'];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { saved: { name: 'Kuhinja Petrović — ugaona (L)', cust: 'Marko Petrović', kind: 'person' }, open: null, d: null, rect: null, touched: false, savedMsg: false }; if (INIT) Object.assign(this.state, INIT); }
+  renderVals() {
+    var self = this, s = this.state, S = s.saved;
+    var start = function (where, e) { if (e && e.stopPropagation) e.stopPropagation(); var b = e.currentTarget.getBoundingClientRect(), root = e.currentTarget.closest('[data-dc-root]') || document.body; self.setState({ open: where, d: { name: S.name, cust: S.cust, kind: S.kind }, rect: { left: b.left, bottom: b.bottom }, touched: false, savedMsg: false }); };
+    var form = function (where) {
+      var D = s.d || S, isOpen = s.open === where, nm = D.name.trim(), cu = D.cust.trim();
+      var bad = nm === '', changed = nm !== S.name || cu !== S.cust || D.kind !== S.kind;
+      var save = function (e) { if (e && e.stopPropagation) e.stopPropagation(); if (bad || !changed) return; self.setState({ saved: { name: nm.replace(/\s+/g, ' '), cust: cu.replace(/\s+/g, ' '), kind: D.kind }, open: null, d: null, savedMsg: true }); };
+      var cancel = function (e) { if (e && e.stopPropagation) e.stopPropagation(); self.setState({ open: null, d: null }); };
+      var r = s.rect || { left: 0, bottom: 0 };
+      return { isOpen: isOpen, title: where === 'c' ? 'Uredi projekat' : 'Projekat',
+        box: where === 'c' ? 'left: 50%; top: 140px; transform: translateX(-50%); width: 400px' : 'left: ' + Math.max(8, r.left - 200) + 'px; top: ' + (r.bottom + 6) + 'px',
+        name: D.name, cust: D.cust, nameBad: bad ? 'true' : 'false', nameCls: 'ui-input' + (bad && s.touched ? ' n-err' : ''),
+        showErr: bad && s.touched, err: 'Upiši naziv projekta.', showCount: D.name.length >= 60, count: D.name.length + ' / 80',
+        hasCust: cu !== '', personSel: D.kind === 'person' ? 'true' : 'false', firmSel: D.kind === 'company' ? 'true' : 'false',
+        setPerson: function (e) { e.stopPropagation(); self.setState({ d: Object.assign({}, D, { kind: 'person' }) }); }, setFirm: function (e) { e.stopPropagation(); self.setState({ d: Object.assign({}, D, { kind: 'company' }) }); },
+        dup: OTHER.indexOf(nm) >= 0, hint: bad ? '' : changed ? 'Nesačuvane izmene' : 'Nema izmena',
+        setName: function (e) { self.setState({ d: Object.assign({}, D, { name: e.target.value }), touched: true }); },
+        setCust: function (e) { self.setState({ d: Object.assign({}, D, { cust: e.target.value }) }); },
+        key: function (e) { if (e.key === 'Enter') save(e); if (e.key === 'Escape') cancel(e); },
+        saveOff: bad || !changed, save: save, cancel: cancel };
+    };
+    var custShow = S.cust || 'bez kupca';
+    return { saved: { name: S.name, custShow: custShow, who: S.cust || S.name, sub: S.cust ? S.name + ' · ugaona, 3200 × 2400' : 'ugaona, 3200 × 2400' },
+      h: form('h'), c: form('c'), hdrOpen: s.open === 'h' ? 'true' : 'false', hdrPenCls: 'n-pen' + (s.open ? '' : ' n-show'), savedMsg: s.savedMsg,
+      openHdr: function (e) { start('h', e); }, openCard: function (e) { start('c', e); },
+      stop: function (e) { if (e && e.stopPropagation) e.stopPropagation(); },
+      closeAll: function () { if (s.open) self.setState({ open: null, d: null }); } };
+  }
+}
+</script>
+</body>
+</html>

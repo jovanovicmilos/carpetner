@@ -488,6 +488,30 @@
   "data": "Projekti (2026-12-02, user: \"previše je nabacano … samo ukupni progress\"): header = main menu (Projekti current); title + count + Novi projekat; slim \"Nastavi gde si stao\" strip (customer, job, one bar + %, Nastavi); filter tabs Svi / U toku / Ponuda poslata / Završeni with counts, search, Select redosled, Kartice | Tabela (remembered). No per-step dots any more — one total progress per project. Tabela: Kupac, Posao, Status, Urađeno (bar + %), Vrednost, Menjano, Nastavi / Otvori; click a header to sort (arrow shows direction), click a row to open."
  },
  {
+  "file": "ProjekatNazivOlovka.html",
+  "png": "ProjekatNazivOlovka.png",
+  "title": "Projekat — naziv i kupac: olovka za izmenu (zaglavlje, kartica)",
+  "w": 1440,
+  "h": 900,
+  "data": ""
+ },
+ {
+  "file": "ProjekatNaziv.html",
+  "png": "ProjekatNaziv.png",
+  "title": "Projekat — izmena naziva i kupca u zaglavlju (Otkaži / Sačuvaj)",
+  "w": 1440,
+  "h": 900,
+  "data": ""
+ },
+ {
+  "file": "ProjekatNazivPrazan.html",
+  "png": "ProjekatNazivPrazan.png",
+  "title": "Projekti — izmena projekta: prazan naziv nije dozvoljen",
+  "w": 1440,
+  "h": 900,
+  "data": ""
+ },
+ {
   "file": "Ikonice.html",
   "png": "Ikonice.png",
   "title": "Ikonice traka alata (set)",

@@ -235,3 +235,7 @@ Reference `KatalogPloceSlike`, rule in docs/ADMIN_KATALOG.md §7 „Same frame f
 ## 2026-12-04 · Prostor: Svojstva izabranog vs Biblioteka, narrower closed Biblioteka — DONE in design 2026-12-04 (user asked Claude Design directly)
 
 References `MainIzabrano`, `MainBibliotekaUska` (+ Main / MainTehnicki updated); source design/src/sidebar2d/gen.py; task in PROGRESS.
+
+## 2026-12-04 · Rename project and customer: pencil, Otkaži / Sačuvaj, no autosave, no empty name — DONE in design 2026-12-04 (user asked Claude Design directly)
+
+References `ProjekatNazivOlovka`, `ProjekatNaziv`, `ProjekatNazivPrazan`; source design/src/projekti/naziv.py; task in PROGRESS.
