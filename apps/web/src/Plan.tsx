@@ -1,7 +1,7 @@
 // SVG plan renderer (viewBox in mm). Used read-only by Quick start and interactively by the editor,
 // which passes the view box, selection and pointer handlers.
 import {
-  hasHingedDoors, hingeOf, interiorSide, planDimensions, verticalRange, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
+  armB, hasHingedDoors, hingeOf, interiorSide, lAtEnd, lFronts, planDimensions, verticalRange, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
 } from 'engine';
 import { forwardRef, type SVGProps } from 'react';
 import type { Underlay } from './underlay';
@@ -18,7 +18,7 @@ export const MONO = "'IBM Plex Mono', ui-monospace, monospace", SANS = "'IBM Ple
 const TEXT = { dominantBaseline: 'central', textAnchor: 'middle', pointerEvents: 'none' } as const;
 const LABEL = { ...TEXT, fontFamily: MONO, fontWeight: 600 }, MARK = { ...TEXT, fontFamily: MONO, fontWeight: 700 }, OBS = { ...TEXT, fontFamily: SANS, fontWeight: 600 };
 const KIND_FILL: Record<string, string> = {
-  'corner-blind': '#EADBC4', base: '#EADBC4', drawer: '#EADBC4', sink: '#C9DAF2', 'appliance-front': '#EADBC4',
+  'corner-blind': '#EADBC4', 'corner-l': '#EADBC4', base: '#EADBC4', drawer: '#EADBC4', sink: '#C9DAF2', 'appliance-front': '#EADBC4',
   oven: '#3A3936', filler: '#E0CCAD', tall: '#D6BE98', wall: 'rgba(46,107,78,0.10)',
 };
 const ACCENT = '#2E6B4E', BAD = '#C0262D', INK = '#1C1B19';
@@ -90,9 +90,44 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
   const onWall = (g: WallGeom) => `translate(${g.ax} ${g.ay}) rotate(${(Math.atan2(g.uy, g.ux) * 180) / Math.PI})`;
 
   const wallUnits = project.elements.filter(e => e.kind === 'wall');
+  /**
+   * Ugaoni L (design UgaoniL): L outline over both walls, drawn square from wall A's face (a corner off 90° is covered by a mask),
+   * label in the corner square, doors as thick lines along the inner L, the side door's dashed swing around its hinges with the
+   * bi-fold door folded beside it, white circle = bi-fold hinges.
+   */
+  const lShape = (e: Element, g: WallGeom) => {
+    const side = sideOf(geoms, e), end = lAtEnd(e), A = e.width, B = armB(e), D = e.depth;
+    const o = wallPoint(g, end ? e.offset + A : e.offset, g.th / 2, side), u = end ? { x: -g.ux, y: -g.uy } : { x: g.ux, y: g.uy }, v = { x: g.nx * side, y: g.ny * side };
+    const L = (a: number, b: number) => ({ x: o.x + u.x * a + v.x * b, y: o.y + u.y * a + v.y * b }), pt = (a: number, b: number) => { const q = L(a, b); return `${q.x} ${q.y}`; };
+    const F = (k: 'A' | 'B', a: number, b: number) => (k === 'A' ? pt(a, b) : pt(b, a));
+    const selected = isSel('el', e.id), wrong = bad?.has(e.id), theirs = remote?.ids.includes(e.id);
+    const doors = lFronts(project, e), s = doors.find(d => d.side)!, f = doors.find(d => !d.side)!, len = (k: 'A' | 'B') => (k === 'A' ? A : B);
+    const c = L(D / 2, D / 2), lw = 3.5 * P, open = { k: s.arm, at: len(s.arm) };
+    return (
+      <g key={e.id} {...on({ kind: 'el', id: e.id })} className={cls}>
+        <title>{`${e.label} · ${KIND_NAME[e.kind]} ${A} × ${B}${ownName(e)}`}</title>
+        <path d={`M${pt(0, 0)}L${pt(A, 0)}L${pt(A, D)}L${pt(D, D)}L${pt(D, B)}L${pt(0, B)}Z`}
+          fill={real ? (selected ? 'rgba(46,107,78,0.12)' : wrong ? 'rgba(192,38,45,0.16)' : 'transparent') : wrong ? '#F6D5D3' : selected ? '#E2EFE6' : KIND_FILL[e.kind]}
+          stroke={theirs ? remote!.color : selected ? ACCENT : wrong ? BAD : real ? 'transparent' : INK} strokeWidth={(theirs ? 3 : selected ? 2.5 : wrong ? 2 : 1.2) * P} />
+        {!real && <>
+          <text x={c.x} y={c.y - 6 * P} {...LABEL} fontSize={fs} fill={INK}>{e.label}</text>
+          <text x={c.x} y={c.y + 7 * P} {...LABEL} fontSize={8 * P} fontWeight={400} fill="#5F5A52">UGAONI L</text>
+          {doors.map(d => <path key={d.arm} d={`M${F(d.arm, d.from, D)}L${F(d.arm, d.to, D)}`} stroke={INK} strokeWidth={lw} pointerEvents="none" />)}
+          {swings && <g fill="none" pointerEvents="none" strokeDasharray={`${4 * P} ${3 * P}`} strokeWidth={1.2 * P}>
+            {/* side door at 90° round its hinges (end of its arm), sweeping from the inner corner; the bi-fold door folded beside it */}
+            <path d={`M${F(open.k, D, D)}A${s.w} ${s.w} 0 0 ${(u.x * v.y - u.y * v.x > 0) === (open.k === 'A') ? 0 : 1} ${F(open.k, open.at, D + s.w)}`} stroke={ACCENT} />
+            <path d={`M${F(open.k, open.at - 6 * P, D)}L${F(open.k, open.at - 6 * P, D + f.w)}M${F(open.k, open.at - 14 * P, D)}L${F(open.k, open.at - 14 * P, D + f.w)}`} stroke={ACCENT} strokeWidth={1.6 * P} />
+          </g>}
+          {(() => { const q = L(D, D); return <circle cx={q.x} cy={q.y} r={4 * P} fill="#FFFFFF" stroke={INK} strokeWidth={1.2 * P} pointerEvents="none" />; })()}
+          {(() => { const q = open.k === 'A' ? L(open.at + 6 * P, D + s.w * 0.7) : L(D + s.w * 0.7, open.at + 6 * P); return <text x={q.x} y={q.y} {...TEXT} textAnchor="start" fontFamily={MONO} fontSize={8 * P} fill={ACCENT}>krilo na krilo</text>; })()}
+        </>}
+      </g>
+    );
+  };
   const unitRect = (e: Element) => {
     const g = geoms[e.wallId];
     if (!g) return null;
+    if (e.kind === 'corner-l') return lShape(e, g);
     const side = sideOf(geoms, e), up = e.kind === 'wall';
     const selected = isSel('el', e.id), wrong = bad?.has(e.id), theirs = remote?.ids.includes(e.id);
     // Stacked wall units (engine stackAbove): the one on top is its own unit — full outline at its own depth (it may stand out

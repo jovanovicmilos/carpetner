@@ -25,8 +25,12 @@ const catalogItems: LibItem[] = (catalog.elementi as CatalogItem[]).filter(c => 
   return { key: c.key, group: c.group, name: c.name, type: 'el', kind, width: c.width, template, ...(CLASSIC.has(kind) ? {} : { front: c.front, layer: c.layer }) };
 });
 
+/** Ugaoni L (design UgaoniL): shown by default in Donji right after the blind corner unit; not a catalog row (classic construction). */
+const L_ITEM: LibItem = { key: 'cornerL', group: 'Donji', name: 'Ugaoni L (Г)', type: 'el', kind: 'corner-l', width: 900, template: { armB: 900, catalogKey: 'cornerL' } };
+const at = catalogItems.findIndex(c => c.key === 'corner1000') + 1;
+
 export const LIBRARY: LibItem[] = [
-  ...catalogItems,
+  ...catalogItems.slice(0, at), L_ITEM, ...catalogItems.slice(at),
   { key: 'window', group: 'Otvori i prepreke', name: 'Prozor', type: 'opening', kind: 'window', width: 1000, height: 1200, sill: 1000 },
   { key: 'door', group: 'Otvori i prepreke', name: 'Vrata', type: 'opening', kind: 'door', width: 900, height: 2050, sill: 0 },
   { key: 'radiator', group: 'Otvori i prepreke', name: 'Radijator', type: 'obs', kind: 'radiator', width: 800, depth: 100, height: 600, free: false },

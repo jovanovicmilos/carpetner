@@ -3,7 +3,7 @@
 import {
   asRows, hoodFit, firstFreeOffset, fitUnderCeiling, heightToCeiling, frontRows, verticalRange, type OpeningKind,
   autoLayout, snapToSegments, stackAbove, stackOnto, stackTarget, DEFAULT_ELEMENT_MATERIALS, hasHingedDoors, elementBox, fromDataModel, hingePatch, obstacleBox, type DataModelProject, DEFAULT_MATERIALS, DEFAULT_RULES, generateParts, hingeOf, labelPrefix, layerOf, layoutIssues,
-  makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
+  L_ARM, lCorner, makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
   wallGeoms, wallPoint, worktops, wallFit, fitPlaces, fitMaterials, type Element, type ElementKind, type Installation, type Obstacle, type Opening, type Placement,
   type Hinge, type Point, type Project, type Room, type Unit,
 } from 'engine';
@@ -24,7 +24,7 @@ import { fmt, installationCard, obstacleCard, ownName, INSTALLATION_MARK, INSTAL
 import { CATALOG_GROUPS, ID_PREFIX, LIBRARY, OBSTACLE_GROUPS, type LibItem } from './library';
 import { fitView, Plan, type Selection, type ViewBox } from './Plan';
 import { useProject } from './store';
-import { FrontThumb, ObstacleIcon, type ThumbEl } from './UnitIcon';
+import { FrontThumb, LIcon, ObstacleIcon, type ThumbEl } from './UnitIcon';
 
 const SceneGL = lazy(() => import('./SceneGL').then(m => ({ default: m.SceneGL })));
 import { ALERT, APP_FIXED, Choice, download, IconBtn, RailIcon, SegmentedControl } from './ui';
@@ -445,11 +445,29 @@ function EditorScreen() {
     : sel?.kind === 'el' ? findEl(sel.id)?.wallId
     : sel?.kind === 'obs' ? room.obstacles?.find(o => o.id === sel.id)?.wallId ?? lastWall.current
     : lastWall.current;
+  /** Ugaoni L goes only into a corner of two walls (design UgaoniL): `near` = the drop's offset (the wall end within 600 mm of it),
+   *  or every end of the wall for a click; first end with another wall meeting it and no lower unit there. Null = nowhere. */
+  const lSpot = (wallId: string, width: number, near?: number): number | null => {
+    const inner = geoms[wallId]?.inner ?? 0;
+    const ends = near === undefined ? [0, inner - width] : near <= 600 ? [0] : near + width >= inner - 600 ? [inner - width] : [];
+    return ends.find(o => lCorner(room, { wallId, offset: o, width, armB: L_ARM })
+      && (near !== undefined || !project!.elements.some(e => e.wallId === wallId && layerOf(e) !== 'up' && e.offset < o + width && o < e.offset + e.width))) ?? null;
+  };
+  const L_HINT = 'Ugaoni L ide u ugao dva zida — prevuci ga do ugla.';
   function quickAdd(item: Extract<LibItem, { type: 'el' }>) {
     setNotice(null);
     const wallId = targetWall();
     const arm = (msg: string) => { setArmed(item); setArmMsg(msg); setMode('select'); setDraft(null); };
     if (!wallId) { arm(`Klikni na zid na koji ide ${item.name.toLowerCase()}.`); return; }
+    if (item.kind === 'corner-l') {
+      const offset = lSpot(wallId, item.width);
+      if (offset === null) { arm(`Na zidu ${wallId} nema slobodnog ugla — prevuci ugaoni L do ugla.`); return; }
+      const id = nextId(project!.elements.map(e => e.id), labelPrefix(item.kind));
+      change(pr => ({ ...pr, elements: [...pr.elements, newElement(item, wallId, offset, id)] }));
+      lastWall.current = wallId;
+      setArmed(null); setArmMsg(''); select({ kind: 'el', id });
+      return;
+    }
     const id = nextId(project!.elements.map(e => e.id), labelPrefix(item.kind));
     const probe = newElement(item, wallId, 0, id);
     const offset = firstFreeOffset(project!, wallId, item.width, verticalRange(probe));
@@ -469,6 +487,14 @@ function EditorScreen() {
       const { placement } = elementPlacement(item, p);
       if (!placement) { setNotice('Klikni bliže zidu.'); return; }
       const id = nextId(project!.elements.map(e => e.id), labelPrefix(item.kind));
+      if (item.kind === 'corner-l') {
+        const offset = lSpot(placement.wallId, item.width, placement.offset);
+        if (offset === null) { setNotice(L_HINT); return; } // away from a corner: nothing is added
+        change(pr => ({ ...pr, elements: [...pr.elements, newElement(item, placement.wallId, offset, id)] }));
+        lastWall.current = placement.wallId;
+        setSel({ kind: 'el', id });
+        return;
+      }
       const at = { ...newElement(item, placement.wallId, placement.offset, id), side: placement.side };
       // a wall unit dropped where a wall unit already hangs goes on top of it, cut to the ceiling (engine stackOnto)
       const under = stackTarget(project!, at), el = (under && stackOnto(project!, under, at)) || at;
@@ -876,9 +902,9 @@ function EditorScreen() {
                             if (l.type === 'el') { quickAdd(l); return; }
                             setArmed(l); setArmMsg(''); setMode('select'); setDraft(null); setSel(null);
                           }}>
-                          {l.type === 'el' ? <FrontThumb el={thumbOf(l)} opening={project.opening?.kind} /> : <ObstacleIcon kind={l.kind} />}
+                          {l.type === 'el' ? l.kind === 'corner-l' ? <LIcon /> : <FrontThumb el={thumbOf(l)} opening={project.opening?.kind} /> : <ObstacleIcon kind={l.kind} />}
                           <span className={l.type === 'el' ? undefined : 'leading-[1.2]'}>{l.name}</span>
-                          {l.type === 'el' && <span className="text-[11px] leading-[normal] font-mono text-[#5F5A52]">{l.width}</span>}
+                          {l.type === 'el' && <span className="text-[11px] leading-[normal] font-mono text-[#5F5A52]">{l.kind === 'corner-l' ? `${l.width} × ${l.template?.armB ?? L_ARM}` : l.width}</span>}
                         </Button>
                       );
                       if (l.type !== 'el' || !project.room.walls.length) return <span key={l.key} className="contents">{card}</span>;
@@ -893,8 +919,9 @@ function EditorScreen() {
                                   cam="iso" solid sel={null} onSel={() => {}} noOpen far={1.5} noPlinth={project.plinth !== 'unit'} layers={{ walls: false, carcass: true, fronts: true, tops: false }} real={realPalette(project)} />
                               </Suspense>
                             </div>
-                            <div className="mt-2 text-sm font-semibold">{l.name} <span className="font-mono font-normal text-muted-foreground">{l.width}</span></div>
-                            <p className="m-0 mt-0.5 text-xs text-muted-foreground">{targetWall() ? `Klik: dodaj na Zid ${targetWall()} (prvo slobodno mesto)` : 'Klik pa klikni zid'} · prevuci za tačno mesto</p>
+                            <div className="mt-2 text-sm font-semibold">{l.name} <span className="font-mono font-normal text-muted-foreground">{l.kind === 'corner-l' ? `${l.width} × ${l.template?.armB ?? L_ARM}` : l.width}</span></div>
+                            {l.kind === 'corner-l' ? <p className="m-0 mt-0.5 text-xs leading-[1.45]">Ceo ugao, 2 krila krilo na krilo, 1 fah.<br /><span className="text-muted-foreground">Klik: u ugao izabranog zida · prevuci za tačan ugao</span></p>
+                            : <p className="m-0 mt-0.5 text-xs text-muted-foreground">{targetWall() ? `Klik: dodaj na Zid ${targetWall()} (prvo slobodno mesto)` : 'Klik pa klikni zid'} · prevuci za tačno mesto</p>}
                           </HoverCardContent>
                         </HoverCard>
                       );

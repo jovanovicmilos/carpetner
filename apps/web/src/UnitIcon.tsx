@@ -159,3 +159,18 @@ export function ObstacleIcon({ kind }: { kind: string }) {
     </span>
   );
 }
+
+/** Ugaoni L card icon (design UgaoniL, 100-unit box): top view — wall corner, L carcass, the two doors on the inner L (green),
+ *  the side door's dashed swing, small circle = bi-fold hinges. */
+export function LIcon({ size = 58 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} style={{ width: size, height: size }} className="shrink-0" viewBox="-6 -6 112 112" aria-hidden="true">
+      <path d="M-4 -4H104M-4 -4V104" stroke="#5F5A52" strokeWidth="5" fill="none" />
+      <path d="M0 0H100V62H62V100H0Z" fill="#EADBC4" stroke="#1C1B19" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M64 62H100" stroke="#2E6B4E" strokeWidth="5" />
+      <path d="M62 64V100" stroke="#2E6B4E" strokeWidth="5" />
+      <path d="M100 62A36 36 0 0 1 64 98" fill="none" stroke="#2E6B4E" strokeWidth="1.8" strokeDasharray="4 3" />
+      <circle cx="62" cy="62" r="4" fill="#FFFFFF" stroke="#2E6B4E" strokeWidth="2" />
+    </svg>
+  );
+}
