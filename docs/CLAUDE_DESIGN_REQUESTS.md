@@ -259,3 +259,19 @@ Please draw on Poređenje (`design/screens/Poredjenje*`), example Kuhinja Petrov
 - Empty states: a firm without a price for a board, only one firm, no catalogue suppliers yet.
 
 Rule 7: the choice per board is stored with the project on the server; Poređenje totals, the split files and the cut list must agree (engine test: Petrović split W980 at A, U708 at B → each file holds only its parts, sheets and edge metres add up to the whole cut list).
+
+## 2026-12-04 · Krojna lista — export settings: choose sections, boards and table columns — WAITING FOR CLAUDE DESIGN
+
+User: "mora takođe da ima podešavanje za export da mogu da se izbace neke kolone iz tabele ukoliko želimo, takođe i cela sekcija, recimo radne ploče, možemo da exportujemo samo jednu vrstu iverice ukoliko želimo, ili samo radne ploče, ili samo okov. To mora da postoji ili kao dialog koji iskoči sa checkbox-ovima pa da biramo".
+
+Today the send box on Krojna lista (`Pošalji narudžbinu`) has four „Šta šaljem“ checkboxes (Krojna lista + kantovanje / Radne ploče sa izrezima / Okov i repro materijal / Nalepnice za delove). Wanted: finer choice before the files are made.
+
+Please draw on Krojna lista (`design/screens/KrojnaLista*`), example Kuhinja Petrović, a dialog „Podešavanje izvoza“ (shadcn Dialog with checkboxes), opened from the send box (e.g. a link/button „Podesi izvoz…“ under „Šta šaljem“, and a short summary of the current choice there, e.g. „2 od 4 ploče · bez kolone Boja kanta“):
+- **Sekcije:** Delove po pločama · Kant za naručivanje · Radne ploče · Okov i repro materijal · Nalepnice. Any one alone is valid (e.g. only Radne ploče, only Okov).
+- **Ploče:** one checkbox per board of the kitchen (Iverica 18 W980 bela, Iverica 18 U708, HDF 3 bela…) with sheets / pieces count; only the ticked boards go into the parts tables, the CSV, the edging totals and the labels. „Sve / Nijedna“.
+- **Kolone u tabeli delova** (PDF and Excel): Br., Deo, Elementi, Kom, Dužina, Širina, Kant, Boja kanta, Za sečenje, Napomena — each can be turned off; Deo, Kom, Dužina, Širina stay on (disabled, with a tip why). Say whether the CSV for the saw program keeps its fixed columns (our proposal: yes, the saw program needs them; the note in the dialog says so).
+- Footer: what will be produced (file list with names, e.g. krojna-lista-nalog-hasvs8.pdf / .xlsx / .csv, nalepnice-nalog-hasvs8.pdf), Otkaži / Sačuvaj; „Vrati podrazumevano“. Nothing ticked → Sačuvaj disabled with the message.
+- Is the choice remembered per project (our proposal: yes, stored with the project, so sending again gives the same files), or per workshop for columns?
+- Relation to „Poređenje pilana — split the order per board“ above: that split should reuse the same board choice (one supplier gets W980 only, the other U708 only), so please draw them consistently.
+
+Rule 7: whatever is left out must be left out the same way in CSV, Excel, PDF and labels; totals (sheets, edge metres, pieces) in the files must match the boards that were ticked.
