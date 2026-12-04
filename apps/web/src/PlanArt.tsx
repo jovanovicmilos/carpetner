@@ -1,7 +1,7 @@
 // 2D plan drawing layers (design/BRIEF_2D_PLAN.md, reference design/screens/Main.html "2D plan art"):
 // Realni = walls with poché, floor, units from above in their decors, sink / hob symbols; Kote = dimension chains + clearances.
 // Pure drawing, never catches the pointer: Plan.tsx keeps its boxes on top for clicks, drag and selection.
-import { interiorSide, PRESETS, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Project, type Unit, type WallGeom, type planDimensions } from 'engine';
+import { armB, interiorSide, lAtEnd, PRESETS, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Project, type Unit, type WallGeom, type planDimensions } from 'engine';
 import { decorOf, worktopDecor } from './decors';
 import { fmt } from './labels';
 import { materialColor, WOOD as WOOD_DECORS } from './look';
@@ -41,6 +41,13 @@ export function RealArt({ project, P, showWallUnits, labels = true, swings = tru
   const L = (g: WallGeom, s: 1 | -1, t0: number, o0: number, t1: number, o1: number, props: React.SVGProps<SVGPathElement>) =>
     <path d={`M${g.offA + t0} ${s * o0}L${g.offA + t1} ${s * o1}`} {...props} />;
   const depthOf = (e: Element) => (e.kind === 'tall' ? e.depth : Math.max(top, e.depth));
+  /** Ugaoni L outline in plan coordinates at depth d, grown by m (shadow): both arms from the wall corner (as Plan.tsx lShape). */
+  const lPath = (e: Element, g: WallGeom, d: number, m = 0) => {
+    const s = sideOf(geoms, e), end = lAtEnd(e), A = e.width + m, B = armB(e) + m, D = d + m;
+    const o = wallPoint(g, end ? e.offset + e.width : e.offset, g.th / 2, s), u = end ? { x: -g.ux, y: -g.uy } : { x: g.ux, y: g.uy }, v = { x: g.nx * s, y: g.ny * s };
+    const pt = (a: number, b: number) => `${o.x + u.x * a + v.x * b} ${o.y + u.y * a + v.y * b}`;
+    return `M${pt(0, 0)}L${pt(A, 0)}L${pt(A, D)}L${pt(D, D)}L${pt(D, B)}L${pt(0, B)}Z`;
+  };
 
   return (
     <g pointerEvents="none">
@@ -49,6 +56,7 @@ export function RealArt({ project, P, showWallUnits, labels = true, swings = tru
       {/* soft shadows of everything standing on the floor */}
       {els.filter(e => e.kind !== 'wall').map(e => {
         const g = geoms[e.wallId], s = sideOf(geoms, e), d = depthOf(e);
+        if (e.kind === 'corner-l') return <g key={`sh-${e.id}`}>{[[45, 0.05], [28, 0.07], [14, 0.08]].map(([m, a]) => <path key={m} d={lPath(e, g, d, m)} fill={`rgba(40,30,20,${a})`} />)}</g>;
         return <g key={`sh-${e.id}`} transform={onWall(g)}>{[[45, 0.05], [28, 0.07], [14, 0.08]].map(([m, a]) =>
           <g key={m}>{R(g, s, e.offset - m * 0.3, e.offset + e.width + m * 0.3, g.th / 2, g.th / 2 + d + m, { fill: `rgba(40,30,20,${a})` })}</g>)}</g>;
       })}
@@ -100,6 +108,16 @@ export function RealArt({ project, P, showWallUnits, labels = true, swings = tru
               <text x={c.x} y={c.y - 8 * P} {...TXT} fontSize={9.5 * P} fontWeight={700} letterSpacing="0.05em" fill="#3A2814">VISOKI</text>
               <text x={c.x} y={c.y + 3 * P} {...TXT} fontSize={9.5 * P} fontWeight={700} letterSpacing="0.05em" fill="#3A2814">{name}</text>
               {labels && <text x={c.x} y={c.y + 14 * P} {...TXT} fontFamily={MONO} fontSize={8.5 * P} fontWeight={600} fill="#5C4024">{e.label}{e.ownFront ? " ◆" : ""}</text>}
+            </g>
+          );
+        }
+        if (e.kind === 'corner-l') {
+          // one L worktop over both arms; label in the corner square
+          const c = lAtEnd(e) ? wallPoint(g, t + w - top / 2, h + top / 2, s) : wallPoint(g, t + top / 2, h + top / 2, s);
+          return (
+            <g key={e.id}>
+              <path d={lPath(e, g, top)} fill={wt} stroke={TOPL} strokeWidth={P} />
+              {labels && <text x={c.x} y={c.y} {...TXT} fontFamily={MONO} fontSize={9 * P} fontWeight={600} fill="#A39A8C">{e.label}{e.ownFront ? " ◆" : ""}</text>}
             </g>
           );
         }
