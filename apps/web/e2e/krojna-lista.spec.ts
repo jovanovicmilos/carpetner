@@ -138,6 +138,26 @@ test('Pošalji narudžbinu: suppliers, saw shop name not customer, Podešavanje 
   const labels = await PDFDocument.load(files[name(/^nalepnice-/)]);
   expect(labels.getPageCount()).toBe(Math.ceil(labelCount / 24));
 
+  // Delovi u tabeli → Po elementu (user 2026-12-08): one line per element, in element order; the Elementi column is forced on
+  await sendBox.getByRole('button', { name: 'Podesi izvoz…' }).click();
+  await dlg.getByRole('checkbox', { name: 'Elementi' }).click();
+  await dlg.getByRole('radio', { name: 'Po elementu' }).click();
+  await expect(dlg.getByRole('checkbox', { name: 'Elementi' })).toBeChecked();
+  await expect(dlg.getByRole('checkbox', { name: 'Elementi' })).toBeDisabled();
+  await dlg.getByRole('button', { name: 'Sačuvaj' }).click();
+  await expect(summary).toContainText('Nalepnice · po elementu');
+  files = await grab(4);
+  const perEl = files[name(/\.csv$/)].toString('utf8').trim().split('\r\n').slice(1).map(l => l.split(';')[2]);
+  expect(perEl.every(e => !e.includes(','))).toBe(true); // never two elements on one line
+  expect(perEl.filter((e, i) => e !== perEl[i - 1])).toEqual([...new Set(perEl)]); // one block per element
+  expect(perEl.length).toBeGreaterThan(csv.trim().split('\r\n').length - 1);
+  // Excel as the screen grouped by element: a title row per element, its lines with Poz. and Materijal
+  const xl = XLSX.utils.sheet_to_json(XLSX.read(files[name(/\.xlsx$/)]).Sheets['Krojna lista'], { header: 1 }) as string[][];
+  expect(xl[0]).toEqual(expect.arrayContaining(['Poz.', 'Deo', 'Materijal']));
+  expect(xl.map(r => r[0])).toContain('D1 · ugaoni 1100');
+  expect(xl.map(r => r[0])).toContain('G1 · gornji 600');
+  expect((await PDFDocument.load(files[name(/^krojna-lista.*\.pdf$/)])).getPageCount()).toBeGreaterThan(1);
+
   // stored with the project (signed out it lives in the tab): leaving the page and coming back keeps the choice
   await go(page, '/ponuda'); await go(page, '/krojna-lista');
   await expect(page.getByRole('region', { name: 'Slanje' }).getByLabel('Šta šaljem')).toContainText('Delovi (2 od 4 ploče)');

@@ -15,23 +15,28 @@ export const orderRef = (p: Pick<Project, 'id'>) => {
 /** The files for `s` (Podešavanje izvoza, user 2026-12-04): krojna lista PDF + Excel (parts and / or edging, chosen boards and
  *  columns), the saw-program CSV (chosen boards, always every column), worktops and hardware in their own PDFs, labels.
  *  `to` = the saw shop's name, printed on the PDFs instead of anything about the customer. */
-export async function orderFiles(project: Project, s: ExportSettings, base = `krojna-lista-${fileSlug(orderRef(project))}`, to?: string): Promise<File[]> {
+export async function orderFiles(project: Project, set: ExportSettings, base = `krojna-lista-${fileSlug(orderRef(project))}`, to?: string): Promise<File[]> {
+  const s = set.byElement ? { ...set, hideCols: set.hideCols.filter(c => c !== 'el') } : set; // per element: the Elementi column is the point
   const ref = orderRef(project), slug = fileSlug(ref);
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
   const parts = exportParts(generateParts(project), s);
-  const rows = cutListRows(mergeParts(parts), project.materials, project.unit, project.rules);
+  const rows = cutListRows(mergeParts(parts, s.byElement), project.materials, project.unit, project.rules);
   const pdfFile = async (o: Pick<CutListPdfOptions, 'parts' | 'edge' | 'tops' | 'hw' | 'heading'>, name: string) => {
     const { cutListPdf } = await import('./cutListPdf');
-    const bytes = await cutListPdf(project, { ...o, skipBoards: s.skipBoards, hideCols: s.hideCols, worktopDepth: dims.worktopDepth, worktopThickness: dims.worktopThickness, date: new Date(), ref, to });
+    const bytes = await cutListPdf(project, { ...o, skipBoards: s.skipBoards, hideCols: s.hideCols, byElement: s.byElement, worktopDepth: dims.worktopDepth, worktopThickness: dims.worktopThickness, date: new Date(), ref, to });
     return new File([bytes as Uint8Array<ArrayBuffer>], name, { type: 'application/pdf' });
   };
   const files: File[] = [];
   const cutting = parts.length > 0 && (s.parts || s.edge);
   if (cutting) {
     files.push(await pdfFile({ parts: s.parts, edge: s.edge, tops: false, hw: false }, `${base}.pdf`));
-    const XLSX = await import('xlsx'), { partCols } = await import('./cutListPdf');
+    const XLSX = await import('xlsx'), { partCols, elementCols, elementGroups, grainOf } = await import('./cutListPdf');
     const wb = XLSX.utils.book_new(), cols = partCols(s.hideCols), u = project.unit;
-    if (s.parts) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Ploča', ...cols.map(c => c.t(u))],
+    if (s.parts && s.byElement) { // „Po elementu“: a title row per element, then its lines (as the PDF)
+      const ec = elementCols(s.hideCols);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([ec.map(c => c.t(u)),
+        ...elementGroups(project, parts).flatMap(g => [[g.title], ...g.rows.map((r, i) => ec.map(c => c.v(r, i, grainOf(project, r)))), []])]), 'Krojna lista');
+    } else if (s.parts) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Ploča', ...cols.map(c => c.t(u))],
       ...rows.slice(1).map((r, i) => [r[0], ...cols.map(c => c.v(r, i, !!(project.rules.followGrain && Object.values(project.materials).find(m => m.name === r[0])?.grain)))])]), 'Krojna lista');
     if (s.edge) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Kant', 'Debljina (mm)', 'Za naručivanje (m)'],
       ...edgeTotals(parts, project.rules, project.materials).map(e => [e.edge.material, e.edge.thickness, e.orderMeters])]), 'Kant');

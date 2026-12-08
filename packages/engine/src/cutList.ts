@@ -15,12 +15,13 @@ export interface MergedPart {
   elementIds: string[];
 }
 
-/** Merges parts with the same material, size, edges and note (docs/SPEC.md "spajanje istovetnih delova"). */
-export function mergeParts(parts: Part[]): MergedPart[] {
+/** Merges parts with the same material, size, edges and note (docs/SPEC.md "spajanje istovetnih delova"); `byElement`: only within
+ *  one element, lines in element order (D1, D2 … D10; export „Po elementu“). */
+export function mergeParts(parts: Part[], byElement = false): MergedPart[] {
   const out = new Map<string, MergedPart>();
   for (const p of parts) {
     const e = p.edges;
-    const key = [p.materialId, p.name, p.length, p.width, e.L1, e.L2, e.W1, e.W2, p.note ?? ''].join('|');
+    const key = [byElement ? p.elementId : '', p.materialId, p.name, p.length, p.width, e.L1, e.L2, e.W1, e.W2, p.note ?? ''].join('|');
     const m = out.get(key);
     if (!m) {
       out.set(key, { name: p.name, materialId: p.materialId, qty: p.qty, length: p.length, width: p.width, edges: p.edges,
@@ -31,7 +32,8 @@ export function mergeParts(parts: Part[]): MergedPart[] {
     m.positions.push(p.pos);
     if (!m.elementIds.includes(p.elementId)) m.elementIds.push(p.elementId);
   }
-  return [...out.values()];
+  const all = [...out.values()];
+  return byElement ? all.sort((a, b) => a.elementIds[0].localeCompare(b.elementIds[0], undefined, { numeric: true })) : all;
 }
 
 /** Band type tag from the band material ("ABS U708" → "ABS"); a plain band ("Bela") has none. */

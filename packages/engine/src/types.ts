@@ -41,7 +41,8 @@ export interface Project {
 }
 
 /** Sections of the order package, boards (material ids) left out of parts / CSV / edging / labels, part-table columns hidden in PDF and Excel. */
-export interface ExportSettings { parts: boolean; edge: boolean; tops: boolean; hw: boolean; labels: boolean; skipBoards: string[]; hideCols: string[] }
+/** `byElement` (user 2026-12-08): part lines per element (the same part of two units stays two lines), in element order; default merged per board. */
+export interface ExportSettings { parts: boolean; edge: boolean; tops: boolean; hw: boolean; labels: boolean; skipBoards: string[]; hideCols: string[]; byElement?: boolean }
 
 /** A cut-list line added by hand: no element, edges are band thicknesses (0 = none) like Part.edges. */
 export interface ExtraPart { name: string; materialId: string; qty: number; length: Mm; width: Mm; edges: { L1: number; L2: number; W1: number; W2: number }; note?: string }

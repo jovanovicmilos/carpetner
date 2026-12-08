@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { PART_COLS } from './cutListPdf';
+import { SegmentedControl } from './ui';
 import { fileSlug, orderRef } from './orderPackage';
 import { useWorkshop } from './workshop';
 
@@ -33,7 +34,7 @@ export function exportSummary(s: ExportSettings, boards: number) {
   const nb = boards - s.skipBoards.length;
   const main = SECS.filter(([k]) => s[k]).map(([k, t]) => (k === 'parts' ? `Delovi (${nb >= boards ? 'sve ploče' : `${nb} od ${boards} ploče`})` : t)).join(' · ') || 'Ništa nije izabrano';
   const offS = SECS.filter(([k]) => !s[k]).map(([, t]) => t.toLowerCase()), offC = PART_COLS.filter(c => !c.fixed && s.hideCols.includes(c.id)).map(c => COL_NAME[c.id]);
-  return { main, sub: [offS.length ? `bez: ${offS.join(', ')}` : 'sve sekcije', offC.length ? `bez kolone ${offC.join(', ')}` : 'sve kolone'].join(' · ') };
+  return { main: s.byElement && s.parts ? `${main} · po elementu` : main, sub: [offS.length ? `bez: ${offS.join(', ')}` : 'sve sekcije', offC.length ? `bez kolone ${offC.join(', ')}` : 'sve kolone'].join(' · ') };
 }
 
 export function ExportSettingsDialog({ project, boards, open, onOpenChange, onSave }: {
@@ -114,12 +115,18 @@ export function ExportSettingsDialog({ project, boards, open, onOpenChange, onSa
             </fieldset>
           </div>
           <div className="flex flex-col gap-[18px]">
+            <fieldset disabled={!d.parts} className={cn('m-0 flex flex-col gap-1.5 border-0 p-0', !d.parts && 'opacity-50')}>
+              <legend className="mb-1.5 text-[13px] font-semibold">Delovi u tabeli <span className="font-normal text-muted-foreground">(PDF, Excel i CSV)</span></legend>
+              <SegmentedControl label="Delovi u tabeli" variant="outline" size="sm" itemClass="px-2.5" value={d.byElement ? 'element' : 'material'}
+                onChange={v => setD({ ...d, byElement: v === 'element' || undefined })} options={[['material', 'Po materijalu'], ['element', 'Po elementu']] as const} />
+              <span className={SUB}>{d.byElement ? 'Svaki element posebno, redom D1, D2 …; isti delovi dva elementa su dva reda.' : 'Isti delovi svih elemenata spojeni u jedan red (manje redova).'}</span>
+            </fieldset>
             <fieldset className={cn('m-0 flex flex-col border-0 p-0', !d.parts && 'opacity-50')}>
               <legend className="mb-1.5 text-[13px] font-semibold">Kolone u tabeli delova <span className="font-normal text-muted-foreground">(PDF i Excel)</span></legend>
               <div className="grid grid-cols-2 gap-x-3">
                 {PART_COLS.map(c => (
                   <Label key={c.id} title={c.fixed ? 'Bez ove kolone pilana ne može da seče' : undefined} className={cn('flex min-h-[34px] cursor-pointer items-center gap-2.5 text-sm font-normal', c.fixed && 'text-muted-foreground')}>
-                    <Checkbox aria-label={COL_NAME[c.id]} checked={c.fixed || !d.hideCols.includes(c.id)} disabled={c.fixed || !d.parts} onCheckedChange={() => col(c.id)} />
+                    <Checkbox aria-label={COL_NAME[c.id]} checked={c.fixed || (c.id === 'el' && !!d.byElement) || !d.hideCols.includes(c.id)} disabled={c.fixed || (c.id === 'el' && !!d.byElement) || !d.parts} onCheckedChange={() => col(c.id)} />
                     {COL_NAME[c.id]}{c.fixed && <span className="text-[11.5px] text-muted-2">uvek</span>}
                   </Label>
                 ))}

@@ -7,6 +7,15 @@ const parts = generateParts(project);
 const merged = mergeParts(parts);
 
 describe('cut list', () => {
+  it('per element (export „Po elementu“): same pieces, merged only within an element, lines in element order', () => {
+    const per = mergeParts(parts, true);
+    expect(per.reduce((s, m) => s + m.qty, 0)).toBe(102);
+    expect(per.every(m => m.elementIds.length === 1)).toBe(true);
+    expect(per.length).toBeGreaterThan(merged.length);
+    const order = per.map(m => m.elementIds[0]).filter((id, i, a) => a.indexOf(id) === i);
+    expect(order).toEqual([...order].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })));
+    expect(per.every((m, i) => i === 0 || order.indexOf(per[i - 1].elementIds[0]) <= order.indexOf(m.elementIds[0]))).toBe(true); // one block per element
+  });
   it('merging keeps every piece', () => {
     expect(merged.reduce((s, m) => s + m.qty, 0)).toBe(102);
     expect(merged.length).toBeLessThan(parts.length);

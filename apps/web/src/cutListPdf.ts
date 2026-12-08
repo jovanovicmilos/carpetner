@@ -1,8 +1,9 @@
 // Cut list PDF for the saw shop (Krojna lista → "Preuzmi PDF / Excel" and sending): A4 landscape, parts merged per material
 // with edges and cut sizes, edge order meters, worktops with cutouts, hardware — the parts the user ticked in "Šta šaljem".
 import {
-  cutListRows, edgeTotals, exportParts, format, generateParts, hardware, mergeParts, sheetEstimate, wallPanels, worktops, type Project,
+  cutListRows, edgeTotals, exportParts, format, generateParts, hardware, mergeParts, sheetEstimate, wallPanels, worktops, type Part, type Project,
 } from 'engine';
+import { kindName, ownName } from './labels';
 import { A4, INK, M, MUTED, pdfWriter } from './pdfKit';
 
 /** Columns of the part table in the PDF and Excel (Podešavanje izvoza can hide all but Deo, Kom, Dužina, Širina); `r` = a cutListRows line. */
@@ -20,10 +21,36 @@ export const PART_COLS: { id: string; t: (u: string) => string; w: number; right
 ];
 export const partCols = (hide: string[]) => PART_COLS.filter(c => c.fixed || !hide.includes(c.id));
 
+/**
+ * Export „Po elementu“ (user 2026-12-08: „kao kad grupišem po elementima“): one group per element as Krojna lista → Grupiši po
+ * elementu — its lines unmerged, the position (D1-2) in the Elementi column (r[2]), the board in r[0]; parts of no element
+ * (plinth per run, lines added by hand) last. Rows are cutListRows lines.
+ */
+export function elementGroups(project: Project, parts: Part[]): { title: string; rows: (string | number)[][] }[] {
+  const rows = (ps: Part[]) => cutListRows(ps.map(p => ({ ...mergeParts([p])[0], elementIds: [p.pos] })), project.materials, project.unit, project.rules).slice(1);
+  const ids = new Set(project.elements.map(e => e.id));
+  return [
+    ...[...project.elements].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
+      .map(el => ({ title: `${el.label} · ${kindName(el)} ${el.width}${ownName(el)}`, rows: rows(parts.filter(p => p.elementId === el.id)) })),
+    { title: 'Ostalo (sokla po nizu, dodato ručno)', rows: rows(parts.filter(p => !ids.has(p.elementId))) },
+  ].filter(g => g.rows.length);
+}
+/** The row's board has grain and the rules follow it (Napomena „šara ↑“). */
+export const grainOf = (project: Project, r: (string | number)[]) => !!(project.rules.followGrain && Object.values(project.materials).find(m => m.name === r[0])?.grain);
+/** Part-table columns per element: Poz. instead of Elementi, and the board (Materijal) after Deo. */
+// narrower than PART_COLS so Napomena keeps ~70 pt next to the added Materijal column
+const EL_W: Record<string, number> = { el: 44, deo: 100, kant: 80, boja: 62, cut: 84 };
+export const elementCols = (hide: string[]) => partCols(hide.filter(c => c !== 'el')).flatMap(c => {
+  const x = { ...c, w: EL_W[c.id] ?? c.w };
+  return c.id === 'el' ? [{ ...x, t: () => 'Poz.' }] : c.id === 'deo' ? [x, { id: 'mat', t: () => 'Materijal', w: 120, v: (r: (string | number)[]) => r[0] }] : [x];
+});
+
 export interface CutListPdfOptions {
   parts: boolean; edge: boolean; tops: boolean; hw: boolean; worktopDepth: number; worktopThickness: number; date: Date;
   /** Boards left out and part-table columns hidden (Podešavanje izvoza). */
   skipBoards?: string[]; hideCols?: string[];
+  /** Part lines per element, in element order (Podešavanje izvoza „Po elementu“). */
+  byElement?: boolean;
   /** Document heading: „Krojna lista“, or „Radne ploče“ / „Okov i repro materijal“ for their own files. */
   heading?: string;
   /** The order reference and the saw shop it goes to (user 2026-12-04: no customer data, the chosen saw shop's name instead). */
@@ -35,7 +62,7 @@ export async function cutListPdf(project: Project, o: CutListPdfOptions): Promis
   const pdf = await pdfWriter(`${heading} — ${o.to ? `${o.to} · ` : ''}${o.ref}`, A4.landscape);
   const { reg, bold, W, text, right, rule, room, table } = pdf;
   const u = project.unit, f = (mm: number) => format(mm, u);
-  const parts = exportParts(generateParts(project), { skipBoards: o.skipBoards ?? [] }), merged = mergeParts(parts);
+  const parts = exportParts(generateParts(project), { skipBoards: o.skipBoards ?? [] }), merged = mergeParts(parts, o.byElement);
   const sheets = sheetEstimate(parts, project.materials, project.rules);
   const matName = (id: string) => project.materials[id]?.name ?? id;
   const pieces = parts.reduce((s, p) => s + p.qty, 0);
@@ -55,7 +82,15 @@ export async function cutListPdf(project: Project, o: CutListPdfOptions): Promis
   };
   const gap = () => { pdf.y -= 20; };
 
-  if (o.parts) {
+  if (o.parts && o.byElement) {
+    // „Po elementu“: one table per element, as Krojna lista grouped by element
+    const cols = elementCols(o.hideCols ?? []);
+    for (const g of elementGroups(project, parts)) {
+      head(g.title, `${g.rows.reduce((a, r) => a + Number(r[3]), 0)} kom`);
+      table(cols.map((c, i) => ({ t: c.t(u), w: i === cols.length - 1 ? 0 : c.w, right: c.right, bold: c.bold })), g.rows.map((r, i) => cols.map(c => c.v(r, i, grainOf(project, r)))));
+      gap();
+    }
+  } else if (o.parts) {
     // the same rows as the CSV for the saw program (engine cutListRows), one table per board
     const rows = cutListRows(merged, project.materials, u, project.rules).slice(1);
     for (const s of sheets) {
