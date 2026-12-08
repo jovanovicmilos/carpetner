@@ -2,7 +2,7 @@
 import { frontLayout } from './fronts';
 import { PRESETS } from './presets';
 import { planDimensions } from './kote';
-import { lCorner, withLGhosts } from './cornerL';
+import { isL, lCorner, withLGhosts } from './cornerL';
 import { blindFor, boxesOverlap, elementBox, faceBox, isSloped, layerOf, layersMeet, obstacleBox, sideOf, wallGeoms, wallHeightAt, wallPoint, type Box, type WallGeom } from './geometry';
 import type { Element, Installation, Mm, Obstacle, Project } from './types';
 
@@ -65,8 +65,10 @@ export function layoutIssues(p: Project): LayoutIssue[] {
 
   for (const { e, ghost } of boxes) {
     if (ghost) continue;
-    if (e.kind === 'corner-l' && !lCorner(p.room, e))
-      add(`${e.label}: Ugaoni L nije u uglu — stoji samo uz zid ${e.wallId}; premesti ga u ugao ili zameni sa „Ugaoni (slepi)“.`, e.id);
+    if (isL(e) && !lCorner(p.room, e))
+      add(e.kind === 'wall'
+        ? `${e.label}: Ugaoni L gornji nije u uglu — stoji samo uz zid ${e.wallId}; premesti ga u ugao ili zameni sa „Ugaoni gornji“.`
+        : `${e.label}: Ugaoni L nije u uglu — stoji samo uz zid ${e.wallId}; premesti ga u ugao ili zameni sa „Ugaoni (slepi)“.`, e.id);
     const g = geoms[e.wallId];
     if (!g) add(`${e.label} je na zidu ${e.wallId} koji ne postoji.`, e.id);
     else if (e.offset < 0 || e.offset + e.width > g.inner) add(`${e.label} izlazi van zida ${e.wallId}.`, e.id);

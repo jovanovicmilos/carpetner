@@ -3,7 +3,7 @@
 import {
   asRows, hoodFit, firstFreeOffset, fitUnderCeiling, heightToCeiling, frontRows, verticalRange, type OpeningKind,
   autoLayout, snapToSegments, stackAbove, stackOnto, stackTarget, DEFAULT_ELEMENT_MATERIALS, hasHingedDoors, elementBox, fromDataModel, hingePatch, obstacleBox, type DataModelProject, DEFAULT_MATERIALS, DEFAULT_RULES, generateParts, hingeOf, labelPrefix, layerOf, layoutIssues,
-  L_ARM, lCorner, makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
+  isL, L_ARM, lCorner, makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
   wallGeoms, wallPoint, worktops, wallFit, fitPlaces, fitMaterials, type Element, type ElementKind, type Installation, type Obstacle, type Opening, type Placement,
   type Hinge, type Point, type Project, type Room, type Unit,
 } from 'engine';
@@ -20,8 +20,8 @@ import { ChatDock, ChatHead, SessionPanel } from './SessionPanel';
 import { editText, firstName, openChat, revert, SIDE_COLOR, useLive, type Side } from './live';
 import { Avatar } from './Presence';
 import { Tip, useHelp, type HelpKey } from './help';
-import { fmt, installationCard, obstacleCard, ownName, INSTALLATION_MARK, INSTALLATION_NAME, KIND_NAME, OBSTACLE_NAME } from './labels';
-import { CATALOG_GROUPS, ID_PREFIX, LIBRARY, OBSTACLE_GROUPS, type LibItem } from './library';
+import { fmt, installationCard, obstacleCard, ownName, INSTALLATION_MARK, INSTALLATION_NAME, kindName, OBSTACLE_NAME } from './labels';
+import { CATALOG_GROUPS, ID_PREFIX, isLItem, LIBRARY, OBSTACLE_GROUPS, type LibItem } from './library';
 import { fitView, Plan, type Selection, type ViewBox } from './Plan';
 import { useProject } from './store';
 import { FrontThumb, LIcon, ObstacleIcon, type ThumbEl } from './UnitIcon';
@@ -447,20 +447,20 @@ function EditorScreen() {
     : lastWall.current;
   /** Ugaoni L goes only into a corner of two walls (design UgaoniL): `near` = the drop's offset (the wall end within 600 mm of it),
    *  or every end of the wall for a click; first end with another wall meeting it and no lower unit there. Null = nowhere. */
-  const lSpot = (wallId: string, width: number, near?: number): number | null => {
-    const inner = geoms[wallId]?.inner ?? 0;
+  const lSpot = (item: Extract<LibItem, { type: 'el' }>, wallId: string, near?: number): number | null => {
+    const inner = geoms[wallId]?.inner ?? 0, width = item.width, other = item.kind === 'wall' ? 'low' : 'up'; // a lower L is free under wall units, a wall L above lower ones
     const ends = near === undefined ? [0, inner - width] : near <= 600 ? [0] : near + width >= inner - 600 ? [inner - width] : [];
-    return ends.find(o => lCorner(room, { wallId, offset: o, width, armB: L_ARM })
-      && (near !== undefined || !project!.elements.some(e => e.wallId === wallId && layerOf(e) !== 'up' && e.offset < o + width && o < e.offset + e.width))) ?? null;
+    return ends.find(o => lCorner(room, { wallId, offset: o, width, armB: item.template?.armB ?? L_ARM })
+      && (near !== undefined || !project!.elements.some(e => e.wallId === wallId && layerOf(e) !== other && e.offset < o + width && o < e.offset + e.width))) ?? null;
   };
-  const L_HINT = 'Ugaoni L ide u ugao dva zida — prevuci ga do ugla.';
+  const L_HINT = 'Ugaoni L ide u ugao dva zida — prevuci ga do ugla.'; // lower and wall L alike
   function quickAdd(item: Extract<LibItem, { type: 'el' }>) {
     setNotice(null);
     const wallId = targetWall();
     const arm = (msg: string) => { setArmed(item); setArmMsg(msg); setMode('select'); setDraft(null); };
     if (!wallId) { arm(`Klikni na zid na koji ide ${item.name.toLowerCase()}.`); return; }
-    if (item.kind === 'corner-l') {
-      const offset = lSpot(wallId, item.width);
+    if (isLItem(item)) {
+      const offset = lSpot(item, wallId);
       if (offset === null) { arm(`Na zidu ${wallId} nema slobodnog ugla — prevuci ugaoni L do ugla.`); return; }
       const id = nextId(project!.elements.map(e => e.id), labelPrefix(item.kind));
       change(pr => ({ ...pr, elements: [...pr.elements, newElement(item, wallId, offset, id)] }));
@@ -487,8 +487,8 @@ function EditorScreen() {
       const { placement } = elementPlacement(item, p);
       if (!placement) { setNotice('Klikni bliže zidu.'); return; }
       const id = nextId(project!.elements.map(e => e.id), labelPrefix(item.kind));
-      if (item.kind === 'corner-l') {
-        const offset = lSpot(placement.wallId, item.width, placement.offset);
+      if (isLItem(item)) {
+        const offset = lSpot(item, placement.wallId, placement.offset);
         if (offset === null) { setNotice(L_HINT); return; } // away from a corner: nothing is added
         change(pr => ({ ...pr, elements: [...pr.elements, newElement(item, placement.wallId, offset, id)] }));
         lastWall.current = placement.wallId;
@@ -716,14 +716,14 @@ function EditorScreen() {
 
   /** Ugaoni L drop preview: the L outline where place() would put it (snapped into the corner), none away from a corner (L_HINT on drop). */
   const lGhost = (item: Extract<LibItem, { type: 'el' }>, pl: Placement) => {
-    const offset = lSpot(pl.wallId, item.width, pl.offset);
+    const offset = lSpot(item, pl.wallId, pl.offset);
     return offset === null ? null : { width: item.width, depth: 0, el: newElement(item, pl.wallId, offset, 'ghost') };
   };
   const ghostItem = libDrag.current ?? armed;
   const freeItem = ghostItem?.type === 'obs' && ghostItem.free ? ghostItem : null;
   const ghost = freeItem ? (cursor ? { at: { x: snapV(cursor.x - freeItem.width / 2), y: snapV(cursor.y - freeItem.depth / 2) }, width: freeItem.width, depth: freeItem.depth } : null) // as place()
     : !dragOverPlacement || !ghostItem ? null
-    : ghostItem.type === 'el' && ghostItem.kind === 'corner-l' ? lGhost(ghostItem, dragOverPlacement)
+    : ghostItem.type === 'el' && isLItem(ghostItem) ? lGhost(ghostItem, dragOverPlacement)
     : ghostItem.type === 'el' ? { placement: dragOverPlacement, width: ghostItem.width, depth: elementPlacement(ghostItem, { x: 0, y: 0 }).depth }
     : ghostItem.type === 'opening' ? { placement: dragOverPlacement, width: ghostItem.width, depth: 0, inWall: true }
     : ghostItem.type === 'inst' ? { placement: { ...dragOverPlacement, offset: dragOverPlacement.offset - 50 }, width: 100, depth: 0, inWall: true }
@@ -908,9 +908,9 @@ function EditorScreen() {
                             if (l.type === 'el') { quickAdd(l); return; }
                             setArmed(l); setArmMsg(''); setMode('select'); setDraft(null); setSel(null);
                           }}>
-                          {l.type === 'el' ? l.kind === 'corner-l' ? <LIcon /> : <FrontThumb el={thumbOf(l)} opening={project.opening?.kind} /> : <ObstacleIcon kind={l.kind} />}
+                          {l.type === 'el' ? isLItem(l) ? <LIcon /> : <FrontThumb el={thumbOf(l)} opening={project.opening?.kind} /> : <ObstacleIcon kind={l.kind} />}
                           <span className={l.type === 'el' ? undefined : 'leading-[1.2]'}>{l.name}</span>
-                          {l.type === 'el' && <span className="text-[11px] leading-[normal] font-mono text-[#5F5A52]">{l.kind === 'corner-l' ? `${l.width} × ${l.template?.armB ?? L_ARM}` : l.width}</span>}
+                          {l.type === 'el' && <span className="text-[11px] leading-[normal] font-mono text-[#5F5A52]">{isLItem(l) ? `${l.width} × ${l.template?.armB ?? L_ARM}` : l.width}</span>}
                         </Button>
                       );
                       if (l.type !== 'el' || !project.room.walls.length) return <span key={l.key} className="contents">{card}</span>;
@@ -925,8 +925,8 @@ function EditorScreen() {
                                   cam="iso" solid sel={null} onSel={() => {}} noOpen far={1.5} noPlinth={project.plinth !== 'unit'} layers={{ walls: false, carcass: true, fronts: true, tops: false }} real={realPalette(project)} />
                               </Suspense>
                             </div>
-                            <div className="mt-2 text-sm font-semibold">{l.name} <span className="font-mono font-normal text-muted-foreground">{l.kind === 'corner-l' ? `${l.width} × ${l.template?.armB ?? L_ARM}` : l.width}</span></div>
-                            {l.kind === 'corner-l' ? <p className="m-0 mt-0.5 text-xs leading-[1.45]">Ceo ugao, 2 krila krilo na krilo, 1 fah.<br /><span className="text-muted-foreground">Klik: u ugao izabranog zida · prevuci za tačan ugao</span></p>
+                            <div className="mt-2 text-sm font-semibold">{l.name} <span className="font-mono font-normal text-muted-foreground">{isLItem(l) ? `${l.width} × ${l.template?.armB ?? L_ARM}` : l.width}</span></div>
+                            {isLItem(l) ? <p className="m-0 mt-0.5 text-xs leading-[1.45]">Ceo ugao, 2 krila krilo na krilo, 1 fah.<br /><span className="text-muted-foreground">Klik: u ugao izabranog zida · prevuci za tačan ugao</span></p>
                             : <p className="m-0 mt-0.5 text-xs text-muted-foreground">{targetWall() ? `Klik: dodaj na Zid ${targetWall()} (prvo slobodno mesto)` : 'Klik pa klikni zid'} · prevuci za tačno mesto</p>}
                           </HoverCardContent>
                         </HoverCard>
@@ -1325,12 +1325,12 @@ const HINGE_SHORT = { L: 'L', R: 'D', LR: '2', down: '↓', none: '–' } as con
 /** "D2 · Sudopera 800", "Zid A · 3200", obstacle name — the action bar label and menu title. */
 function selTitle(p: Project, s: Selection | null, unit: Unit): string {
   if (!s) return '';
-  if (s.kind === 'el') { const e = p.elements.find(x => x.id === s.id); return e ? `${e.label} · ${cap(KIND_NAME[e.kind])} ${fmt(e.width, unit)}${ownName(e)}` : ''; }
+  if (s.kind === 'el') { const e = p.elements.find(x => x.id === s.id); return e ? `${e.label} · ${cap(kindName(e))} ${fmt(e.width, unit)}${ownName(e)}` : ''; }
   if (s.kind === 'wall') { const g = wallGeoms(p.room)[s.id]; return g ? `Zid ${s.id} · ${fmt(g.inner, unit)}` : ''; }
   return inspTitle(p, s);
 }
 function inspTitle(p: Project, s: Selection): string {
-  if (s.kind === 'el') { const e = p.elements.find(x => x.id === s.id); return e ? `${e.label} · ${cap(KIND_NAME[e.kind])}${ownName(e)}` : ''; }
+  if (s.kind === 'el') { const e = p.elements.find(x => x.id === s.id); return e ? `${e.label} · ${cap(kindName(e))}${ownName(e)}` : ''; }
   if (s.kind === 'wall') return `Zid ${s.id}`;
   if (s.kind === 'inst') { const i = p.room.installations.find(x => x.id === s.id); return i ? INSTALLATION_NAME[i.kind] : ''; }
   if (s.kind === 'opening') { const o = p.room.openings.find(x => x.id === s.id); return o?.kind === 'window' ? 'Prozor' : 'Vrata'; }
@@ -1391,7 +1391,7 @@ function hoverCard(p: Project, s: Selection, bad: Set<string>, unit: Unit): { ti
     if (!e) return null;
     const layer = layerOf(e);
     const behind = p.room.installations.filter(i => i.wallId === e.wallId && sideOf(geoms, i) === sideOf(geoms, e) && i.offset >= e.offset && i.offset <= e.offset + e.width);
-    return { title: `${e.label} · ${KIND_NAME[e.kind]}${ownName(e)}`, lines: [
+    return { title: `${e.label} · ${kindName(e)}${ownName(e)}`, lines: [
       `Širina ${f(e.width)} · dubina ${f(e.depth)} ${unit}`,
       `${layer === 'up' ? 'Gornji' : layer === 'tall' ? 'Visoki' : 'Donji'} element · otvaranje: ${HINGE_NAME[hingeOf(e)]}`,
       `Zid ${e.wallId}, ${f(e.offset)}–${f(e.offset + e.width)} od početka`,
@@ -1528,10 +1528,10 @@ function ElementPanel({ el, unit, inner, fit, toCeiling, installations, types, p
           <Button variant="outline" size="sm" onClick={() => onChange({ height: toCeiling })}>Podigni do plafona</Button>
         </div>
       )}
-      {el.kind === 'corner-l' ? <div className="flex justify-center"><LIcon size={110} /></div> : <FrontThumb el={el} opening={el.opening?.kind ?? projectOpening} big />}
+      {isL(el) ? <div className="flex justify-center"><LIcon size={110} /></div> : <FrontThumb el={el} opening={el.opening?.kind ?? projectOpening} big />}
       <label className={FIELD}><span className="inline-flex items-center">Vrsta<Tip k="editor.kind" align="right" /></span>
         <Choice label="Vrsta" className={SEL} value={types.some(t => t.key === el.catalogKey) ? el.catalogKey! : NONE} onChange={k => { const t = types.find(x => x.key === k); if (t) onType(t); }}
-          options={[...(types.some(t => t.key === el.catalogKey) ? [] : [[NONE, `${KIND_NAME[el.kind]} (postojeći)`] as const]),
+          options={[...(types.some(t => t.key === el.catalogKey) ? [] : [[NONE, `${kindName(el)} (postojeći)`] as const]),
             ...types.filter(t => (t.kind === 'wall' ? 'up' : t.kind === 'tall' ? 'tall' : 'low') === layer).map(t => [t.key, `${t.name}${t.group === 'Moji šabloni' ? ' (šablon)' : ''}`] as const)]} />
       </label>
       {hasFronts(el) && (

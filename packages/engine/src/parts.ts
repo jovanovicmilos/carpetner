@@ -2,7 +2,7 @@
 import type { Element, FrontRow, Installation, Mm, OpeningSpec, Part, Project } from './types';
 import { plinthParts } from './totals';
 import { blindSpan, cornerMask } from './geometry';
-import { lBoxes, lSpecs } from './cornerL';
+import { isL, lBoxes, lSpecs } from './cornerL';
 import { boxHeight, DEFAULT_DRAWER_DEPTH_RESERVE, drawerBox, INNER_DRAWER_HEIGHT, slideOf, type DrawerBox, type Slide } from './slides';
 
 type Kind = 'carcass' | 'front' | 'back' | 'drawerBottom';
@@ -29,6 +29,7 @@ export function frontRows(el: Element): { row: FrontRow; h: Mm }[] {
  * Null for units without rows to edit (dishwasher front, filler).
  */
 export function asRows(el: Element): FrontRow[] | null {
+  if (isL(el)) return null; // Ugaoni L gornji: own construction (corner-l falls to default below)
   if (el.front?.length) return el.front;
   const drawers = (hs: Mm[]): FrontRow[] => hs.map((h, i) => ({ type: 'drawer', height: i === hs.length - 1 && el.kind === 'drawer' ? null : h + 4 }));
   const doorRow = (): FrontRow => ({ type: el.doors === 2 ? 'door2' : el.doors === 1 ? 'door' : 'open', height: null });
@@ -146,7 +147,7 @@ export function elementSpecs(p: Project, el: Element): Spec[] {
     ...drawerSpecs(p, el),
   ];
 
-  if (el.kind === 'corner-l') return lSpecs(p, el, prof, note);
+  if (el.kind === 'corner-l' || isL(el)) return lSpecs(p, el, prof, note); // first test narrows the switch below
   if (el.front?.length) return rowSpecs();
 
   switch (el.kind) {
@@ -321,7 +322,7 @@ export function partBoxes(p: Project, el: Element): { pos: string; name: string;
   const backBox = (s: Spec, [b0, b1]: [Mm, Mm]): PartBox => { const m = (b0 + b1) / 2; return across(s, 0, backT, m - s.width / 2, m + s.width / 2); };
   let backRun = 0, shelf = 0, divider = 0;
   const nShelves = el.interior?.shelves ?? el.shelves ?? 0;
-  if (el.kind === 'corner-l') {
+  if (isL(el)) {
     const specs = elementSpecs(p, el), bs = lBoxes(p, el, specs);
     return specs.map((s, i) => ({ pos: `${el.label}-${i + 1}`, name: s.name, kind: s.kind, boxes: bs[i] }));
   }

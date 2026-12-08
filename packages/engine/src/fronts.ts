@@ -2,7 +2,7 @@
 // Used by the element drawing, wall elevation, drawings and the 3D model. Visual only; part sizes come from generateParts.
 import { blindSpan, cornerMask, hingeOf } from './geometry';
 import { frontRows } from './parts';
-import { lAtEnd, lDoors } from './cornerL';
+import { isL, lAtEnd, lDoors } from './cornerL';
 import type { ConstructionRules, Element } from './types';
 
 /** `hinge`: side of the hinges for a door (drawn as dashed lines meeting on that side); 'T' = lift-up front (kip), hinged at the top, opens bottom → up. */
@@ -44,18 +44,18 @@ export function frontLayout(el: Element, rules: ConstructionRules): { fronts: Fr
     }
     return { fronts, ovenTop: null };
   }
+  // Ugaoni L (dole i gore), wall A face: arm A's door only (arm B's is on the other wall, lFronts). Side door hinged at the arm's
+  // end, the bi-fold one at the inner corner (on the side door). shortcut: front thickness 18 (no materials here).
+  const lDoor = () => {
+    const w = lDoors(el, g, 18).A, side = (el.sideDoor ?? 'A') === 'A', end = lAtEnd(el);
+    const x = end ? g / 2 : W - g / 2 - w, far: 'L' | 'R' = end ? 'L' : 'R', near: 'L' | 'R' = end ? 'R' : 'L';
+    fronts.push({ x, y: 2, w, h: H - 4, hinge: side ? far : near, ...(side ? { noHandle: true as const } : {}) });
+  };
   switch (el.kind) {
     case 'base': case 'sink': doorRow(0, W); break;
-    case 'wall': if (blindSpan(el) && el.doors === 1) blindDoor(2, H - 4, el.blindWidth!); else doorRow(0, W); break;
+    case 'wall': if (isL(el)) lDoor(); else if (blindSpan(el) && el.doors === 1) blindDoor(2, H - 4, el.blindWidth!); else doorRow(0, W); break;
     case 'corner-blind': if (el.blindWidth && el.doors === 1) blindDoor(2, H - 4, el.blindWidth); else doorRow(el.blindWidth ?? 0, W - (el.blindWidth ?? 0)); break;
-    case 'corner-l': {
-      // Wall A face: arm A's door only (arm B's is on the other wall, lFronts). Side door hinged at the arm's end, the bi-fold one at
-      // the inner corner (on the side door). shortcut: front thickness 18 (no materials here).
-      const w = lDoors(el, g, 18).A, side = (el.sideDoor ?? 'A') === 'A', end = lAtEnd(el);
-      const x = end ? g / 2 : W - g / 2 - w, far: 'L' | 'R' = end ? 'L' : 'R', near: 'L' | 'R' = end ? 'R' : 'L';
-      fronts.push({ x, y: 2, w, h: H - 4, hinge: side ? far : near, ...(side ? { noHandle: true as const } : {}) });
-      break;
-    }
+    case 'corner-l': lDoor(); break;
     case 'appliance-front': fronts.push({ x: g / 2, y: 2, w: W - g, h: H - 4, label: 'MSP' }); break;
     case 'filler': fronts.push({ x: 2, y: 2, w: W - 4, h: H - 4 }); break;
     case 'tall': {

@@ -23,7 +23,7 @@ import { Locked } from './locks';
 import { Header } from './Header';
 import { useResumed } from './projects';
 import { Tip } from './help';
-import { KIND_NAME, ownName, parseLength } from './labels';
+import { kindName, ownName, parseLength } from './labels';
 import { groupOf } from './look';
 import { markProject, useProject } from './store';
 import { downloadFiles, useShare } from './share';
@@ -138,7 +138,7 @@ export function CutList() {
       rows: merged.filter(m => m.materialId === id).map((m, i) => ({ ...m, key: `${id}-${i}`, name: m.note ? `${m.name} (${m.note})` : m.name, who: m.elementIds.join(' ') })),
     }))
     : project.elements.map(el => ({
-      title: `${el.label} · ${KIND_NAME[el.kind]} ${el.width}${ownName(el)}`,
+      title: `${el.label} · ${kindName(el)} ${el.width}${ownName(el)}`,
       rows: parts.filter(p => p.elementId === el.id).map(p => ({ ...p, key: p.pos, name: p.note ? `${p.name} (${p.note})` : p.name, who: p.pos, positions: [p.pos] })),
     })).filter(g => g.rows.length).concat(plinthRuns.length ? [{ title: 'Sokla po nizu', rows: plinthRuns.map(p => ({ ...p, key: p.pos, name: p.name, who: p.pos, positions: [p.pos] })) }] : [])
       .concat([{ title: 'Dodato ručno', rows: parts.filter(p => /^R\d/.test(p.pos)).map(p => ({ ...p, key: p.pos, name: `${p.name} (${p.note})`, who: p.pos, positions: [p.pos] })) }]);

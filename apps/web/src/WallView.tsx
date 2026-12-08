@@ -1,7 +1,7 @@
 // Wall elevation, laid out as design/Zid.dc.html: wall tabs, elevation seen from the room (units with front divisions and
 // handles, worktop, plinth, window, installations, width chain and height chain), installations table, checks, heights.
 import {
-  armB, blindSpan, installationHost, lAtEnd, lCorner, interiorSide, layoutIssues, nextId, outletIssues, PRESETS, roomWalls, sideOf, wallGeoms, wallHeightAt,
+  armB, isL, blindSpan, installationHost, lAtEnd, lCorner, interiorSide, layoutIssues, nextId, outletIssues, PRESETS, roomWalls, sideOf, wallGeoms, wallHeightAt,
   type Element, type Installation, type Project,
 } from 'engine';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -67,7 +67,7 @@ export function WallView({ customer }: { customer?: boolean }) {
   // Ugaoni L standing on another wall with its arm B here (design UgaoniL „Pogled na zid B“): drawn as the same unit seen from
   // this wall — arm B as its width, arm A in section, the arms' doors swapped.
   const lHere = project.elements.flatMap(e => {
-    const c = e.kind === 'corner-l' ? lCorner(project.room, e) : null;
+    const c = isL(e) ? lCorner(project.room, e) : null;
     return c && c.wallId === wall.id ? [{ ...e, wallId: wall.id, side: undefined, offset: c.from, width: armB(e), armB: e.width, sideDoor: (e.sideDoor ?? 'A') === 'A' ? 'B' as const : undefined }] : [];
   });
   const els = [...project.elements.filter(here), ...lHere.filter(here)];
@@ -127,7 +127,7 @@ export function WallView({ customer }: { customer?: boolean }) {
           ? <line key={i} x1={x + fr.x * k} y1={top} x2={x + fr.x * k} y2={top + h} stroke={INK} strokeWidth={1.2} />
           : <line key={i} x1={x} y1={top + fr.y * k} x2={x + w} y2={top + fr.y * k} stroke={INK} strokeWidth={1.2} />))}
         {handles}
-        {e.kind === 'corner-l' && (() => {
+        {isL(e) && (() => {
           // the other arm in section at the corner (its depth), its door's edge as a thick line where the two doors meet
           const at = (a: number) => (side > 0 ? x + a * k : x + (e.width - a) * k), [a0, a1] = lAtEnd(e) ? [e.width - e.depth, e.width] : [0, e.depth];
           const sx = Math.min(at(a0), at(a1)), sw = e.depth * k, edge = at(lAtEnd(e) ? e.width - e.depth : e.depth);
@@ -138,7 +138,7 @@ export function WallView({ customer }: { customer?: boolean }) {
             {showFronts && <line x1={edge} y1={top} x2={edge} y2={top + h} stroke={INK} strokeWidth={3} />}
           </g>;
         })()}
-        <text x={e.kind === 'corner-l' ? ((side > 0) === !lAtEnd(e) ? x + (w + e.depth * k) / 2 : x + (w - e.depth * k) / 2) : span?.[0] === 0 ? x + (blind + w) / 2 : x + (w - blind) / 2} y={top + h / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill={e.kind === 'oven' ? '#FFFFFF' : INK}>{label}</text>{/* label over the open part */}
+        <text x={isL(e) ? ((side > 0) === !lAtEnd(e) ? x + (w + e.depth * k) / 2 : x + (w - e.depth * k) / 2) : span?.[0] === 0 ? x + (blind + w) / 2 : x + (w - blind) / 2} y={top + h / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill={e.kind === 'oven' ? '#FFFFFF' : INK}>{label}</text>{/* label over the open part */}
       </g>
     );
   };

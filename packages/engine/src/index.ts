@@ -1,5 +1,5 @@
 export * from './types';
-export { armB, isL, L_ARM, lAtEnd, lBoxes, lCorner, lDoors, lFronts, lGhost, lSpecs, minArm, withLGhosts } from './cornerL';
+export { armB, isL, L_ARM, L_ARM_UP, lAtEnd, lBoxes, lCorner, lDoors, lFronts, lGhost, lSpecs, minArm, withLGhosts } from './cornerL';
 export { asRows, backCutout, backCutouts, drawerSet, elementSpecs, frontRows, generateParts, isNiche, openingOf, partBoxes, type BackCutout, type PartBox } from './parts';
 export { hardware } from './hardware';
 export { DEFAULT_SCREW, partHoles, screwCount, spread, type Hole } from './holes';

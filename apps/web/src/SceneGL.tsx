@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { applianceObject, disposeObject } from './appliances3d';
-import { fmt, installationCard, INSTALLATION_MARK, KIND_NAME, ownName } from './labels';
+import { fmt, installationCard, INSTALLATION_MARK, kindName, ownName } from './labels';
 import { materialColor, realPalette, type FloorSpec, type Palette } from './look';
 import { lookOf, ROUGHNESS, textureUrl, useLooks } from './materialLooks';
 import { useWorkshopCatalog } from './catalogData';
@@ -723,7 +723,7 @@ export function SceneGL({ project, cam, camKey = 0, solid, sel, onSel, layers, r
         <Html position={pickedTop} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
           <div role="status" aria-label="Izabrani element" style={{ transform: 'translateY(calc(-50% - 12px))' }}
             className="w-max max-w-[280px] rounded-lg bg-dark px-3 py-2 font-sans text-[13px] leading-snug text-white shadow-[0_6px_18px_rgba(0,0,0,0.3)]">
-            <div className="font-semibold">{picked.label} · {KIND_NAME[picked.kind].replace(/^./, c => c.toUpperCase())}{ownName(picked)}</div>
+            <div className="font-semibold">{picked.label} · {kindName(picked).replace(/^./, c => c.toUpperCase())}{ownName(picked)}</div>
             <div className="font-mono">{fmt(picked.width, project.unit)} × {fmt(picked.height, project.unit)} × {fmt(picked.depth, project.unit)} {project.unit}</div>
             {project.materials[picked.materials.front] && <div className="text-on-dark-muted">Fronta: {project.materials[picked.materials.front].name}</div>}
             {picked.confirmedAt && <div className="text-accent-on-dark">✓ Konstrukcija potvrđena</div>}

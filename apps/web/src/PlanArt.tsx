@@ -1,7 +1,7 @@
 // 2D plan drawing layers (design/BRIEF_2D_PLAN.md, reference design/screens/Main.html "2D plan art"):
 // Realni = walls with poché, floor, units from above in their decors, sink / hob symbols; Kote = dimension chains + clearances.
 // Pure drawing, never catches the pointer: Plan.tsx keeps its boxes on top for clicks, drag and selection.
-import { armB, interiorSide, lAtEnd, PRESETS, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Project, type Unit, type WallGeom, type planDimensions } from 'engine';
+import { armB, interiorSide, isL, lAtEnd, PRESETS, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Project, type Unit, type WallGeom, type planDimensions } from 'engine';
 import { decorOf, worktopDecor } from './decors';
 import { fmt } from './labels';
 import { materialColor, WOOD as WOOD_DECORS } from './look';
@@ -87,6 +87,7 @@ export function RealArt({ project, P, showWallUnits, labels = true, swings = tru
       })}
       {els.map(e => {
         const g = geoms[e.wallId], s = sideOf(geoms, e), h = g.th / 2, t = e.offset, w = e.width;
+        if (e.kind === 'wall' && isL(e)) return showWallUnits ? <path key={e.id} d={lPath(e, g, e.depth)} fill="none" stroke="#7A5A3A" strokeWidth={1.1 * P} strokeDasharray={`${6 * P} ${4 * P}`} opacity={0.75} /> : null;
         if (e.kind === 'wall') return showWallUnits ? <g key={e.id} transform={onWall(g)}>{R(g, s, t + 6, t + w - 6, h + 6, h + e.depth,
           { fill: 'none', stroke: '#7A5A3A', strokeWidth: 1.1 * P, strokeDasharray: `${6 * P} ${4 * P}`, opacity: 0.75 })}</g> : null;
         if (e.kind === 'tall') {

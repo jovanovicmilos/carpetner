@@ -78,3 +78,33 @@ test('Brzi start: Ugaoni element choice for L kitchens builds the kitchen with a
   await expect(group.getByRole('radio', { name: /Ugaoni L \(Г\)/ })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('img', { name: /^Osnova/ })).toContainText('ugaoni L');
 });
+
+/** Petrović without G1: the corner of walls A and B is free above D1 for a wall L. */
+const noG1 = () => { const p = example(); p.elements = p.elements.filter((e: { id: string }) => e.id !== 'G1'); return p; };
+
+test('Biblioteka → Gornji: Ugaoni L gornji card 600 × 600 goes into the corner over D1, drawn dashed as „gornji ugaoni L“', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, '/projekat', noG1());
+  await page.getByPlaceholder(/Traži/).fill('ugaoni');
+  const card = page.getByRole('button', { name: /^Ugaoni L gornji \(Г\)/ });
+  await expect(card).toContainText('600 × 600');
+  await expect(page.getByRole('button', { name: /^Ugaoni gornji/ })).toContainText('800');
+  // drop just inside D1's corner (D1 = the blind corner unit at the start of wall A)
+  const d1 = (await plan(page).locator('g', { has: page.locator('title', { hasText: /^D1 · / }) }).last().boundingBox())!, b = (await plan(page).boundingBox())!;
+  await card.dragTo(plan(page), { targetPosition: { x: d1.x - b.x + 10, y: d1.y - b.y + 10 } });
+  await expect(plan(page).locator('title', { hasText: 'G1 · gornji ugaoni L 600 × 600' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Sve je u redu' })).toBeVisible(); // in the corner: no check fires
+});
+
+test('Element · Ugaoni L gornji: L parts at depth 320, Od poda field, hangers instead of legs', async ({ page }) => {
+  const p = example();
+  p.elements = p.elements.map((e: Record<string, unknown>) => e.id === 'G1' ? { ...e, armB: 600 } : e);
+  await open(page, '/element/G1', p);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('G1 · Ugaoni L gornji (Г)');
+  const row = (name: string) => page.getByRole('row').filter({ hasText: name }).first();
+  await expect(row('Pod (L)')).toContainText('582');
+  await expect(row('Krilo uz bok')).toContainText('277');
+  await expect(page.getByRole('textbox', { name: 'Od poda (donja ivica)' })).toBeVisible();
+  await expect(page.getByText('2 para vešaljki (po jedan na svakom zidu)')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Krak' })).toHaveCount(0); // 600 ≥ 320 + 250
+});

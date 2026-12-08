@@ -1,10 +1,13 @@
 // Serbian UI names for engine enums, unit formatting/parsing at the UI edge.
-import { format, type ElementKind, type Installation, type Obstacle, type Unit } from 'engine';
+import { format, isL, type Element, type ElementKind, type Installation, type Obstacle, type Unit } from 'engine';
 
 export const KIND_NAME: Record<ElementKind, string> = {
   'corner-blind': 'ugaoni', 'corner-l': 'ugaoni L', base: 'donji', sink: 'sudopera', drawer: 'fiokar', 'appliance-front': 'MSP',
   oven: 'rerna', filler: 'filer', tall: 'visoki', wall: 'gornji',
 };
+
+/** Kind name of one unit: an L wall unit (Ugaoni L gornji, kind wall + armB) is „gornji ugaoni L“. */
+export const kindName = (e: Pick<Element, 'kind' | 'armB'>) => (isL(e) && e.kind === 'wall' ? 'gornji ugaoni L' : KIND_NAME[e.kind]);
 
 /** " · <own name>" when the user named the element, else empty. */
 /** The unit's layer (group) in the UI: donji / gornji / visoki. */

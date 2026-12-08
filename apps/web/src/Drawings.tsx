@@ -5,7 +5,7 @@
 // Delovi pojedinačno (CNC): engine partsDxf — contours, banded edges, back cutouts, holšraf holes.
 import { fileSlug, orderRef } from './orderPackage';
 import {
-  armB, backCutout, blindSpan, lAtEnd, lCorner, cutListRows, lDoors, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, wallPanels, worktops, PRESETS,
+  armB, isL, backCutout, blindSpan, lAtEnd, lCorner, cutListRows, lDoors, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, wallPanels, worktops, PRESETS,
   type Element, type Installation, type Project, type WallGeom,
 } from 'engine';
 import { useEffect, useRef, useState } from 'react';
@@ -268,13 +268,13 @@ export function Sheet({ project, view, wallId, show, style, paper = 'A3', no }: 
 
 function frontText(e: Element) {
   const door = (w: number) => w - 3;
+  if (isL(e)) { const d = lDoors(e, 3, 18); return `krilo na krilo ${d.A} + ${d.B}`; }
   switch (e.kind) {
     case 'appliance-front': return 'fronta MSP';
     case 'drawer': return `${e.drawerFronts?.length ?? 0} fioke`;
     case 'oven': return 'fioka ispod rerne';
     case 'tall': return `krilo ${door(e.width)} + ${door(e.width)}`;
     case 'corner-blind': return `krilo ${door(e.width - (e.blindWidth ?? 0))}`;
-    case 'corner-l': { const d = lDoors(e, 3, 18); return `krilo na krilo ${d.A} + ${d.B}`; }
     default: return e.doors === 2 ? `2 krila ${Math.floor((e.width - 6) / 2)}` : `krilo ${door(e.width)}`;
   }
 }
@@ -331,7 +331,7 @@ export function FrontView({ project, wallId, show }: { project: Project; wallId:
   const x0 = 120, floor = 600, X = (mm: number) => x0 + mm * k, Y = (mm: number) => floor - mm * k;
   // Ugaoni L standing on the other wall: its arm B on this wall as a unit with the arms swapped (as WallView lHere)
   const lHere = project.elements.flatMap(e => {
-    const c = e.kind === 'corner-l' ? lCorner(project.room, e) : null;
+    const c = isL(e) ? lCorner(project.room, e) : null;
     return c && c.wallId === wallId ? [{ ...e, wallId, side: undefined, offset: c.from, width: armB(e), armB: e.width, sideDoor: (e.sideDoor ?? 'A') === 'A' ? 'B' as const : undefined }] : [];
   });
   const els = [...project.elements.filter(here), ...lHere.filter(here)];
@@ -376,7 +376,7 @@ export function FrontView({ project, wallId, show }: { project: Project; wallId:
       }
     });
     // Ugaoni L: the other arm in section at the corner (its depth, hatched), its door's edge as a thick line (design UgaoniL)
-    const lsec = e.kind === 'corner-l' ? (lAtEnd(e) ? [ex + ew - e.depth * k, e.depth * k] : [ex, e.depth * k]) : null;
+    const lsec = isL(e) ? (lAtEnd(e) ? [ex + ew - e.depth * k, e.depth * k] : [ex, e.depth * k]) : null;
     if (lsec) {
       const [sx, sw] = lsec, edge = lAtEnd(e) ? sx : sx + sw, mine = project.elements.some(o => o.id === e.id && o.wallId === wallId);
       doors.push(<rect key={`${e.id}-l`} x={sx} y={ey} width={sw} height={eh} fill="url(#hatchF)" stroke={INK} strokeWidth="0.8" />);
@@ -497,6 +497,13 @@ export function TopView({ project, show }: { project: Project; show: Show }) {
     const x = Math.min(...c.map(p => p.x)), y = Math.min(...c.map(p => p.y)), w = Math.max(...c.map(p => p.x)) - x, h = Math.max(...c.map(p => p.y)) - y;
     const nx = g.nx * s, ny = g.ny * s, ux = g.ux, uy = g.uy;
     const front = (along: number, out = 0) => pt(g, along, face + d + out * s / k);
+    if (e.kind === 'wall' && isL(e)) { // Ugaoni L gornji: its L outline over both walls, dashed with the other wall units
+      const A = e.width, B = armB(e), D = e.depth, end = lAtEnd(e), L = (a: number, b: number) => pt(g, end ? e.offset + A - a : e.offset + a, face + b * s);
+      uppers.push(<path key={e.id} d={`M${[L(0, 0), L(A, 0), L(A, D), L(D, D), L(D, B), L(0, B)].map(q => `${q.x} ${q.y}`).join('L')}Z`} />);
+      const lp = L(D / 2, D / 2);
+      nums.push(<text key={e.id} x={lp.x} y={lp.y} fill={ACC}>{tag(e)}</text>);
+      continue;
+    }
     if (e.kind === 'wall') {
       uppers.push(<rect key={e.id} x={x} y={y} width={w} height={h} />);
       const hinge = hingeOf(e), len = 0.4 * e.width * k / Math.SQRT2;

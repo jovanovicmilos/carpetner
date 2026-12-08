@@ -6,7 +6,7 @@ import { drawerSet, generateParts, openingOf, partBoxes } from './parts';
 import { sideOf, wallGeoms, wallHeightAt, wallPoint, type WallGeom } from './geometry';
 import { plinthParts, wallPanels, worktopSpans } from './totals';
 import type { Element, Project } from './types';
-import { armB, lAtEnd, lFronts, withLGhosts } from './cornerL';
+import { armB, isL, lAtEnd, lFronts, withLGhosts } from './cornerL';
 
 export type Mat3 = 'korpus' | 'fronta' | 'radna' | 'zid' | 'pod' | 'sokla' | 'aparat' | 'rerna' | 'rucka' | 'staklo' | 'vodilica' | 'prepreka';
 /** A box: node name, material and 8 corners in plan mm (x, y, z up); corner index = along·4 + out·2 + up. */
@@ -110,7 +110,7 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
     const inDrawer = (b0: number, b1: number) => { const m = (b0 + b1) / 2; const k = dz.findIndex(r => r && m >= r[0] - 60 && m <= r[1] + 60); return k < 0 ? undefined : k; };
     if (detail) carcassBoards(p, e, (mat, a0, a1, o0, o1, b0, b1, k, r, pos) => { box(mat, a0, a1, o0, o1, b0, b1); tag(k, b0, b1); if (r !== undefined) out[out.length - 1].rail = r; if (pos) out[out.length - 1].part = pos; }, z0);
     else if (e.kind !== 'filler') box(e.kind === 'appliance-front' ? 'aparat' : 'korpus', 0, e.width, 0, e.depth, z0, z1);
-    const L = e.kind === 'corner-l', mirror = L && lAtEnd(e), mx = (a: number) => (mirror ? e.width - a : a);
+    const L = isL(e), mirror = L && lAtEnd(e), mx = (a: number) => (mirror ? e.width - a : a);
     // Ugaoni L, element coordinates (cornerL.ts): arm B is x 0..D, y D..armB from the corner (mirrored at the wall's end)
     const lbox = (mat: Mat3, a0: number, a1: number, o0: number, o1: number, b0: number, b1: number) => box(mat, Math.min(mx(a0), mx(a1)), Math.max(mx(a0), mx(a1)), o0, o1, b0, b1);
     if (L && !detail) lbox('korpus', 0, e.depth, e.depth, armB(e), z0, z1);
@@ -168,7 +168,7 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
       if (f) tag(inDrawer(z1 - f.y - f.h, z1 - f.y));
     });
     if (ovenTop !== null && !detail) box('rerna', 2, e.width - 2, e.depth, e.depth + FRONT_T, z1 - ovenTop, z1 - 2);
-    if (L && z0 > 0) {
+    if (L && e.kind === 'corner-l' && z0 > 0) {
       // Ugaoni L plinth along the inner L (as plinthParts): arm A runs through to arm B's plinth back face; 6 legs (hardware)
       const D = e.depth, back = D - PLINTH_SETBACK, B = armB(e);
       lbox('sokla', back - FRONT_T, e.width, back - FRONT_T, back, 0, z0); out[out.length - 1].plinth = true;

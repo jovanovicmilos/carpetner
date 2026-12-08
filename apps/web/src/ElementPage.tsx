@@ -1,7 +1,7 @@
 // Element page, laid out as design/Element.dc.html: element chips, carcass drawing (front without fronts + section),
 // construction rules, the element's cut list, hardware, dark summary; printable part labels.
 import {
-  armB, asRows, backCutout, lCorner, lDoors, minArm, blindFor, hasHingedDoors, DEFAULT_DRAWER_DEPTH_RESERVE, openingOf, DEFAULT_SLIDE, drawerSet, edgeCode, edgeTotals, format, SLIDES, frontRows, generateParts, hardware, heightToCeiling, makeElement, PRESETS, sheetEstimate,
+  armB, isL, asRows, backCutout, lCorner, lDoors, minArm, blindFor, hasHingedDoors, DEFAULT_DRAWER_DEPTH_RESERVE, openingOf, DEFAULT_SLIDE, drawerSet, edgeCode, edgeTotals, format, SLIDES, frontRows, generateParts, hardware, heightToCeiling, makeElement, PRESETS, sheetEstimate,
   type ConstructionRules, type Element, type ElementKind, type Part, type Project, type Unit,
 } from 'engine';
 import { lazy, Suspense, useRef, useState } from 'react';
@@ -10,7 +10,7 @@ import { Link, Navigate, useParams } from 'react-router';
 import { FIELD, FrontDecorField, LenField, NameField } from './fields';
 import { Header } from './Header';
 import { Tip } from './help';
-import { fmt, KIND_NAME, LAYER_NAME, num, ownName } from './labels';
+import { fmt, kindName, LAYER_NAME, num, ownName } from './labels';
 import { useProject } from './store';
 import { workshopMaterials } from './prices';
 import { useCatalogMaterials, useEffectivePrices } from './catalogData';
@@ -153,8 +153,8 @@ export function ElementPage() {
         {/* left: the drawing / 3D stays in view; right: everything you read or change scrolls (user 2026-11-26) */}
         <div className={cn(COL, 'overflow-hidden max-[900px]:flex-[1_1_auto]! max-[900px]:overflow-visible')} style={{ flex: `0 0 ${split}%` }}>
           <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="m-0 text-2xl font-semibold">{el.label} · {TITLE[el.kind]}{ownName(el)}</h1>
-            <span className="font-mono text-sm text-muted-foreground">{el.kind === 'corner-l' ? `krak ${f(el.width)} × ${f(armB(el))} · ${f(el.height)} × ${f(el.depth)}` : `${f(el.width)} × ${f(el.height)} × ${f(el.depth)}`} {unit} · {LAYER_NAME[el.kind]} · zid {el.wallId}</span>
+            <h1 className="m-0 text-2xl font-semibold">{el.label} · {isL(el) && el.kind === 'wall' ? 'Ugaoni L gornji (Г)' : TITLE[el.kind]}{ownName(el)}</h1>
+            <span className="font-mono text-sm text-muted-foreground">{isL(el) ? `krak ${f(el.width)} × ${f(armB(el))} · ${f(el.height)} × ${f(el.depth)}` : `${f(el.width)} × ${f(el.height)} × ${f(el.depth)}`} {unit} · {LAYER_NAME[el.kind]} · zid {el.wallId}</span>
           </div>
 
           <section className={cn(CARD, 'min-h-0 flex-1! max-[900px]:flex-none!')} aria-label="Crtež elementa">
@@ -166,7 +166,7 @@ export function ElementPage() {
                 {el.front?.length || asRows(el)
                   ? <IconBtn to={`/prilagodjeni?element=${el.id}`} tip="Otvori u konfiguratoru" className={cn(OUTLINED, 'text-foreground')}><RailIcon d={RI.konfigurator} /></IconBtn>
                   : <IconBtn tip={`Otvori u konfiguratoru — ne može za ${el.kind === 'filler' ? 'filer' : 'front mašine za sudove'}; mere menjaš ovde, u „Mere i vrsta“`} aria-label="Otvori u konfiguratoru" aria-disabled="true" className={cn(OUTLINED, 'cursor-not-allowed opacity-50')}><RailIcon d={RI.konfigurator} /></IconBtn>}
-                <IconBtn tip="Sačuvaj kao šablon" className={OUTLINED} onClick={() => { setSaved(null); setTpl({ name: `${cap(KIND_NAME[el.kind])} ${el.width}${backCutout(project, el) ? ' sa izrezom' : ''}`, dims: true, mats: true, rules: false }); }}><RailIcon d={RI.sacuvaj} /></IconBtn>
+                <IconBtn tip="Sačuvaj kao šablon" className={OUTLINED} onClick={() => { setSaved(null); setTpl({ name: `${cap(kindName(el))} ${el.width}${backCutout(project, el) ? ' sa izrezom' : ''}`, dims: true, mats: true, rules: false }); }}><RailIcon d={RI.sacuvaj} /></IconBtn>
                 {/* step 4 mark (docs/TOK_PROJEKTA.md): next to Crtež / 3D, not in the project bar (user 2026-12-02); any later change takes it back */}
                 <Tooltip><TooltipTrigger asChild>
                   {/* an icon like its neighbours (user 2026-12-02): outlined green circle = to confirm, filled green = confirmed */}
@@ -181,7 +181,7 @@ export function ElementPage() {
               </div>
             </div>
             {view === 'draw'
-              ? el.kind === 'corner-l'
+              ? isL(el)
                 // Ugaoni L (design UgaoniL): the two doors unfolded; the carcass is in the 3D tab and the parts table
                 ? <div className="flex min-h-0 flex-1 items-center rounded-lg border border-[#EEEAE2] bg-[#FAF8F4] p-2.5"><LFrontDrawing el={el} parts={parts} /></div>
                 : <div className="flex min-h-0 flex-1 items-center [&_svg]:h-full [&_svg]:max-h-full max-[900px]:[&_svg]:h-auto"><CarcassDrawing el={el} rules={r} parts={parts} cutout={cutout} /></div>
@@ -405,7 +405,7 @@ export function CarcassDrawing({ el, rules, parts, cutout }: {
             <rect key={i} x={x0 + tk} y={y0 + ((i + 1) * h) / (shelves + 1) - tk / 2} width={w - 2 * tk} height={tk} fill="#E0CCAD" stroke={INK} />
           ))}
           {legs > 0 && <><rect x={x0 + 20} y={y0 + h} width={8} height={legs} fill={MUTED} /><rect x={x0 + w - 28} y={y0 + h} width={8} height={legs} fill={MUTED} /></>}
-          <text x={x0 + w / 2} y={y0 + h / 2} textAnchor="middle" fontSize={12} fill={MUTED}>otvoreno — {KIND_NAME[el.kind]}</text>
+          <text x={x0 + w / 2} y={y0 + h / 2} textAnchor="middle" fontSize={12} fill={MUTED}>otvoreno — {kindName(el)}</text>
           {find('Stranica') && <text x={x0 - 20} y={y0 + h / 2} textAnchor="end" fontSize={11} fill={INK}>{posOf(find('Stranica'))}</text>}
           {find('Pod') && <text x={x0 + w / 2} y={y0 + h + 14} textAnchor="middle" fontSize={11} fill={INK}>{posOf(find('Pod'))} pod</text>}
           {rails && find('Vezni') && <text x={x0 + w / 2} y={y0 - 6} textAnchor="middle" fontSize={11} fill={INK}>{posOf(find('Vezni'))} · vezni komad ×{find('Vezni')!.qty}</text>}
@@ -485,7 +485,7 @@ function MeasureCard({ el, unit, materials, onChange, onKind, toCeiling, sharedP
         <span className="inline-flex items-center">Vrsta</span>
         <SegmentedControl className="flex-wrap" variant="outline" size="sm" spacing={1} itemClass="font-normal" options={KINDS} value={el.kind} onChange={onKind} />
       </div>
-      {el.kind === 'corner-l' ? <LFields el={el} unit={unit} onChange={onChange} /> : <>
+      {isL(el) ? <LFields el={el} unit={unit} onChange={onChange} /> : <>
       <div className="grid grid-cols-3 gap-3">
         <LenField label="Širina" value={el.width} unit={unit} onCommit={w => onChange({ width: Math.max(50, Math.min(1200, w)) })} />
         <LenField label="Visina korpusa" value={el.height} unit={unit} onCommit={v => onChange({ height: v })} />
@@ -582,18 +582,19 @@ function MeasureCard({ el, unit, materials, onChange, onKind, toCeiling, sharedP
 
 /** Ugaoni L measures (design UgaoniL): arms, depth, height, legs, shelves, the side door's arm; a short arm warns (never blocks). */
 function LFields({ el, unit, onChange }: { el: Element; unit: Unit; onChange: (p: Partial<Element>) => void }) {
-  const tf = 18, B = armB(el), min = minArm(el.depth), clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const up = el.kind === 'wall', tf = 18, B = armB(el), min = minArm(el.depth, up), clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
   const doors = lDoors(el, 3, tf), side = el.sideDoor ?? 'A';
   const short = ([['A', el.width], ['B', B]] as const).filter(([, v]) => v < min);
   const angle = lCorner(useProject(st => st.project)!.room, el)?.angle;
   const bad = (k: 'A' | 'B') => short.some(([x]) => x === k) ? 'border-[#C4320A]' : undefined;
   return <>
     <div className="grid grid-cols-3 gap-3">
-      <LenField label="Krak A" value={el.width} unit={unit} inputClass={bad('A')} onCommit={v => onChange({ width: clamp(v, 600, 1400) })} />
-      <LenField label="Krak B" value={B} unit={unit} inputClass={bad('B')} onCommit={v => onChange({ armB: clamp(v, 600, 1400) })} />
-      <LenField label="Dubina" value={el.depth} unit={unit} onCommit={v => onChange({ depth: clamp(v, 300, 700) })} />
-      <LenField label="Visina korpusa" value={el.height} unit={unit} onCommit={v => onChange({ height: clamp(v, 500, 1000) })} />
-      <LenField label="Nogice (od poda)" value={el.legs} unit={unit} onCommit={v => onChange({ legs: v || undefined })} />
+      <LenField label="Krak A" value={el.width} unit={unit} inputClass={bad('A')} onCommit={v => onChange({ width: clamp(v, up ? 400 : 600, 1400) })} />
+      <LenField label="Krak B" value={B} unit={unit} inputClass={bad('B')} onCommit={v => onChange({ armB: clamp(v, up ? 400 : 600, 1400) })} />
+      <LenField label="Dubina" value={el.depth} unit={unit} onCommit={v => onChange({ depth: clamp(v, up ? 200 : 300, 700) })} />
+      <LenField label="Visina korpusa" value={el.height} unit={unit} onCommit={v => onChange({ height: clamp(v, up ? 200 : 500, up ? 1400 : 1000) })} />
+      {up ? <LenField label="Od poda (donja ivica)" value={el.elevation} unit={unit} onCommit={v => onChange({ elevation: v })} />
+        : <LenField label="Nogice (od poda)" value={el.legs} unit={unit} onCommit={v => onChange({ legs: v || undefined })} />}
       <label className={FIELD}>Broj fahova
         <Input type="text" className="font-mono font-normal" inputMode="numeric" value={el.shelves ?? 1} onChange={e => onChange({ shelves: Math.min(3, num(e.target.value)) })} />
       </label>
@@ -605,12 +606,12 @@ function LFields({ el, unit, onChange }: { el: Element; unit: Unit; onChange: (p
     </div>
     {short.map(([k, v]) => (
       <p key={k} role="alert" className="m-0 rounded-lg bg-[#FBE3D3] px-2.5 py-2 text-[13px] text-[#7C2D0A]">
-        <strong>Krak {k} {v} je kraći od {min}</strong> (dubina {el.depth} + 300): krilo bi bilo {doors[k]} mm. Povećaj krak ili smanji dubinu. <span className="opacity-80">Upozorenje, unos nije blokiran.</span>
+        <strong>Krak {k} {v} je kraći od {min}</strong> (dubina {el.depth} + {min - el.depth}): krilo bi bilo {doors[k]} mm. Povećaj krak ili smanji dubinu. <span className="opacity-80">Upozorenje, unos nije blokiran.</span>
       </p>
     ))}
     {angle !== undefined && Math.abs(angle - 90) >= 0.5 && (
       <p role="note" className="m-0 rounded-lg bg-[#FFF4D6] px-2.5 py-2 text-[13px] text-[#7A5300]">Ugao zidova nije 90° ({String(angle).replace('.', ',')}°): L se crta pod pravim uglom, razliku pokriva maska / lajsna.</p>
     )}
-    <p className="m-0 text-[13px] leading-normal text-muted-foreground">Okov: <strong className="text-foreground">2 šarke 170°</strong>, <strong className="text-foreground">2 šarke krilo na krilo</strong>, 1 ručka (na slobodnom krilu), <strong className="text-foreground">6 nogica</strong>, tipl / konfirmat kao korpus.</p>
+    <p className="m-0 text-[13px] leading-normal text-muted-foreground">Okov: <strong className="text-foreground">2 šarke 170°</strong>, <strong className="text-foreground">2 šarke krilo na krilo</strong>, 1 ručka (na slobodnom krilu), <strong className="text-foreground">{up ? '2 para vešaljki (po jedan na svakom zidu)' : '6 nogica'}</strong>, tipl / konfirmat kao korpus.</p>
   </>;
 }

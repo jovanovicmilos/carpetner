@@ -8,10 +8,12 @@ import type { Element, Mm, Point, Project, Room } from './types';
 import { roomWalls } from './geometry';
 
 export const L_ARM: Mm = 900;
-export const isL = (e: Pick<Element, 'kind'>) => e.kind === 'corner-l';
+/** Ugaoni L gornji (user 2026-12-08): a wall unit (`wall`) with `armB`, 600 × 600 by default; same L construction, hung (no legs). */
+export const L_ARM_UP: Mm = 600;
+export const isL = (e: Pick<Element, 'kind' | 'armB'>) => e.kind === 'corner-l' || (e.kind === 'wall' && e.armB !== undefined);
 export const armB = (e: Pick<Element, 'armB'>): Mm => e.armB ?? L_ARM;
-/** Shortest arm worth a door: depth + 300 (design UgaoniL: under it the door would be under ~240 mm). Warning only. */
-export const minArm = (depth: Mm): Mm => depth + 300;
+/** Shortest arm worth a door: depth + 300 (design UgaoniL: under it the door would be under ~240 mm); wall L depth + 250 (600 × 600 at 320 passes). Warning only. */
+export const minArm = (depth: Mm, up = false): Mm => depth + (up ? 250 : 300);
 
 /** Door widths per arm: the side door (170° hinges at the end of its arm) and the bi-fold one, which sits behind the side door's thickness. */
 export function lDoors(e: Pick<Element, 'width' | 'armB' | 'depth' | 'sideDoor'>, gap: Mm, frontThickness: Mm): { A: Mm; B: Mm } {

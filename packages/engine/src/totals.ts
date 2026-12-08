@@ -174,7 +174,7 @@ export function wallPanels(p: Project, worktopThickness: Mm = 38, depth: Mm = 60
       if (other) { const cut = on.has(other.wallId) ? thickness : 0; if (at === 'start') s = cut; else e = len(r.wallId) - cut; }
     }
     const z0 = Math.max(...r.els.map(x => legsOf(p, x) + x.height)) + worktopThickness;
-    const ups = p.elements.filter(x => x.wallId === r.wallId && x.kind === 'wall');
+    const ups = withLGhosts(p).filter(x => x.wallId === r.wallId && x.kind === 'wall'); // + an L wall unit's arm B
     const base = ups.length ? Math.min(...ups.map(u => u.elevation ?? preset)) : preset;
     const ops = p.room.openings.filter(o => o.wallId === r.wallId);
     const cuts = [...new Set([s, e, ...ups.flatMap(u => [u.offset, u.offset + u.width]), ...ops.flatMap(o => [o.offset, o.offset + o.width])])]

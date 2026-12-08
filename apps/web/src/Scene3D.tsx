@@ -2,7 +2,7 @@
 // Projection as the design: 0.14 px/mm, x (wall A) → down-right, y (into the room) → down-left, z up; inner corner A/B at (430, 150).
 // Camera presets switch the stage to the orbit R3F scene (SceneGL); "Snimak PNG" saves the shown view as PNG.
 import {
-  armB, elementBox, lAtEnd, lCorner, layerOf, withLGhosts, openingOf, sideOf, wallGeoms, wallHeightAt, wallPanels, wallPoint, worktops, worktopSpans, PRESETS,
+  armB, isL, elementBox, lAtEnd, lCorner, layerOf, withLGhosts, openingOf, sideOf, wallGeoms, wallHeightAt, wallPanels, wallPoint, worktops, worktopSpans, PRESETS,
   type Element, type OpeningKind, type Point, type Project, type WallGeom,
 } from 'engine';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -491,11 +491,11 @@ export function Iso({ ref, project, solid, inst, sel, onSel, layers, worktopThic
   // Elements: lower first, then tall, then wall units; nearer (larger x + y) later.
   // Ugaoni L: its arm B is drawn as the same unit on the other wall (arms and doors swapped, as Pogled na zid B)
   const lArms = project.elements.flatMap(e => {
-    const c = e.kind === 'corner-l' ? lCorner(room, e) : null;
+    const c = isL(e) ? lCorner(room, e) : null;
     return c ? [{ ...e, wallId: c.wallId, side: undefined, offset: c.from, width: armB(e), armB: e.width, sideDoor: (e.sideDoor ?? 'A') === 'A' ? 'B' as const : undefined }] : [];
   });
   /** Front span of a unit along its wall: an Ugaoni L's front starts past the corner square (the other arm stands there). */
-  const span = (e: Element): [number, number] => (e.kind !== 'corner-l' ? [0, e.width] : lAtEnd(e) ? [0, e.width - e.depth] : [e.depth, e.width]);
+  const span = (e: Element): [number, number] => (!isL(e) ? [0, e.width] : lAtEnd(e) ? [0, e.width - e.depth] : [e.depth, e.width]);
   const els = [...project.elements, ...lArms].map(e => ({ e, box: elementBox(geoms, e), g: geoms[e.wallId] })).filter(x => x.box && x.g) as { e: Element; box: NonNullable<ReturnType<typeof elementBox>>; g: WallGeom }[];
   const rank = (e: Element) => (layerOf(e) === 'low' ? 0 : layerOf(e) === 'tall' ? 2 : 3);
   els.sort((a, b) => rank(a.e) - rank(b.e) || (a.box.x0 + a.box.y0 + a.box.x1 + a.box.y1) - (b.box.x0 + b.box.y0 + b.box.x1 + b.box.y1));

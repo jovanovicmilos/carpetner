@@ -4,6 +4,7 @@
 // (a quarter of the joint when it is short), at most 150 apart, at least 2 per joint.
 // Frames, per part as generateParts(p, false) gives it: x along `length` from the W1 end, y along `width` from the L1 edge
 // (carcass: the front edge; drawer box: the top edge).
+import { isL } from './cornerL';
 import { drawerSet, partBoxes } from './parts';
 import type { Element, Mm, Project, ScrewSpec } from './types';
 /** Holšraf 4 × 50, head Ø 18 sunk; through hole Ø 5, pilot Ø 3 in the other board's edge. shortcut: diameter 4 assumed (user gave 50 / 18). */
@@ -28,7 +29,7 @@ export function partHoles(p: Project, el: Element): Hole[] {
   const face = (pos: string, piece: number, x: Mm, y: Mm, th: Mm) => out.push({ pos, piece, face: 'lice', x: Math.round(x), y: Math.round(y), d: s.through, depth: th, sink: s.head });
   const pilot = (pos: string, piece: number, edge: 'W1' | 'W2', at: Mm, th: Mm) => out.push({ pos, piece, face: 'kant', edge, at: Math.round(at), d: s.pilot, depth: s.length - th });
 
-  if (r.joint === 'screw' && el.kind === 'corner-l') {
+  if (r.joint === 'screw' && isL(el)) {
     // Ugaoni L (cornerL.ts): the L bottom and the L top (plafon) each into both sides (one joint of depth D each). Fah (L) lies on pins.
     const sides = boxes.find(b => b.name === 'Stranica')!;
     for (const k of [0, 1]) for (const y of spread(D, s)) { face(sides.pos, k, t / 2, y, t); face(sides.pos, k, el.height - t / 2, y, t); }

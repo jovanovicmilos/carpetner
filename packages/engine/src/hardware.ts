@@ -1,4 +1,5 @@
 // Hardware and consumables per the counting table in docs/KONSTRUKCIJA.md.
+import { isL } from './cornerL';
 import { drawerSet, elementSpecs, frontRows, generateParts, openingOf } from './parts';
 import { DEFAULT_SCREW, screwCount } from './holes';
 import type { HardwareLine, Project } from './types';
@@ -31,7 +32,7 @@ export function hardware(p: Project): HardwareLine[] {
     const count = (pred: (name: string) => boolean) => own.filter(x => pred(x.name)).reduce((s, x) => s + x.qty, 0);
 
     // Ugaoni L (docs/KONSTRUKCIJA.md): 170° hinges on the side door, bi-fold hinges between the doors (by door height, like the rest), 6 legs.
-    const L = el.kind === 'corner-l', byHeight = (pred: (n: string) => boolean) => own.filter(x => pred(x.name)).reduce((s, x) => s + x.qty * hingesFor(x.length), 0);
+    const L = isL(el), byHeight = (pred: (n: string) => boolean) => own.filter(x => pred(x.name)).reduce((s, x) => s + x.qty * hingesFor(x.length), 0);
     const hinges = L ? 0 : byHeight(n => n.startsWith('Krilo'));
     const hinges170 = L ? byHeight(n => n === 'Krilo uz bok') : 0, hingesFold = L ? byHeight(n => n === 'Krilo na krilo') : 0;
     const legs = el.legs && !NO_LEGS.has(el.kind) ? (L ? 6 : 4) : 0;
@@ -55,7 +56,7 @@ export function hardware(p: Project): HardwareLine[] {
     add(`nogica-${el.legs}`, `Nogica ${el.legs} mm, podesiva`, 'kom', legs, el.id);
     add('klipsa-sokla', 'Klipsa za soklu', 'kom', legs ? 2 : 0, el.id);
     add('nosac-police', 'Nosač faha', 'kom', 4 * count(n => n === 'Fah' || n === 'Fah (L)'), el.id);
-    add('vesaljka-par', 'Vešaljka za gornji', 'par', el.kind === 'wall' ? 1 : 0, el.id);
+    add('vesaljka-par', 'Vešaljka za gornji', 'par', el.kind === 'wall' ? (L ? 2 : 1) : 0, el.id); // L: one pair on each wall
     // One pair of slides per drawer, length from the carcass depth (docs/KONSTRUKCIJA.md "Fioke i klizači"); push-to-open takes the slide's push variant.
     const { slide, box } = ds;
     add(`klizac-${slide.id}-${box.nl}`, `Klizač ${slide.brand} ${slide.name.replace(/^(Skriveni|Kuglični|Teleskopski) klizač /, '')} ${box.nl} mm`, 'par', drawers, el.id);

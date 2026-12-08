@@ -2,7 +2,7 @@
 // — parts, edges on the cutout, hardware, quote prices, worktop / plinth through the corner, checks, Brzi start (rule 7).
 import { describe, expect, it } from 'vitest';
 import {
-  autoLayout, cutListRows, partsDxf, DEFAULT_SCREW, edgeTotals, screwCount, spread, generateParts, hardware, layoutIssues, lCorner, mergeParts, plinthParts, PRESETS, quote, worktops,
+  autoLayout, cutListRows, isL, partsDxf, DEFAULT_SCREW, edgeTotals, screwCount, spread, generateParts, hardware, layoutIssues, lCorner, mergeParts, plinthParts, PRESETS, quote, worktops,
   type Element, type Project,
 } from '../src';
 import { project } from './fixtureProject';
@@ -107,5 +107,43 @@ describe('Ugaoni L in the CNC parts DXF', () => {
       sizes.push(n);
     }
     expect(sizes.filter(n => n === 6)).toHaveLength(3);
+  });
+});
+
+// Ugaoni L gornji (user 2026-12-08): a wall unit with arm B — Petrović G1 (wall A, corner of A and B) as an L 600 × 600 × 320.
+describe('Ugaoni L gornji', () => {
+  const g1 = project.elements.find(e => e.id === 'G1')!;
+  const LU: Element = { ...g1, armB: 600 };
+  const withLU = (el: Partial<Element> = {}): Project => ({ ...project, elements: project.elements.map(e => e.id === 'G1' ? { ...LU, ...el } : e) });
+  const linesG1 = (p: Project) => generateParts(p, false).filter(x => x.elementId === 'G1').map(x => `${x.name} ${x.qty} ${x.length}×${x.width}${x.note ? ` · ${x.note}` : ''}`);
+
+  it('is an L only with arm B; stands in the corner of walls A and B', () => {
+    expect(isL(g1)).toBe(false);
+    expect(isL(LU)).toBe(true);
+    expect(lCorner(project.room, LU)).toMatchObject({ at: 'start', angle: 90 });
+  });
+
+  it('parts: the L pieces at depth 320, 2 backs, doors on both arms; no legs, hung on both walls', () => {
+    expect(linesG1(withLU())).toEqual([
+      'Stranica 2 720×320',
+      'Pod (L) 1 582×582 · L — izrez 262 × 262',
+      'Plafon (L) 1 582×582 · L — izrez 262 × 262',
+      'Fah (L) 1 582×582 · L — izrez 282 × 282 · krak 300',
+      'Poleđina 1 598×716',
+      'Poleđina 1 595×716 · sudara se u uglu',
+      'Krilo uz bok 1 716×277 · šarke 170° · krak A',
+      'Krilo na krilo 1 716×259 · šarke krilo na krilo',
+    ]);
+    const p = withLU(), hw = hardware({ ...p, elements: p.elements.filter(e => e.id === 'G1') });
+    const n = (sku: string) => hw.find(h => h.sku === sku)?.qty ?? 0;
+    expect([n('l-sarka-170'), n('l-sarka-preklop'), n('sarka'), n('rucka'), n('vesaljka-par')]).toEqual([2, 2, 0, 1, 2]);
+    expect(hw.some(h => h.sku.startsWith('nogica'))).toBe(false);
+    expect(quote(p).unpriced).toEqual([]);
+  });
+
+  it('checks: none in the corner; „nije u uglu“ away from it; worktops unchanged', () => {
+    expect(layoutIssues(withLU()).filter(i => i.ids.includes('G1'))).toEqual([]);
+    expect(layoutIssues(withLU({ offset: 1000 })).map(i => i.text)).toContainEqual(expect.stringMatching(/^G1: Ugaoni L gornji nije u uglu/));
+    expect(worktops(withLU())).toEqual(worktops(project));
   });
 });

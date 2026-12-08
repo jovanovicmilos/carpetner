@@ -1,12 +1,12 @@
 // SVG plan renderer (viewBox in mm). Used read-only by Quick start and interactively by the editor,
 // which passes the view box, selection and pointer handlers.
 import {
-  armB, hasHingedDoors, hingeOf, interiorSide, lAtEnd, lFronts, planDimensions, verticalRange, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
+  armB, isL, hasHingedDoors, hingeOf, interiorSide, lAtEnd, lFronts, planDimensions, verticalRange, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
 } from 'engine';
 import { forwardRef, type SVGProps } from 'react';
 import type { Underlay } from './underlay';
 import { KoteLayer, PAPER_REAL, RealArt } from './PlanArt';
-import { fmt, INSTALLATION_MARK, KIND_NAME, OBSTACLE_NAME, ownName } from './labels';
+import { fmt, INSTALLATION_MARK, kindName, OBSTACLE_NAME, ownName } from './labels';
 
 export type SelKind = 'wall' | 'el' | 'obs' | 'opening' | 'inst';
 export interface Selection { kind: SelKind; id: string }
@@ -107,16 +107,17 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
     const F = (k: 'A' | 'B', a: number, b: number) => (k === 'A' ? pt(a, b) : pt(b, a));
     const selected = isSel('el', e.id), wrong = bad?.has(e.id), theirs = remote?.ids.includes(e.id);
     const doors = lFronts(project, e), s = doors.find(d => d.side)!, f = doors.find(d => !d.side)!, len = (k: 'A' | 'B') => (k === 'A' ? A : B);
-    const c = L(D / 2, D / 2), lw = 3.5 * P, open = { k: s.arm, at: len(s.arm) };
+    const c = L(D / 2, D / 2), lw = 3.5 * P, open = { k: s.arm, at: len(s.arm) }, up = e.kind === 'wall'; // Ugaoni L gornji: dashed, as wall units
     return (
       <g key={e.id} {...on({ kind: 'el', id: e.id })} className={cls}>
-        <title>{`${e.label} · ${KIND_NAME[e.kind]} ${A} × ${B}${ownName(e)}`}</title>
+        <title>{`${e.label} · ${kindName(e)} ${A} × ${B}${ownName(e)}`}</title>
         <path d={outline}
           fill={real ? (selected ? 'rgba(46,107,78,0.12)' : wrong ? 'rgba(192,38,45,0.16)' : 'transparent') : wrong ? '#F6D5D3' : selected ? '#E2EFE6' : KIND_FILL[e.kind]}
-          stroke={theirs ? remote!.color : selected ? ACCENT : wrong ? BAD : real ? 'transparent' : INK} strokeWidth={(theirs ? 3 : selected ? 2.5 : wrong ? 2 : 1.2) * P} />
+          stroke={theirs ? remote!.color : selected ? ACCENT : wrong ? BAD : real ? 'transparent' : up ? ACCENT : INK} strokeWidth={(theirs ? 3 : selected ? 2.5 : wrong ? 2 : up ? 1.5 : 1.2) * P}
+          strokeDasharray={up && !selected && !wrong && !theirs ? `${4 * P} ${3 * P}` : undefined} />
         {!real && <>
-          <text x={c.x} y={c.y - 6 * P} {...LABEL} fontSize={fs} fill={INK}>{e.label}</text>
-          <text x={c.x} y={c.y + 7 * P} {...LABEL} fontSize={8 * P} fontWeight={400} fill="#5F5A52">UGAONI L</text>
+          <text x={c.x} y={c.y - 6 * P} {...LABEL} fontSize={fs} fill={up ? '#1D4632' : INK}>{e.label}</text>
+          <text x={c.x} y={c.y + 7 * P} {...LABEL} fontSize={8 * P} fontWeight={400} fill="#5F5A52">{up ? 'GORNJI L' : 'UGAONI L'}</text>
           {doors.map(d => <path key={d.arm} d={`M${F(d.arm, d.from, D)}L${F(d.arm, d.to, D)}`} stroke={INK} strokeWidth={lw} pointerEvents="none" />)}
           {swings && <g fill="none" pointerEvents="none" strokeDasharray={`${4 * P} ${3 * P}`} strokeWidth={1.2 * P}>
             {/* side door at 90° round its hinges (end of its arm), sweeping from the inner corner; the bi-fold door folded beside it */}
@@ -132,7 +133,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
   const unitRect = (e: Element) => {
     const g = geoms[e.wallId];
     if (!g) return null;
-    if (e.kind === 'corner-l') return lShape(e, g);
+    if (isL(e)) return lShape(e, g);
     const side = sideOf(geoms, e), up = e.kind === 'wall';
     const selected = isSel('el', e.id), wrong = bad?.has(e.id), theirs = remote?.ids.includes(e.id);
     // Stacked wall units (engine stackAbove): the one on top is its own unit — full outline at its own depth (it may stand out
@@ -150,7 +151,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
     const ly = under ? (side > 0 ? y + e.depth / 2 + 9.5 * P : y + e.depth / 2 - 9.5 * P) : up ? (side > 0 ? y + 9.5 * P : y + d - 9.5 * P) : y + e.depth / 2;
     return (
       <g key={e.id} {...on({ kind: 'el', id: e.id })} className={cls}>
-        <title>{`${e.label} · ${KIND_NAME[e.kind]} ${e.width}${ownName(e)}`}</title>
+        <title>{`${e.label} · ${kindName(e)} ${e.width}${ownName(e)}`}</title>
         <g transform={onWall(g)}>
           <rect x={x} y={y} width={e.width} height={d} pointerEvents={below ? 'none' : undefined}
             fill={below ? 'none' : real ? (selected ? 'rgba(46,107,78,0.12)' : wrong ? 'rgba(192,38,45,0.16)' : 'transparent')
@@ -183,7 +184,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
 
   return (
     <svg ref={ref} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="img" fontFamily={SANS} className={interactive ? 'block size-full touch-none overflow-hidden rounded-[7px] select-none' : 'block h-auto w-full'}
-      aria-label={`Tlocrt: ${walls.length} zidova, ${project.elements.map(e => `${e.label} ${KIND_NAME[e.kind]} ${e.width}`).join(', ')}`}
+      aria-label={`Tlocrt: ${walls.length} zidova, ${project.elements.map(e => `${e.label} ${kindName(e)} ${e.width}`).join(', ')}`}
       {...svgProps}>
       <defs>
         {/* 100 mm squares (user 2026-11-30: "mreža sitnija"), every 500 mm a stronger line; zoomed far out only the 500 mm lines. */}

@@ -690,15 +690,16 @@
    "name": "Ugaoni gornji",
    "kind": "upper",
    "layer": "up",
-   "width": 600,
+   "width": 800,
    "depth": 320,
    "height": 720,
-   "hinge": "L",
-   "frontCode": "D",
+   "hinge": "R",
+   "frontCode": "CB",
    "front": [
     {
-     "type": "door",
-     "height": null
+     "type": "doorBlind",
+     "height": null,
+     "blindWidth": 388
     }
    ],
    "interior": {
@@ -706,11 +707,7 @@
     "innerDrawers": 0
    },
    "widths": [
-    300,
-    400,
-    450,
-    500,
-    600,
+    700,
     800,
     900,
     1000
