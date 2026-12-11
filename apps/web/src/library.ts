@@ -43,6 +43,12 @@ export const LIBRARY: LibItem[] = [
   { key: 'chimney', group: 'Otvori i prepreke', name: 'Dimnjak', type: 'obs', kind: 'chimney', width: 500, depth: 400, height: 2600, free: false },
   { key: 'column', group: 'Otvori i prepreke', name: 'Stub', type: 'obs', kind: 'column', width: 300, depth: 300, free: true },
   { key: 'duct', group: 'Otvori i prepreke', name: 'Kanal', type: 'obs', kind: 'duct', width: 250, depth: 250, free: true },
+  // Free-standing fridges (user 2026-12-11), sizes of real models: Bosch KGN36NL30 186 × 60 × 66, Bosch KGN39 / KGN49 203 × 60 / 70,
+  // Beko GN163241 side by side 179 × 91 × 70,5. A wall obstacle named „Frižider…“ = the fridge model in 3D, no carcass, no price.
+  { key: 'fridge60', group: 'Otvori i prepreke', name: 'Frižider 60 × 186', type: 'obs', kind: 'other', width: 600, depth: 660, height: 1860, free: false, label: 'Frižider 60 × 186' },
+  { key: 'fridge60h', group: 'Otvori i prepreke', name: 'Frižider 60 × 203', type: 'obs', kind: 'other', width: 600, depth: 660, height: 2030, free: false, label: 'Frižider 60 × 203' },
+  { key: 'fridge70', group: 'Otvori i prepreke', name: 'Frižider 70 × 203', type: 'obs', kind: 'other', width: 700, depth: 670, height: 2030, free: false, label: 'Frižider 70 × 203' },
+  { key: 'fridgeSbs', group: 'Otvori i prepreke', name: 'Frižider dvokrilni (side by side) 91', type: 'obs', kind: 'other', width: 910, depth: 705, height: 1790, free: false, label: 'Frižider dvokrilni 91' },
   { key: 'other', group: 'Otvori i prepreke', name: 'Ostalo', type: 'obs', kind: 'other', width: 400, depth: 400, height: 900, free: true, label: 'Ostalo' },
   { key: 'water', group: 'Instalacije', name: 'Voda', type: 'inst', kind: 'water', height: 500 },
   { key: 'drain', group: 'Instalacije', name: 'Odvod', type: 'inst', kind: 'drain', height: 450 },

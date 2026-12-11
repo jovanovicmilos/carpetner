@@ -141,6 +141,8 @@ const OBSICON: Record<string, ReturnType<typeof op>[]> = {
   chimney: [FLOOR, op('M32 10l6-4v33l-6 4z', '#C4AA8B', OI, 1.2), op('M14 10l6-4h18l-6 4z', '#E2CFB6', OI, 1.2), op('M14 10h18v33H14z', '#D9C3A8', OI, 1.3), op(BRICKS, undefined, '#B5987A', 0.9)],
   column: [FLOOR, op('M28 8l6-4v35l-6 4z', '#C2BDB3', OI, 1.2), op('M16 8l6-4h12l-6 4z', '#E6E2DA', OI, 1.2), op('M16 8h12v35H16z', '#D8D4CC', OI, 1.3), op('M19 14l2 1M24 22l1 2M20 31l2-1', undefined, '#A8A298', 1)],
   duct: [FLOOR, op('M31 12l5-3v31l-5 3z', '#B7BEC4', OI, 1.2), op('M15 12l5-3h16l-5 3z', '#DCE1E5', OI, 1.2), op('M15 12h16v31H15z', '#CDD3D8', OI, 1.3), op('M18 18h10M18 22h10M18 26h10M18 30h10', undefined, '#8E979E', 1.2), op('M19 7c1.5-2 3 0 4.5-2M24 7c1.5-2 3 0 4.5-2', undefined, '#7FA7D9', 1.3)],
+  fridge: [FLOOR, op('M15 5h18v38H15z', '#F3F1EC', OI, 1.4), op('M15 26h18', undefined, OI, 1.1), op('M30 10v10M30 29v8', undefined, OI, 1.8)],
+  fridge2: [FLOOR, op('M8 7h32v36H8z', '#F3F1EC', OI, 1.4), op('M24 7v36', undefined, OI, 1.1), op('M21 15v12M27 15v12', undefined, OI, 1.8)],
   other: [FLOOR, op('M14 13l6-5h16l-6 5zM30 13l6-5v30l-6 5zM14 13h16v30H14z', '#F3F1EC', OI, 1.3, '3 2'), op('M19.5 23a2.8 2.8 0 1 1 4 2.5c-1 .5-1.2 1.2-1.2 2.3M22.3 31.5v.4', undefined, OI, 1.8)],
   water: [badge('#1E50C8'), op('M11 17h14a5 5 0 0 1 5 5v3', undefined, '#FFFFFF', 3), op('M15 13h6', undefined, '#FFFFFF', 3), op('M30 29c-2 3-3 4.5-3 6a3 3 0 0 0 6 0c0-1.5-1-3-3-6z', '#FFFFFF')],
   drain: [badge('#57534E'), op(circle(24, 24, 12), undefined, '#FFFFFF', 2.2), op('M17 20h14M15 24h18M17 28h14', undefined, '#FFFFFF', 2)],

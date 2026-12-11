@@ -173,3 +173,15 @@ test('right sidebar resizes up to half the screen; selection = floating card bes
   await rail.getByRole('button', { name: 'Biblioteka: prepreke i instalacije' }).click();
   await expect(lib.getByRole('tab', { name: 'Prepreke' })).toHaveAttribute('aria-selected', 'true');
 });
+
+test('Prepreke: free-standing fridge cards (60 / 70 / side by side 91) go onto a wall with their name and size', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, '/projekat');
+  await page.getByRole('tab', { name: 'Prepreke' }).click();
+  for (const n of ['Frižider 60 × 186', 'Frižider 60 × 203', 'Frižider 70 × 203']) await expect(page.getByRole('button', { name: n, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^Frižider dvokrilni \(side by side\) 91/ }).click();
+  const plan = page.locator('svg[aria-label^="Tlocrt"]');
+  const d1 = (await plan.locator('g', { has: page.locator('title', { hasText: /^D1 · / }) }).last().boundingBox())!;
+  await page.mouse.click(d1.x + d1.width / 2, d1.y + 4); // on wall A, by D1
+  await expect(plan.locator('title', { hasText: /^Frižider dvokrilni 91 \S+ · 910×705$/ })).toHaveCount(1);
+});

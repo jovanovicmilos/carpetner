@@ -64,10 +64,15 @@ export function applianceObject(s: ApplianceSpot, finish: Finish, sink: string):
   } else if (s.kind === 'fridge') {
     // Free-standing fridge: body in the finish, freezer below a dark gap, two vertical bar handles on the right.
     box(m(fc, 0.35, Math.min(fm, 0.45)), W, H, D, 0, H / 2, -D / 2); // a big flat body: less metal than oven trims, else inox reads black
-    const split = H * 0.36;
-    box(dark, W - 0.01, 0.006, 0.004, 0, split, 0.002);
-    box(dark, 0.018, H * 0.3, 0.025, W / 2 - 0.05, split + 0.06 + H * 0.15, 0.02);
-    box(dark, 0.018, split * 0.5, 0.025, W / 2 - 0.05, split - 0.05 - split * 0.25, 0.02);
+    if (W > 0.8) { // side by side (user 2026-12-11): two full-height doors, handles at the middle gap
+      box(dark, 0.006, H - 0.02, 0.004, 0, H / 2, 0.002);
+      for (const x of [-0.04, 0.04]) box(dark, 0.018, H * 0.45, 0.025, x, H * 0.55, 0.02);
+    } else {
+      const split = H * 0.36;
+      box(dark, W - 0.01, 0.006, 0.004, 0, split, 0.002);
+      box(dark, 0.018, H * 0.3, 0.025, W / 2 - 0.05, split + 0.06 + H * 0.15, 0.02);
+      box(dark, 0.018, split * 0.5, 0.025, W / 2 - 0.05, split - 0.05 - split * 0.25, 0.02);
+    }
   } else if (s.kind === 'sink') {
     box(steel, W, 0.004, D, 0, 0.002, 0);                                    // rim
     box(bowl, W - 0.07, 0.002, D - 0.07, 0, 0.005, 0.01);                     // bowl (seen from above)

@@ -523,7 +523,7 @@ function EditorScreen() {
         setSel({ kind: 'opening', id });
       } else if (item.type === 'obs') {
         const id = nextId((room.obstacles ?? []).map(o => o.id), ID_PREFIX[item.kind]);
-        const o: Obstacle = { id, kind: item.kind, wallId: pl.wallId, offset: pl.offset, side: pl.side, width: item.width, depth: item.depth, height: item.height };
+        const o: Obstacle = { id, kind: item.kind, wallId: pl.wallId, offset: pl.offset, side: pl.side, width: item.width, depth: item.depth, height: item.height, ...(item.label && { label: item.label }) };
         setRoom(r => ({ ...r, obstacles: [...(r.obstacles ?? []), o] }));
         setSel({ kind: 'obs', id });
       } else {
@@ -914,7 +914,7 @@ function EditorScreen() {
                             if (l.type === 'el') { quickAdd(l); return; }
                             setArmed(l); setArmMsg(''); setMode('select'); setDraft(null); setSel(null);
                           }}>
-                          {l.type === 'el' ? isLItem(l) ? <LIcon /> : <FrontThumb el={thumbOf(l)} opening={project.opening?.kind} /> : <ObstacleIcon kind={l.kind} />}
+                          {l.type === 'el' ? isLItem(l) ? <LIcon /> : <FrontThumb el={thumbOf(l)} opening={project.opening?.kind} /> : <ObstacleIcon kind={l.type === 'obs' && l.label?.startsWith('Frižider') ? (l.width > 800 ? 'fridge2' : 'fridge') : l.kind} />}
                           <span className={l.type === 'el' ? undefined : 'leading-[1.2]'}>{l.name}</span>
                           {l.type === 'el' && <span className="text-[11px] leading-[normal] font-mono text-[#5F5A52]">{isLItem(l) ? `${l.width} × ${l.template?.armB ?? L_ARM}` : l.width}</span>}
                         </Button>
