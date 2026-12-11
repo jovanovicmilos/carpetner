@@ -3,6 +3,7 @@
 // here — no licence, always the niche's exact size). No brand. Plain three.js, so the live view and the PDF still share them.
 import type { ApplianceSpot } from 'engine';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export type Finish = 'inox' | 'black' | 'white';
 const FINISH: Record<Finish, [string, number, number]> = { inox: ['#C9CED3', 0.3, 0.9], black: ['#141416', 0.12, 0.4], white: ['#F2F2F0', 0.2, 0] };
@@ -62,16 +63,45 @@ export function applianceObject(s: ApplianceSpot, finish: Finish, sink: string):
     ring(0.09, -cx, cz); ring(0.075, cx, cz); ring(0.075, -cx, -cz); ring(0.09, cx, -cz);
     box(m('#3A3D42', 0.3, 0.2), W * 0.4, 0.0005, 0.03, 0, 0.0063, D / 2 - 0.035); // touch strip
   } else if (s.kind === 'fridge') {
-    // Free-standing fridge: body in the finish, freezer below a dark gap, two vertical bar handles on the right.
-    box(m(fc, 0.35, Math.min(fm, 0.45)), W, H, D, 0, H / 2, -D / 2); // a big flat body: less metal than oven trims, else inox reads black
-    if (W > 0.8) { // side by side (user 2026-12-11): two full-height doors, handles at the middle gap
-      box(dark, 0.006, H - 0.02, 0.004, 0, H / 2, 0.002);
-      for (const x of [-0.04, 0.04]) box(dark, 0.018, H * 0.45, 0.025, x, H * 0.55, 0.02);
+    // Free-standing fridge, own model (user 2026-12-11, instead of a bought one: no licence, always the plan's size). Combi
+    // (≤ 800 wide): fridge door over a freezer door; side by side: freezer left (40 %), fridge right, water / ice dispenser.
+    // Cabinet behind 60 mm rounded doors with dark gaps and seals, bar handles on standoffs, ventilation grille and feet below.
+    const rbox = (mat: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number, r = 0.01) => {
+      const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)), mat);
+      mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh);
+      return mesh;
+    };
+    const door = m(fc, finish === 'inox' ? 0.32 : fr + 0.1, Math.min(fm, 0.45)); // a big flat door: less metal than oven trims, else inox reads black
+    const side = finish === 'inox' ? m('#A9AEB3', 0.45, 0.35) : door;            // inox fridges have painted grey sides
+    const bar = finish === 'black' ? m('#2B2C2F', 0.35, 0.6) : m('#D3D7DB', 0.22, 0.9), seal = m('#3A3C40', 0.8, 0);
+    const T = 0.06, foot = 0.012, base = 0.045, gap = 0.005, top = H;             // door thickness, feet, grille strip
+    rbox(side, W - 0.004, H - foot, D - T, 0, foot + (H - foot) / 2, -T - (D - T) / 2, 0.012);   // cabinet
+    box(dark, W - 0.03, H - foot - 0.01, 0.004, 0, foot + (H - foot) / 2, -T + 0.002);           // dark front behind the gaps
+    box(dark, W - 0.06, base - 0.012, 0.01, 0, foot + (base - 0.012) / 2, -0.02);               // ventilation grille
+    for (let i = 0; i < 5; i++) box(seal, W - 0.08, 0.002, 0.002, 0, foot + 0.006 + i * 0.006, -0.014);
+    for (const x of [-W / 2 + 0.05, W / 2 - 0.05]) cyl(dark, 0.014, foot, x, foot / 2, -0.06, 'y'); // front feet
+    /** One door with its seal: x0..x1 across, y0..y1 up; `hx` = handle x (at its free edge), handle over y range h0..h1. */
+    const leaf = (x0: number, x1: number, y0: number, y1: number, hx: number, h0: number, h1: number) => {
+      rbox(seal, x1 - x0 - 0.006, y1 - y0 - 0.006, 0.006, (x0 + x1) / 2, (y0 + y1) / 2, -T - 0.001, 0.004);
+      rbox(door, x1 - x0, y1 - y0, T - 0.004, (x0 + x1) / 2, (y0 + y1) / 2, -T / 2 - 0.002, 0.014);
+      cyl(bar, 0.009, h1 - h0, hx, (h0 + h1) / 2, 0.034, 'y');
+      for (const y of [h0 + 0.02, h1 - 0.02]) cyl(bar, 0.006, 0.034, hx, y, 0.017, 'z');
+    };
+    const y0 = foot + base;
+    if (W > 0.8) {
+      const xm = -W / 2 + W * 0.4;
+      leaf(-W / 2, xm - gap / 2, y0, top, xm - gap / 2 - 0.035, y0 + (top - y0) * 0.22, top - 0.12);   // freezer, handle by the gap
+      leaf(xm + gap / 2, W / 2, y0, top, xm + gap / 2 + 0.035, y0 + (top - y0) * 0.22, top - 0.12);    // fridge
+      const dx = -W / 2 + W * 0.2, dy = y0 + (top - y0) * 0.58;                                        // dispenser on the freezer door
+      rbox(dark, 0.17, 0.27, 0.006, dx, dy, 0.001, 0.02);
+      rbox(inner, 0.14, 0.2, 0.004, dx, dy - 0.02, 0.003, 0.015);
+      box(glass, 0.12, 0.025, 0.002, dx, dy + 0.11, -0.001);                                            // display
     } else {
-      const split = H * 0.36;
-      box(dark, W - 0.01, 0.006, 0.004, 0, split, 0.002);
-      box(dark, 0.018, H * 0.3, 0.025, W / 2 - 0.05, split + 0.06 + H * 0.15, 0.02);
-      box(dark, 0.018, split * 0.5, 0.025, W / 2 - 0.05, split - 0.05 - split * 0.25, 0.02);
+      const split = y0 + (top - y0) * 0.36;
+      const hx = W / 2 - 0.045;                                                                         // hinges left, handles right
+      leaf(-W / 2, W / 2, split + gap / 2, top, hx, split + 0.08, Math.min(top - 0.15, split + 0.08 + 0.45));
+      leaf(-W / 2, W / 2, y0, split - gap / 2, hx, split - 0.06 - Math.min(0.3, (split - y0) * 0.5), split - 0.06);
+      box(glass, 0.07, 0.022, 0.002, W / 2 - 0.12, top - 0.06, -0.003);                               // display at the top of the fridge door
     }
   } else if (s.kind === 'sink') {
     box(steel, W, 0.004, D, 0, 0.002, 0);                                    // rim
