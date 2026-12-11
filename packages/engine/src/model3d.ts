@@ -159,8 +159,9 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
       const pw = w(...pv), o0 = w(0, 0), on = w(nrm[0], nrm[1]);
       sBox.swing = { pivot: pw, free: w(...fr), out: [on[0] - o0[0], on[1] - o0[1]], angle: 90 };
       fBox.fold = w(D + ft, D + ft);
-      // handle on the bi-fold door, near its free edge (the end of its arm); door A's handle comes from handles() below
-      if (detail && f.arm === 'B') lbox('rucka', D + ft + 18, D + ft + 30, f.to - 46, f.to - 34, zt - 40 - 160, zt - 40);
+      // handle on the bi-fold door by the project's opening (user 2026-12-11: was a bar at the top, also on a wall L and with push);
+      // door A's comes from handles() below, arm B's the same way: along = plan y, hinge 'L' = handle by its free edge (the arm's end)
+      if (detail && f.arm === 'B') handles(p, e, [{ x: f.from, y: 2, w: f.w, h: f.h, hinge: 'L' }], (a0, a1, o0, o1, b0, b1) => lbox('rucka', D + ft + o0, D + ft + o1, a0, a1, z1 - b1, z1 - b0));
     }
     if (detail) handles(p, e, fronts, (a0, a1, o0, o1, b0, b1) => {
       box('rucka', a0, a1, e.depth + ft + o0, e.depth + ft + o1, z1 - b1, z1 - b0);

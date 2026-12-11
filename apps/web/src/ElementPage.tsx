@@ -183,7 +183,7 @@ export function ElementPage() {
             {view === 'draw'
               ? isL(el)
                 // Ugaoni L (design UgaoniL): the two doors unfolded; the carcass is in the 3D tab and the parts table
-                ? <div className="flex min-h-0 flex-1 items-center rounded-lg border border-[#EEEAE2] bg-[#FAF8F4] p-2.5"><LFrontDrawing el={el} parts={parts} /></div>
+                ? <div className="flex min-h-0 flex-1 items-center rounded-lg border border-[#EEEAE2] bg-[#FAF8F4] p-2.5"><LFrontDrawing el={el} parts={parts} opening={openingOf(project, el)?.kind} /></div>
                 : <div className="flex min-h-0 flex-1 items-center [&_svg]:h-full [&_svg]:max-h-full max-[900px]:[&_svg]:h-auto"><CarcassDrawing el={el} rules={r} parts={parts} cutout={cutout} /></div>
               : <div className="relative min-h-[360px] flex-1 overflow-hidden rounded-lg print:hidden">
                   {/* assembled and closed first; "Otvori" swings the doors / pulls the drawers, "Rasklopi" takes it apart (user 2026-11-25) */}

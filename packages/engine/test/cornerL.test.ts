@@ -2,7 +2,7 @@
 // — parts, edges on the cutout, hardware, quote prices, worktop / plinth through the corner, checks, Brzi start (rule 7).
 import { describe, expect, it } from 'vitest';
 import {
-  autoLayout, cutListRows, isL, partsDxf, DEFAULT_SCREW, edgeTotals, screwCount, spread, generateParts, hardware, layoutIssues, lCorner, mergeParts, plinthParts, PRESETS, quote, worktops,
+  autoLayout, cutListRows, sceneBoxes, isL, partsDxf, DEFAULT_SCREW, edgeTotals, screwCount, spread, generateParts, hardware, layoutIssues, lCorner, mergeParts, plinthParts, PRESETS, quote, worktops,
   type Element, type Project,
 } from '../src';
 import { project } from './fixtureProject';
@@ -145,5 +145,16 @@ describe('Ugaoni L gornji', () => {
     expect(layoutIssues(withLU()).filter(i => i.ids.includes('G1'))).toEqual([]);
     expect(layoutIssues(withLU({ offset: 1000 })).map(i => i.text)).toContainEqual(expect.stringMatching(/^G1: Ugaoni L gornji nije u uglu/));
     expect(worktops(withLU())).toEqual(worktops(project));
+  });
+
+  it('3D handle on the bi-fold door follows Ručke i otvaranje: at the door bottom on a wall L, none with push (user 2026-12-11)', () => {
+    const zs = (p: Project, id: string) => sceneBoxes(p, 38, 600, true).filter(b => b.node === id && b.mat === 'rucka')
+      .map(b => [Math.min(...b.corners.map(c => c[2])), Math.max(...b.corners.map(c => c[2]))].map(Math.round));
+    const g1 = withLU().elements.find(e => e.id === 'G1')!, bottom = g1.elevation! + 2; // door bottom (2 mm gap)
+    expect(zs({ ...withLU(), opening: { kind: 'bar' } }, 'G1')).toEqual([[bottom + 40, bottom + 200]]);
+    expect(zs({ ...withLU(), opening: { kind: 'knob' } }, 'G1')).toEqual([[bottom + 40, bottom + 60]]);
+    expect(zs({ ...withLU(), opening: { kind: 'push' } }, 'G1')).toEqual([]);
+    expect(zs({ ...withL(), opening: { kind: 'push' } }, 'D1')).toEqual([]); // the lower L too
+    expect(zs({ ...withL(), opening: { kind: 'bar' } }, 'D1')).toEqual([[618, 778]]); // lower L: near the top, as before
   });
 });
