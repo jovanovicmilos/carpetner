@@ -35,7 +35,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { realPalette } from './look';
+import { groupCarcass, groupOf, realPalette } from './look';
 import { setPref, usePref } from './prefs';
 import { Splitter, useStoredSize } from './Splitter';
 import { REAL_LEGEND } from './PlanArt';
@@ -438,8 +438,14 @@ function EditorScreen() {
   // ---------- placing from the library ----------
   // a unit over a hood keeps the wall units' top line, its bottom goes up so the hood clears the hob (engine hoodFit, 2026-11-26)
   const newElement = (item: Extract<LibItem, { type: 'el' }>, wallId: string, offset: number, id: string): Element =>
-    hoodFit({ ...makeElement(item.kind, wallId, offset, item.width, id, dims, DEFAULT_ELEMENT_MATERIALS), ...item.template, ...(item.hinge && { hinge: item.hinge }) },
+    hoodFit({ ...makeElement(item.kind, wallId, offset, item.width, id, dims, groupMaterials(groupOf({ kind: item.kind }))), ...item.template, ...(item.hinge && { hinge: item.hinge }) },
       dims.plinthHeight + dims.baseCarcassHeight + dims.worktopThickness);
+  /** A new unit takes its group's front + carcass (user 2026-12-11: the wall corner's doors were the default decor, not the wall
+   *  units'), else the project's, else the defaults. */
+  const groupMaterials = (g: ReturnType<typeof groupOf>): Element['materials'] => {
+    const els = project?.elements ?? [], like = els.find(e => groupOf(e) === g && !e.ownFront) ?? els.find(e => !e.ownFront);
+    return like ? { ...like.materials, carcass: groupCarcass(project!, g) ?? like.materials.carcass } : DEFAULT_ELEMENT_MATERIALS;
+  };
   /** Catalog click (docs/KATALOG.md quickAdd): selected wall → wall of the selected item → last wall used; first free spot. */
   const targetWall = () => sel?.kind === 'wall' ? sel.id
     : sel?.kind === 'el' ? findEl(sel.id)?.wallId

@@ -1,7 +1,7 @@
 // Fronts in more decors (user 2026-12-02, design Pogled3DDvaDekora / FronteDekori): 3D → Izgled za kupca → Fronte →
 // Kombinacija; each decor reaches the cut list (own card, own kant) and the quote; one unit can keep its own decor (◆).
 import { expect, test } from '@playwright/test';
-import { go, open, stackOnG1 } from './util';
+import { example, go, open, stackOnG1 } from './util';
 
 test('Kombinacija: donji + visoki oak, gornji white → two front boards with their own kant in Krojna lista and Ponuda', async ({ page }) => {
   const errors: string[] = [];
@@ -84,4 +84,24 @@ test('group Iznad (user 2026-12-03, design Pogled3DIznad): follows Gornji until 
   await go(page, '/ponuda');
   await expect(page.getByText('Iverica 18 antracit U961 — fronte (ploča)')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('a unit added from the library takes its group decor and carcass (user 2026-12-11: Ugaoni gornji had the default decor)', async ({ page }) => {
+  const p = example();
+  p.materials['mdf19-lak-bela'] = { ...p.materials['iv18-u708'], id: 'mdf19-lak-bela', name: 'MDF 19 lak mat bela', thickness: 19, kind: 'mdf' };
+  p.elements = p.elements.filter((e: { id: string }) => e.id !== 'G1').map((e: Record<string, unknown>) =>
+    e.kind === 'wall' ? { ...e, materials: { ...(e.materials as object), front: 'mdf19-lak-bela', carcass: 'iv18-u708' } } : e);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, '/projekat', p);
+  await page.getByPlaceholder(/Traži/).fill('ugaoni');
+  const plan = page.locator('svg[aria-label^="Tlocrt"]');
+  const d1 = (await plan.locator('g', { has: page.locator('title', { hasText: /^D1 · / }) }).last().boundingBox())!, b = (await plan.boundingBox())!;
+  await page.getByRole('button', { name: /^Ugaoni gornji/ }).dragTo(plan, { targetPosition: { x: d1.x - b.x + 10, y: d1.y - b.y + 10 } });
+  await expect(plan.locator('title', { hasText: /^G1 · / })).toHaveCount(1);
+
+  await go(page, '/krojna-lista');
+  // dropped over G2 it stacks on it (Iznad); before the fix its doors were the default U708, not the wall units' white
+  await expect(page.getByText('MDF 19 lak mat bela · fronte').first().locator('..')).toContainText('gornji + iznad');
+  await go(page, '/element/G1');
+  await expect(page.getByRole('combobox', { name: 'Korpus', exact: true })).toContainText('U708');
 });
