@@ -64,13 +64,16 @@ export function FrontDecorField({ project, el, onChange, className }: { project:
   const groupId = groupFront({ ...project, elements: project.elements.filter(e => e.id !== el.id || !e.ownFront) }, group) ?? el.materials.front;
   const name = (id: string) => project.materials[id]?.name ?? id;
   const boards = Object.values(project.materials).filter(m => m.kind !== 'hdf');
+  // a unit whose front differs from its group without ◆ (added before 2026-12-11 with the default decor) shows as its own, so
+  // „Kao grupa“ can bring it back (user: the wall L kept „its own colour“)
+  const own = el.ownFront || el.materials.front !== groupId;
   return (
     <div className={FIELD}>
-      <span className="inline-flex items-center gap-2">Dekor fronte{group === 'iznad' && !el.ownFront && <Badge variant="secondary" className="bg-[#E2EFE6] font-normal text-[#1D4632]">grupa Iznad</Badge>}{el.ownFront && <Badge variant="secondary" className="font-normal">◆ sopstveni dekor</Badge>}</span>
-      <Choice label="Dekor fronte" className={className ?? 'w-full font-normal'} value={el.ownFront ? el.materials.front : GROUP}
+      <span className="inline-flex items-center gap-2">Dekor fronte{group === 'iznad' && !own && <Badge variant="secondary" className="bg-[#E2EFE6] font-normal text-[#1D4632]">grupa Iznad</Badge>}{own && <Badge variant="secondary" className="font-normal">◆ sopstveni dekor</Badge>}</span>
+      <Choice label="Dekor fronte" className={className ?? 'w-full font-normal'} value={own ? el.materials.front : GROUP}
         onChange={v => onChange(v === GROUP ? { materials: { ...el.materials, front: groupId }, ownFront: undefined } : { materials: { ...el.materials, front: v }, ownFront: true })}
         options={[[GROUP, `Kao grupa · ${label} — ${name(groupId)}`] as const, ...boards.map(m => [m.id, m.name] as const)]} />
-      <span className="text-xs leading-snug font-normal text-muted-foreground">{el.ownFront
+      <span className="text-xs leading-snug font-normal text-muted-foreground">{own
         ? 'Ovaj element ima svoj dekor; promena grupe ga ne menja. Ide u krojnu listu i ponudu posebno.'
         : `Prati dekor grupe ${label}${group === 'iznad' ? ' (elementi iznad gornjih)' : ''}. Promena grupe (3D → Izgled za kupca → Fronte) menja i ovaj element.`}</span>
     </div>

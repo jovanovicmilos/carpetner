@@ -105,3 +105,17 @@ test('a unit added from the library takes its group decor and carcass (user 2026
   await go(page, '/element/G1');
   await expect(page.getByRole('combobox', { name: 'Korpus', exact: true })).toContainText('U708');
 });
+
+test('a unit with another decor than its group but no ◆ (added before 2026-12-11) shows as its own; „Kao grupa“ fixes it', async ({ page }) => {
+  const p = example();
+  p.materials['mdf19-lak-bela'] = { ...p.materials['iv18-u708'], id: 'mdf19-lak-bela', name: 'MDF 19 lak mat bela', thickness: 19, kind: 'mdf' };
+  p.elements = p.elements.map((e: Record<string, unknown>) => e.kind === 'wall' && e.id !== 'G4' ? { ...e, materials: { ...(e.materials as object), front: 'mdf19-lak-bela' } } : e);
+  await open(page, '/element/G4', p);
+  const field = page.getByRole('combobox', { name: 'Dekor fronte' });
+  await expect(field).toHaveText('Iverica 18 siva U708');
+  await expect(page.getByText('◆ sopstveni dekor')).toBeVisible();
+  await field.click();
+  await page.getByRole('option', { name: /^Kao grupa/ }).click();
+  await expect(field).toContainText('Kao grupa · Gornji — MDF 19 lak mat bela');
+  await expect(page.getByText('◆ sopstveni dekor')).toHaveCount(0);
+});
