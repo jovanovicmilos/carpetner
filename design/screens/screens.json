@@ -274,10 +274,34 @@
  {
   "file": "Pocetna.html",
   "png": "Pocetna.png",
-  "title": "Sajt · jedna strana: Prostor → Nacrti → 3D → Elementi → Krojna lista → Ponuda",
+  "title": "Sajt · Početna — jedan ekran po koraku (50/50), Prijava / Registracija uvek gore",
   "w": 1440,
-  "h": 6900,
+  "h": 900,
   "data": "Jedna strana (2026-11-24): sticky zaglavlje sa koracima stranice (01–06, strelice, scroll-spy); hero „Upišeš zid. Dobiješ kuhinju.“ + list 0/6 (osnova + 3D) + sadržaj 6 koraka; 6 sekcija istog oblika: broj + kotirana linija, velik naslov (prosto), jedna rečenica, CTA, „Šta Kroj radi ispod haube“ 4 numerisane napomene (brojevi = oznake na crtežu) | list „Probaj“ sa kontrolama, nacrtom i sastavnicom (title block). Jedna primer-kuhinja kroz celu stranu: zidovi (01) → nacrti (02) → 3D fronte/ploča (03) → element širina/sadržaj (04) → krojna lista + raspored na ploči (05) → cena stolar/sam (06). Kraj: tamna kartica „Upravo si napravio kuhinju“ sa rezimeom, traka za stolare, footer. Pozadina milimetarski papir + lenjir levo."
+ },
+ {
+  "file": "PocetnaPrijavljen.html",
+  "png": "PocetnaPrijavljen.png",
+  "title": "Sajt · Početna — prijavljen korisnik, ekran 3D",
+  "w": 1440,
+  "h": 900,
+  "data": ""
+ },
+ {
+  "file": "PocetnaMobil.html",
+  "png": "PocetnaMobil.png",
+  "title": "Sajt · Početna — telefon (390 × 844)",
+  "w": 390,
+  "h": 844,
+  "data": ""
+ },
+ {
+  "file": "PocetnaMobilElementi.html",
+  "png": "PocetnaMobilElementi.png",
+  "title": "Sajt · Početna — telefon, ekran Elementi",
+  "w": 390,
+  "h": 844,
+  "data": ""
  },
  {
   "file": "Inspiracija.html",
