@@ -3,7 +3,7 @@
 The user's design requests, written as a prompt for Claude Design. Code follows the design only after the user says the
 design is finished and tells Claude Code to start (user 2026-12-02: "nemoj ti ništa da menjaš bez Claude Design-a").
 
-## 2026-12-15 · Prostor (2D plan) — hide the lower units and dimension the wall units — WAITING FOR CLAUDE DESIGN
+## 2026-12-15 · Prostor (2D plan) — hide the lower units and dimension the wall units — DONE in design 2026-12-15 (references KoteOba, KoteGornji, KoteGornjiTeh, KoteDonjiTeh + Main / MainTehnicki; source design/src/kote/gen.py)
 
 User 2026-12-15: "treba da postoji dugme da se isključe donji elementi, kao što postoji isključi gornje, i da onda vidim
 kote i za gornje nekako, a ne samo za donje". Today the left rail has one toggle „Gornji elementi: prikaži / sakrij“

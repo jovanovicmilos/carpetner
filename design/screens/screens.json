@@ -512,6 +512,38 @@
   "data": "Same screen as Main in the Tehnički view (today's line plan) with the Kote layer on: chains outside the walls and clearances inside; wall length labels are replaced by the chains while Kote is on."
  },
  {
+  "file": "KoteOba.html",
+  "png": "KoteOba.png",
+  "title": "1 · Prostor — Kote: oba sloja (Realni) — lanac donjih",
+  "w": 1440,
+  "h": 920,
+  "data": ""
+ },
+ {
+  "file": "KoteGornji.html",
+  "png": "KoteGornji.png",
+  "title": "1 · Prostor — Kote gornjih: donji sakriveni (Realni)",
+  "w": 1440,
+  "h": 920,
+  "data": ""
+ },
+ {
+  "file": "KoteGornjiTeh.html",
+  "png": "KoteGornjiTeh.png",
+  "title": "1 · Prostor — Kote gornjih: donji sakriveni (Tehnički)",
+  "w": 1440,
+  "h": 920,
+  "data": ""
+ },
+ {
+  "file": "KoteDonjiTeh.html",
+  "png": "KoteDonjiTeh.png",
+  "title": "1 · Prostor — Kote donjih: gornji sakriveni (Tehnički)",
+  "w": 1440,
+  "h": 920,
+  "data": ""
+ },
+ {
   "file": "MainBibliotekaUska.html",
   "png": "MainBibliotekaUska.png",
   "title": "1 · Prostor — sklopljena biblioteka (traka 56 px desno)",

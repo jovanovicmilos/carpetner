@@ -310,6 +310,7 @@ a{color:#2E6B4E}a:hover{color:#1D4632}
         <span class="ui-vsep"></span>
         <button type="button" class="k-ib" data-tip="Mreža 50 mm" aria-label="Mreža 50 mm" aria-pressed="{{snapPressed}}" onClick="{{toggleSnap}}" style="{{snapStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
         <button type="button" class="k-ib" data-tip="Pravi uglovi (0° / 90°)" aria-label="Pravi uglovi" aria-pressed="{{orthoPressed}}" onClick="{{toggleOrtho}}" style="{{orthoStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M4 14h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" class="k-ib" data-tip="Donji elementi: prikaži / sakrij" aria-label="Prikaži donje elemente" aria-pressed="{{lowPressed}}" onClick="{{toggleLow}}" style="{{lowStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2.5"></path><path d="M3 13l9-5 9 5-9 5z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
         <button type="button" class="k-ib" data-tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" aria-pressed="{{upPressed}}" onClick="{{toggleUp}}" style="{{upStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5zM3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
         <button type="button" class="k-ib" data-pop="leg" data-tip="Legenda plana" aria-label="Legenda plana" aria-pressed="{{legPressed}}" onClick="{{toggleLegend}}" style="{{legStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M8 6h12M8 12h12M8 18h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
         <span class="ui-vsep"></span>
@@ -689,7 +690,7 @@ class Component extends DCLogic {
     this.nid = 100;
     this.drag = null;
     this.dragType = null;
-    this.state = { walls: ex.walls, els: ex.els, obs: ex.obs, mode: 'select', armed: null, sel: null, draft: null, chainStart: null, cursor: null, ghost: null, snap: true, ortho: true, showUp: true, planView: 'teh', kote: true, unit: (function () { try { return window.localStorage.getItem('kroj.unit') === 'cm' ? 'cm' : 'mm'; } catch (x) { return 'mm'; } })(), edit: {}, hover: null, histLen: 0, libOpen: true, inspOpen: true, menu: null, pop: null, libTab: 'el', libQ: '', opening: 'profile', armMsg: '', view: { x: -700, y: -700, w: 4800 } };
+    this.state = { walls: ex.walls, els: ex.els, obs: ex.obs, mode: 'select', armed: null, sel: null, draft: null, chainStart: null, cursor: null, ghost: null, snap: true, ortho: true, showUp: true, showLow: true, planView: 'teh', kote: true, unit: (function () { try { return window.localStorage.getItem('kroj.unit') === 'cm' ? 'cm' : 'mm'; } catch (x) { return 'mm'; } })(), edit: {}, hover: null, histLen: 0, libOpen: true, inspOpen: true, menu: null, pop: null, libTab: 'el', libQ: '', opening: 'profile', armMsg: '', view: { x: -700, y: -700, w: 4800 } };
   }
   snapV(v) { return this.state.snap ? Math.round(v / 50) * 50 : Math.round(v); }
   hov(kind, id) {
@@ -912,7 +913,7 @@ class Component extends DCLogic {
     });
     // elements (lower first, then tall, then upper)
     var order = { low: 0, tall: 1, up: 2 };
-    var elBoxes = els.filter(function (e) { return s.showUp || TYPES[e.type].layer !== 'up'; }).slice().sort(function (a, b) { return order[TYPES[a.type].layer] - order[TYPES[b.type].layer]; }).map(function (e) {
+    var elBoxes = els.filter(function (e) { var ly = TYPES[e.type].layer; return (s.showUp || ly !== 'up') && (s.showLow || ly !== 'low'); }).slice().sort(function (a, b) { return order[TYPES[a.type].layer] - order[TYPES[b.type].layer]; }).map(function (e) {
       var T = TYPES[e.type], g = geom(wallById[e.wall]), d = T.d;
       var ty = e.side > 0 ? (g.th / 2) / d * 100 : -(g.th / 2 + d) / d * 100;
       var isSel = sel && sel.kind === 'el' && sel.id === e.id, isBad = bad[e.id], up = T.layer === 'up';
@@ -959,7 +960,7 @@ class Component extends DCLogic {
       rpath(poly(fl), FLOOR); rpath(poly(fl), 'url(#ktile)');
       // soft shadows of everything standing on the floor (drawn first, under the units)
       els.forEach(function (e) {
-        var T = TYPES[e.type]; if (T.layer === 'up') return;
+        var T = TYPES[e.type]; if (T.layer === 'up' || (T.layer === 'low' && !s.showLow)) return;
         var g = geom(wallById[e.wall]), dep = T.layer === 'low' ? 600 : T.d;
         [[45, 0.05], [28, 0.07], [14, 0.08]].forEach(function (sh) { rpath(rectW(g, e.side, e.t - sh[0] * 0.3, e.t + e.w + sh[0] * 0.3, g.th / 2, g.th / 2 + dep + sh[0]), 'rgba(40,30,20,' + sh[1] + ')'); });
       });
@@ -991,7 +992,8 @@ class Component extends DCLogic {
         var T = TYPES[e.type], g = geom(wallById[e.wall]), sd = e.side, o0 = g.th / 2, isSel = sel && sel.kind === 'el' && sel.id === e.id;
         var mid = function (dt, doff) { return at(g, sd, e.t + dt, o0 + doff); };
         var rot = readable(g.ang);
-        if (T.layer === 'low') {
+        if (T.layer === 'low' && !s.showLow) {
+        } else if (T.layer === 'low') {
           rpath(rectW(g, sd, e.t, e.t + e.w, o0, o0 + 600), TOP, TOPL, 1 * MPX);
           rpath('M' + M(mid(0, 600 - 8)) + 'L' + M(mid(e.w, 600 - 8)), null, '#E2DACB', 2.2 * MPX, { lc: 'butt' });
           if (T.kind === 'sink') {
@@ -1019,6 +1021,10 @@ class Component extends DCLogic {
           rtext(c3[0], c3[1] - (nm[1] ? 2 : -3) * MPX, nm[0], { px: 9.5, f: '#3A2814', fw: 700, ls: '0.05em' });
           if (nm[1]) rtext(c3[0], c3[1] + 10 * MPX, nm[1], { px: 9.5, f: '#3A2814', fw: 700, ls: '0.05em' });
           rtext(c3[0], c3[1] + (nm[1] ? 22 : 15) * MPX, labels[e.id], { px: 8.5, f: '#5C4024', fw: 600, mono: true });
+        } else if (s.showUp && !s.showLow) {
+          rpath(rectW(g, sd, e.t, e.t + e.w, o0, o0 + T.d), '#EFE3CF', '#7A5A3A', 1.2 * MPX);
+          rpath('M' + M(mid(0, T.d - 6)) + 'L' + M(mid(e.w, T.d - 6)), null, '#C9B48F', 2 * MPX, { lc: 'butt' });
+          var cu = mid(e.w / 2, T.d / 2); rtext(cu[0], cu[1] + 3.5 * MPX, labels[e.id], { px: 9.5, f: isSel ? '#1D4632' : '#5C4024', fw: 700, mono: true, rot: rot });
         } else if (s.showUp) {
           rpath(rectW(g, sd, e.t + 6, e.t + e.w - 6, o0 + 6, o0 + T.d), null, '#7A5A3A', 1.1 * MPX, { da: (6 * MPX).toFixed(1) + ' ' + (4 * MPX).toFixed(1), op: 0.75 });
         }
@@ -1035,7 +1041,8 @@ class Component extends DCLogic {
       s.walls.forEach(function (w) {
         var g = geom(w), wi = self.wallInfo(w), out = outSide(g);
         var t0 = wi.offA, t1 = wi.offA + wi.inner, pts = [t0, t1], hasU = false, segName = {};
-        els.forEach(function (e) { if (e.wall === w.id && TYPES[e.type].layer !== 'up') { hasU = true; pts.push(e.t, e.t + e.w); segName[Math.round(e.t)] = NAMES[TYPES[e.type].kind] || ''; } });
+        var upChain = !s.showLow && s.showUp;
+        els.forEach(function (e) { var ly = TYPES[e.type].layer; if (e.wall === w.id && (upChain ? ly !== 'low' : ly !== 'up')) { hasU = true; pts.push(e.t, e.t + e.w); segName[Math.round(e.t)] = ly === 'up' ? 'GORNJI' : NAMES[TYPES[e.type].kind] || ''; } });
         // units chain where the wall has units, otherwise the openings (doors, windows) chain
         if (!hasU) obs.forEach(function (o) { if (o.wall === w.id && (o.type === 'window' || o.type === 'door')) { pts.push(o.t, o.t + o.w); segName[Math.round(o.t)] = o.type === 'door' ? 'VRATA' : 'PROZOR'; } });
         pts = pts.filter(function (v) { return v >= t0 - 1 && v <= t1 + 1; }).sort(function (a, b) { return a - b; }).filter(function (v, i, a) { return i === 0 || v - a[i - 1] > 5; });
@@ -1043,6 +1050,7 @@ class Component extends DCLogic {
         var rows = pts.length > 2 ? [[pts, g.th / 2 + gap1 * MPX, false], [[t0, t1], g.th / 2 + gap2 * MPX, true]] : [[[t0, t1], g.th / 2 + gap1 * MPX, true]];
         rows.forEach(function (row) {
           var P2 = row[0], off = row[1], total = row[2];
+          if (upChain && hasU && !total) { var tg = at(g, out, P2[0] - 20, off); rtext(tg[0], tg[1] - 5 * MPX, 'GORNJI', { px: 8.5, f: '#1D4632', fw: 700, ls: '0.08em', rot: rot, a: 'end' }); }
           rpath('M' + M(at(g, out, P2[0], off)) + 'L' + M(at(g, out, P2[P2.length - 1], off)), null, DIMC, (real ? 0.9 : 1) * MPX);
           P2.forEach(function (t, i) {
             rpath('M' + M(at(g, out, t, g.th / 2 + 5 * MPX)) + 'L' + M(at(g, out, t, off + 6 * MPX)), null, EXT, 0.8 * MPX);
@@ -1063,7 +1071,7 @@ class Component extends DCLogic {
       var faces = [];
       s.walls.forEach(function (w) { var g = geom(w), inn = -outSide(g); faces.push({ a: at(g, inn, 0, g.th / 2), b: at(g, inn, g.L, g.th / 2), wall: w.id }); });
       var runs = {};
-      els.forEach(function (e) { var T = TYPES[e.type]; if (T.layer === 'up') return; var r = runs[e.wall + ':' + e.side] = runs[e.wall + ':' + e.side] || { wall: e.wall, side: e.side, t0: 1e9, t1: -1e9, d: 0 }; r.t0 = Math.min(r.t0, e.t); r.t1 = Math.max(r.t1, e.t + e.w); r.d = Math.max(r.d, T.layer === 'low' ? 600 : T.d); });
+      els.forEach(function (e) { var T = TYPES[e.type]; if (T.layer === 'up' || !s.showLow) return; var r = runs[e.wall + ':' + e.side] = runs[e.wall + ':' + e.side] || { wall: e.wall, side: e.side, t0: 1e9, t1: -1e9, d: 0 }; r.t0 = Math.min(r.t0, e.t); r.t1 = Math.max(r.t1, e.t + e.w); r.d = Math.max(r.d, T.layer === 'low' ? 600 : T.d); });
       Object.keys(runs).forEach(function (k) { var r = runs[k], g = geom(wallById[r.wall]); faces.push({ a: at(g, r.side, r.t0, g.th / 2 + r.d), b: at(g, r.side, r.t1, g.th / 2 + r.d), wall: r.wall, run: k }); });
       Object.keys(runs).forEach(function (k) {
         var r = runs[k], g = geom(wallById[r.wall]), tm = (r.t0 + r.t1) / 2, p0 = at(g, r.side, tm, g.th / 2 + r.d), dx = g.nx * r.side, dy = g.ny * r.side, best = null;
@@ -1360,6 +1368,7 @@ class Component extends DCLogic {
       toggleSnap: function () { self.setState({ snap: !self.state.snap }); },
       toggleOrtho: function () { self.setState({ ortho: !self.state.ortho }); },
       toggleUp: function () { self.setState({ showUp: !self.state.showUp }); },
+      toggleLow: function () { self.setState({ showLow: !self.state.showLow }); },
       undo: function () { self.undo(); },
       clearAll: function () { self.commit({ pop: null, menu: null, walls: [], els: [], obs: [], sel: null, draft: null, armed: null, mode: 'wall', view: { x: -1000, y: -1000, w: 8000 } }); },
       loadExample: function () { var ex = example(); self.commit({ pop: null, menu: null, walls: ex.walls, els: ex.els, obs: ex.obs, sel: null, draft: null, armed: null, mode: 'select', view: { x: -700, y: -700, w: 4800 } }); },
@@ -1601,6 +1610,7 @@ class Component extends DCLogic {
         item('Uklopi prikaz', I.fit, function () { self.fit(); });
         item('Poništi', I.undo, function () { self.undo(); }, { kbd: 'Ctrl+Z', disabled: this.hist.length === 0 });
         msep();
+        item(s.showLow ? 'Sakrij donje elemente' : 'Prikaži donje elemente', I.eye, function () { self.setState({ showLow: !self.state.showLow }); });
         item(s.showUp ? 'Sakrij gornje elemente' : 'Prikaži gornje elemente', I.eye, function () { self.setState({ showUp: !self.state.showUp }); });
         item('Legenda plana', I.leg, function () { self.setState({ pop: 'leg' }); });
       }
@@ -1641,7 +1651,7 @@ class Component extends DCLogic {
       ibOff: '',
       snapPressed: s.snap ? 'true' : 'false', snapStyle: s.snap ? c.tOn : '',
       orthoPressed: s.ortho ? 'true' : 'false', orthoStyle: s.ortho ? c.tOn : '',
-      upPressed: s.showUp ? 'true' : 'false', upStyle: s.showUp ? c.tOn : '', koteStyle: s.kote ? c.tOn : '', tehStyle: s.planView === 'teh' ? c.tOn : '', realStyle: s.planView === 'real' ? c.tOn : '',
+      upPressed: s.showUp ? 'true' : 'false', upStyle: s.showUp ? c.tOn : '', lowPressed: s.showLow ? 'true' : 'false', lowStyle: s.showLow ? c.tOn : '', koteStyle: s.kote ? c.tOn : '', tehStyle: s.planView === 'teh' ? c.tOn : '', realStyle: s.planView === 'real' ? c.tOn : '',
       tabElOn: s.libTab === 'el', tabObOn: s.libTab !== 'el', tabElSel: s.libTab === 'el' ? 'true' : 'false', tabObSel: s.libTab !== 'el' ? 'true' : 'false',
       tabElStyle: tabSt(s.libTab === 'el'), tabObStyle: tabSt(s.libTab !== 'el'),
       tabEl: function () { self.setState({ libTab: 'el', armed: null }); }, tabOb: function () { self.setState({ libTab: 'obs', armed: null }); },

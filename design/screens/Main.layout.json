@@ -2218,10 +2218,34 @@
 "depth": 7,
 "tag": "button",
 "cls": "k-ib",
+"aria": "Prikaži donje elemente",
+"text": "Prikaži donje elemente",
+"x": 8,
+"y": 364,
+"w": 40,
+"h": 40,
+"style": {
+"display": "flex",
+"flex": "0 0 auto",
+"dir": "row",
+"gap": "4px",
+"pad": null,
+"bg": "#E2EFE6",
+"border": null,
+"radius": "8px",
+"font": "500 12px IBM Plex Mono",
+"color": "#1D4632",
+"overflow": null
+}
+},
+{
+"depth": 7,
+"tag": "button",
+"cls": "k-ib",
 "aria": "Prikaži gornje elemente",
 "text": "Prikaži gornje elemente",
 "x": 8,
-"y": 364,
+"y": 408,
 "w": 40,
 "h": 40,
 "style": {
@@ -2245,7 +2269,7 @@
 "aria": "Legenda plana",
 "text": "Legenda plana",
 "x": 8,
-"y": 408,
+"y": 452,
 "w": 40,
 "h": 40,
 "style": {
@@ -2269,7 +2293,7 @@
 "aria": "Kote i prolazi",
 "text": "Kote i prolazi",
 "x": 8,
-"y": 557,
+"y": 601,
 "w": 40,
 "h": 40,
 "style": {
