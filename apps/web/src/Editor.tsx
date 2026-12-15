@@ -163,6 +163,7 @@ function EditorScreen() {
   const [snap, setSnap] = useState(true);
   const [ortho, setOrtho] = useState(true);
   const [showUp, setShowUp] = useState(true);
+  const [showLow, setShowLow] = useState(true);
   // 2D plan Tehnički | Realni (default Realni) and the Kote layer (default on), remembered in the user's prefs (design/BRIEF_2D_PLAN.md).
   const real = usePref('kroj.plan2d') !== 'teh', kote = usePref('kroj.kote') !== 'off';
   const [view, setView] = useResumed<ViewBox | null>('editor.view', null);
@@ -817,6 +818,7 @@ function EditorScreen() {
     mItem('Uklopi prikaz', I.fit, () => setView(fitted)),
     mItem('Poništi', I.undo, undo, { kbd: 'Ctrl+Z', disabled: !past.length }),
     mSep('s'),
+    mItem(showLow ? 'Sakrij donje elemente' : 'Prikaži donje elemente', I.eye, () => setShowLow(!showLow)),
     mItem(showUp ? 'Sakrij gornje elemente' : 'Prikaži gornje elemente', I.eye, () => setShowUp(!showUp)),
     mItem('Legenda plana', I.leg, () => setPop('leg')),
   ];
@@ -970,7 +972,7 @@ function EditorScreen() {
               }}>
               {/* The action bar and menu may stick out of the plan (near its edges); only the drawing is clipped. */}
               <div className="absolute inset-0 touch-none bg-[#FAF8F4] select-none" data-plan="1" ref={boxRef}>
-                <Plan ref={svgRef} project={project} view={currentView} unit={unit} showWallUnits={showUp} selection={sel} bad={bad} real={real} kote={kote}
+                <Plan ref={svgRef} project={project} view={currentView} unit={unit} showWallUnits={showUp} showFloorUnits={showLow} selection={sel} bad={bad} real={real} kote={kote}
                   ghost={ghost} draft={mode === 'wall' && draft && cursor ? { from: draft.from, to: nextPt(draft.from, cursor) } : null}
                   onCornerDown={mode === 'select' && !armed ? (c, ev) => { claimPointer(ev); setView(currentView); /* auto-fit would follow the moving corner */ drag.current = { kind: 'corner', at: c, moved: false }; svgRef.current?.setPointerCapture(ev.pointerId); } : undefined}
                   remote={remote.length ? { ids: remote.map(r => r.id), color: SIDE_COLOR[remote[0].side], was: remote.filter(r => r.was && Date.now() - r.t < 4000).map(r => r.was!) } : null}
@@ -1097,6 +1099,8 @@ function EditorScreen() {
                 <span className={TSEP} />
                 <IconBtn side="right" tip="Mreža 50 mm" aria-label="Lepljenje na mrežu od 5 cm" className={cn(RAIL, TOG)} aria-pressed={snap} onClick={() => setSnap(!snap)}><RailIcon d={RI.mreza} /></IconBtn>
                 <IconBtn side="right" tip="Pravi uglovi (0° / 90°)" aria-label="Pravi uglovi" className={cn(RAIL, TOG)} aria-pressed={ortho} onClick={() => setOrtho(!ortho)}><RailIcon d={RI.uglovi} /></IconBtn>
+                <IconBtn side="right" tip="Donji elementi: prikaži / sakrij" aria-label="Prikaži donje elemente" className={cn(RAIL, TOG)} aria-pressed={showLow} onClick={() => setShowLow(!showLow)}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="size-5"><path d="M3 8l9-5 9 5" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 2.5" /><path d="M3 13l9-5 9 5-9 5z" fill="currentColor" fillOpacity={0.18} stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" /></svg></IconBtn>
                 <IconBtn side="right" tip="Gornji elementi: prikaži / sakrij" aria-label="Prikaži gornje elemente" className={cn(RAIL, TOG)} aria-pressed={showUp} onClick={() => setShowUp(!showUp)}><RailIcon d={RI.gornji} /></IconBtn>
                 <IconBtn side="right" tip="Legenda plana" aria-label="Legenda plana" className={cn(RAIL, TOG)} data-pop="leg" aria-pressed={pop === 'leg'} onClick={() => toggle('leg')}><RailIcon d={RI.legenda} /></IconBtn>
                 <span className={TSEP} />
@@ -1306,6 +1310,7 @@ function ToolsHelp() {
       {row(I.undo, 'Poništi', 'vraća poslednju izmenu', 'Ctrl+Z')}
       {row('M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12', 'Mreža 50 mm', 'pomeranje u koracima od 5 cm; isključena = 1 mm')}
       {row('M3 2.5V13h10.5M3 9.5h3.5V13', 'Pravi uglovi', 'zidovi samo pod 0° i 90°')}
+      {row('M2 10l6-3 6 3-6 3z', 'Donji elementi', 'prikaži ili sakrij; sakriveni = kote gornjih')}
       {row('M2 6l6-3 6 3-6 3zM2 10l6 3 6-3', 'Gornji elementi', 'prikaži ili sakrij na planu')}
       {row(I.leg, 'Legenda', 'šta znače boje i oznake')}
     </ul>

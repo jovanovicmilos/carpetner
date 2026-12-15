@@ -24,6 +24,15 @@ describe('planDimensions (Kote)', () => {
     expect(c.find(x => x.wallId === 'D')).toMatchObject({ of: 'openings', stops: [0, 400, 1300, 3200] });
   });
 
+  it('with the lower units hidden the chain measures the wall + tall units and the gaps between them, no passages (design KoteGornji)', () => {
+    const up = planDimensions(project, 'up'), w = (id: string) => { const s = up.chains.find(c => c.wallId === id)!.stops; return s.slice(1).map((v, i) => v - s[i]); };
+    expect(w('A')).toEqual([600, 400, 1200, 600, 400]); // G1, G2, free over the sink, G3, G4
+    expect(up.chains.find(c => c.wallId === 'A')!.items).toEqual(['G1', 'G2', undefined, 'G3', 'G4', undefined]);
+    expect(w('B')).toEqual([600, 1800]); // V1 reaches the wall-unit zone
+    expect(up.chains.find(c => c.wallId === 'C')).toMatchObject({ of: 'none' }); // the radiator (600 high) is below it
+    expect(up.clearances).toEqual([]);
+  });
+
   it('measures the passages from each run front across the room', () => {
     expect(clearances.map(c => [c.wallId, c.length, c.narrow])).toEqual([['A', 1800, false], ['B', 2600, false]]);
   });

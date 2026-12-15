@@ -185,3 +185,18 @@ test('Prepreke: free-standing fridge cards (60 / 70 / side by side 91) go onto a
   await page.mouse.click(d1.x + d1.width / 2, d1.y + 4); // on wall A, by D1
   await expect(plan.locator('title', { hasText: /^Frižider dvokrilni 91 \S+ · 910×705$/ })).toHaveCount(1);
 });
+
+test('Donji elementi off (design KoteGornji): lower units leave the plan, Kote measure the wall units with the GORNJI tag, no passages', async ({ page }) => {
+  await open(page, '/projekat');
+  const plan = page.getByRole('img', { name: /^Tlocrt: / }), low = page.getByRole('button', { name: 'Prikaži donje elemente' });
+  await expect(plan.getByText('2600 mm', { exact: true })).toBeVisible(); // passage in front of wall B
+  await expect(plan.getByText('1200 mm', { exact: true })).toHaveCount(0);
+  await low.click();
+  await expect(low).toHaveAttribute('aria-pressed', 'false');
+  await expect(plan.getByText('1200 mm', { exact: true })).toBeVisible(); // free space between G2 and G3
+  await expect(plan.getByText('GORNJI', { exact: true }).first()).toBeVisible();
+  await expect(plan.getByText('2600 mm', { exact: true })).toHaveCount(0);
+  await expect(plan.getByText('SUDOPERA', { exact: true })).toHaveCount(0);
+  await low.click();
+  await expect(plan.getByText('2600 mm', { exact: true })).toBeVisible();
+});

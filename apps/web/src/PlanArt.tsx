@@ -10,7 +10,7 @@ import { doorHingeAtEnd, MONO } from './Plan';
 const FLOOR = '#EEE8DE', WALLC = '#5A5652', TOP = '#F5F1EA', TOPL = '#D8CFC0', WOOD = '#B8874F', WOODD = '#8A6034', WOODL = '#C99A63';
 export const PAPER_REAL = '#F6F3EC';
 const NAME: Partial<Record<Element['kind'], string>> = {
-  sink: 'SUDOPERA', oven: 'RERNA', 'appliance-front': 'MSP', 'corner-blind': 'UGAONI', drawer: 'FIOKE', base: 'DONJI', filler: 'FILER', tall: 'VISOKI',
+  sink: 'SUDOPERA', oven: 'RERNA', 'appliance-front': 'MSP', 'corner-blind': 'UGAONI', drawer: 'FIOKE', base: 'DONJI', filler: 'FILER', tall: 'VISOKI', wall: 'GORNJI',
 };
 const deg = (g: WallGeom) => (Math.atan2(g.uy, g.ux) * 180) / Math.PI;
 /** Text angle along a wall that never reads upside down. */
@@ -28,12 +28,13 @@ function tallKind(e: Element): ['oven' | 'fridge' | null, string] {
   return [null, 'OSTAVA'];
 }
 
-export function RealArt({ project, P, showWallUnits, labels = true, swings = true }: { project: Project; P: number; showWallUnits: boolean; labels?: boolean; swings?: boolean }) {
+export function RealArt({ project, P, showWallUnits, showFloorUnits = true, labels = true, swings = true }: { project: Project; P: number; showWallUnits: boolean; showFloorUnits?: boolean; labels?: boolean; swings?: boolean }) {
   const room = project.room, geoms = wallGeoms(room);
   const walls = roomWalls(room).filter(w => !w.island);
   const top = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId].worktopDepth;
   const wt = worktopDecor(project.look?.worktop)?.color ?? TOP;
-  const els = project.elements.filter(e => geoms[e.wallId]);
+  const els = project.elements.filter(e => geoms[e.wallId] && (showFloorUnits || e.kind === 'wall' || e.kind === 'tall'));
+  const solidUp = showWallUnits && !showFloorUnits; // design KoteGornji: with the lower units hidden the wall units are drawn solid
   /** Rectangle in wall coordinates: along t0…t1 (from the inner start), o0…o1 out from the axis on side s. */
   const R = (g: WallGeom, s: 1 | -1, t0: number, t1: number, o0: number, o1: number, props: React.SVGProps<SVGRectElement>) =>
     <rect x={g.offA + t0} y={s > 0 ? o0 : -o1} width={t1 - t0} height={o1 - o0} {...props} />;
@@ -87,6 +88,16 @@ export function RealArt({ project, P, showWallUnits, labels = true, swings = tru
       })}
       {els.map(e => {
         const g = geoms[e.wallId], s = sideOf(geoms, e), h = g.th / 2, t = e.offset, w = e.width;
+        if (e.kind === 'wall' && solidUp) {
+          const lc = isL(e) ? (lAtEnd(e) ? wallPoint(g, t + w - e.depth / 2, h + e.depth / 2, s) : wallPoint(g, t + e.depth / 2, h + e.depth / 2, s)) : wallPoint(g, t + w / 2, h + e.depth / 2, s);
+          return (
+            <g key={e.id}>
+              {isL(e) ? <path d={lPath(e, g, e.depth)} fill="#EFE3CF" stroke="#7A5A3A" strokeWidth={1.2 * P} />
+                : <g transform={onWall(g)}>{R(g, s, t, t + w, h, h + e.depth, { fill: '#EFE3CF', stroke: '#7A5A3A', strokeWidth: 1.2 * P })}{L(g, s, t, h + e.depth - 6, t + w, h + e.depth - 6, { stroke: '#C9B48F', strokeWidth: 2 * P })}</g>}
+              {labels && <text x={lc.x} y={lc.y + 3.5 * P} {...TXT} transform={`rotate(${readable(deg(g))} ${lc.x} ${lc.y + 3.5 * P})`} fontFamily={MONO} fontSize={9.5 * P} fontWeight={700} fill="#5C4024">{e.label}{e.ownFront ? " ◆" : ""}</text>}
+            </g>
+          );
+        }
         if (e.kind === 'wall' && isL(e)) return showWallUnits ? <path key={e.id} d={lPath(e, g, e.depth)} fill="none" stroke="#7A5A3A" strokeWidth={1.1 * P} strokeDasharray={`${6 * P} ${4 * P}`} opacity={0.75} /> : null;
         if (e.kind === 'wall') return showWallUnits ? <g key={e.id} transform={onWall(g)}>{R(g, s, t + 6, t + w - 6, h + 6, h + e.depth,
           { fill: 'none', stroke: '#7A5A3A', strokeWidth: 1.1 * P, strokeDasharray: `${6 * P} ${4 * P}`, opacity: 0.75 })}</g> : null;
@@ -157,7 +168,7 @@ export function RealArt({ project, P, showWallUnits, labels = true, swings = tru
 }
 
 /** Dimension chains outside the walls (units, or openings on walls without units, then the inner length) and clearances. */
-export function KoteLayer({ project, dims, P, real, unit }: { project: Project; dims: ReturnType<typeof planDimensions>; P: number; real: boolean; unit: Unit }) {
+export function KoteLayer({ project, dims, P, real, unit, upper = false }: { project: Project; dims: ReturnType<typeof planDimensions>; P: number; real: boolean; unit: Unit; upper?: boolean }) {
   const geoms = wallGeoms(project.room);
   const DIM = real ? '#2B2A28' : '#1C1B19', EXT = real ? '#9C9488' : '#A59D90';
   const kindOf = (id?: string) => {
@@ -180,6 +191,7 @@ export function KoteLayer({ project, dims, P, real, unit }: { project: Project; 
     const rows: [number[], number, boolean][] = ch.stops.length > 2 ? [[ch.stops, g.th / 2 + g1, false], [[0, last], g.th / 2 + g2, true]] : [[[0, last], g.th / 2 + g1, true]];
     for (const [stops, off, total] of rows) {
       const k = `${ch.wallId}-${total}`, a = at(stops[0], off), b = at(stops[stops.length - 1], off);
+      if (upper && !total && ch.of === 'units') { const tg = at(stops[0] - 20, off - 5 * P); out.push(<text key={`${k}-tag`} x={tg.x} y={tg.y} {...TXT} textAnchor="end" transform={`rotate(${rot} ${tg.x} ${tg.y})`} fontSize={8.5 * P} fontWeight={700} letterSpacing="0.08em" fill="#1D4632">GORNJI</text>); } // the chain measures the wall units
       out.push(<path key={k} d={`M${a.x} ${a.y}L${b.x} ${b.y}`} stroke={DIM} strokeWidth={(real ? 0.9 : 1) * P} />);
       stops.forEach((t, i) => {
         const e0 = at(t, g.th / 2 + 5 * P), e1 = at(t, off + 6 * P), p = at(t, off);

@@ -38,6 +38,8 @@ interface Props extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
   view: ViewBox;
   unit?: Unit;
   showWallUnits?: boolean;
+  /** Lower units on the plan (rail „Donji elementi“); hidden + wall units shown = Kote measure the wall units (design KoteGornji). */
+  showFloorUnits?: boolean;
   selection?: Selection | null;
   bad?: Set<string>;
   /** Drop preview; `inWall` items (window, door, installation) sit in the wall thickness. */
@@ -71,7 +73,7 @@ interface Props extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
 export const doorHingeAtEnd = (o: { hinge?: 'L' | 'R' }, side: 1 | -1) => (o.hinge ? (o.hinge === 'R') === (side > 0) : false);
 
 export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
-  { project, view, unit = 'mm', showWallUnits = true, selection, bad, ghost, draft, onItemDown, onItemHover, interactive, px, underlay, onCornerDown, remote, real, kote, sheet, labels = true, swings = true, installations = true, ...svgProps }, ref,
+  { project, view, unit = 'mm', showWallUnits = true, showFloorUnits = true, selection, bad, ghost, draft, onItemDown, onItemHover, interactive, px, underlay, onCornerDown, remote, real, kote, sheet, labels = true, swings = true, installations = true, ...svgProps }, ref,
 ) {
   const room = project.room;
   const geoms = wallGeoms(room);
@@ -90,6 +92,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
   const onWall = (g: WallGeom) => `translate(${g.ax} ${g.ay}) rotate(${(Math.atan2(g.uy, g.ux) * 180) / Math.PI})`;
 
   const wallUnits = project.elements.filter(e => e.kind === 'wall');
+  const upChain = !showFloorUnits && showWallUnits;
   /**
    * Ugaoni L (design UgaoniL): L outline over both walls, drawn square from wall A's face (a corner off 90° is covered by a mask),
    * label in the corner square, doors as thick lines along the inner L, the side door's dashed swing around its hinges with the
@@ -208,7 +211,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
         <rect x={-GRID_EXTENT} y={-GRID_EXTENT} width={2 * GRID_EXTENT} height={2 * GRID_EXTENT} fill="url(#grid500)" />
       </g>
       {underlay && <image href={underlay.src} x={underlay.x} y={underlay.y} width={underlay.w} height={underlay.h} opacity={underlay.opacity} preserveAspectRatio="none" pointerEvents="none" />}
-      {real && <RealArt project={project} P={P} showWallUnits={showWallUnits} labels={labels} swings={swings} />}
+      {real && <RealArt project={project} P={P} showWallUnits={showWallUnits} showFloorUnits={showFloorUnits} labels={labels} swings={swings} />}
 
       {walls.map(w => {
         const g = geoms[w.id];
@@ -283,11 +286,11 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
       })}
 
       {/* design order: lower, tall, then upper units */}
-      {project.elements.filter(e => e.kind !== 'wall' && e.kind !== 'tall').map(unitRect)}
+      {showFloorUnits && project.elements.filter(e => e.kind !== 'wall' && e.kind !== 'tall').map(unitRect)}
       {project.elements.filter(e => e.kind === 'tall').map(unitRect)}
       {(showWallUnits ? [...wallUnits].sort((a, b) => (a.elevation ?? 0) - (b.elevation ?? 0)) : []).map(unitRect)}
 
-      {kote && <KoteLayer project={project} dims={planDimensions(project)} P={P} real={!!real} unit={unit} />}
+      {kote && <KoteLayer project={project} dims={planDimensions(project, upChain ? 'up' : 'low')} P={P} real={!!real} unit={unit} upper={upChain} />}
 
       {installations && room.installations.map(i => {
         const g = geoms[i.wallId];

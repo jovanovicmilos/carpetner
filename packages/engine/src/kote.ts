@@ -8,16 +8,20 @@ export interface DimChain { wallId: string; stops: Mm[]; items: (string | undefi
 /** From the middle of a run's front straight across to the nearest wall face or other run front. */
 export interface Clearance { wallId: string; side: 1 | -1; from: Point; to: Point; length: Mm; min: Mm; narrow: boolean; ids: string[] }
 
-export function planDimensions(p: Project): { chains: DimChain[]; clearances: Clearance[] } {
+/** `layer` 'up' = the lower units are hidden on the plan (design KoteGornji): the chain measures the wall + tall units and no passages. */
+export function planDimensions(p: Project, layer: 'low' | 'up' = 'low'): { chains: DimChain[]; clearances: Clearance[] } {
   const geoms = wallGeoms(p.room);
   const walls = roomWalls(p.room).filter(w => !w.island && geoms[w.id]);
   const floor = p.elements.filter(e => layerOf(e) !== 'up' && geoms[e.wallId]);
+  const chained = layer === 'up' ? p.elements.filter(e => layerOf(e) !== 'low' && geoms[e.wallId]) : floor;
+  // Wall obstacles in the chained zone: the floor zone (fridge, chimney, radiator) or, for wall units, anything reaching above 1400 (fridge, chimney, bojler).
+  const inZone = (o: NonNullable<Project['room']['obstacles']>[number]) => layer === 'up' ? (o.elevation ?? 0) + (o.height ?? p.room.height) > 1400 : (o.elevation ?? 0) < 900;
 
   const chains: DimChain[] = walls.map(w => {
     const inner = geoms[w.id].inner;
-    const units = floor.filter(e => e.wallId === w.id).map(e => ({ id: e.id, a: e.offset, b: e.offset + e.width }));
-    // Wall obstacles standing in the floor zone (fridge, chimney, radiator) count like units, so the free space around them is measured.
-    const obs = (p.room.obstacles ?? []).filter(o => o.wallId === w.id && (o.elevation ?? 0) < 900).map(o => ({ id: o.id, a: o.offset ?? 0, b: (o.offset ?? 0) + o.width }));
+    const units = chained.filter(e => e.wallId === w.id).map(e => ({ id: e.id, a: e.offset, b: e.offset + e.width }));
+    // Wall obstacles count like units, so the free space around them is measured.
+    const obs = (p.room.obstacles ?? []).filter(o => o.wallId === w.id && inZone(o)).map(o => ({ id: o.id, a: o.offset ?? 0, b: (o.offset ?? 0) + o.width }));
     const holes = p.room.openings.filter(o => o.wallId === w.id).map(o => ({ id: o.id, a: o.offset, b: o.offset + o.width }));
     const spans = [...(units.length ? units : holes), ...obs];
     const stops = [...new Set([0, inner, ...spans.flatMap(s => [s.a, s.b])].filter(v => v >= 0 && v <= inner))].sort((a, b) => a - b)
@@ -40,7 +44,7 @@ export function planDimensions(p: Project): { chains: DimChain[]; clearances: Cl
     ...[...runs].map(([k, r]) => { const g = geoms[r.wallId]; return { a: wallPoint(g, r.t0, g.th / 2 + r.d, r.side), b: wallPoint(g, r.t1, g.th / 2 + r.d, r.side), wallId: r.wallId, run: k }; }),
   ];
   const clearances: Clearance[] = [];
-  for (const [k, r] of runs) {
+  if (layer === 'low') for (const [k, r] of runs) {
     const g = geoms[r.wallId], from = wallPoint(g, (r.t0 + r.t1) / 2, g.th / 2 + r.d, r.side);
     const dx = g.nx * r.side, dy = g.ny * r.side;
     let best = Infinity;
