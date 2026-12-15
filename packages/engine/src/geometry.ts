@@ -238,6 +238,18 @@ export function blindSpan(e: Element): [Mm, Mm] | null {
 /** Blind width so the door clears the unit standing in front of the blind part: its depth + its front + the mask (560 → 628). */
 export const blindFor = (otherDepth: Mm, frontThickness = 18, mask = CORNER_MASK): Mm => otherDepth + frontThickness + mask;
 
+/**
+ * A blind corner unit as it is placed (lower corner-blind, or a wall unit with a blind door — „Ugaoni slepi gornji“), same rule
+ * for both: the blind part goes into the nearer wall corner, the door opens away from it (hinge R at the wall start, L at the
+ * end); a wall unit's blind part = its own depth (the wall unit in front) + front + mask unless already set. The front row keeps
+ * no blind width of its own, so Element → Slepi deo drives it. Other units come back unchanged.
+ */
+export function fitCorner(e: Element, inner: Mm): Element {
+  if (e.kind !== 'corner-blind' && !(e.kind === 'wall' && (e.blindWidth || e.front?.some(r => r.type === 'doorBlind')))) return e;
+  const front = e.front?.map(r => { if (r.type !== 'doorBlind') return r; const { blindWidth: _, ...rest } = r; return rest; });
+  return { ...e, doors: 1, hinge: e.offset <= inner - e.offset - e.width ? 'R' : 'L', blindWidth: e.blindWidth ?? blindFor(e.depth), ...(front && { front }) };
+}
+
 /** Element patch for a hinge choice; keeps `doors` in sync (L/R = 1 door, LR = 2, none = 0), except tall units. */
 export const hingePatch = (e: Element, hinge: Hinge): Partial<Element> =>
   e.kind === 'tall' ? { hinge } : { hinge, doors: hinge === 'LR' ? 2 : hinge === 'none' ? 0 : 1 };

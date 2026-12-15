@@ -88,7 +88,7 @@ test('Biblioteka → Gornji: Ugaoni L gornji card 600 × 600 goes into the corne
   await page.getByPlaceholder(/Traži/).fill('ugaoni');
   const card = page.getByRole('button', { name: /^Ugaoni L gornji \(Г\)/ });
   await expect(card).toContainText('600 × 600');
-  await expect(page.getByRole('button', { name: /^Ugaoni gornji/ })).toContainText('800');
+  await expect(page.getByRole('button', { name: /^Ugaoni slepi gornji/ })).toContainText('800');
   // drop just inside D1's corner (D1 = the blind corner unit at the start of wall A)
   const d1 = (await plan(page).locator('g', { has: page.locator('title', { hasText: /^D1 · / }) }).last().boundingBox())!, b = (await plan(page).boundingBox())!;
   await card.dragTo(plan(page), { targetPosition: { x: d1.x - b.x + 10, y: d1.y - b.y + 10 } });

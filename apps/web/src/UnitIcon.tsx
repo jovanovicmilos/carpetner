@@ -55,15 +55,16 @@ export function unitIcon(el: ThumbEl, opening?: OpeningKind): { vb: string; rati
   const rows = thumbRows(el, H);
   let box = '', app = '', steel = '', glass = '', lines = '', hand = '', ticks = '', blind = '', y0 = 0;
   const hingeL = el.hinge !== 'R';
+  const blind0 = el.blindWidth ?? (el.kind === 'wall' ? 388 : 628); // library card before it is placed: engine blindFor(320 / 560)
   const tick = (x: number, y: number, h: number, left: boolean) => { for (const k of [0.14, 0.86]) ticks += `M${left ? x + 4 : x - 4} ${y + yTop + h * k}h${left ? 26 : -26}`; };
   for (const r of rows) {
     const x = g / 2, y = y0 + g / 2, ww = W - g, hh = r.h - g;
     y0 += r.h;
     if (r.type === 'hood') { steel += `M${x} ${y + yTop + hh}L${x + ww * 0.3} ${y + yTop}h${ww * 0.4}L${x + ww} ${y + yTop + hh}Z`; continue; }
     if (r.type === 'door2') { const hw = (ww - g) / 2; box += R(x, y, hw, hh) + R(x + hw + g, y, hw, hh); tick(x, y, hh, true); tick(x + ww, y, hh, false); }
-    else if (r.type === 'doorBlind' && el.kind === 'corner-blind') {
-      // blind part on the corner side = opposite the hinge (engine blindSpan), hatched; the door on the open part
-      const b = el.blindWidth ?? 628, bx = hingeL ? x + ww - b + g : x, dx = hingeL ? x : x + b;
+    else if (r.type === 'doorBlind' && (el.kind === 'corner-blind' || el.kind === 'wall')) {
+      // blind part on the corner side = opposite the hinge (engine blindSpan), hatched; the door on the open part (lower and wall corner alike)
+      const b = blind0, bx = hingeL ? x + ww - b + g : x, dx = hingeL ? x : x + b;
       blind += R(bx, y, b - g, hh); box += R(dx, y, ww - b, hh); tick(hingeL ? dx : dx + ww - b, y, hh, hingeL);
     } else box += R(x, y, ww, hh);
     if (r.type === 'door' || r.type === 'glass') tick(hingeL ? x : x + ww, y, hh, hingeL);
@@ -81,8 +82,8 @@ export function unitIcon(el: ThumbEl, opening?: OpeningKind): { vb: string; rati
       const hw = (ww - g) / 2, vlen = Math.min(hh * 0.3, 220), cy = yTop + (up ? y + hh - vlen / 2 - 40 : y + vlen / 2 + 40);
       for (const hx of [x + hw - 45, x + hw + g + 45]) hand += opening === 'knob' ? `M${hx} ${cy}h0.01` : `M${hx} ${cy - vlen / 2}v${vlen}`;
     } else {
-      const doorX = r.type === 'doorBlind' && el.kind === 'corner-blind' ? (hingeL ? x : x + (el.blindWidth ?? 628)) : x;
-      const doorW = r.type === 'doorBlind' && el.kind === 'corner-blind' ? ww - (el.blindWidth ?? 628) : ww;
+      const doorX = r.type === 'doorBlind' ? (hingeL ? x : x + blind0) : x;
+      const doorW = r.type === 'doorBlind' ? ww - blind0 : ww;
       const hx = hingeL ? doorX + doorW - 45 : doorX + 45, vlen = Math.min(hh * 0.3, 220);
       const cy = yTop + (tall ? (y0 - r.h < H * 0.3 ? y + hh - vlen / 2 - 50 : y + vlen / 2 + 50) : up ? y + hh - vlen / 2 - 40 : y + vlen / 2 + 40);
       hand += opening === 'knob' ? `M${hx} ${cy}h0.01` : `M${hx} ${cy - vlen / 2}v${vlen}`;

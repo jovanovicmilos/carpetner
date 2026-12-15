@@ -1,7 +1,7 @@
 // Prostor (2D editor): replacing the room asks first and can be undone; Esc cancels placing; double click opens the Konfigurator
 // and its back returns here; the library hover shows the unit in 3D.
 import { expect, test } from '@playwright/test';
-import { go, open } from './util';
+import { example, go, open } from './util';
 
 const menu = async (page: import('@playwright/test').Page, item: string) => {
   await page.getByRole('button', { name: 'Projekat' }).click();
@@ -199,4 +199,22 @@ test('Donji elementi off (design KoteGornji): lower units leave the plan, Kote m
   await expect(plan.getByText('SUDOPERA', { exact: true })).toHaveCount(0);
   await low.click();
   await expect(plan.getByText('2600 mm', { exact: true })).toBeVisible();
+});
+
+test('Ugaoni slepi gornji (user 2026-12-15: same rule as the lower blind corner): in the right corner the blind part goes right, door opens left, 388 from depth 320', async ({ page }) => {
+  const p = example();
+  p.elements = p.elements.filter((e: { id: string }) => e.id !== 'G3' && e.id !== 'G4');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, '/projekat', p);
+  await page.getByPlaceholder(/Traži/).fill('ugaoni slepi');
+  const plan = page.locator('svg[aria-label^="Tlocrt"]'), b = (await plan.boundingBox())!;
+  const f = (await plan.locator('g', { has: page.locator('title', { hasText: /^F · / }) }).last().boundingBox())!;
+  await page.getByRole('button', { name: /^Ugaoni slepi gornji/ }).dragTo(plan, { targetPosition: { x: f.x - b.x - 150, y: f.y - b.y + 10 } }); // on wall A, towards its right end (clamps into the A/C corner)
+  await expect(plan.locator('title', { hasText: /^G3 · / })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Otvaranje: levo/ })).toBeVisible(); // door away from the corner, blind part right
+  await go(page, '/element/G3');
+  await expect(page.getByText('800 × 720 × 320 mm · gornji · zid A')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Slepi deo (gornji ugaoni)' })).toHaveValue('388');
+  await expect(page.getByRole('row').filter({ hasText: 'Krilo' }).first()).toContainText('409');
+  await expect(page.getByRole('row').filter({ hasText: 'Maska ugla' }).first()).toContainText('50');
 });

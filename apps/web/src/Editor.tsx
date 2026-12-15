@@ -3,7 +3,7 @@
 import {
   asRows, hoodFit, firstFreeOffset, fitUnderCeiling, heightToCeiling, frontRows, verticalRange, type OpeningKind,
   autoLayout, snapToSegments, stackAbove, stackOnto, stackTarget, DEFAULT_ELEMENT_MATERIALS, hasHingedDoors, elementBox, fromDataModel, hingePatch, obstacleBox, type DataModelProject, DEFAULT_MATERIALS, DEFAULT_RULES, generateParts, hingeOf, labelPrefix, layerOf, layoutIssues,
-  isL, L_ARM, lCorner, makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
+  fitCorner, isL, L_ARM, lCorner, makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
   wallGeoms, wallPoint, worktops, wallFit, fitPlaces, fitMaterials, type Element, type ElementKind, type Installation, type Obstacle, type Opening, type Placement,
   type Hinge, type Point, type Project, type Room, type Unit,
 } from 'engine';
@@ -480,7 +480,7 @@ function EditorScreen() {
     const offset = firstFreeOffset(project!, wallId, item.width, verticalRange(probe));
     if (offset === null) { arm(`Na zidu ${wallId} nema ${item.width} mm slobodno — klikni na drugi zid ili smanji susedni element.`); return; }
     const same = project!.elements.find(e => e.wallId === wallId && layerOf(e) === layerOf(probe));
-    change(pr => ({ ...pr, elements: [...pr.elements, { ...probe, offset, side: same ? sideOf(geoms, same) : sideOf(geoms, { wallId }) }] }));
+    change(pr => ({ ...pr, elements: [...pr.elements, fitCorner({ ...probe, offset, side: same ? sideOf(geoms, same) : sideOf(geoms, { wallId }) }, geoms[wallId].inner)] }));
     lastWall.current = wallId;
     setArmed(null); setArmMsg(''); select({ kind: 'el', id });
   }
@@ -502,7 +502,7 @@ function EditorScreen() {
         setSel({ kind: 'el', id });
         return;
       }
-      const at = { ...newElement(item, placement.wallId, placement.offset, id), side: placement.side };
+      const at = fitCorner({ ...newElement(item, placement.wallId, placement.offset, id), side: placement.side }, geoms[placement.wallId].inner); // blind corner: blind part into the nearer corner
       // a wall unit dropped where a wall unit already hangs goes on top of it, cut to the ceiling (engine stackOnto)
       const under = stackTarget(project!, at), el = (under && stackOnto(project!, under, at)) || at;
       change(pr => ({ ...pr, elements: [...pr.elements, el] }));

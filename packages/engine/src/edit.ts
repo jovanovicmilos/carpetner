@@ -67,7 +67,7 @@ export function layoutIssues(p: Project): LayoutIssue[] {
     if (ghost) continue;
     if (isL(e) && !lCorner(p.room, e))
       add(e.kind === 'wall'
-        ? `${e.label}: Ugaoni L gornji nije u uglu — stoji samo uz zid ${e.wallId}; premesti ga u ugao ili zameni sa „Ugaoni gornji“.`
+        ? `${e.label}: Ugaoni L gornji nije u uglu — stoji samo uz zid ${e.wallId}; premesti ga u ugao ili zameni sa „Ugaoni slepi gornji“.`
         : `${e.label}: Ugaoni L nije u uglu — stoji samo uz zid ${e.wallId}; premesti ga u ugao ili zameni sa „Ugaoni (slepi)“.`, e.id);
     const g = geoms[e.wallId];
     if (!g) add(`${e.label} je na zidu ${e.wallId} koji ne postoji.`, e.id);

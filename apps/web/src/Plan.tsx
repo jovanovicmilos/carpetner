@@ -1,7 +1,7 @@
 // SVG plan renderer (viewBox in mm). Used read-only by Quick start and interactively by the editor,
 // which passes the view box, selection and pointer handlers.
 import {
-  armB, isL, hasHingedDoors, hingeOf, interiorSide, lAtEnd, lFronts, planDimensions, verticalRange, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
+  armB, blindSpan, isL, hasHingedDoors, hingeOf, interiorSide, lAtEnd, lFronts, planDimensions, verticalRange, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
 } from 'engine';
 import { forwardRef, type SVGProps } from 'react';
 import type { Underlay } from './underlay';
@@ -175,12 +175,13 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
   const swing = (e: Element, g: WallGeom, side: 1 | -1, up: boolean) => {
     const hinge = hingeOf(e);
     if (hinge === 'none' || hinge === 'down') return null; // the plan draws no swing for the dishwasher front (design)
-    const x0 = e.kind === 'corner-blind' ? Math.max(0, e.width - 600) : 0; // design: corner leaf = min(600, w), blind part on the left
+    // design: corner leaf = min(600, w) on the open side, away from the blind part (engine blindSpan; lower and wall corner, either corner)
+    const bs = blindSpan(e), dw = bs ? Math.min(600, e.width) : e.width, [x0, x1] = !bs ? [0, e.width] : bs[0] === 0 ? [e.width - dw, e.width] : [0, dw];
     const face = g.th / 2 + e.depth;
     const pt = (fx: number, out: number) => `${g.offA + e.offset + (side > 0 ? fx : e.width - fx)} ${side * (face + out)}`;
     const leaf = (hx: number, dir: 1 | -1, w: number) => { const l = w * 0.6 * Math.SQRT1_2; return `M${pt(hx, 0)}L${pt(hx + dir * l, l)}`; };
-    const w = e.width - x0;
-    const d = hinge === 'LR' ? leaf(x0, 1, w / 2) + leaf(e.width, -1, w / 2) : hinge === 'L' ? leaf(x0, 1, w) : leaf(e.width, -1, w);
+    const w = x1 - x0;
+    const d = hinge === 'LR' ? leaf(x0, 1, w / 2) + leaf(x1, -1, w / 2) : hinge === 'L' ? leaf(x0, 1, w) : leaf(x1, -1, w);
     return <path transform={onWall(g)} d={d} fill="none" stroke={up ? ACCENT : INK} strokeWidth={(up ? 1 : 1.4) * P} pointerEvents="none" />;
   };
 

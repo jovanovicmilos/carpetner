@@ -275,7 +275,7 @@ function frontText(e: Element) {
     case 'oven': return 'fioka ispod rerne';
     case 'tall': return `krilo ${door(e.width)} + ${door(e.width)}`;
     case 'corner-blind': return `krilo ${door(e.width - (e.blindWidth ?? 0))}`;
-    default: return e.doors === 2 ? `2 krila ${Math.floor((e.width - 6) / 2)}` : `krilo ${door(e.width)}`;
+    default: return e.doors === 2 ? `2 krila ${Math.floor((e.width - 6) / 2)}` : `krilo ${door(e.width - (e.kind === 'wall' ? e.blindWidth ?? 0 : 0))}`; // Ugaoni slepi gornji: door on the open part
   }
 }
 

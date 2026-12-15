@@ -29,7 +29,7 @@ const catalogItems: LibItem[] = (catalog.elementi as CatalogItem[]).filter(c => 
 /** Ugaoni L (design UgaoniL): shown by default in Donji right after the blind corner unit; not a catalog row (classic construction). */
 const L_ITEM: LibItem = { key: 'cornerL', group: 'Donji', name: 'Ugaoni L (Г)', type: 'el', kind: 'corner-l', width: 900, template: { armB: 900, catalogKey: 'cornerL' } };
 const at = catalogItems.findIndex(c => c.key === 'corner1000') + 1;
-/** Ugaoni L gornji (user 2026-12-08): a wall unit with arm B, 600 × 600, in Gornji right after „Ugaoni gornji“. */
+/** Ugaoni L gornji (user 2026-12-08): a wall unit with arm B, 600 × 600, in Gornji right after „Ugaoni slepi gornji“. */
 const L_UP_ITEM: LibItem = { key: 'cornerLUp', group: 'Gornji', name: 'Ugaoni L gornji (Г)', type: 'el', kind: 'wall', width: L_ARM_UP, template: { armB: L_ARM_UP, catalogKey: 'cornerLUp', doors: undefined, hinge: undefined } };
 const atUp = catalogItems.findIndex(c => c.key === 'upCorner') + 1;
 /** An Ugaoni L library card (lower or wall): goes only into a corner. */

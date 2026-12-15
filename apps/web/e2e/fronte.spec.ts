@@ -96,7 +96,7 @@ test('a unit added from the library takes its group decor and carcass (user 2026
   await page.getByPlaceholder(/Traži/).fill('ugaoni');
   const plan = page.locator('svg[aria-label^="Tlocrt"]');
   const d1 = (await plan.locator('g', { has: page.locator('title', { hasText: /^D1 · / }) }).last().boundingBox())!, b = (await plan.boundingBox())!;
-  await page.getByRole('button', { name: /^Ugaoni gornji/ }).dragTo(plan, { targetPosition: { x: d1.x - b.x + 10, y: d1.y - b.y + 10 } });
+  await page.getByRole('button', { name: /^Ugaoni slepi gornji/ }).dragTo(plan, { targetPosition: { x: d1.x - b.x + 10, y: d1.y - b.y + 10 } });
   await expect(plan.locator('title', { hasText: /^G1 · / })).toHaveCount(1);
 
   await go(page, '/krojna-lista');
