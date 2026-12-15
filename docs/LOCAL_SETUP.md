@@ -12,6 +12,7 @@ What the app needs to run on a developer machine, and how to start from a clean 
 ## Run
 - `pnpm i` — once, and **after every pull that changes `package.json`** (2026-12-08: a pull brought `fflate` and Vite showed „Failed to resolve import "fflate"“ until `pnpm i`). A dev server started before the pull keeps old code for the API (`tsx` without watch) — stop it and run `pnpm dev` again.
 - No global pnpm (MacBook 2026-12-08, nvm Node 24): `npx -y pnpm@11 …` works (the store is v11); `--config.verify-deps-before-run=false` skips the install check before scripts (pnpm 11 refuses to run when it has an ignored esbuild build script).
+- Claude Code's shell has no pnpm on PATH (2026-12-15): `corepack enable --install-directory /tmp/pnpmbin pnpm`, then prefix commands with `PATH=/tmp/pnpmbin:$PATH` (the scripts call `pnpm` again inside, so `corepack pnpm …` alone fails).
 - `pnpm dev` — API (`http://localhost:3100/api/v1`, restarts on change) and web (`http://localhost:5173`, proxies `/api` to the API) together.
 - `pnpm -F api dev` / `pnpm -F web dev` — one of them.
 - `RATE_LIMIT=off pnpm dev` — when running e2e tests against it (they sign up many accounts from one address).

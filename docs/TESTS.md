@@ -5,7 +5,7 @@ none is running on 5173 (an open `pnpm -F web dev` is reused). System Chrome is 
 
 | Suite | Command | What it checks |
 |---|---|---|
-| Engine (Vitest) | `pnpm -F engine test` | Construction rules and the example kitchen: parts, sizes, edging, hardware, drawers / slides, screws and holes, corner units, hood, part lines changed by hand, 3D model boxes (hinges, plinth, obstacles), quote, supplier comparison, DXF. |
+| Engine (Vitest) | `pnpm -F engine test` | Construction rules and the example kitchen: parts, sizes, edging, hardware, drawers / slides, screws and holes, corner units, hood, part lines changed by hand, 3D model boxes (hinges, plinth, obstacles), quote, supplier comparison, DXF; Kote chains (obstacles, short gaps, wall-unit chain — `kote.test`), blind corner placement (`corner.test` fitCorner), upper filler / side mask (`upperFiller.test`) |
 | Functional (Playwright, `apps/web/e2e/`) | `pnpm -F web test:e2e` | The app in a real browser with the example kitchen: clicks, dialogs, 3D framing — see the list below. |
 | Visual (Playwright, `apps/web/visual/`) | `pnpm -F web test:visual` | Screens against the design references in `design/screens/` (layout / colours). |
 
@@ -13,8 +13,8 @@ Run one file or one test: `pnpm -F web test:e2e e2e/element.spec.ts`, `pnpm -F w
 
 ## Functional tests (`apps/web/e2e/`)
 - **element.spec.ts** — Element page: 3D centred and still centred after orbiting (own axis; reads the WebGL picture back, `drawnBox`), Rasklopi / Sklopi / Otvori, cut-list line ↔ boards, right-column accordion (cut list first, all open, folds), splitter (drag, remembered, double click), Otvori u konfiguratoru (not for the dishwasher front), shared plinth note.
-- **prostor.spec.ts** — Novi prazan prostor dialog (Otkaži / Da) and the visible Poništi, Učitaj primer asks first, Esc cancels placing, double click → Konfigurator and back to Prostor, library hover → 3D card.
-- **tlocrt.spec.ts** — Nacrti Prezentacija · odozgo = Realni plan with Kote (Kote switch hides them; the technical drawing stays for DXF / SVG; Kombinovano keeps the technical sheet); the PDF offer with the plan picture downloads (fails when the standalone SVG lacks its namespace).
+- **prostor.spec.ts** — Novi prazan prostor dialog (Otkaži / Da) and the visible Poništi, Učitaj primer asks first, Esc cancels placing, double click → Konfigurator and back to Prostor, library hover → 3D card; free-standing fridge cards; „Donji elementi“ off → wall-unit Kote with the GORNJI tag, no passages; „Ugaoni slepi gornji“ dropped into the right corner opens left (blind 388, door 409, mask 50); „Bočna maska gornja“ hangs at 1450 with one front strip in the cut list.
+- **tlocrt.spec.ts** — Nacrti Prezentacija · odozgo = Realni plan with Kote (Kote switch hides them; the technical drawing stays for DXF / SVG; Kombinovano keeps the technical sheet); a short gap (100 mm to the corner) keeps its number and a wall obstacle (RADIJATOR) is in the chain; the PDF offer with the plan picture downloads (fails when the standalone SVG lacks its namespace).
 - **alerts.spec.ts** — the Ponuda "Nema cene" warning is one line with its Katalog i cene link inside (AlertDescription is a grid: text with inline elements goes in a `<p>`).
 - **ponuda.spec.ts** — an offer that reached the customer: notice on every screen (workshop, amount), Otvori ponudu → Ponude (hidden there), × hides it. Needs the local API.
 - **ugaoni-l.spec.ts** — Ugaoni L (Г): library card into a corner only, Element page arms / warning / side door, wall view arm in section, Krojna lista L row, Brzi start choice; **Ugaoni L gornji** (2026-12-08): Gornji card 600 × 600 dropped into the corner over D1 („gornji ugaoni L“, no check fires), Element page (L parts at 320, Od poda, hangers).
