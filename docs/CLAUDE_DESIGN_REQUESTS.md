@@ -295,3 +295,7 @@ Rule 7: the L unit reaches cut list (L pieces with the cutout), edging, hardware
 ## 2026-12-15 · Site home: one screen per step (50 / 50), always Prijava / Registracija, phone — DONE in design 2026-12-15 (user asked Claude Design directly)
 
 References `Pocetna`, `PocetnaPrijavljen`, `PocetnaMobil`, `PocetnaMobilElementi`; source design/src/pocetna/v2.py; task in PROGRESS. Inspiracija / Za stolare / Kuhinja boards stay on the canvas as history but are no longer linked from the site.
+
+## 2026-12-15 · Soft styleguide („meki stil“) for the site home — DONE in design 2026-12-15 (user asked Claude Design directly, picture reference)
+
+Reference `StilMeko` + `Pocetna*`; tokens design/src/stil/soft.css, skin design/src/stil/pocetna_skin.css. Open question for the user: the whole app in this style too?

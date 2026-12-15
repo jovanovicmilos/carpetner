@@ -272,6 +272,14 @@
   "data": "Korak 4 mušterije: sažetak, primer cene (partner, raspon), Javno (podrazumevano) / Privatno ([CENA] ili uz Plus), nalog tek ovde (Google ili e-pošta, link bez lozinke)."
  },
  {
+  "file": "StilMeko.html",
+  "png": "StilMeko.png",
+  "title": "Kroj — meki stil (styleguide): boje, tipografija, senke, kontrole",
+  "w": 1440,
+  "h": 1500,
+  "data": ""
+ },
+ {
   "file": "Pocetna.html",
   "png": "Pocetna.png",
   "title": "Sajt · Početna — jedan ekran po koraku (50/50), Prijava / Registracija uvek gore",

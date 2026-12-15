@@ -46,11 +46,11 @@
 "dir": null,
 "gap": null,
 "pad": null,
-"bg": "#FAF8F4",
+"bg": "#F1EFEA",
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -70,11 +70,11 @@
 "dir": null,
 "gap": null,
 "pad": null,
-"bg": "#FAF8F4@0.94",
+"bg": "#F1EFEA@0.86",
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -87,7 +87,7 @@
 "x": 0,
 "y": 0,
 "w": 390,
-"h": 55,
+"h": 56,
 "style": {
 "display": "flex",
 "flex": null,
@@ -98,7 +98,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -146,7 +146,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -157,7 +157,7 @@
 "aria": null,
 "text": "Prijava",
 "x": 205,
-"y": 11,
+"y": 12,
 "w": 61,
 "h": 33,
 "style": {
@@ -168,9 +168,9 @@
 "pad": "8px",
 "bg": null,
 "border": null,
-"radius": "6px",
+"radius": "999px",
 "font": "500 14px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -190,11 +190,11 @@
 "dir": "row",
 "gap": null,
 "pad": "0px 12px",
-"bg": "#2E6B4E",
+"bg": "#A6E3CB",
 "border": null,
-"radius": "8px",
+"radius": "999px",
 "font": "600 14px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -218,7 +218,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -242,7 +242,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -266,7 +266,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -290,7 +290,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -313,8 +313,8 @@
 "bg": null,
 "border": null,
 "radius": null,
-"font": "700 30px IBM Plex Sans",
-"color": "#1C1B19",
+"font": "600 30px IBM Plex Sans",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -386,7 +386,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -406,11 +406,11 @@
 "dir": "row",
 "gap": "8px",
 "pad": "0px 16px",
-"bg": "#2E6B4E",
+"bg": "#A6E3CB",
 "border": null,
-"radius": "10px",
+"radius": "999px",
 "font": "600 15px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -430,11 +430,11 @@
 "dir": "column",
 "gap": null,
 "pad": null,
-"bg": "#FFFFFF",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": "#FBFAF7",
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -444,21 +444,21 @@
 "cls": "s-sheet-top",
 "aria": null,
 "text": "LIST 0/7 Ovo je napravljeno u Kroju. Skroluj i menjaj je.",
-"x": 17,
-"y": 379,
-"w": 356,
-"h": 51,
+"x": 16,
+"y": 378,
+"w": 358,
+"h": 50,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "7px 10px",
+"pad": "10px 12px 4px",
 "bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -468,21 +468,21 @@
 "cls": "s-draw",
 "aria": null,
 "text": "",
-"x": 17,
-"y": 430,
-"w": 356,
-"h": 336,
+"x": 24,
+"y": 428,
+"w": 342,
+"h": 339,
 "style": {
 "display": "flex",
 "flex": "1 1 0%",
 "dir": "row",
 "gap": null,
 "pad": null,
-"bg": null,
+"bg": "#FFFFFF",
 "border": null,
-"radius": null,
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -492,10 +492,10 @@
 "cls": "s-3dwrap",
 "aria": null,
 "text": "",
-"x": 17,
-"y": 485,
-"w": 356,
-"h": 227,
+"x": 24,
+"y": 489,
+"w": 342,
+"h": 218,
 "style": {
 "display": "block",
 "flex": null,
@@ -504,9 +504,9 @@
 "pad": null,
 "bg": null,
 "border": null,
-"radius": "2px",
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -530,7 +530,7 @@
 "border": null,
 "radius": null,
 "font": "500 12.5px IBM Plex Mono",
-"color": "#5F5A52",
+"color": "#6B675F",
 "overflow": null
 }
 },
@@ -554,7 +554,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -578,7 +578,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -602,7 +602,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -626,7 +626,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -649,8 +649,8 @@
 "bg": null,
 "border": null,
 "radius": null,
-"font": "700 30px IBM Plex Sans",
-"color": "#1C1B19",
+"font": "600 30px IBM Plex Sans",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -674,7 +674,7 @@
 "border": null,
 "radius": null,
 "font": "400 15px IBM Plex Sans",
-"color": "#3D3A35",
+"color": "#6B675F",
 "overflow": null
 }
 },
@@ -694,11 +694,11 @@
 "dir": "row",
 "gap": "8px",
 "pad": "0px 16px",
-"bg": "#2E6B4E",
+"bg": "#A6E3CB",
 "border": null,
-"radius": "10px",
+"radius": "999px",
 "font": "600 15px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -718,11 +718,11 @@
 "dir": "column",
 "gap": null,
 "pad": null,
-"bg": "#FFFFFF",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": "#FBFAF7",
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -732,21 +732,21 @@
 "cls": "s-sheet-top",
 "aria": null,
 "text": "PROBAJ Izaberi oblik — raspored je Krojev, ne naš crtež",
-"x": 17,
-"y": 1113,
-"w": 356,
-"h": 47,
+"x": 16,
+"y": 1112,
+"w": 358,
+"h": 46,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "7px 10px",
+"pad": "10px 12px 4px",
 "bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -756,21 +756,21 @@
 "cls": "s-ctrls",
 "aria": null,
 "text": "Oblik Prava Ugaona L U oblik Prikaz Osnova 3D",
-"x": 17,
-"y": 1160,
-"w": 356,
-"h": 77,
+"x": 16,
+"y": 1158,
+"w": 358,
+"h": 78,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "8px 10px",
-"bg": "#FCFBF8",
+"pad": "6px 12px 10px",
+"bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -780,10 +780,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Oblik Prava Ugaona L U oblik",
-"x": 27,
-"y": 1168,
-"w": 230,
-"h": 60,
+"x": 28,
+"y": 1164,
+"w": 232,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -804,10 +804,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Prikaz Osnova 3D",
-"x": 267,
-"y": 1168,
-"w": 126,
-"h": 60,
+"x": 270,
+"y": 1164,
+"w": 128,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -828,21 +828,21 @@
 "cls": "s-draw",
 "aria": null,
 "text": "Kanal D1 · 1000 D2 · 800 D3 · 600 D4 · 800 D5 · 600 D6 · 600",
-"x": 17,
-"y": 1237,
-"w": 356,
-"h": 378,
+"x": 24,
+"y": 1236,
+"w": 342,
+"h": 380,
 "style": {
 "display": "flex",
 "flex": "1 1 0%",
 "dir": "row",
 "gap": null,
 "pad": "10px 12px",
-"bg": null,
+"bg": "#FFFFFF",
 "border": null,
-"radius": null,
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -852,10 +852,10 @@
 "cls": null,
 "aria": null,
 "text": "Kanal D1 · 1000 D2 · 800 D3 · 600 D4 · 800 D5 · 600 D6 · 600",
-"x": 29,
-"y": 1289,
-"w": 332,
-"h": 273,
+"x": 36,
+"y": 1295,
+"w": 318,
+"h": 262,
 "style": {
 "display": "block",
 "flex": null,
@@ -866,7 +866,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -890,7 +890,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -914,7 +914,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -938,7 +938,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -962,7 +962,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -985,8 +985,8 @@
 "bg": null,
 "border": null,
 "radius": null,
-"font": "700 30px IBM Plex Sans",
-"color": "#1C1B19",
+"font": "600 30px IBM Plex Sans",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1010,7 +1010,7 @@
 "border": null,
 "radius": null,
 "font": "400 15px IBM Plex Sans",
-"color": "#3D3A35",
+"color": "#6B675F",
 "overflow": null
 }
 },
@@ -1030,11 +1030,11 @@
 "dir": "row",
 "gap": "8px",
 "pad": "0px 16px",
-"bg": "#2E6B4E",
+"bg": "#A6E3CB",
 "border": null,
-"radius": "10px",
+"radius": "999px",
 "font": "600 15px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1054,11 +1054,11 @@
 "dir": "column",
 "gap": null,
 "pad": null,
-"bg": "#FFFFFF",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": "#FBFAF7",
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -1068,21 +1068,21 @@
 "cls": "s-sheet-top",
 "aria": null,
 "text": "PROBAJ Prelistaj nacrte ove kuhinje",
-"x": 17,
-"y": 1880,
-"w": 356,
-"h": 36,
+"x": 16,
+"y": 1879,
+"w": 358,
+"h": 35,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "7px 10px",
+"pad": "10px 12px 4px",
 "bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1092,21 +1092,21 @@
 "cls": "s-ctrls",
 "aria": null,
 "text": "List Zid A Zid B Odozgo Radne ploče List A3",
-"x": 17,
-"y": 1916,
-"w": 356,
-"h": 77,
+"x": 16,
+"y": 1914,
+"w": 358,
+"h": 78,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "8px 10px",
-"bg": "#FCFBF8",
+"pad": "6px 12px 10px",
+"bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -1116,10 +1116,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "List Zid A Zid B Odozgo Radne ploče List A3",
-"x": 27,
-"y": 1924,
-"w": 384,
-"h": 60,
+"x": 28,
+"y": 1920,
+"w": 386,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -1140,21 +1140,21 @@
 "cls": "s-draw",
 "aria": null,
 "text": "Zid A · pogled spreda D1 slepo D2 D3 MSP D4 G1 G2 G3 G4 V h5",
-"x": 17,
-"y": 1993,
-"w": 356,
-"h": 410,
+"x": 24,
+"y": 1992,
+"w": 342,
+"h": 412,
 "style": {
 "display": "flex",
 "flex": "1 1 0%",
 "dir": "row",
 "gap": null,
 "pad": "10px 12px",
-"bg": null,
+"bg": "#FFFFFF",
 "border": null,
-"radius": null,
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -1164,10 +1164,10 @@
 "cls": null,
 "aria": null,
 "text": "Zid A · pogled spreda D1 slepo D2 D3 MSP D4 G1 G2 G3 G4 V h5",
-"x": 29,
-"y": 2069,
-"w": 332,
-"h": 259,
+"x": 36,
+"y": 2074,
+"w": 318,
+"h": 248,
 "style": {
 "display": "block",
 "flex": null,
@@ -1178,7 +1178,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1202,7 +1202,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -1226,7 +1226,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1250,7 +1250,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1274,7 +1274,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1297,8 +1297,8 @@
 "bg": null,
 "border": null,
 "radius": null,
-"font": "700 30px IBM Plex Sans",
-"color": "#1C1B19",
+"font": "600 30px IBM Plex Sans",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1322,7 +1322,7 @@
 "border": null,
 "radius": null,
 "font": "400 15px IBM Plex Sans",
-"color": "#3D3A35",
+"color": "#6B675F",
 "overflow": null
 }
 },
@@ -1342,11 +1342,11 @@
 "dir": "row",
 "gap": "8px",
 "pad": "0px 16px",
-"bg": "#2E6B4E",
+"bg": "#A6E3CB",
 "border": null,
-"radius": "10px",
+"radius": "999px",
 "font": "600 15px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1366,11 +1366,11 @@
 "dir": "column",
 "gap": null,
 "pad": null,
-"bg": "#FFFFFF",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": "#FBFAF7",
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -1380,21 +1380,21 @@
 "cls": "s-sheet-top",
 "aria": null,
 "text": "PROBAJ Obuci kuhinju",
-"x": 17,
-"y": 2668,
-"w": 356,
-"h": 36,
+"x": 16,
+"y": 2667,
+"w": 358,
+"h": 35,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "7px 10px",
+"pad": "10px 12px 4px",
 "bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1404,21 +1404,21 @@
 "cls": "s-ctrls",
 "aria": null,
 "text": "Fronte Radna ploča Prikaz Realni Tehnički",
-"x": 17,
-"y": 2704,
-"w": 356,
-"h": 77,
+"x": 16,
+"y": 2702,
+"w": 358,
+"h": 78,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "8px 10px",
-"bg": "#FCFBF8",
+"pad": "6px 12px 10px",
+"bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -1428,8 +1428,8 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Fronte",
-"x": 27,
-"y": 2716,
+"x": 28,
+"y": 2714,
 "w": 154,
 "h": 56,
 "style": {
@@ -1452,10 +1452,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Prikaz Realni Tehnički",
-"x": 315,
-"y": 2712,
-"w": 153,
-"h": 60,
+"x": 316,
+"y": 2708,
+"w": 155,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -1476,21 +1476,21 @@
 "cls": "s-draw",
 "aria": null,
 "text": "",
-"x": 17,
-"y": 2781,
-"w": 356,
-"h": 410,
+"x": 24,
+"y": 2780,
+"w": 342,
+"h": 412,
 "style": {
 "display": "flex",
 "flex": "1 1 0%",
 "dir": "row",
 "gap": null,
 "pad": "10px 12px",
-"bg": null,
+"bg": "#FFFFFF",
 "border": null,
-"radius": null,
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -1500,10 +1500,10 @@
 "cls": "s-3dwrap",
 "aria": null,
 "text": "",
-"x": 29,
-"y": 2870,
-"w": 332,
-"h": 232,
+"x": 36,
+"y": 2875,
+"w": 318,
+"h": 222,
 "style": {
 "display": "block",
 "flex": null,
@@ -1512,9 +1512,9 @@
 "pad": null,
 "bg": null,
 "border": null,
-"radius": "2px",
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1538,7 +1538,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -1562,7 +1562,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1586,7 +1586,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1610,7 +1610,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1633,8 +1633,8 @@
 "bg": null,
 "border": null,
 "radius": null,
-"font": "700 30px IBM Plex Sans",
-"color": "#1C1B19",
+"font": "600 30px IBM Plex Sans",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1658,7 +1658,7 @@
 "border": null,
 "radius": null,
 "font": "400 15px IBM Plex Sans",
-"color": "#3D3A35",
+"color": "#6B675F",
 "overflow": null
 }
 },
@@ -1678,11 +1678,11 @@
 "dir": "row",
 "gap": "8px",
 "pad": "0px 16px",
-"bg": "#2E6B4E",
+"bg": "#A6E3CB",
 "border": null,
-"radius": "10px",
+"radius": "999px",
 "font": "600 15px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1702,11 +1702,11 @@
 "dir": "column",
 "gap": null,
 "pad": null,
-"bg": "#FFFFFF",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": "#FBFAF7",
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -1716,21 +1716,21 @@
 "cls": "s-sheet-top",
 "aria": null,
 "text": "PROBAJ Izaberi ormarić — i rasklopi ga",
-"x": 17,
-"y": 3456,
-"w": 356,
-"h": 36,
+"x": 16,
+"y": 3455,
+"w": 358,
+"h": 35,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "7px 10px",
+"pad": "10px 12px 4px",
 "bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1740,21 +1740,21 @@
 "cls": "s-ctrls",
 "aria": null,
 "text": "Širina 40 50 60 80 cm Unutra Krila + fah 3 fioke Sudopera Pr",
-"x": 17,
-"y": 3492,
-"w": 356,
-"h": 77,
+"x": 16,
+"y": 3490,
+"w": 358,
+"h": 78,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "8px 10px",
-"bg": "#FCFBF8",
+"pad": "6px 12px 10px",
+"bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -1764,10 +1764,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Širina 40 50 60 80 cm",
-"x": 27,
-"y": 3500,
-"w": 204,
-"h": 60,
+"x": 28,
+"y": 3496,
+"w": 206,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -1788,10 +1788,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Unutra Krila + fah 3 fioke Sudopera",
-"x": 241,
-"y": 3500,
-"w": 261,
-"h": 60,
+"x": 244,
+"y": 3496,
+"w": 263,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -1812,10 +1812,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Prikaz Crtež Rasklopljen 3D",
-"x": 512,
-"y": 3500,
-"w": 192,
-"h": 60,
+"x": 517,
+"y": 3496,
+"w": 194,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -1836,21 +1836,21 @@
 "cls": "s-draw",
 "aria": null,
 "text": "otvoreno — fiokar 1 2 pod 3 · vezni komad ×2 600 720 stranic",
-"x": 17,
-"y": 3569,
-"w": 356,
-"h": 410,
+"x": 24,
+"y": 3568,
+"w": 342,
+"h": 412,
 "style": {
 "display": "flex",
 "flex": "1 1 0%",
 "dir": "row",
 "gap": null,
 "pad": "10px 12px",
-"bg": null,
+"bg": "#FFFFFF",
 "border": null,
-"radius": null,
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -1860,10 +1860,10 @@
 "cls": null,
 "aria": null,
 "text": "otvoreno — fiokar 1 2 pod 3 · vezni komad ×2 600 720 stranic",
-"x": 29,
-"y": 3673,
-"w": 332,
-"h": 201,
+"x": 36,
+"y": 3678,
+"w": 318,
+"h": 193,
 "style": {
 "display": "block",
 "flex": null,
@@ -1874,7 +1874,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1898,7 +1898,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -1922,7 +1922,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1946,7 +1946,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1970,7 +1970,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -1993,8 +1993,8 @@
 "bg": null,
 "border": null,
 "radius": null,
-"font": "700 30px IBM Plex Sans",
-"color": "#1C1B19",
+"font": "600 30px IBM Plex Sans",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2018,7 +2018,7 @@
 "border": null,
 "radius": null,
 "font": "400 15px IBM Plex Sans",
-"color": "#3D3A35",
+"color": "#6B675F",
 "overflow": null
 }
 },
@@ -2038,11 +2038,11 @@
 "dir": "row",
 "gap": "8px",
 "pad": "0px 16px",
-"bg": "#2E6B4E",
+"bg": "#A6E3CB",
 "border": null,
-"radius": "10px",
+"radius": "999px",
 "font": "600 15px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2062,11 +2062,11 @@
 "dir": "column",
 "gap": null,
 "pad": null,
-"bg": "#FFFFFF",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": "#FBFAF7",
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -2076,21 +2076,21 @@
 "cls": "s-sheet-top",
 "aria": null,
 "text": "PROBAJ Složi svoj ormarić",
-"x": 17,
-"y": 4265,
-"w": 356,
-"h": 36,
+"x": 16,
+"y": 4264,
+"w": 358,
+"h": 35,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "7px 10px",
+"pad": "10px 12px 4px",
 "bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2100,21 +2100,21 @@
 "cls": "s-ctrls",
 "aria": null,
 "text": "Vrsta Donji Gornji Visoki Širina 600 mm Ručka Šipka Profil N",
-"x": 17,
-"y": 4301,
-"w": 356,
-"h": 77,
+"x": 16,
+"y": 4299,
+"w": 358,
+"h": 78,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "8px 10px",
-"bg": "#FCFBF8",
+"pad": "6px 12px 10px",
+"bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -2124,10 +2124,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Vrsta Donji Gornji Visoki",
-"x": 27,
-"y": 4309,
-"w": 197,
-"h": 60,
+"x": 28,
+"y": 4305,
+"w": 199,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -2148,8 +2148,8 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Širina 600 mm",
-"x": 234,
-"y": 4327,
+"x": 237,
+"y": 4325,
 "w": 248,
 "h": 42,
 "style": {
@@ -2172,10 +2172,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Ručka Šipka Profil Na pritisak",
-"x": 492,
-"y": 4309,
-"w": 226,
-"h": 60,
+"x": 495,
+"y": 4305,
+"w": 228,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -2196,21 +2196,21 @@
 "cls": "s-draw",
 "aria": null,
 "text": "180 270 270 600 mm 720 100 ✓ Konstrukcija je u redu DEO KOM ",
-"x": 17,
-"y": 4378,
-"w": 356,
-"h": 389,
+"x": 24,
+"y": 4377,
+"w": 342,
+"h": 391,
 "style": {
 "display": "flex",
 "flex": "1 1 0%",
 "dir": "row",
 "gap": null,
 "pad": "10px 12px",
-"bg": null,
+"bg": "#FFFFFF",
 "border": null,
-"radius": null,
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -2220,10 +2220,10 @@
 "cls": null,
 "aria": null,
 "text": "180 270 270 600 mm 720 100 ✓ Konstrukcija je u redu DEO KOM ",
-"x": 29,
-"y": 4388,
-"w": 332,
-"h": 369,
+"x": 36,
+"y": 4387,
+"w": 318,
+"h": 371,
 "style": {
 "display": "grid",
 "flex": null,
@@ -2234,7 +2234,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2258,7 +2258,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -2282,7 +2282,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2306,7 +2306,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2330,7 +2330,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2353,8 +2353,8 @@
 "bg": null,
 "border": null,
 "radius": null,
-"font": "700 30px IBM Plex Sans",
-"color": "#1C1B19",
+"font": "600 30px IBM Plex Sans",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2378,7 +2378,7 @@
 "border": null,
 "radius": null,
 "font": "400 15px IBM Plex Sans",
-"color": "#3D3A35",
+"color": "#6B675F",
 "overflow": null
 }
 },
@@ -2398,11 +2398,11 @@
 "dir": "row",
 "gap": "8px",
 "pad": "0px 16px",
-"bg": "#2E6B4E",
+"bg": "#A6E3CB",
 "border": null,
-"radius": "10px",
+"radius": "999px",
 "font": "600 15px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2422,11 +2422,11 @@
 "dir": "column",
 "gap": null,
 "pad": null,
-"bg": "#FFFFFF",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": "#FBFAF7",
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -2436,21 +2436,21 @@
 "cls": "s-sheet-top",
 "aria": null,
 "text": "PROBAJ Ovo ide u pilanu",
-"x": 17,
-"y": 5032,
-"w": 356,
-"h": 36,
+"x": 16,
+"y": 5031,
+"w": 358,
+"h": 35,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "7px 10px",
+"pad": "10px 12px 4px",
 "bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2460,21 +2460,21 @@
 "cls": "s-ctrls",
 "aria": null,
 "text": "Lista Ovaj element Raspored na pločama Delovi za Donji 60 · ",
-"x": 17,
-"y": 5068,
-"w": 356,
-"h": 171,
+"x": 16,
+"y": 5066,
+"w": 358,
+"h": 170,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "8px 10px",
-"bg": "#FCFBF8",
+"pad": "6px 12px 10px",
+"bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -2484,10 +2484,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Lista Ovaj element Raspored na pločama",
-"x": 27,
-"y": 5170,
-"w": 288,
-"h": 60,
+"x": 28,
+"y": 5164,
+"w": 290,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -2508,21 +2508,21 @@
 "cls": "s-draw",
 "aria": null,
 "text": "DEO KOM DUŽINA × ŠIRINA KANT MATERIJAL Stranica 2 720 × 560 ",
-"x": 17,
-"y": 5239,
-"w": 356,
-"h": 316,
+"x": 24,
+"y": 5236,
+"w": 342,
+"h": 320,
 "style": {
 "display": "flex",
 "flex": "1 1 0%",
 "dir": "row",
 "gap": null,
 "pad": "10px 12px",
-"bg": null,
+"bg": "#FFFFFF",
 "border": null,
-"radius": null,
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -2532,10 +2532,10 @@
 "cls": null,
 "aria": null,
 "text": "DEO KOM DUŽINA × ŠIRINA KANT MATERIJAL Stranica 2 720 × 560 ",
-"x": 29,
-"y": 5249,
-"w": 332,
-"h": 296,
+"x": 36,
+"y": 5246,
+"w": 318,
+"h": 300,
 "style": {
 "display": "flex",
 "flex": null,
@@ -2546,7 +2546,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2570,7 +2570,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -2594,7 +2594,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2618,7 +2618,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2642,7 +2642,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2665,8 +2665,8 @@
 "bg": null,
 "border": null,
 "radius": null,
-"font": "700 30px IBM Plex Sans",
-"color": "#1C1B19",
+"font": "600 30px IBM Plex Sans",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2690,7 +2690,7 @@
 "border": null,
 "radius": null,
 "font": "400 15px IBM Plex Sans",
-"color": "#3D3A35",
+"color": "#6B675F",
 "overflow": null
 }
 },
@@ -2710,11 +2710,11 @@
 "dir": "row",
 "gap": "8px",
 "pad": "0px 16px",
-"bg": "#2E6B4E",
+"bg": "#A6E3CB",
 "border": null,
-"radius": "10px",
+"radius": "999px",
 "font": "600 15px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2734,11 +2734,11 @@
 "dir": "column",
 "gap": null,
 "pad": null,
-"bg": "#FFFFFF",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": "#FBFAF7",
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -2748,21 +2748,21 @@
 "cls": "s-sheet-top",
 "aria": null,
 "text": "PROBAJ Koliko košta ova kuhinja",
-"x": 17,
-"y": 5810,
-"w": 356,
-"h": 36,
+"x": 16,
+"y": 5809,
+"w": 358,
+"h": 35,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "7px 10px",
+"pad": "10px 12px 4px",
 "bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2772,21 +2772,21 @@
 "cls": "s-ctrls",
 "aria": null,
 "text": "Ko pravi Stolar, sve gotovo Sam, samo materijal",
-"x": 17,
-"y": 5846,
-"w": 356,
-"h": 77,
+"x": 16,
+"y": 5844,
+"w": 358,
+"h": 78,
 "style": {
 "display": "flex",
 "flex": null,
 "dir": "row",
 "gap": "10px",
-"pad": "8px 10px",
-"bg": "#FCFBF8",
+"pad": "6px 12px 10px",
+"bg": null,
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -2796,10 +2796,10 @@
 "cls": "s-lbl",
 "aria": null,
 "text": "Ko pravi Stolar, sve gotovo Sam, samo materijal",
-"x": 27,
-"y": 5854,
-"w": 310,
-"h": 60,
+"x": 28,
+"y": 5850,
+"w": 312,
+"h": 62,
 "style": {
 "display": "flex",
 "flex": null,
@@ -2820,21 +2820,21 @@
 "cls": "s-draw",
 "aria": null,
 "text": "STAVKA ŠTA JE UNUTRA RSD Korpusi stranice, podovi, vezni kom",
-"x": 17,
-"y": 5923,
-"w": 356,
-"h": 421,
+"x": 24,
+"y": 5922,
+"w": 342,
+"h": 423,
 "style": {
 "display": "flex",
 "flex": "1 1 0%",
 "dir": "row",
 "gap": null,
 "pad": "10px 12px",
-"bg": null,
+"bg": "#FFFFFF",
 "border": null,
-"radius": null,
+"radius": "18px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "auto"
 }
 },
@@ -2844,10 +2844,10 @@
 "cls": null,
 "aria": null,
 "text": "STAVKA ŠTA JE UNUTRA RSD Korpusi stranice, podovi, vezni kom",
-"x": 29,
-"y": 5933,
-"w": 332,
-"h": 401,
+"x": 36,
+"y": 5932,
+"w": 318,
+"h": 403,
 "style": {
 "display": "flex",
 "flex": null,
@@ -2858,7 +2858,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2882,7 +2882,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": "hidden"
 }
 },
@@ -2906,7 +2906,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2917,9 +2917,9 @@
 "aria": null,
 "text": "LIST 7/7 · GOTOVO Upravo si napravio kuhinju. Ugaona L 320 ×",
 "x": 72,
-"y": 6397,
+"y": 6399,
 "w": 278,
-"h": 467,
+"h": 465,
 "style": {
 "display": "block",
 "flex": null,
@@ -2930,7 +2930,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2941,20 +2941,20 @@
 "aria": null,
 "text": "LIST 7/7 · GOTOVO Upravo si napravio kuhinju. Ugaona L 320 ×",
 "x": 72,
-"y": 6397,
+"y": 6399,
 "w": 278,
-"h": 467,
+"h": 465,
 "style": {
 "display": "grid",
 "flex": null,
 "dir": null,
 "gap": "40px",
 "pad": "22px 18px",
-"bg": "#1F2B24",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": null,
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#F3F1EC",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2964,9 +2964,9 @@
 "cls": null,
 "aria": null,
 "text": "LIST 7/7 · GOTOVO Upravo si napravio kuhinju. Ugaona L 320 ×",
-"x": 91,
-"y": 6420,
-"w": 240,
+"x": 90,
+"y": 6421,
+"w": 242,
 "h": 421,
 "style": {
 "display": "flex",
@@ -2978,7 +2978,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#F3F1EC",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -2988,9 +2988,9 @@
 "cls": null,
 "aria": null,
 "text": "Upravo si napravio kuhinju.",
-"x": 91,
-"y": 6453,
-"w": 240,
+"x": 90,
+"y": 6454,
+"w": 242,
 "h": 61,
 "style": {
 "display": "block",
@@ -3002,7 +3002,7 @@
 "border": null,
 "radius": null,
 "font": "700 30px IBM Plex Sans",
-"color": "#F3F1EC",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -3012,9 +3012,9 @@
 "cls": null,
 "aria": null,
 "text": "Ugaona L 320 × 240, 11 elemenata, fronte hrast, radna ploča ",
-"x": 91,
-"y": 6531,
-"w": 240,
+"x": 90,
+"y": 6532,
+"w": 242,
 "h": 171,
 "style": {
 "display": "block",
@@ -3026,7 +3026,7 @@
 "border": null,
 "radius": null,
 "font": "400 19px IBM Plex Sans",
-"color": "#D8D3C9",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -3036,9 +3036,9 @@
 "cls": null,
 "aria": null,
 "text": "Nastavi sa ovom kuhinjom Registruj se",
-"x": 91,
-"y": 6718,
-"w": 240,
+"x": 90,
+"y": 6719,
+"w": 242,
 "h": 124,
 "style": {
 "display": "flex",
@@ -3050,7 +3050,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#F3F1EC",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -3063,18 +3063,18 @@
 "x": 72,
 "y": 6885,
 "w": 278,
-"h": 250,
+"h": 248,
 "style": {
 "display": "block",
 "flex": null,
 "dir": null,
 "gap": null,
 "pad": null,
-"bg": "#FFFFFF",
-"border": "1px #1C1B19",
-"radius": "4px",
+"bg": "#FBFAF7",
+"border": null,
+"radius": "26px",
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -3084,9 +3084,9 @@
 "cls": "s-biz",
 "aria": null,
 "text": "ZA STOLARE Sve ovo, za tvoju radionicu. I kupci koji dolaze ",
-"x": 73,
-"y": 6886,
-"w": 276,
+"x": 72,
+"y": 6885,
+"w": 278,
 "h": 248,
 "style": {
 "display": "grid",
@@ -3098,7 +3098,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -3108,9 +3108,9 @@
 "cls": null,
 "aria": null,
 "text": "ZA STOLARE Sve ovo, za tvoju radionicu. I kupci koji dolaze ",
-"x": 89,
-"y": 6902,
-"w": 244,
+"x": 88,
+"y": 6901,
+"w": 246,
 "h": 123,
 "style": {
 "display": "flex",
@@ -3122,7 +3122,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -3132,9 +3132,9 @@
 "cls": null,
 "aria": null,
 "text": "Sve ovo, za tvoju radionicu. I kupci koji dolaze sa gotovim ",
-"x": 89,
-"y": 6929,
-"w": 244,
+"x": 88,
+"y": 6928,
+"w": 246,
 "h": 96,
 "style": {
 "display": "block",
@@ -3146,7 +3146,7 @@
 "border": null,
 "radius": null,
 "font": "700 20px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -3156,9 +3156,9 @@
 "cls": null,
 "aria": null,
 "text": "Probaj 30 dana besplatno bez kartice",
-"x": 89,
-"y": 7037,
-"w": 244,
+"x": 88,
+"y": 7036,
+"w": 246,
 "h": 81,
 "style": {
 "display": "flex",
@@ -3170,7 +3170,7 @@
 "border": null,
 "radius": null,
 "font": "400 16px IBM Plex Sans",
-"color": "#1C1B19",
+"color": "#2A2925",
 "overflow": null
 }
 },
@@ -3180,8 +3180,8 @@
 "cls": "b-pri lg",
 "aria": null,
 "text": "Probaj 30 dana besplatno",
-"x": 89,
-"y": 7037,
+"x": 88,
+"y": 7036,
 "w": 266,
 "h": 56,
 "style": {
@@ -3190,11 +3190,11 @@
 "dir": "row",
 "gap": "8px",
 "pad": "0px 28px",
-"bg": "#6B4A33",
+"bg": "#E9D7C3",
 "border": null,
-"radius": "10px",
+"radius": "999px",
 "font": "600 17px IBM Plex Sans",
-"color": "#FFFFFF",
+"color": "#4A3322",
 "overflow": null
 }
 }

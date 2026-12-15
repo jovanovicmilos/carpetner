@@ -109,7 +109,8 @@ HEADER = '''<header class="s-hdr">
 
 def build(init):
     s = BASE
-    s = s.replace('</style>\n</helmet>', CSS + '</style>\n</helmet>', 1)
+    SOFT = open(R + 'design/src/stil/soft.css').read() + open(R + 'design/src/stil/pocetna_skin.css').read()
+    s = s.replace('</style>\n</helmet>', CSS + SOFT + '</style>\n</helmet>', 1)
     # header
     a = s.index('<header style="position: sticky; top: 0;'); b = s.index('</header>', a) + len('</header>')
     old = s[a:b]

@@ -1,0 +1,22 @@
+/* ==== Kroj „Meko“ — soft styleguide (user 2026-12-15, reference image: Product UI Styleguide) ====
+   Mint primary, warm surface, everything pill or 20–28 px round, raised with soft two-layer shadows,
+   no hard black outlines. Tokens: */
+:root,.s-page,.ks{
+  --ks-bg:#F1EFEA;          /* page */
+  --ks-surface:#FBFAF7;     /* cards, sheets */
+  --ks-surface-2:#F5F3EF;   /* inset tracks */
+  --ks-border:#E2DED6;
+  --ks-mint:#A6E3CB;        /* primary fill */
+  --ks-mint-2:#8DD9BB;      /* primary hover */
+  --ks-mint-ink:#1E5C46;    /* text / icons on light, accents */
+  --ks-ink:#2A2925;         /* text */
+  --ks-ink-2:#6B675F;       /* secondary text */
+  --ks-grey:#D6D2CA;        /* disabled fill */
+  --ks-ring:0 0 0 3px rgba(122,214,178,.55),0 0 14px rgba(122,214,178,.55);
+  --ks-e1:0 1px 2px rgba(60,54,44,.10),0 4px 10px -4px rgba(60,54,44,.18),inset 0 1px 0 rgba(255,255,255,.9);
+  --ks-e2:0 2px 4px rgba(60,54,44,.08),0 10px 22px -10px rgba(60,54,44,.30),inset 0 1px 0 rgba(255,255,255,.9);
+  --ks-e3:0 3px 6px rgba(60,54,44,.08),0 18px 36px -14px rgba(60,54,44,.34),inset 0 1px 0 rgba(255,255,255,.9);
+  --ks-in:inset 0 2px 4px rgba(60,54,44,.14),inset 0 -1px 0 rgba(255,255,255,.8);
+  --ks-r-card:26px;--ks-r-ctrl:999px;--ks-r-sm:14px;
+  --ks-ok:#A6E3CB;--ks-warn:#F2E19A;--ks-err:#F0A3A0;
+}
