@@ -145,7 +145,7 @@ def build(init):
       toc: SEC.map(''')
     s = P(s, 'class Component extends DCLogic {', 'var INIT = %s;\nclass Component extends DCLogic {' % init)
     if '"start"' in init:
-        s = P(s, '  renderVals() {', "  renderVals() {\n    if (INIT.start && !this._jumped) { this._jumped = true; setTimeout(function () { var p = document.getElementById('s-page'), t = document.getElementById(INIT.start); if (p && t) { p.style.scrollBehavior = 'auto'; p.scrollTop = t.offsetTop - 64; p.style.scrollBehavior = ''; } }, 60); }", 1)
+        s = P(s, '  renderVals() {', "  renderVals() {\n    if (INIT.start && !this._jumped) { this._jumped = true; setTimeout(function () { var p = document.getElementById('s-page'), t = document.getElementById(INIT.start); if (p && t) { p.style.scrollBehavior = 'auto'; p.scrollTop = t.offsetTop - 64; p.style.scrollBehavior = ''; } }, 600); }", 1)
     assert 'var self' in s.split('renderVals() {', 1)[1][:3000], 'self not defined'
     return s
 

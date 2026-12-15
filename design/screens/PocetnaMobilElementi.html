@@ -535,7 +535,7 @@ var INIT = {"signedIn": false, "start": "elementi"};
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { signedIn: INIT.signedIn, shape: 'L', pv: '2d', view: 'A', front: 'hrast', top: 'hrast', mode: 'real', w: 60, c: 'fioke', ev: '2d', kl: 'el', board: 1, who: 'stolar', sec: 'vrh', night: false, cv: 'low', cw: 600, ch: 'sipka', cshelves: 0, crows: [['fioka', 180], ['fioka', null], ['fioka', null]] }; }
   renderVals() {
-    if (INIT.start && !this._jumped) { this._jumped = true; setTimeout(function () { var p = document.getElementById('s-page'), t = document.getElementById(INIT.start); if (p && t) { p.style.scrollBehavior = 'auto'; p.scrollTop = t.offsetTop - 64; p.style.scrollBehavior = ''; } }, 60); }
+    if (INIT.start && !this._jumped) { this._jumped = true; setTimeout(function () { var p = document.getElementById('s-page'), t = document.getElementById(INIT.start); if (p && t) { p.style.scrollBehavior = 'auto'; p.scrollTop = t.offsetTop - 64; p.style.scrollBehavior = ''; } }, 600); }
     var self = this, s = this.state, set = function (o) { return function () { self.setState(o); }; };
     var opts = function (list, key) { return list.map(function (o) { return { t: o[1], on: s[key] === o[0] ? 'true' : 'false', pick: function () { var x = {}; x[key] = o[0]; self.setState(x); } }; }); };
     var flags = function (keys, cur) { var o = {}; keys.forEach(function (k) { o[String(k).replace(/\W/g, '_')] = String(k) === String(cur); }); return o; };
