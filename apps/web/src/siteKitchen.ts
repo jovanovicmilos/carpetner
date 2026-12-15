@@ -50,7 +50,7 @@ export const looks = (f: Front, t: Top) => ({ front: FRONTS[FRONT[f]][0], frontM
 export function unitProject(w: number, c: Content): Project {
   const p = kitchen(), sinkAt = p.elements.find(e => e.kind === 'sink')?.offset ?? 0;
   const el = { ...makeElement(CONTENT[c], 'A', c === 'sudopera' ? sinkAt : 0, w, 'D1', PRESETS.workshop, p.elements[0].materials), label: 'D1' };
-  return { ...p, room: { ...p.room, openings: [] }, elements: [el] };
+  return { ...p, room: { ...p.room, openings: [], obstacles: [] }, elements: [el] };
 }
 
 /** Back cutout of a unit for CarcassDrawing (the sink over the pipes), as the Element page passes it. */
