@@ -1,4 +1,4 @@
-import { roomWalls } from './geometry';
+import { isHung, roomWalls, underWorktop } from './geometry';
 import { withLGhosts } from './cornerL';
 import { PRESETS, wallUnitElevation } from './presets';
 import type { ConstructionRules, EdgeSpec, Element, ExportSettings, Material, Mm, Part, Project } from './types';
@@ -63,7 +63,6 @@ export function sheetEstimate(parts: Part[], materials: Record<string, Material>
   });
 }
 
-const UNDER_WORKTOP = new Set(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'corner-l', 'appliance-front', 'filler']);
 // shortcut: fixed sink / hob cutout sizes until appliances get their own data.
 const SINK = { w: 780, h: 480 }, HOB = { w: 560, h: 490 };
 
@@ -116,7 +115,7 @@ export function worktops(p: Project, depth: Mm = 600, thickness: Mm = 38): Workt
 function spans(p: Project, depth: Mm) {
   const walls = roomWalls(p.room);
   const same = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
-  const all = runs(p, x => UNDER_WORKTOP.has(x.kind)).sort((x, y) => (y.e - y.s) - (x.e - x.s));
+  const all = runs(p, underWorktop).sort((x, y) => (y.e - y.s) - (x.e - x.s));
   const ids = new Map(all.map((r, i) => [r, `PDT${i + 1}`]));
   const len = (id: string) => p.room.walls.find(w => w.id === id)!.length;
   // Does run r reach the end of its wall that touches point q?
@@ -157,7 +156,7 @@ export function wallPanels(p: Project, worktopThickness: Mm = 38, depth: Mm = 60
   const thickness = WALL_BOARD.thickness;
   const on = new Set(p.worktopOnWall ?? []);
   if (!on.size) return [];
-  const walls = roomWalls(p.room), all = runs(p, x => UNDER_WORKTOP.has(x.kind));
+  const walls = roomWalls(p.room), all = runs(p, underWorktop);
   const same = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
   const len = (id: string) => p.room.walls.find(w => w.id === id)!.length;
   const reaches = (r: typeof all[number], q: { x: number; y: number }) => {
@@ -221,7 +220,7 @@ const legsOf = (p: Project, e: Element) => e.legs ?? p.elements.find(x => x.wall
  * runs through to the other plinth's back face, the other one butts against its front face.
  */
 export function plinthParts(p: Project): Part[] {
-  const all = runs(p, x => x.kind !== 'wall' && legsOf(p, x) > 0);
+  const all = runs(p, x => !isHung(x) && legsOf(p, x) > 0);
   if (!all.length) return [];
   const walls = roomWalls(p.room);
   const same = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;

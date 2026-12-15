@@ -3,13 +3,13 @@ import { frontLayout } from './fronts';
 import { PRESETS } from './presets';
 import { planDimensions } from './kote';
 import { isL, lCorner, withLGhosts } from './cornerL';
-import { blindFor, boxesOverlap, elementBox, faceBox, isSloped, layerOf, layersMeet, obstacleBox, sideOf, wallGeoms, wallHeightAt, wallPoint, type Box, type WallGeom } from './geometry';
+import { blindFor, boxesOverlap, isHung, elementBox, faceBox, isSloped, layerOf, layersMeet, obstacleBox, sideOf, wallGeoms, wallHeightAt, wallPoint, type Box, type WallGeom } from './geometry';
 import type { Element, Installation, Mm, Obstacle, Project } from './types';
 
 /** Vertical range [bottom, top) of an element from the floor. */
 export const verticalRange = (e: Element): [Mm, Mm] => {
-  const bottom = e.kind === 'wall' ? e.elevation ?? 0 : 0;
-  return [bottom, (e.kind === 'wall' ? bottom : e.legs ?? 0) + e.height];
+  const bottom = isHung(e) ? e.elevation ?? 0 : 0;
+  return [bottom, (isHung(e) ? bottom : e.legs ?? 0) + e.height];
 };
 /**
  * Hood over a hob (user 2026-11-26): makers ask for about 650 mm from an electric / induction hob to the bottom of the hood (gas

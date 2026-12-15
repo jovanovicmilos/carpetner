@@ -12,7 +12,7 @@ export { ceilingOver, firstFreeOffset, fitUnderCeiling, heightToCeiling, install
 export { cutListRows, edgeCode, edgeType, cutSheets, format, mergeParts, toCsv, type MergedPart, type CutSheet, type SheetPiece } from './cutList';
 export {
   boxesOverlap, DOOR_KINDS, hasHingedDoors, elementBox, faceBox, hingeOf, hingePatch, interiorSide, layerOf, layersMeet, nearestWall, nextWallId, obstacleBox, placeOnWall,
-  blindFor, blindSpan, fitCorner, CORNER_MASK, cornerMask, isSloped, placeUnit, roomWalls, setWallLength, sideOf, syncWalls, wallGeoms, wallHeightAt, wallPoint, splitWall, moveCorner, cornerAngle, setCornerAngle, type Box, type Layer, type Placement, type WallGeom,
+  blindFor, blindSpan, fitCorner, isHung, underWorktop, CORNER_MASK, cornerMask, isSloped, placeUnit, roomWalls, setWallLength, sideOf, syncWalls, wallGeoms, wallHeightAt, wallPoint, splitWall, moveCorner, cornerAngle, setCornerAngle, type Box, type Layer, type Placement, type WallGeom,
 } from './geometry';
 export { planDimensions, type Clearance, type DimChain } from './kote';
 export { fromDataModel, type DataModelProject } from './dataModel';

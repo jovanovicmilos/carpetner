@@ -218,3 +218,23 @@ test('Ugaoni slepi gornji (user 2026-12-15: same rule as the lower blind corner)
   await expect(page.getByRole('row').filter({ hasText: 'Krilo' }).first()).toContainText('409');
   await expect(page.getByRole('row').filter({ hasText: 'Maska ugla' }).first()).toContainText('50');
 });
+
+test('Završni: Bočna maska gornja / Filer gornji (user 2026-12-15) hang at the wall units, no worktop; one front strip in the cut list', async ({ page }) => {
+  const p = example();
+  p.elements = p.elements.filter((e: { id: string }) => e.id !== 'G4'); // wall A 2800…3200 free at the wall-unit height
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, '/projekat', p);
+  await page.getByPlaceholder(/Traži/).fill('maska');
+  await expect(page.getByRole('button', { name: /^Bočna maska 19/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Filer gornji/ })).toHaveCount(0); // search hides it
+  await page.getByPlaceholder(/Traži/).fill('gornj');
+  await expect(page.getByRole('button', { name: /^Filer gornji/ })).toBeVisible();
+  await page.getByPlaceholder(/Traži/).fill('maska');
+  await page.locator('svg[aria-label^="Tlocrt"] title', { hasText: /^G3 · / }).locator('..').click(); // select G3: the card goes onto wall A
+  await page.getByRole('button', { name: /^Bočna maska gornja/ }).click();
+  await expect(page.locator('svg[aria-label^="Tlocrt"] title', { hasText: /^F1 · filer 19/ })).toHaveCount(1);
+  await go(page, '/element/F1');
+  await expect(page.getByRole('textbox', { name: 'Od poda (donja ivica)' })).toHaveValue('1450');
+  await expect(page.getByRole('row').filter({ hasText: 'Filer' }).first()).toContainText('716');
+  await expect(page.getByRole('row').filter({ hasText: 'Filer' }).first()).toContainText('15');
+});

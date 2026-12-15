@@ -15,6 +15,8 @@ Redom odozgo:
 6. Uputstvo: sa izabranim zidom „Klik dodaje element na Zid A na prvo slobodno mesto…", bez zida „Izaberi zid (klik na plan) pa klikni element…".
 7. Grupe (naslov velikim slovima + broj stavki + „i"): Moji šabloni · Donji 13 · Gornji 7 · Visoki 9 · Završni 2. Kartice 2 u redu, min visina 96: sličica fronte (visina 34 donji / 30 gornji / 50 visoki, u razmeri), naziv 12px, širina mono 11px.
 
+**Gornja maska i filer (korisnik 2026-12-15):** Završni ima i „Bočna maska gornja“ (19) i „Filer gornji“ (50–200), uz donje „Bočna maska“ / „Filer“. To je isti filer (jedan komad fronte H − 4 × W − 4, bez ručke), samo okačen: ima `elevation` (engine `isHung`), pa uzima visinu, dubinu i „Od poda“ gornjih iz preseta, dekor fronte grupe Gornji, sloj gornjih (kote gornjih, dugme Gornji elementi), bez radne ploče, sokle i nogica (`underWorktop`).
+
 **Ugaone kartice (2026-12-08):** Donji: „Ugaoni slepi“, odmah iza „Ugaoni L (Г)“ 900 × 900. Gornji: „Ugaoni slepi gornji“ (ime od 2026-12-15) = pravi ugaoni sa slepim delom (katalog `upCorner`: širina **800**, red `doorBlind`, slepi deo 388 = dubina 320 + fronta + maska, slepi deo u bliži ugao kao kod donjeg (`fitCorner`) → krilo 409 + maska 50; do 2026-12-08 bio je običan gornji 600 sa jednim krilom), odmah iza njega „Ugaoni L gornji (Г)“ 600 × 600 (`cornerLUp`, gornji element sa `armB`, nije red kataloga, konstrukcija u `docs/KONSTRUKCIJA.md`). Obe L kartice idu samo u ugao (`isLItem` + `lSpot`: klik = prvi slobodan ugao izabranog zida, u svom sloju; prevlačenje van ugla → „Ugaoni L ide u ugao dva zida — prevuci ga do ugla.“), sličica = L pogled odozgo (`LIcon`). Pretraga „ugaoni gornji“ ne nalazi „Ugaoni L gornji“ (traži ceo niz).
 
 ### Hover = element u realnom 3D (korisnik 2026-11-26)

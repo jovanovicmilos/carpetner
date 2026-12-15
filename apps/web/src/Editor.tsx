@@ -3,7 +3,7 @@
 import {
   asRows, hoodFit, firstFreeOffset, fitUnderCeiling, heightToCeiling, frontRows, verticalRange, type OpeningKind,
   autoLayout, snapToSegments, stackAbove, stackOnto, stackTarget, DEFAULT_ELEMENT_MATERIALS, hasHingedDoors, elementBox, fromDataModel, hingePatch, obstacleBox, type DataModelProject, DEFAULT_MATERIALS, DEFAULT_RULES, generateParts, hingeOf, labelPrefix, layerOf, layoutIssues,
-  fitCorner, isL, L_ARM, lCorner, makeElement, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
+  fitCorner, isL, L_ARM, lCorner, makeElement, wallUnitElevation, nextId, nextWallId, placeOnWall, placeUnit, PRESETS, quickStartRoom, roomWalls, setWallLength, sideOf, syncWalls, cornerAngle, moveCorner, setCornerAngle, splitWall,
   wallGeoms, wallPoint, worktops, wallFit, fitPlaces, fitMaterials, type Element, type ElementKind, type Installation, type Obstacle, type Opening, type Placement,
   type Hinge, type Point, type Project, type Room, type Unit,
 } from 'engine';
@@ -439,7 +439,9 @@ function EditorScreen() {
   // ---------- placing from the library ----------
   // a unit over a hood keeps the wall units' top line, its bottom goes up so the hood clears the hob (engine hoodFit, 2026-11-26)
   const newElement = (item: Extract<LibItem, { type: 'el' }>, wallId: string, offset: number, id: string): Element =>
-    hoodFit({ ...makeElement(item.kind, wallId, offset, item.width, id, dims, groupMaterials(groupOf({ kind: item.kind }))), ...item.template, ...(item.hinge && { hinge: item.hinge }) },
+    hoodFit({ ...makeElement(item.kind, wallId, offset, item.width, id, dims, groupMaterials(item.layer === 'up' ? 'gornji' : groupOf({ kind: item.kind }))), ...item.template, ...(item.hinge && { hinge: item.hinge }),
+      // upper side mask / filler: hung like the wall units of the preset (depth = wall unit depth, as the lower ones take the base depth)
+      ...(item.kind === 'filler' && item.layer === 'up' && { elevation: wallUnitElevation(dims), height: dims.wallUnitHeight, depth: dims.wallUnitDepth }) },
       dims.plinthHeight + dims.baseCarcassHeight + dims.worktopThickness);
   /** A new unit takes its group's front + carcass (user 2026-12-11: the wall corner's doors were the default decor, not the wall
    *  units'), else the project's, else the defaults. */
@@ -486,7 +488,7 @@ function EditorScreen() {
   }
   function elementPlacement(item: Extract<LibItem, { type: 'el' }>, p: Point) {
     const probe = makeElement(item.kind, '', 0, item.width, 'x', dims, DEFAULT_ELEMENT_MATERIALS);
-    return { placement: placeUnit(room, project!.elements, p, item.width, layerOf(probe), null, snap ? 50 : 1), depth: probe.depth };
+    return { placement: placeUnit(room, project!.elements, p, item.width, item.layer === 'up' ? 'up' : layerOf(probe), null, snap ? 50 : 1), depth: probe.depth };
   }
   function place(item: LibItem, p: Point) {
     setNotice(null);

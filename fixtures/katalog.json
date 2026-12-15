@@ -1070,6 +1070,59 @@
     150,
     200
    ]
+  },
+  {
+   "key": "upMask",
+   "group": "Završni",
+   "name": "Bočna maska gornja",
+   "kind": "filler",
+   "layer": "up",
+   "width": 19,
+   "depth": 340,
+   "height": 720,
+   "hinge": "none",
+   "frontCode": "M",
+   "front": [
+    {
+     "type": "panel",
+     "height": null
+    }
+   ],
+   "interior": {
+    "shelves": 0,
+    "innerDrawers": 0
+   },
+   "widths": [
+    19
+   ]
+  },
+  {
+   "key": "upFiller",
+   "group": "Završni",
+   "name": "Filer gornji",
+   "kind": "filler",
+   "layer": "up",
+   "width": 100,
+   "depth": 320,
+   "height": 720,
+   "hinge": "none",
+   "frontCode": "P",
+   "front": [
+    {
+     "type": "panel",
+     "height": null
+    }
+   ],
+   "interior": {
+    "shelves": 0,
+    "innerDrawers": 0
+   },
+   "widths": [
+    50,
+    100,
+    150,
+    200
+   ]
   }
  ]
 }

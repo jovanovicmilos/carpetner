@@ -2,6 +2,7 @@
 // Projection as the design: 0.14 px/mm, x (wall A) → down-right, y (into the room) → down-left, z up; inner corner A/B at (430, 150).
 // Camera presets switch the stage to the orbit R3F scene (SceneGL); "Snimak PNG" saves the shown view as PNG.
 import {
+  isHung, underWorktop,
   armB, isL, elementBox, lAtEnd, lCorner, layerOf, withLGhosts, openingOf, sideOf, wallGeoms, wallHeightAt, wallPanels, wallPoint, worktops, worktopSpans, PRESETS,
   type Element, type OpeningKind, type Point, type Project, type WallGeom,
 } from 'engine';
@@ -45,7 +46,6 @@ import type { Cam } from './SceneGL';
 const SceneGL = lazy(() => import('./SceneGL').then(m => ({ default: m.SceneGL })));
 
 const INK = '#1C1B19';
-const UNDER_WORKTOP = new Set<Element['kind']>(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'corner-l', 'appliance-front', 'filler']);
 type P3 = [number, number, number];
 type Layers = { walls: boolean; carcass: boolean; fronts: boolean; tops: boolean; dims: boolean };
 
@@ -499,7 +499,7 @@ export function Iso({ ref, project, solid, inst, sel, onSel, layers, worktopThic
   const els = [...project.elements, ...lArms].map(e => ({ e, box: elementBox(geoms, e), g: geoms[e.wallId] })).filter(x => x.box && x.g) as { e: Element; box: NonNullable<ReturnType<typeof elementBox>>; g: WallGeom }[];
   const rank = (e: Element) => (layerOf(e) === 'low' ? 0 : layerOf(e) === 'tall' ? 2 : 3);
   els.sort((a, b) => rank(a.e) - rank(b.e) || (a.box.x0 + a.box.y0 + a.box.x1 + a.box.y1) - (b.box.x0 + b.box.y0 + b.box.x1 + b.box.y1));
-  const bottom = (e: Element) => (e.kind === 'wall' ? e.elevation ?? 0 : e.legs ?? els.find(x => x.e.wallId === e.wallId && x.e.legs)?.e.legs ?? 0);
+  const bottom = (e: Element) => (isHung(e) ? e.elevation ?? 0 : e.legs ?? els.find(x => x.e.wallId === e.wallId && x.e.legs)?.e.legs ?? 0);
 
   // Handles per opening (docs/OTVARANJE.md), drawn on the fronts in the realistic view only.
   const handles = (e: Element, fronts: ReturnType<typeof frontLayout>['fronts'], fp: (fx: number, fy: number) => P3) => {
@@ -541,7 +541,7 @@ export function Iso({ ref, project, solid, inst, sel, onSel, layers, worktopThic
     return (
       <g key={e.id} className="cursor-pointer" onClick={ev => { ev.stopPropagation(); onSel(e.id); }}>
         {layers.carcass && !touching && <polygon points={poly(side)} fill={pal.side} stroke={ink} strokeWidth={sw} />}
-        {layers.carcass && !UNDER_WORKTOP.has(e.kind) && <polygon points={poly(top)} fill={pal.top} stroke={ink} strokeWidth={sw} />}
+        {layers.carcass && !underWorktop(e) && <polygon points={poly(top)} fill={pal.top} stroke={ink} strokeWidth={sw} />}
         {layers.fronts && <polygon points={poly(front)} fill={facingB ? pal.frontB : pal.front} stroke={ink} strokeWidth={sw} />}
         {layers.fronts && fronts.map((f, i) => (
           <polygon key={i} points={poly([fp(f.x, f.y + f.h), fp(f.x + f.w, f.y + f.h), fp(f.x + f.w, f.y), fp(f.x, f.y)])}
@@ -558,7 +558,7 @@ export function Iso({ ref, project, solid, inst, sel, onSel, layers, worktopThic
   });
 
   // Plinths (recessed 50 mm) under lower runs.
-  const plinths = els.filter(({ e }) => UNDER_WORKTOP.has(e.kind) || e.kind === 'tall').map(({ e, g }) => {
+  const plinths = els.filter(({ e }) => underWorktop(e) || e.kind === 'tall').map(({ e, g }) => {
     const sd = sideOf(geoms, e), a = wallPoint(g, e.offset + span(e)[0], g.th / 2 + e.depth - 50, sd), b = wallPoint(g, e.offset + span(e)[1], g.th / 2 + e.depth - 50, sd);
     return <polygon key={`pl-${e.id}`} points={poly([[a.x, a.y, 0], [b.x, b.y, 0], [b.x, b.y, bottom(e)], [a.x, a.y, bottom(e)]])} fill={pal.plinth} />;
   });
@@ -567,13 +567,13 @@ export function Iso({ ref, project, solid, inst, sel, onSel, layers, worktopThic
   const slabs: React.ReactNode[] = [];
   // worktop up the wall (Project.worktopOnWall): its front face on the wall, behind the slabs
   for (const z of wallPanels(project, worktopThickness)) {
-    const g = geoms[z.wallId], e = project.elements.find(x => x.wallId === z.wallId && UNDER_WORKTOP.has(x.kind));
+    const g = geoms[z.wallId], e = project.elements.find(x => x.wallId === z.wallId && underWorktop(x));
     if (!g || !e) continue;
     const sd = sideOf(geoms, e), a = wallPoint(g, z.from, g.th / 2 + z.thickness, sd), b = wallPoint(g, z.to, g.th / 2 + z.thickness, sd);
     slabs.push(<polygon key={`zp-${z.id}`} points={poly([[a.x, a.y, z.z0], [b.x, b.y, z.z0], [b.x, b.y, z.z1], [a.x, a.y, z.z1]])} fill={pal.worktop} stroke={ink} strokeWidth={sw} />);
   }
   for (const g of Object.values(geoms)) {
-    const run = withLGhosts(project).filter(e => e.wallId === g.wall.id && UNDER_WORKTOP.has(e.kind)).sort((a, b) => a.offset - b.offset);
+    const run = withLGhosts(project).filter(e => e.wallId === g.wall.id && underWorktop(e)).sort((a, b) => a.offset - b.offset);
     if (!run.length) continue;
     const span = worktopSpans(project).find(t => t.wallId === g.wall.id); // reaches the other worktop at a corner
     const sd = sideOf(geoms, run[0]), from = Math.min(run[0].offset, span?.s ?? Infinity), to = Math.max(...run.map(e => e.offset + e.width), span?.e ?? 0);

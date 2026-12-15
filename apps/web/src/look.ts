@@ -1,7 +1,7 @@
 // Realistic 3D look (design/Pogled3D.dc.html "Izgled za kupca", docs/3D.md): palettes and the colours the isometric view,
 // the WebGL scene and the quote picture use. Fronts are real materials (changing them changes the cut list and price);
 // worktop, wall, floor and appliance finish are only looks (Project.look).
-import type { Element, Material, Project } from 'engine';
+import { isHung, type Element, type Material, type Project } from 'engine';
 import { LAYER_NAME } from './labels';
 import { decorOf, worktopDecor } from './decors';
 import { boardId, useCatalog } from './catalogData';
@@ -111,7 +111,8 @@ export const withFront = (p: Project, i: number): Project => withFrontMaterial(p
 export type FrontGroup = 'donji' | 'gornji' | 'visoki' | 'iznad';
 export const FRONT_GROUPS: [FrontGroup, string][] = [['donji', 'Donji'], ['visoki', 'Visoki'], ['gornji', 'Gornji'], ['iznad', 'Iznad']];
 /** A unit's group: units stacked on a wall unit (`on`) are their own group „Iznad“ (user 2026-12-03, design Pogled3DIznad). */
-export const groupOf = (e: Pick<Element, 'kind' | 'on'>): FrontGroup => (e.on ? 'iznad' : LAYER_NAME[e.kind]);
+/** Front group of a unit; an upper filler / side mask (hung filler) belongs to Gornji (user 2026-12-15). */
+export const groupOf = (e: Pick<Element, 'kind' | 'on' | 'elevation'>): FrontGroup => (e.on ? 'iznad' : isHung(e) ? 'gornji' : LAYER_NAME[e.kind]);
 
 /**
  * Fronts → material `m` (palette or decor catalog). Without `group`: every element (Jedan dekor; own decors go back to it).

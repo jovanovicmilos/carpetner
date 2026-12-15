@@ -92,7 +92,12 @@ export function interiorSide(geoms: Record<string, WallGeom>, wallId: string): 1
 export const sideOf = (geoms: Record<string, WallGeom>, item: { wallId?: string; side?: 1 | -1 }) =>
   item.side ?? interiorSide(geoms, item.wallId ?? '');
 
-export const layerOf = (e: Pick<Element, 'kind'>): Layer => (e.kind === 'wall' ? 'up' : e.kind === 'tall' ? 'tall' : 'low');
+/** Hung on the wall at `elevation`: wall units, and the upper filler / side mask (a filler with `elevation`, user 2026-12-15). */
+export const isHung = (e: Pick<Element, 'kind' | 'elevation'>) => e.kind === 'wall' || (e.kind === 'filler' && e.elevation !== undefined);
+export const layerOf = (e: Pick<Element, 'kind' | 'elevation'>): Layer => (isHung(e) ? 'up' : e.kind === 'tall' ? 'tall' : 'low');
+const UNDER_WORKTOP_KINDS = new Set<ElementKind>(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'corner-l', 'appliance-front', 'filler']);
+/** Stands under the worktop (gets worktop, plinth run, legs): lower kinds, not a hung filler. */
+export const underWorktop = (e: Pick<Element, 'kind' | 'elevation'>) => UNDER_WORKTOP_KINDS.has(e.kind) && !isHung(e);
 export const layersMeet = (a: Layer, b: Layer) => a === 'tall' || b === 'tall' || a === b;
 
 /** Rectangle on a wall face: `along` + `width` along the wall, `depth` out from the face. */

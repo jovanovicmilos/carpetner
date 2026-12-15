@@ -2,7 +2,7 @@
 // a corner that is not 90°, a wall out of plumb or a floor that is not level, and suggests the fitter's fix.
 // Same rules as tools/make_rooms.py `analyse`; fixtures/rooms/*.json `expected` is checked against it.
 import type { Element, FitSolution, Mm, Project, Wall } from './types';
-import { roomWalls } from './geometry';
+import { isHung, roomWalls } from './geometry';
 
 export interface FitSettings {
   /** Gap limits (mm): ≤ ignore nothing; ≤ silikon; ≤ lajsna (base) / maska (wall, tall); ≤ skrojiti; above: proveri. */
@@ -38,7 +38,7 @@ export interface WallFit {
 }
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
-const bandOf = (e: Pick<Element, 'kind'>): Band => (e.kind === 'wall' ? 'wall' : e.kind === 'tall' ? 'tall' : 'base');
+const bandOf = (e: Pick<Element, 'kind' | 'elevation'>): Band => (isHung(e) ? 'wall' : e.kind === 'tall' ? 'tall' : 'base');
 
 /** Runs of units per wall and band: touching units merge (a gap over 10 mm starts a new run). */
 export function fitRuns(p: Project): FitRun[] {

@@ -1,6 +1,7 @@
 // Wall elevation, laid out as design/Zid.dc.html: wall tabs, elevation seen from the room (units with front divisions and
 // handles, worktop, plinth, window, installations, width chain and height chain), installations table, checks, heights.
 import {
+  isHung, underWorktop,
   armB, isL, blindSpan, installationHost, lAtEnd, lCorner, interiorSide, layoutIssues, nextId, outletIssues, PRESETS, roomWalls, sideOf, wallGeoms, wallHeightAt,
   type Element, type Installation, type Project,
 } from 'engine';
@@ -29,7 +30,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 const INST_ITEMS = LIBRARY.flatMap(i => (i.type === 'inst' ? [i] : []));
 
-const UNDER_WORKTOP = new Set(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'corner-l', 'appliance-front', 'filler']);
 const SUFFIX: Partial<Record<Element['kind'], string>> = { sink: 'sudopera', 'appliance-front': 'MSP', oven: 'rerna', tall: 'frižider' };
 const FILL: Partial<Record<Element['kind'], string>> = { filler: '#E0CCAD', oven: '#3A3936', tall: '#D6BE98' };
 const RING: Record<Installation['kind'], string> = { water: '#1E50C8', drain: '#57534E', power: '#1C1B19', power400: '#1C1B19', gas: '#B4440E' };
@@ -71,9 +71,9 @@ export function WallView({ customer }: { customer?: boolean }) {
     return c && c.wallId === wall.id ? [{ ...e, wallId: wall.id, side: undefined, offset: c.from, width: armB(e), armB: e.width, sideDoor: (e.sideDoor ?? 'A') === 'A' ? 'B' as const : undefined }] : [];
   });
   const els = [...project.elements.filter(here), ...lHere.filter(here)];
-  const lows = els.filter(e => UNDER_WORKTOP.has(e.kind));
+  const lows = els.filter(underWorktop);
   const talls = els.filter(e => e.kind === 'tall');
-  const uppers = els.filter(e => e.kind === 'wall');
+  const uppers = els.filter(isHung); // + upper filler / side mask
   const openings = project.room.openings.filter(here);
   const obstacles = (project.room.obstacles ?? []).filter(o => o.wallId && here(o));
   const insts = project.room.installations.filter(here);
@@ -98,7 +98,7 @@ export function WallView({ customer }: { customer?: boolean }) {
   const vbW = x0 + Wp + 100, vbH = floorY + 60;
 
   const unitSvg = (e: Element) => {
-    const z0 = e.kind === 'wall' ? e.elevation ?? 0 : e.legs ?? plinth; // dishwasher front / filler stand on the run's plinth (like 3D, Nacrti)
+    const z0 = isHung(e) ? e.elevation ?? 0 : e.legs ?? plinth; // dishwasher front / filler stand on the run's plinth (like 3D, Nacrti)
     const x = X(e.offset, e.width), w = e.width * k, top = Y(z0 + e.height), h = e.height * k;
     const { fronts } = frontLayout(e, project.rules);
     // blind part on the corner side (engine blindSpan: left or right); its mask is one of the fronts
@@ -334,6 +334,6 @@ const Warn = ({ children }: { children: ReactNode }) => (
 function hostLabel(p: Project, i: Installation) {
   const host = installationHost(p, i);
   if (host) return host.label;
-  const below = p.elements.find(e => e.wallId === i.wallId && UNDER_WORKTOP.has(e.kind) && i.offset >= e.offset && i.offset <= e.offset + e.width);
+  const below = p.elements.find(e => e.wallId === i.wallId && underWorktop(e) && i.offset >= e.offset && i.offset <= e.offset + e.width);
   return below ? 'radna' : '—';
 }

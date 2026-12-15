@@ -1,6 +1,7 @@
 // Element page, laid out as design/Element.dc.html: element chips, carcass drawing (front without fronts + section),
 // construction rules, the element's cut list, hardware, dark summary; printable part labels.
 import {
+  isHung,
   armB, isL, asRows, backCutout, lCorner, lDoors, minArm, blindFor, hasHingedDoors, DEFAULT_DRAWER_DEPTH_RESERVE, openingOf, DEFAULT_SLIDE, drawerSet, edgeCode, edgeTotals, format, SLIDES, frontRows, generateParts, hardware, heightToCeiling, makeElement, PRESETS, sheetEstimate,
   type ConstructionRules, type Element, type ElementKind, type Part, type Project, type Unit,
 } from 'engine';
@@ -109,7 +110,7 @@ export function ElementPage() {
     : { ...makeElement(kind, e.wallId, e.offset, e.width, e.id, PRESETS[pr.presetId === 'none' ? 'workshop' : pr.presetId], e.materials), label: e.label, ...(e.side && { side: e.side }), ...(e.name && { name: e.name }), ...(e.note && { note: e.note }) })) }));
   const pieces = parts.flatMap(p => Array.from({ length: p.qty }, (_, i) => ({ ...p, n: i + 1 })));
   // Pipes behind the carcass: vertical band of the back cutout in the section.
-  const bottom = el.kind === 'wall' ? el.elevation ?? 0 : el.legs ?? 0;
+  const bottom = isHung(el) ? el.elevation ?? 0 : el.legs ?? 0;
   const pipes = project.room.installations.filter(i => PIPES.has(i.kind) && i.wallId === el.wallId
     && i.offset >= el.offset && i.offset <= el.offset + el.width && i.height >= bottom && i.height <= bottom + el.height);
   const bc = backCutout(project, el);
@@ -379,7 +380,7 @@ export function CarcassDrawing({ el, rules, parts, cutout }: {
   const { width: W, height: H, depth: D } = el;
   const k = Math.min(240 / W, 216 / H, 168 / D);
   const x0 = 60, y0 = 40, w = W * k, h = H * k, tk = rules.carcassThickness * k * 2; // panels drawn 2× thick, as in the design
-  const legs = el.kind === 'wall' ? 0 : (el.legs ?? 0) * k;
+  const legs = isHung(el) ? 0 : (el.legs ?? 0) * k;
   const posOf = (p?: Part) => p?.pos.split('-').pop();
   const find = (prefix: string) => parts.find(p => p.name.startsWith(prefix));
   const hasCarcass = !['appliance-front', 'filler'].includes(el.kind);
@@ -490,7 +491,7 @@ function MeasureCard({ el, unit, materials, onChange, onKind, toCeiling, sharedP
         <LenField label="Širina" value={el.width} unit={unit} onCommit={w => onChange({ width: Math.max(50, Math.min(1200, w)) })} />
         <LenField label="Visina korpusa" value={el.height} unit={unit} onCommit={v => onChange({ height: v })} />
         <LenField label="Dubina" value={el.depth} unit={unit} onCommit={v => onChange({ depth: v })} />
-        {up ? <LenField label="Od poda (donja ivica)" value={el.elevation} unit={unit} onCommit={v => onChange({ elevation: v })} />
+        {up || isHung(el) ? <LenField label="Od poda (donja ivica)" value={el.elevation} unit={unit} onCommit={v => onChange({ elevation: v })} />
           : <LenField label="Nogice (od poda)" value={el.legs} unit={unit} onCommit={v => onChange({ legs: v || undefined })} />}
         <label className={FIELD}>{NO_SHELVES.has(el.kind) ? 'Fahovi (ne koristi se)' : 'Fahovi'}
           <Input type="text" className="font-mono font-normal read-only:bg-muted read-only:text-muted-foreground" inputMode="numeric" value={NO_SHELVES.has(el.kind) ? 0 : el.shelves ?? 0} readOnly={NO_SHELVES.has(el.kind)}

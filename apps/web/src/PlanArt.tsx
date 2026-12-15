@@ -1,7 +1,7 @@
 // 2D plan drawing layers (design/BRIEF_2D_PLAN.md, reference design/screens/Main.html "2D plan art"):
 // Realni = walls with poché, floor, units from above in their decors, sink / hob symbols; Kote = dimension chains + clearances.
 // Pure drawing, never catches the pointer: Plan.tsx keeps its boxes on top for clicks, drag and selection.
-import { armB, interiorSide, isL, lAtEnd, PRESETS, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Project, type Unit, type WallGeom, type planDimensions } from 'engine';
+import { armB, interiorSide, isHung, isL, lAtEnd, PRESETS, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Project, type Unit, type WallGeom, type planDimensions } from 'engine';
 import { decorOf, worktopDecor } from './decors';
 import { fmt } from './labels';
 import { materialColor, WOOD as WOOD_DECORS } from './look';
@@ -33,7 +33,7 @@ export function RealArt({ project, P, showWallUnits, showFloorUnits = true, labe
   const walls = roomWalls(room).filter(w => !w.island);
   const top = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId].worktopDepth;
   const wt = worktopDecor(project.look?.worktop)?.color ?? TOP;
-  const els = project.elements.filter(e => geoms[e.wallId] && (showFloorUnits || e.kind === 'wall' || e.kind === 'tall'));
+  const els = project.elements.filter(e => geoms[e.wallId] && (showFloorUnits || isHung(e) || e.kind === 'tall'));
   const solidUp = showWallUnits && !showFloorUnits; // design KoteGornji: with the lower units hidden the wall units are drawn solid
   /** Rectangle in wall coordinates: along t0…t1 (from the inner start), o0…o1 out from the axis on side s. */
   const R = (g: WallGeom, s: 1 | -1, t0: number, t1: number, o0: number, o1: number, props: React.SVGProps<SVGRectElement>) =>
@@ -55,7 +55,7 @@ export function RealArt({ project, P, showWallUnits, showFloorUnits = true, labe
       <defs><pattern id="ktile" width="600" height="600" patternUnits="userSpaceOnUse"><path d="M600 0H0V600" fill="none" stroke="#E3DBCD" strokeWidth={P} /></pattern></defs>
       {walls.length >= 3 && (() => { const d = `M${walls.map(w => `${w.a.x} ${w.a.y}`).join('L')}Z`; return <><path d={d} fill={FLOOR} /><path d={d} fill="url(#ktile)" /></>; })()}
       {/* soft shadows of everything standing on the floor */}
-      {els.filter(e => e.kind !== 'wall').map(e => {
+      {els.filter(e => !isHung(e)).map(e => {
         const g = geoms[e.wallId], s = sideOf(geoms, e), d = depthOf(e);
         if (e.kind === 'corner-l') return <g key={`sh-${e.id}`}>{[[45, 0.05], [28, 0.07], [14, 0.08]].map(([m, a]) => <path key={m} d={lPath(e, g, d, m)} fill={`rgba(40,30,20,${a})`} />)}</g>;
         return <g key={`sh-${e.id}`} transform={onWall(g)}>{[[45, 0.05], [28, 0.07], [14, 0.08]].map(([m, a]) =>
@@ -88,7 +88,7 @@ export function RealArt({ project, P, showWallUnits, showFloorUnits = true, labe
       })}
       {els.map(e => {
         const g = geoms[e.wallId], s = sideOf(geoms, e), h = g.th / 2, t = e.offset, w = e.width;
-        if (e.kind === 'wall' && solidUp) {
+        if (isHung(e) && solidUp) { // wall units and the upper filler / side mask
           const lc = isL(e) ? (lAtEnd(e) ? wallPoint(g, t + w - e.depth / 2, h + e.depth / 2, s) : wallPoint(g, t + e.depth / 2, h + e.depth / 2, s)) : wallPoint(g, t + w / 2, h + e.depth / 2, s);
           return (
             <g key={e.id}>
@@ -99,7 +99,7 @@ export function RealArt({ project, P, showWallUnits, showFloorUnits = true, labe
           );
         }
         if (e.kind === 'wall' && isL(e)) return showWallUnits ? <path key={e.id} d={lPath(e, g, e.depth)} fill="none" stroke="#7A5A3A" strokeWidth={1.1 * P} strokeDasharray={`${6 * P} ${4 * P}`} opacity={0.75} /> : null;
-        if (e.kind === 'wall') return showWallUnits ? <g key={e.id} transform={onWall(g)}>{R(g, s, t + 6, t + w - 6, h + 6, h + e.depth,
+        if (isHung(e)) return showWallUnits ? <g key={e.id} transform={onWall(g)}>{R(g, s, t + 6, t + w - 6, h + 6, h + e.depth,
           { fill: 'none', stroke: '#7A5A3A', strokeWidth: 1.1 * P, strokeDasharray: `${6 * P} ${4 * P}`, opacity: 0.75 })}</g> : null;
         if (e.kind === 'tall') {
           const m = project.materials[e.materials.front], col = materialColor(m);

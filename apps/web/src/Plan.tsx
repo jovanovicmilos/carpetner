@@ -1,7 +1,7 @@
 // SVG plan renderer (viewBox in mm). Used read-only by Quick start and interactively by the editor,
 // which passes the view box, selection and pointer handlers.
 import {
-  armB, blindSpan, isL, hasHingedDoors, hingeOf, interiorSide, lAtEnd, lFronts, planDimensions, verticalRange, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
+  armB, blindSpan, isHung, isL, hasHingedDoors, hingeOf, interiorSide, lAtEnd, lFronts, planDimensions, verticalRange, roomWalls, sideOf, wallGeoms, wallPoint, type Element, type Placement, type Point, type Project, type Unit, type WallGeom,
 } from 'engine';
 import { forwardRef, type SVGProps } from 'react';
 import type { Underlay } from './underlay';
@@ -91,7 +91,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
   /** Group in wall coordinates: x along the axis from `a`, y along the normal. */
   const onWall = (g: WallGeom) => `translate(${g.ax} ${g.ay}) rotate(${(Math.atan2(g.uy, g.ux) * 180) / Math.PI})`;
 
-  const wallUnits = project.elements.filter(e => e.kind === 'wall');
+  const wallUnits = project.elements.filter(isHung); // + upper filler / side mask
   const upChain = !showFloorUnits && showWallUnits;
   /**
    * Ugaoni L (design UgaoniL): L outline over both walls, drawn square from wall A's face (a corner off 90° is covered by a mask),
@@ -137,7 +137,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
     const g = geoms[e.wallId];
     if (!g) return null;
     if (isL(e)) return lShape(e, g);
-    const side = sideOf(geoms, e), up = e.kind === 'wall';
+    const side = sideOf(geoms, e), up = isHung(e);
     const selected = isSel('el', e.id), wrong = bad?.has(e.id), theirs = remote?.ids.includes(e.id);
     // Stacked wall units (engine stackAbove): the one on top is its own unit — full outline at its own depth (it may stand out
     // in front of the one under it), but it takes clicks only in the strip at the wall and where it stands out; the one under
@@ -287,7 +287,7 @@ export const Plan = forwardRef<SVGSVGElement, Props>(function Plan(
       })}
 
       {/* design order: lower, tall, then upper units */}
-      {showFloorUnits && project.elements.filter(e => e.kind !== 'wall' && e.kind !== 'tall').map(unitRect)}
+      {showFloorUnits && project.elements.filter(e => !isHung(e) && e.kind !== 'tall').map(unitRect)}
       {project.elements.filter(e => e.kind === 'tall').map(unitRect)}
       {(showWallUnits ? [...wallUnits].sort((a, b) => (a.elevation ?? 0) - (b.elevation ?? 0)) : []).map(unitRect)}
 

@@ -3,7 +3,7 @@
 // shortcut: boxes only (no sink bowl / hob / handles); worktops of two runs overlap in the corner.
 import { frontLayout } from './fronts';
 import { drawerSet, generateParts, openingOf, partBoxes } from './parts';
-import { sideOf, wallGeoms, wallHeightAt, wallPoint, type WallGeom } from './geometry';
+import { isHung, sideOf, underWorktop, wallGeoms, wallHeightAt, wallPoint, type WallGeom } from './geometry';
 import { plinthParts, wallPanels, worktopSpans } from './totals';
 import type { Element, Project } from './types';
 import { armB, isL, lAtEnd, lFronts, withLGhosts } from './cornerL';
@@ -30,7 +30,6 @@ export const MAT_COLORS: Record<Mat3, [number, number, number]> = {
   vodilica: [0.78, 0.8, 0.82], prepreka: [0.8, 0.78, 0.74],
 };
 const MATS = Object.keys(MAT_COLORS) as Mat3[];
-const UNDER_WORKTOP = new Set<Element['kind']>(['base', 'sink', 'drawer', 'oven', 'corner-blind', 'corner-l', 'appliance-front', 'filler']);
 const FRONT_T = 18, PLINTH_SETBACK = 50;
 
 /** Box on a wall: `along` from the inner wall start, `out` from the wall axis (towards side `sd`), z from the floor; `z1` may be a function of `along` (sloped wall top). */
@@ -47,7 +46,7 @@ function onWall(node: string, mat: Mat3, g: WallGeom, sd: 1 | -1, a0: number, a1
 export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600, detail = false, legs = detail): Box3[] {
   const geoms = wallGeoms(p.room), out: Box3[] = [];
   const legsOf = (e: Element) => e.legs ?? p.elements.find(x => x.wallId === e.wallId && x.legs)?.legs ?? 0;
-  const bottom = (e: Element) => (e.kind === 'wall' ? e.elevation ?? 0 : legsOf(e));
+  const bottom = (e: Element) => (isHung(e) ? e.elevation ?? 0 : legsOf(e));
 
   // Walls, split around openings (below the sill and above the opening).
   for (const g of Object.values(geoms)) {
@@ -175,7 +174,7 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
       lbox('sokla', back - FRONT_T, e.width, back - FRONT_T, back, 0, z0); out[out.length - 1].plinth = true;
       lbox('sokla', back - FRONT_T, back, back, B, 0, z0); out[out.length - 1].plinth = true;
       if (legs) for (const [x, y] of [[e.width - 90, 50], [e.width - 90, back - FRONT_T - 60], [50, B - 90], [back - FRONT_T - 60, B - 90], [back - FRONT_T - 60, back - FRONT_T - 60], [50, 50]]) lbox('sokla', x, x + 40, y, y + 40, 0, z0);
-    } else if (e.kind !== 'wall' && z0 > 0) {
+    } else if (!isHung(e) && z0 > 0) {
       const back = e.depth - PLINTH_SETBACK;
       box('sokla', 0, e.width, back - FRONT_T, back, 0, z0);
       out[out.length - 1].plinth = true;
@@ -189,7 +188,7 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
 
   // Worktops: one slab per contiguous run of base units on a wall.
   for (const g of Object.values(geoms)) {
-    const run = withLGhosts(p).filter(e => e.wallId === g.wall.id && UNDER_WORKTOP.has(e.kind)).sort((a, b) => a.offset - b.offset); // + an Ugaoni L's arm B
+    const run = withLGhosts(p).filter(e => e.wallId === g.wall.id && underWorktop(e)).sort((a, b) => a.offset - b.offset); // + an Ugaoni L's arm B
     const slabs: { s: number; e: number; z: number; sd: 1 | -1 }[] = [];
     for (const e of run) {
       const last = slabs.at(-1), z = bottom(e) + e.height;
@@ -203,7 +202,7 @@ export function sceneBoxes(p: Project, worktopThickness = 38, worktopDepth = 600
   }
   // Worktop on the wall (Project.worktopOnWall): against the wall face, on the worktop, up to the wall units.
   for (const z of wallPanels(p, worktopThickness, worktopDepth)) {
-    const g = geoms[z.wallId], e = p.elements.find(x => x.wallId === z.wallId && UNDER_WORKTOP.has(x.kind));
+    const g = geoms[z.wallId], e = p.elements.find(x => x.wallId === z.wallId && underWorktop(x));
     if (g && e) out.push(onWall(`Radna_${z.id}`, 'radna', g, sideOf(geoms, e), z.from, z.to, g.th / 2, g.th / 2 + z.thickness, z.z0, z.z1));
   }
   return out;
@@ -223,7 +222,7 @@ export function applianceSpots(p: Project, worktopThickness = 38): ApplianceSpot
   for (const e of p.elements) {
     const g = geoms[e.wallId];
     if (!g) continue;
-    const sd = sideOf(geoms, e), z0 = e.kind === 'wall' ? e.elevation ?? 0 : legsOf(e), z1 = z0 + e.height;
+    const sd = sideOf(geoms, e), z0 = isHung(e) ? e.elevation ?? 0 : legsOf(e), z1 = z0 + e.height;
     const rot = -Math.atan2(g.uy, g.ux) + (sd < 0 ? Math.PI : 0);
     const at = (kind: ApplianceSpot['kind'], along: number, out0: number, z: number, w: number, h: number, d: number) => {
       const q = wallPoint(g, e.offset + along, g.th / 2 + out0, sd);

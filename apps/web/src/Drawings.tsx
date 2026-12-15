@@ -5,6 +5,7 @@
 // Delovi pojedinačno (CNC): engine partsDxf — contours, banded edges, back cutouts, holšraf holes.
 import { fileSlug, orderRef } from './orderPackage';
 import {
+  isHung,
   armB, isL, backCutout, blindSpan, lAtEnd, lCorner, cutListRows, lDoors, generateParts, hingeOf, installationHost, mergeParts, partsDxf, roomWalls, sceneBoxes, sideOf, toCsv, toDae, toGlb, toObj, wallGeoms, wallHeightAt, wallPanels, worktops, PRESETS,
   type Element, type Installation, type Project, type WallGeom,
 } from 'engine';
@@ -335,10 +336,10 @@ export function FrontView({ project, wallId, show }: { project: Project; wallId:
     return c && c.wallId === wallId ? [{ ...e, wallId, side: undefined, offset: c.from, width: armB(e), armB: e.width, sideDoor: (e.sideDoor ?? 'A') === 'A' ? 'B' as const : undefined }] : [];
   });
   const els = [...project.elements.filter(here), ...lHere.filter(here)];
-  const low = els.filter(e => e.kind !== 'wall'), up = els.filter(e => e.kind === 'wall');
+  const low = els.filter(e => !isHung(e)), up = els.filter(isHung); // + upper filler / side mask
   const dims = PRESETS[project.presetId === 'none' ? 'workshop' : project.presetId];
   // Fronts without a carcass (MSP, filler) stand on the plinth of their run.
-  const bottom = (e: Element) => (e.kind === 'wall' ? e.elevation ?? 0 : e.legs ?? (low.find(x => x.legs)?.legs ?? dims.plinthHeight));
+  const bottom = (e: Element) => (isHung(e) ? e.elevation ?? 0 : e.legs ?? (low.find(x => x.legs)?.legs ?? dims.plinthHeight));
   const lowRun: [number, number] = low.length ? [Math.min(...low.map(e => e.offset)), Math.max(...low.map(e => e.offset + e.width))] : [0, 0];
   const legs = low.find(e => e.legs)?.legs ?? dims.plinthHeight;
   const carcassTop = legs + (low.find(e => e.kind !== 'tall')?.height ?? dims.baseCarcassHeight);
@@ -620,7 +621,7 @@ export function TopView({ project, show }: { project: Project; show: Show }) {
   const top = walls.find(w => Math.abs(w.a.y - w.b.y) < 1 && Math.min(w.a.y, w.b.y) < minY);
   const left = walls.find(w => Math.abs(w.a.x - w.b.x) < 1 && Math.min(w.a.x, w.b.x) < minX);
   const bottomW = walls.find(w => Math.abs(w.a.y - w.b.y) < 1 && Math.max(w.a.y, w.b.y) > maxY);
-  const lowOn = (id?: string) => project.elements.filter(e => e.wallId === id && e.kind !== 'wall');
+  const lowOn = (id?: string) => project.elements.filter(e => e.wallId === id && !isHung(e));
   const along = (g: WallGeom, a: number) => pt(g, a, 0);
   const topSegs = top ? lowOn(top.id).map(e => [along(geoms[top.id], e.offset).x, along(geoms[top.id], e.offset + e.width).x].sort((p, q) => p - q) as [number, number]) : [];
   const leftSegs = left ? lowOn(left.id).map(e => [along(geoms[left.id], e.offset).y, along(geoms[left.id], e.offset + e.width).y].sort((p, q) => p - q) as [number, number]) : [];
