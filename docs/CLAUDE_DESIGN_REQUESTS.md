@@ -292,10 +292,10 @@ Please draw, with the example Kuhinja Petrović where D1 (today a blind corner 1
 
 Rule 7: the L unit reaches cut list (L pieces with the cutout), edging, hardware (hinges 170°, bi-fold hinges, 6 legs), the quote and Poređenje, and is stored with the project.
 
-## 2026-12-15 · Site home: one screen per step (50 / 50), always Prijava / Registracija, phone — DONE in design 2026-12-15 (user asked Claude Design directly)
+## 2026-12-15 · Site home: one screen per step (50 / 50), always Prijava / Registracija, phone — ON HOLD 2026-12-15 (user did not like it, "neka za sada"; drafts only, do not build)
 
 References `Pocetna`, `PocetnaPrijavljen`, `PocetnaMobil`, `PocetnaMobilElementi`; source design/src/pocetna/v2.py; task in PROGRESS. Inspiracija / Za stolare / Kuhinja boards stay on the canvas as history but are no longer linked from the site.
 
-## 2026-12-15 · Soft styleguide („meki stil“) for the site home — DONE in design 2026-12-15 (user asked Claude Design directly, picture reference)
+## 2026-12-15 · Soft styleguide („meki stil“) for the site home — ON HOLD 2026-12-15 (user did not like it, "neka za sada"; drafts only, do not build)
 
 Reference `StilMeko` + `Pocetna*`; tokens design/src/stil/soft.css, skin design/src/stil/pocetna_skin.css. Open question for the user: the whole app in this style too?
