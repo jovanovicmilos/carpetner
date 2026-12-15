@@ -16,11 +16,13 @@ export function planDimensions(p: Project): { chains: DimChain[]; clearances: Cl
   const chains: DimChain[] = walls.map(w => {
     const inner = geoms[w.id].inner;
     const units = floor.filter(e => e.wallId === w.id).map(e => ({ id: e.id, a: e.offset, b: e.offset + e.width }));
+    // Wall obstacles standing in the floor zone (fridge, chimney, radiator) count like units, so the free space around them is measured.
+    const obs = (p.room.obstacles ?? []).filter(o => o.wallId === w.id && (o.elevation ?? 0) < 900).map(o => ({ id: o.id, a: o.offset ?? 0, b: (o.offset ?? 0) + o.width }));
     const holes = p.room.openings.filter(o => o.wallId === w.id).map(o => ({ id: o.id, a: o.offset, b: o.offset + o.width }));
-    const spans = units.length ? units : holes;
+    const spans = [...(units.length ? units : holes), ...obs];
     const stops = [...new Set([0, inner, ...spans.flatMap(s => [s.a, s.b])].filter(v => v >= 0 && v <= inner))].sort((a, b) => a - b)
       .filter((v, i, a) => i === 0 || v - a[i - 1] > 5);
-    return { wallId: w.id, stops, items: stops.map(v => spans.find(s => Math.abs(s.a - v) <= 5)?.id), of: units.length ? 'units' : holes.length ? 'openings' : 'none' };
+    return { wallId: w.id, stops, items: stops.map(v => spans.find(s => Math.abs(s.a - v) <= 5)?.id), of: units.length || obs.length ? 'units' : holes.length ? 'openings' : 'none' };
   });
 
   const { worktopDepth: top, minPassage } = PRESETS[p.presetId === 'none' ? 'workshop' : p.presetId];

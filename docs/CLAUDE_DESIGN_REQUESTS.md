@@ -3,6 +3,32 @@
 The user's design requests, written as a prompt for Claude Design. Code follows the design only after the user says the
 design is finished and tells Claude Code to start (user 2026-12-02: "nemoj ti ništa da menjaš bez Claude Design-a").
 
+## 2026-12-15 · Prostor (2D plan) — hide the lower units and dimension the wall units — WAITING FOR CLAUDE DESIGN
+
+User 2026-12-15: "treba da postoji dugme da se isključe donji elementi, kao što postoji isključi gornje, i da onda vidim
+kote i za gornje nekako, a ne samo za donje". Today the left rail has one toggle „Gornji elementi: prikaži / sakrij“
+(`showUp`, Editor.tsx) and Kote chain only the lower / tall units, wall obstacles and openings (engine `planDimensions`).
+Plan in code after the design: a `showLow` toggle next to `showUp`; when the lower units are hidden and Kote are on, the
+chain along each wall measures the wall units (and the free space between them) instead of the lower ones.
+
+### Prompt (paste into Claude Design)
+
+> **Prostor (2D plan) → leva traka alata — prikaz donjih elemenata i kote za gornje.**
+>
+> **1. Novo dugme na traci:** odmah iznad postojećeg „Gornji elementi: prikaži / sakrij“ dodaj **„Donji elementi:
+> prikaži / sakrij“** (isti toggle stil, nova ikonica u paru sa ikonicom gornjih, npr. donji sloj naglašen). Isto i u
+> meniju desnog klika na praznom planu („Sakrij donje elemente“ / „Prikaži donje elemente“) i u pomoći „Alati na planu“.
+>
+> **2. Kote za gornje elemente:** kad su donji sakriveni a Kote uključene, lanac kota uz zid meri **gornje elemente i
+> prazan prostor između njih** (isti izgled lanca: širine elemenata, praznine, pa ukupna dužina zida). Predloži da li
+> pored kote ide mala oznaka da su to mere gornjih (npr. „GORNJI“ na početku lanca), da se ne pomeša sa donjima.
+>
+> **3. Oba sloja upaljena:** predloži da li tada ostaje samo lanac donjih (kao danas) ili dva lanca (donji bliže zidu,
+> gornji dalje), a da plan ne postane pretrpan.
+>
+> **Stanja za nacrtati:** primer „Kuhinja Petrović“, Tehnički i Realni prikaz: (a) oba sloja, (b) donji sakriveni — kote
+> gornjih, (c) gornji sakriveni — kote donjih (kao danas).
+
 ## 2026-12-03 · 3D Izgled — own group "Iznad" (units stacked on wall units): own fronts and own carcass — DONE in design 2026-12-03 (references Pogled3DIznad, IznadIzabrano; source design/src/iznad/gen.py) — IMPLEMENTED 2026-12-03
 
 User 2026-12-03: "ako se dodaju elementi iznad oni mogu da imaju svoj dizajn za fronte i korpus, kao što imaju zasebno

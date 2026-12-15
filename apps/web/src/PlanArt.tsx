@@ -164,7 +164,9 @@ export function KoteLayer({ project, dims, P, real, unit }: { project: Project; 
     const e = project.elements.find(x => x.id === id);
     if (e) return NAME[e.kind];
     const o = project.room.openings.find(x => x.id === id);
-    return o && (o.kind === 'door' ? 'VRATA' : 'PROZOR');
+    if (o) return o.kind === 'door' ? 'VRATA' : 'PROZOR';
+    const b = project.room.obstacles?.find(x => x.id === id);
+    return b && (b.kind === 'radiator' ? 'RADIJATOR' : b.kind === 'chimney' ? 'DIMNJAK' : b.kind === 'column' ? 'STUB' : (b.label ?? 'PREPREKA').toUpperCase());
   };
   const out: React.ReactNode[] = [];
   /** Filled arrowhead with its tip at (x, y), pointing along (dx, dy). */
@@ -190,10 +192,9 @@ export function KoteLayer({ project, dims, P, real, unit }: { project: Project; 
       });
       for (let i = 0; i + 1 < stops.length; i++) {
         const seg = stops[i + 1] - stops[i];
-        if (seg < 140) continue;
-        const tm = (stops[i] + stops[i + 1]) / 2, c = at(tm, off + 9 * P);
+        const short = seg < 140, tm = (stops[i] + stops[i + 1]) / 2, c = at(tm, short ? off - 9 * P : off + 9 * P); // a short gap (e.g. 50 to the corner) still gets its number, under the line
         out.push(<text key={`${k}-v${i}`} x={c.x} y={c.y} {...TXT} transform={`rotate(${rot} ${c.x} ${c.y})`} fontFamily={real ? undefined : MONO}
-          fontSize={(total ? 11.5 : 10.5) * P} fontWeight={total ? 700 : 600} letterSpacing={total && real ? '0.03em' : undefined} fill={DIM}>
+          fontSize={(total ? 11.5 : short ? 9 : 10.5) * P} fontWeight={total ? 700 : 600} letterSpacing={total && real ? '0.03em' : undefined} fill={DIM}>
           {total && real ? `ZID ${ch.wallId} · ${lenText(seg, real, unit)}` : lenText(seg, real, unit)}</text>);
         const nm = !total && real && seg >= 260 ? kindOf(ch.items[i]) : undefined;
         if (nm) { const n = at(tm, off - 9 * P); out.push(<text key={`${k}-n${i}`} x={n.x} y={n.y} {...TXT} transform={`rotate(${rot} ${n.x} ${n.y})`} fontSize={8 * P} fontWeight={600} letterSpacing="0.06em" fill="#5F5A52">{nm}</text>); }

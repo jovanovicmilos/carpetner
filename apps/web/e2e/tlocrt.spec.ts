@@ -10,6 +10,8 @@ test('Nacrti Prezentacija · odozgo is the Realni plan with Kote; Kombinovano ke
   const plan = page.getByRole('img', { name: /^Tlocrt: / });
   await expect(plan.getByText('ZID A · 3200 mm')).toBeVisible();
   await expect(plan.getByText('1800 mm', { exact: true })).toBeVisible(); // passage
+  await expect(plan.getByText('100 mm', { exact: true })).toBeVisible(); // a short gap (to the corner of wall A) keeps its number
+  await expect(plan.getByText('RADIJATOR', { exact: true })).toBeVisible(); // wall obstacles chain like units
   await page.getByRole('button', { name: 'Kote', exact: true }).click(); // rail toggle (EDITOR_LAYOUT.md)
   await expect(plan.getByText('ZID A · 3200 mm')).toHaveCount(0);
   await expect(page.locator('main svg[data-mm]')).toHaveCount(1); // the technical drawing stays (hidden) for DXF / SVG

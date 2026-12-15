@@ -11,7 +11,17 @@ describe('planDimensions (Kote)', () => {
     expect(chains.find(c => c.wallId === 'A')!.items).toEqual(['D1', 'D2', 'D3', 'D4', 'F', undefined]);
     expect(widths('B')).toEqual([600, 600, 600, 600]); // V1, D6, D5, then the free part behind the corner
     expect(chains.find(c => c.wallId === 'D')).toMatchObject({ of: 'openings', stops: [0, 400, 1300, 3200] });
-    expect(chains.find(c => c.wallId === 'C')).toMatchObject({ of: 'none', stops: [0, 2400] });
+    expect(chains.find(c => c.wallId === 'C')).toMatchObject({ of: 'units', stops: [0, 800, 1600, 2400], items: [undefined, 'RAD', undefined, undefined] }); // wall obstacles chain like units, free space around them shows
+  });
+
+  it('a fridge next to the units shows the free space between them; obstacles high on the wall do not', () => {
+    const p: Project = { ...project, room: { ...project.room, obstacles: [
+      { id: 'FR', kind: 'other', label: 'Frižider 60 × 186', wallId: 'C', offset: 1750, width: 600, depth: 660, height: 1860, side: 1 },
+      { id: 'BOJ', kind: 'other', label: 'bojler', wallId: 'D', offset: 2000, width: 500, depth: 450, elevation: 1500, side: 1 },
+    ] } };
+    const c = planDimensions(p).chains;
+    expect(c.find(x => x.wallId === 'C')).toMatchObject({ stops: [0, 1750, 2350, 2400], items: [undefined, 'FR', undefined, undefined] }); // 1750 free, fridge, 50 to the corner
+    expect(c.find(x => x.wallId === 'D')).toMatchObject({ of: 'openings', stops: [0, 400, 1300, 3200] });
   });
 
   it('measures the passages from each run front across the room', () => {
